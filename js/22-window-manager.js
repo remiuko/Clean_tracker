@@ -12,19 +12,28 @@
   try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {} } catch (_) { saved = {} }
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)) } catch (_) {} };
   const coarse = () => matchMedia('(pointer:coarse)').matches;
-  const vw = () => innerWidth, vh = () => innerHeight;
+  /* Use the actually visible viewport on mobile. Safari can shrink or pan it when
+     the on-screen keyboard opens, while innerWidth/innerHeight still describe
+     the larger layout viewport. */
+  const vv = window.visualViewport;
+  const view = () => ({
+    L: vv && Number.isFinite(vv.offsetLeft) ? vv.offsetLeft : 0,
+    T: vv && Number.isFinite(vv.offsetTop) ? vv.offsetTop : 0,
+    W: Math.max(1, Number(vv && vv.width) || Number(innerWidth) || 1),
+    H: Math.max(1, Number(vv && vv.height) || Number(innerHeight) || 1)
+  });
+  const vw = () => view().W, vh = () => view().H;
   const isDlg = el => el.tagName === 'DIALOG';
   const visible = el => !!el && el.getClientRects().length > 0;
 
-  /* Shared stacking: Showcase remains a page surface; every real window sits
-     above its covers, and the most recently used window is always on top. */
+  /* Floating panels and dialogs share one recency-based stack. The Palette is
+     portalled to the body while open, so it can rise independently of Showcase. */
   const STACK_BASE = 2147483250;
   const stack = [];
   const moreOwner = document.getElementById('more');
   function stackOwner(el) {
     if (!el) return null;
-    if (el.matches && (el.matches(PANELS) || el.matches('dialog'))) return el;
-    return null;
+    return el.matches && (el.matches(PANELS) || el.matches('dialog')) ? el : null;
   }
   function bringToFront(el) {
     const owner = stackOwner(el);
@@ -42,14 +51,22 @@
   }
 
   const st = new WeakMap();
-  const S = el => st.get(el) || (st.set(el, { dx: 0, dy: 0, props: new Set(), sized: false, base: null }), st.get(el));
+  const S = el => st.get(el) || (st.set(el, { dx: 0, dy: 0, props: new Set(), sized: false, base: null, preferred: null }), st.get(el));
   const setP = (el, k, v) => { el.style.setProperty(k, v, 'important'); S(el).props.add(k) };
 
-  /* keep at least a grabbable strip of the window on screen */
-  const clampRect = (L, T, W, H) => ({
-    L: Math.min(Math.max(L, 70 - W), vw() - 70),
-    T: Math.min(Math.max(T, 0), vh() - 44), W, H
-  });
+  /* Keep the complete window inside the available layout viewport.
+     Clamp dimensions first so small screens never receive negative sizes. */
+  const clampRect = (L, T, W, H) => {
+    const b = view(), maxW = Math.max(1, b.W - 16), maxH = Math.max(1, b.H - 16);
+    const minW = Math.min(260, maxW), minH = Math.min(160, maxH);
+    W = Math.min(maxW, Math.max(minW, Number.isFinite(W) ? W : minW));
+    H = Math.min(maxH, Math.max(minH, Number.isFinite(H) ? H : minH));
+    L = Number.isFinite(L) ? L : b.L + 8; T = Number.isFinite(T) ? T : b.T + 8;
+    return { L: Math.min(Math.max(L, b.L + 8), Math.max(b.L + 8, b.L + b.W - W - 8)),
+      T: Math.min(Math.max(T, b.T + 8), Math.max(b.T + 8, b.T + b.H - H - 8)), W, H };
+  };
+  const validGeometry = g => !!g && Number.isFinite(g.l) && Number.isFinite(g.t) &&
+    Number.isFinite(g.w) && g.w > 0 && (g.h === 0 || (Number.isFinite(g.h) && g.h > 0));
   const cssSize = (el, W, H) => {
     const cs = getComputedStyle(el);
     if (cs.boxSizing === 'border-box') return [W, H];
@@ -83,12 +100,13 @@
     if (!isDlg(el) || !el.id) return;
     const r = el.getBoundingClientRect(), s = S(el);
     saved[el.id] = { l: Math.round(r.left), t: Math.round(r.top), w: Math.round(r.width), h: s.sized ? Math.round(r.height) : 0 };
+    s.preferred = { ...saved[el.id] };
     persist();
   }
   function reset(el) {
     const s = S(el);
     s.props.forEach(k => el.style.removeProperty(k));
-    s.props.clear(); s.dx = s.dy = 0; s.sized = false; s.base = null;
+    s.props.clear(); s.dx = s.dy = 0; s.sized = false; s.base = null; s.preferred = null;
     if (el.id && saved[el.id]) { delete saved[el.id]; persist() }
   }
 
@@ -97,11 +115,17 @@
     if (!el.querySelector(':scope>header') && !el.querySelector(':scope>.wmx-bar')) {
       const b = document.createElement('div'); b.className = 'wmx-bar'; b.setAttribute('aria-hidden', 'true'); el.prepend(b);
     }
-    const z = el.querySelector(':scope>.wmx-rz');
+    let z = el.querySelector(':scope>.wmx-rz');
     if (!z || z !== el.lastElementChild) {
       if (z) z.remove();
-      const n = document.createElement('div'); n.className = 'wmx-rz'; n.setAttribute('aria-hidden', 'true'); el.append(n);
+      z = document.createElement('div'); z.className = 'wmx-rz'; z.setAttribute('aria-hidden', 'true'); el.append(z);
     }
+    /* The old 26px hit area could cover footer actions. Keep the visual grip,
+       but reduce its interactive footprint to the bottom-right corner. */
+    z.style.setProperty('flex', '0 0 18px', 'important');
+    z.style.setProperty('width', '18px', 'important');
+    z.style.setProperty('height', '18px', 'important');
+    z.style.setProperty('margin', '-18px 0 0 auto', 'important');
   }
   function watch(el) {
     if (el._wmx) return; el._wmx = true;
@@ -113,10 +137,19 @@
     if (!d.classList.contains('wmx-on')) { d.classList.add('wmx-on'); watch(d) }
     bringToFront(d);
     const s = S(d), g = d.id && saved[d.id];
+    if (!s.preferred) {
+      const r = d.getBoundingClientRect();
+      s.preferred = validGeometry(g) ? { ...g } : { l: r.left, t: r.top, w: r.width, h: 0 };
+    }
     if (g && s.props.size === 0) {
-      s.sized = !!g.h;
-      const W = Math.min(g.w, vw() - 8), H = Math.min(g.h || 0, vh() - 8), c = clampRect(g.l, g.t, W, H);
-      place(d, c.L, c.T, c.W, c.H);
+      if (!validGeometry(g)) {
+        delete saved[d.id]; persist();
+      } else {
+        s.sized = g.h > 0;
+        const W = Math.min(g.w, vw() - 16), H = g.h > 0 ? Math.min(g.h, vh() - 16) : 0;
+        const c = clampRect(g.l, g.t, W, H);
+        place(d, c.L, c.T, c.W, c.H);
+      }
     }
   }
   new MutationObserver(ms => { for (const m of ms) { const d = m.target; if (d.tagName === 'DIALOG') { if (d.open) prepare(d); else removeFromStack(d); } } })
@@ -187,11 +220,25 @@
     let el = t.closest('dialog[open]'), out = 0;
     if (el) { if (SKIP.has(el.id)) return null; if (t === el) out = 7 }
     else {
-      if (document.querySelector('dialog[open]')) return null;
+      /* Non-modal dialogs are ordinary windows: other floating panels must remain usable beside them.
+         A modal dialog already makes the rest of the document inert at browser level. */
       el = t.closest(PANELS); if (!el || !visible(el)) return null;
     }
     const r = el.getBoundingClientRect(), x = e.clientX, y = e.clientY;
+    /* The explicit resize grip wins, but ordinary controls must never be mistaken for edge handles.
+       This check deliberately precedes the perimeter hit-test (especially important on touch). */
     if (t.closest('.wmx-rz')) return { el, mode: 'rz', E: true, S: true };
+    if (t.closest(IA)) return null;
+    /* Make the visible top-centre grip a generous drag target. It wins over the
+       north-edge resize test, so users do not need to tap a 4px visual line. */
+    if (isDlg(el)) {
+      const h = el.querySelector(':scope>header'), hr = h && h.getBoundingClientRect();
+      const cx = (r.left + r.right) / 2, gripHalf = Math.min(56, Math.max(40, r.width * .18));
+      if (hr && x >= cx - gripHalf && x <= cx + gripHalf && y >= r.top && y <= Math.min(hr.bottom, r.top + 34))
+        return { el, mode: 'mv' };
+    }
+    /* The floating-panel grip is a deliberate drag target, not its top resize edge. */
+    if (!isDlg(el) && t.closest('.wmx-bar')) return { el, mode: 'mv' };
     const m = coarse() ? 12 : 7, c = coarse() ? 26 : 18;
     if (x >= r.left - out && x <= r.right + out && y >= r.top - out && y <= r.bottom + out) {
       const nearB = r.bottom - y < c, nearSide = (x - r.left < c) || (r.right - x < c);
@@ -204,15 +251,14 @@
       if (Wd || Ed || N || Sd) return { el, mode: 'rz', W: Wd, E: Ed, N, S: Sd };
     }
     if (isDlg(el)) {
-      if (t.closest(IA)) return null;
       const h = el.querySelector(':scope>header'), lim = h ? h.getBoundingClientRect().bottom : r.top + 46;
       if (y >= r.top && y <= lim) return { el, mode: 'mv' };
-    } else if (t.closest('.wmx-bar')) return { el, mode: 'mv' };
+    }
     return null;
   }
 
   /* ---- drag and resize ---- */
-  let A = null, swallow = 0;
+  let A = null, swallow = null;
   addEventListener('pointerdown', e => {
     if (A || !e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
     const p = pick(e); if (!p) return;
@@ -250,11 +296,18 @@
     if (!A || e.pointerId !== A.id) return;
     const a = A; A = null;
     document.documentElement.classList.remove('wmx-busy');
-    if (a.moved) { swallow = Date.now() + 120; remember(a.el) }
+    if (a.moved) { swallow = { el: a.el, until: Date.now() + 120 }; remember(a.el) }
   };
   addEventListener('pointerup', end, true);
   addEventListener('pointercancel', end, true);
-  addEventListener('click', e => { if (swallow > Date.now()) { e.stopImmediatePropagation(); e.preventDefault() } }, true);
+  addEventListener('click', e => {
+    if (!swallow) return;
+    const block = swallow; swallow = null;
+    if (block.until >= Date.now() && e.target instanceof Element &&
+        (e.target === block.el || block.el.contains(e.target))) {
+      e.stopImmediatePropagation(); e.preventDefault();
+    }
+  }, true);
 
   /* mouse cursor hints */
   let hov = null;
@@ -274,26 +327,49 @@
     e.preventDefault(); reset(p.el);
   }, true);
 
-  /* The interface actually touched or focused becomes the topmost window. */
+  /* Pointer use and keyboard focus both promote the actual window. */
   const front = e => {
     if (!(e.target instanceof Element)) return;
     const d = e.target.closest('dialog[open]');
     if (d && !SKIP.has(d.id)) { bringToFront(d); return; }
     const panel = e.target.closest(PANELS);
-    if (panel && visible(panel)) { bringToFront(panel); return; }
-    if (studio && e.target.closest('#sc_studio') && studio.open && palette && visible(palette)) bringToFront(palette);
+    if (panel && visible(panel)) bringToFront(panel);
   };
   addEventListener('pointerdown', front, true);
   addEventListener('focusin', front, true);
 
-  /* rotate / resize the browser: pull windows back on screen */
-  addEventListener('resize', () => {
+  /* Keyboard, orientation and visual-viewport changes: temporarily constrain
+     windows to what is actually visible, without overwriting their preferred
+     geometry. When the keyboard closes or the device rotates back, restore it. */
+  function reflowVisibleWindows() {
     document.querySelectorAll('dialog.wmx-on[open]').forEach(d => {
-      const s = S(d); if (!s.props.size) return;
-      const r = d.getBoundingClientRect(), W = Math.min(r.width, vw() - 8), H = Math.min(r.height, vh() - 8), c = clampRect(r.left, r.top, W, H);
+      const s = S(d), r = d.getBoundingClientRect();
+      const g = d.id && validGeometry(saved[d.id]) ? saved[d.id] : s.preferred;
+      const L = g && Number.isFinite(g.l) ? g.l : r.left;
+      const T = g && Number.isFinite(g.t) ? g.t : r.top;
+      const W = g && Number.isFinite(g.w) && g.w > 0 ? g.w : r.width;
+      const H = g && g.h > 0 ? g.h : r.height;
+      const c = clampRect(L, T, W, H);
       place(d, c.L, c.T, c.W, c.H);
     });
-  });
+    document.querySelectorAll(PANELS).forEach(el => {
+      if (!visible(el)) return;
+      const r = el.getBoundingClientRect(), c = clampRect(r.left, r.top, r.width, r.height);
+      if (Math.abs(c.L-r.left) > 1 || Math.abs(c.T-r.top) > 1 || c.W < r.width-1 || c.H < r.height-1)
+        place(el, c.L, c.T, c.W, c.H);
+    });
+  }
+  let reflowQueued = false;
+  const scheduleReflow = () => {
+    if (reflowQueued) return;
+    reflowQueued = true;
+    requestAnimationFrame(() => { reflowQueued = false; reflowVisibleWindows() });
+  };
+  addEventListener('resize', scheduleReflow, { passive: true });
+  if (vv) {
+    vv.addEventListener('resize', scheduleReflow, { passive: true });
+    vv.addEventListener('scroll', scheduleReflow, { passive: true });
+  }
 
   /* keyboard: Alt + arrows moves the front pop-up, Alt + Shift + arrows resizes it */
   addEventListener('keydown', e => {
@@ -320,14 +396,25 @@
     const p = t.closest(PANELS);
     return p && visible(p) ? p : null;
   };
+  const pinchEligible = (t, el) => {
+    if (!(t instanceof Element) || !el || t.closest(IA + ',[data-no-window-pinch]')) return false;
+    /* Preserve native two-finger scrolling inside scrollable panel/dialog content. */
+    for (let n = t; n && n !== el; n = n.parentElement) {
+      const cs = getComputedStyle(n);
+      if (/(auto|scroll)/.test(cs.overflowY + cs.overflowX) &&
+          (n.scrollHeight > n.clientHeight + 2 || n.scrollWidth > n.clientWidth + 2)) return false;
+    }
+    return true;
+  };
   const TP = new Map(); let P = null;
   const gap = () => { const [a, b] = [...TP.values()].slice(0, 2); return Math.hypot(a.x - b.x, a.y - b.y) };
   addEventListener('pointerdown', e => {
     if (e.pointerType !== 'touch') return;
-    TP.set(e.pointerId, { x: e.clientX, y: e.clientY, el: winOf(e.target) });
+    const el = winOf(e.target);
+    TP.set(e.pointerId, { x: e.clientX, y: e.clientY, el, eligible: pinchEligible(e.target, el) });
     if (P || TP.size !== 2) return;
     const [a, b] = [...TP.values()];
-    if (!a.el || a.el !== b.el) return;
+    if (!a.el || a.el !== b.el || !a.eligible || !b.eligible) return;
     if (A) { A = null; document.documentElement.classList.remove('wmx-busy') }   /* a second finger cancels a drag */
     if (isDlg(a.el)) prepare(a.el);
     const d0 = gap(); if (d0 < 40) return;
@@ -352,11 +439,12 @@
     if (!P || !P.ids.includes(e.pointerId)) return;
     const q = P; P = null;
     document.documentElement.classList.remove('wmx-busy');
-    if (q.on) { swallow = Date.now() + 250; remember(q.el) }
+    if (q.on) { swallow = { el: q.el, until: Date.now() + 250 }; remember(q.el) }
   };
   addEventListener('pointerup', pend, true);
   addEventListener('pointercancel', pend, true);
-  /* stop the browser zooming the whole page while two fingers are on a window */
-  addEventListener('touchmove', e => { if (P || (e.touches.length === 2 && winOf(e.target))) e.preventDefault() }, { capture: true, passive: false });
-  ['gesturestart', 'gesturechange', 'gestureend'].forEach(n => addEventListener(n, e => { if (P || winOf(e.target)) e.preventDefault() }, { capture: true, passive: false }));
+  /* Only suppress native gestures after a valid window-pinch has actually engaged.
+     Ordinary two-finger scrolling/zooming elsewhere remains under browser control. */
+  addEventListener('touchmove', e => { if (P && P.on) e.preventDefault() }, { capture: true, passive: false });
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(n => addEventListener(n, e => { if (P && P.on) e.preventDefault() }, { capture: true, passive: false }));
 })();
