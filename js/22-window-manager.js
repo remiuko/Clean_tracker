@@ -81,6 +81,8 @@
     if (isDlg(el)) {
       if (s.base === null) { const mh = parseFloat(getComputedStyle(el).maxHeight); s.base = isFinite(mh) ? mh : Infinity }
       const [cw, ch] = cssSize(el, W, H);
+      /* Remove any centring transform before applying viewport coordinates. */
+      setP(el, 'transform', 'none');
       setP(el, 'position', 'fixed'); setP(el, 'margin', '0'); setP(el, 'inset', 'auto');
       setP(el, 'left', L + 'px'); setP(el, 'top', T + 'px');
       setP(el, 'width', cw + 'px'); setP(el, 'max-width', 'none');
@@ -119,7 +121,8 @@
     const s = S(el);
     s.props.forEach(k => el.style.removeProperty(k));
     s.props.clear(); s.dx = s.dy = 0; s.sized = false; s.base = null; s.preferred = null;
-    if (el.id && saved[el.id]) { delete saved[el.id]; persist() }
+    const key = windowKey(el);
+    if (key && saved[key]) { delete saved[key]; persist() }
   }
 
   /* ---- chrome: grip strip + resize corner, re-added if the app redraws the window ---- */
@@ -221,6 +224,12 @@
   }
   const initPanels = () => document.querySelectorAll(PANELS).forEach(watch);
   initPanels();
+  /* Panels created after startup must receive the same drag/resize behaviour. */
+  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(node => {
+    if (!(node instanceof Element)) return;
+    if (node.matches(PANELS)) watch(node);
+    node.querySelectorAll(PANELS).forEach(watch);
+  }))).observe(document.documentElement, { childList: true, subtree: true });
   if (studio) studio.addEventListener('toggle', () => { if (studio.open) mountPalette(); else restorePalette(); });
   if (moreOwner) {
     const syncMoreStack = () => { if (moreOwner.hidden) removeFromStack(moreOwner); else { restorePanel(moreOwner); bringToFront(moreOwner); } };
@@ -349,7 +358,8 @@
     const d = e.target.closest('dialog[open]');
     if (d && !SKIP.has(d.id)) { bringToFront(d); return; }
     const panel = e.target.closest(PANELS);
-    if (panel && visible(panel)) bringToFront(panel);
+    if (panel && visible(panel)) { bringToFront(panel); return; }
+    if (studio && e.target.closest('#sc_studio') && studio.open && palette && visible(palette)) bringToFront(palette);
   };
   addEventListener('pointerdown', front, true);
   addEventListener('focusin', front, true);
@@ -370,8 +380,11 @@
     });
     document.querySelectorAll(PANELS).forEach(el => {
       if (!visible(el)) return;
-      const r = el.getBoundingClientRect(), c = clampRect(r.left, r.top, r.width, r.height);
-      if (Math.abs(c.L-r.left) > 1 || Math.abs(c.T-r.top) > 1 || c.W < r.width-1 || c.H < r.height-1)
+      const s = S(el), r = el.getBoundingClientRect();
+      /* Keep preferred geometry intact while the viewport temporarily shrinks. */
+      const g = s.preferred || (s.preferred = { l: r.left, t: r.top, w: r.width, h: r.height });
+      const c = clampRect(g.l, g.t, g.w, g.h);
+      if (Math.abs(c.L-r.left) > 1 || Math.abs(c.T-r.top) > 1 || c.W < r.width-1 || c.H < r.height-1 || c.W > r.width+1 || c.H > r.height+1)
         place(el, c.L, c.T, c.W, c.H);
     });
   }
