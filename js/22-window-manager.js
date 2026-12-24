@@ -140,6 +140,12 @@
       palette.style.setProperty('width', 'min(560px, calc(100vw - 32px))', 'important');
       palette.style.setProperty('max-height', 'min(72vh, 640px)', 'important');
       palette.style.setProperty('overflow', 'auto', 'important');
+      palette.style.setProperty('background', 'rgba(16,13,16,.95)', 'important');
+      palette.style.setProperty('-webkit-backdrop-filter', 'blur(22px)', 'important');
+      palette.style.setProperty('backdrop-filter', 'blur(22px)', 'important');
+      palette.style.setProperty('border', '1px solid var(--line)', 'important');
+      palette.style.setProperty('border-radius', '16px', 'important');
+      palette.style.setProperty('box-shadow', '0 18px 44px rgba(0,0,0,.5)', 'important');
       palette.style.setProperty('right', 'auto', 'important');
       palette.style.setProperty('bottom', 'auto', 'important');
       const width = Math.max(1, Math.min(560, innerWidth - 16));
