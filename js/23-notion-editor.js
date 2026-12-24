@@ -221,7 +221,7 @@
   /* ---------------- 4. Command palette: Ctrl/⌘ + K ---------------- */
   let K = null, ki = 0, items = [];
   const actions = [
-    ['+', 'Add a title', '#add'], ['⚙', 'Settings', '#um_set'], ['☑', 'Select titles', '#sel_b'], ['⟳', 'Sync now', '#sync_b'],
+    ['+', 'Add a title', '#add'], ['✎', 'Customise workspace', '#nx_customize'], ['⚙', 'Settings', '#um_set'], ['☑', 'Select titles', '#sel_b'], ['⟳', 'Sync now', '#sync_b'],
     ['⌂', 'Go to Library', '[data-nav=lib]'], ['▥', 'Go to Analytics', '[data-nav=an]'], ['↗', 'Go to Trends', '[data-nav=trends]'], ['☺', 'Go to Profile', '[data-nav=profile]']
   ];
   function paintK() {
