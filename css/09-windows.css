@@ -88,3 +88,29 @@ html.wmx-busy,html.wmx-busy *{-webkit-user-select:none!important;user-select:non
   color:var(--t1);
   background:rgba(255,255,255,.06);
 }
+
+/* Match the Settings window's restrained header/footer chrome. */
+.scsb .wmx-bar{
+  height:34px;
+  flex:0 0 34px;
+  margin:0 -14px 10px;
+  width:calc(100% + 28px);
+  border-bottom:1px solid var(--line);
+  background:#0000001a;
+  opacity:1;
+}
+.scsb .wmx-bar::before{top:14px;opacity:.38}
+.scsb .wmx-footer{
+  min-height:48px;
+  border-top:1px solid var(--line);
+  background:#0000001a;
+  margin:10px -14px -14px;
+  padding:8px 14px calc(8px + env(safe-area-inset-bottom,0px));
+}
+.scsb .wmx-footer .wmx-reset{
+  color:var(--t2);
+  font:500 15px var(--font);
+  padding:10px 6px;
+  border-radius:8px;
+}
+.scsb .wmx-footer .wmx-reset:hover{color:var(--t1);background:#ffffff14}
