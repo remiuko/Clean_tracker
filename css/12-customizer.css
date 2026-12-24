@@ -684,3 +684,86 @@ body[data-nx-insight-density="spacious"] .vw .nums>div {padding:14px 16px;}
   border-radius:16px!important;
   color:var(--t1)!important;
 }
+
+
+/* Workspace window: Settings-matched glass chrome and an actual bottom action bar. */
+#nx_customizer>.nx-c-head{
+  align-items:center!important;
+  min-height:58px!important;
+  padding:18px 20px 12px!important;
+  border:0!important;
+  border-bottom:1px solid var(--line)!important;
+  background:color-mix(in srgb,var(--surf) 48%,transparent)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(130%)!important;
+  backdrop-filter:blur(18px) saturate(130%)!important;
+}
+#nx_customizer>.nx-c-head .nx-c-heading{gap:0!important}
+#nx_customizer>.nx-c-head .nx-c-actions{margin-left:auto!important}
+#nx_customizer>.nx-c-head .nx-c-actions button{
+  border:0!important;
+  background:transparent!important;
+  border-radius:50%!important;
+}
+#nx_customizer>.nx-c-head .nx-c-actions button:hover{
+  background:#ffffff14!important;
+  border:0!important;
+}
+#nx_customizer>.nx-c-foot{
+  display:flex!important;
+  flex:0 0 auto!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  min-height:54px!important;
+  padding:8px 20px calc(8px + env(safe-area-inset-bottom,0px))!important;
+  border:0!important;
+  border-top:1px solid var(--line)!important;
+  background:#0000001a!important;
+  -webkit-backdrop-filter:blur(18px) saturate(130%)!important;
+  backdrop-filter:blur(18px) saturate(130%)!important;
+}
+#nx_customizer>.nx-c-foot [data-nx-reset]{
+  min-height:38px!important;
+  padding:10px 6px!important;
+  border:0!important;
+  border-radius:8px!important;
+  background:transparent!important;
+  color:var(--t2)!important;
+  font:500 15px var(--font)!important;
+  cursor:pointer!important;
+}
+#nx_customizer>.nx-c-foot [data-nx-reset]:hover{
+  border:0!important;
+  background:#ffffff14!important;
+  color:var(--t1)!important;
+}
+/* Remove the opaque cards so the Workspace glass can show through. */
+#nx_customizer .nx-c-content .nx-c-group{
+  margin:0 0 24px!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+#nx_customizer .nx-c-content .nx-c-group h3{
+  padding-bottom:9px!important;
+  border-bottom:1px solid color-mix(in srgb,var(--line) 72%,transparent)!important;
+}
+#nx_customizer .nx-c-switches label{
+  padding:8px 0!important;
+  border:0!important;
+  border-radius:0!important;
+  border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent)!important;
+  background:transparent!important;
+}
+#nx_customizer .nx-c-options button{
+  background:transparent!important;
+  box-shadow:none!important;
+}
+#nx_customizer .nx-c-options button[aria-pressed=true]{
+  background:color-mix(in srgb,var(--acc) 16%,transparent)!important;
+}
+@media(max-width:700px){
+  #nx_customizer>.nx-c-head{padding:16px 15px 12px!important}
+  #nx_customizer>.nx-c-foot{padding-inline:15px!important}
+}
