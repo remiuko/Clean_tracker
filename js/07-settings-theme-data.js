@@ -73,7 +73,11 @@ const note=()=>{const n=$('#um_note');if(n)n.textContent=['#warn','#note'].map(q
 function modal(p){pg=p;const io=p==='io',sub=p==='theme'||p==='sections'||p==='vis',y=dlg.querySelector('.um-body')?.scrollTop||0;if(box.parentNode&&dlg.contains(box))hold.append(box);
 const T={main:['Settings','Saved on this device'],theme:['Theme','Pick a look or make your own'],sections:['Home sections','Reorder or hide'],vis:['Buttons & features','Show or hide buttons'],io:['Upload / Import','Bring in or back up your library']}[p];
 dlg.innerHTML=`<header>${sub?'<button data-pg="main" aria-label="Back">‹</button>':''}<h3 id="um_title">${T[0]}<small>${T[1]}</small></h3><button data-x aria-label="Close">×</button></header><div class="um-body opt">${io?'<p id="um_note" role="status"></p>':options(p)}</div><footer>${sub&&p!=='vis'?`<button data-reset="${p}">Reset ${p}</button>`:'<span></span>'}<button class="main" data-x>Done</button></footer>`;
-if(io){$('#um_note').before(box)}if(!dlg.open)dlg.showModal();ov.classList.add('on');dlg.querySelector('.um-body').scrollTop=y;
+if(io){$('#um_note').before(box)}
+/* A dialog left open by an older non-modal call must be promoted, not mistaken for an already-open modal. */
+if(dlg.open&&!dlg.matches(':modal'))dlg.close();
+if(!dlg.open){try{dlg.showModal()}catch(err){dlg.show();}}
+ov.classList.add('on');dlg.querySelector('.um-body').scrollTop=y;
 if(p==='sections'&&window.Sortable)Sortable.create($('#um_secs'),{handle:'.um-grip',animation:150,onEnd:()=>{put('order',[...$('#um_secs').children].map(e=>e.dataset.k).join(','));look_();modal('sections')}})}
 const refresh=()=>{look_();if(dlg.open)modal(pg);show()};
 /** Lists titles as links to their pages. */
