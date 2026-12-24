@@ -5,7 +5,7 @@
      dragged by their title area (or the grip strip), resized from any edge or corner, and
      reset to the default spot by double-clicking the title. Dialog sizes are remembered. */
   const SKIP = new Set(['lb', 'sc_view']);           /* full-screen image viewers keep their own gestures */
-  const PANELS = '.scsb,#more';
+  const PANELS = '.scsb,#more,[data-window-panel]';
   const IA = 'button,input,select,textarea,a,summary,label,[contenteditable],[role="button"],[role="slider"],.wmx-rz';
   const KEY = 'shelf_wmx';
   let saved = {};
@@ -15,6 +15,31 @@
   const vw = () => innerWidth, vh = () => innerHeight;
   const isDlg = el => el.tagName === 'DIALOG';
   const visible = el => !!el && el.getClientRects().length > 0;
+
+  /* Shared stacking: Showcase remains a page surface; every real window sits
+     above its covers, and the most recently used window is always on top. */
+  const STACK_BASE = 2147483250;
+  const stack = [];
+  const moreOwner = document.getElementById('more');
+  function stackOwner(el) {
+    if (!el) return null;
+    if (el.matches && (el.matches(PANELS) || el.matches('dialog'))) return el;
+    return null;
+  }
+  function bringToFront(el) {
+    const owner = stackOwner(el);
+    if (!owner) return;
+    const old = stack.indexOf(owner);
+    if (old >= 0) stack.splice(old, 1);
+    stack.push(owner);
+    stack.forEach((node, i) => node.style.setProperty('z-index', String(STACK_BASE + i), 'important'));
+  }
+  function removeFromStack(el) {
+    const i = stack.indexOf(el);
+    if (i >= 0) stack.splice(i, 1);
+    if (el && el.style) el.style.removeProperty('z-index');
+    stack.forEach((node, n) => node.style.setProperty('z-index', String(STACK_BASE + n), 'important'));
+  }
 
   const st = new WeakMap();
   const S = el => st.get(el) || (st.set(el, { dx: 0, dy: 0, props: new Set(), sized: false, base: null }), st.get(el));
@@ -86,6 +111,7 @@
   function prepare(d) {
     if (SKIP.has(d.id)) return;
     if (!d.classList.contains('wmx-on')) { d.classList.add('wmx-on'); watch(d) }
+    bringToFront(d);
     const s = S(d), g = d.id && saved[d.id];
     if (g && s.props.size === 0) {
       s.sized = !!g.h;
@@ -93,10 +119,60 @@
       place(d, c.L, c.T, c.W, c.H);
     }
   }
-  new MutationObserver(ms => { for (const m of ms) { const d = m.target; if (d.tagName === 'DIALOG' && d.open) prepare(d) } })
+  new MutationObserver(ms => { for (const m of ms) { const d = m.target; if (d.tagName === 'DIALOG') { if (d.open) prepare(d); else removeFromStack(d); } } })
     .observe(document.documentElement, { attributes: true, attributeFilter: ['open'], subtree: true });
+  const studio = document.getElementById('sc_studio');
+  const showcase = document.getElementById('sc');
+  const palette = studio && studio.querySelector(':scope>.scsb');
+  const paletteNext = palette && palette.nextSibling;
+  const paletteOriginalStyle = palette && palette.getAttribute('style');
+  let palettePortaled = false;
+  function mountPalette() {
+    if (!studio || !palette || !studio.open) return;
+    if (!palettePortaled) {
+      const r = showcase && showcase.getBoundingClientRect();
+      if (!r) return;
+      document.body.append(palette);
+      palettePortaled = true;
+      palette.classList.add('wmx-portal');
+      palette.style.setProperty('position', 'fixed', 'important');
+      palette.style.setProperty('inset', 'auto', 'important');
+      palette.style.setProperty('width', 'min(560px, calc(100vw - 32px))', 'important');
+      palette.style.setProperty('max-height', 'min(72vh, 640px)', 'important');
+      palette.style.setProperty('overflow', 'auto', 'important');
+      palette.style.setProperty('right', 'auto', 'important');
+      palette.style.setProperty('bottom', 'auto', 'important');
+      const width = Math.max(1, Math.min(560, innerWidth - 16));
+      const left = Math.min(Math.max(r.left, 8), Math.max(8, innerWidth - width - 8));
+      const below = Math.max(8, r.bottom + (showcase.classList.contains('mg') ? 84 : 8));
+      palette.style.setProperty('width', width + 'px', 'important');
+      palette.style.setProperty('left', left + 'px', 'important');
+      palette.style.setProperty('top', below + 'px', 'important');
+      watch(palette);
+      const h = palette.getBoundingClientRect().height;
+      const top = below + h <= innerHeight - 8 ? below : Math.max(8, r.top - h - 8);
+      palette.style.setProperty('top', top + 'px', 'important');
+    }
+    bringToFront(palette);
+  }
+  function restorePalette() {
+    if (!palettePortaled || !palette) return;
+    removeFromStack(palette);
+    palette.classList.remove('wmx-portal');
+    if (paletteOriginalStyle === null) palette.removeAttribute('style');
+    else palette.setAttribute('style', paletteOriginalStyle);
+    studio.insertBefore(palette, paletteNext && paletteNext.parentNode === studio ? paletteNext : null);
+    palettePortaled = false;
+  }
   const initPanels = () => document.querySelectorAll(PANELS).forEach(watch);
   initPanels();
+  if (studio) studio.addEventListener('toggle', () => { if (studio.open) mountPalette(); else restorePalette(); });
+  if (moreOwner) {
+    const syncMoreStack = () => { if (moreOwner.hidden) removeFromStack(moreOwner); else bringToFront(moreOwner); };
+    new MutationObserver(syncMoreStack).observe(moreOwner, { attributes: true, attributeFilter: ['hidden'] });
+    if (!moreOwner.hidden) bringToFront(moreOwner);
+  }
+  if (studio && studio.open) mountPalette();
   document.querySelectorAll('dialog[open]').forEach(prepare);
 
   /* ---- which window and which gesture is under the pointer ---- */
@@ -192,14 +268,17 @@
     e.preventDefault(); reset(p.el);
   }, true);
 
-  /* floating panels: the one you touch comes to the front */
+  /* The interface actually touched or focused becomes the topmost window. */
   const front = e => {
-    const p = e.target instanceof Element && e.target.closest(PANELS); if (!p || !visible(p)) return;
-    const sc = document.getElementById('sc'), more = document.getElementById('more');
-    if (p === more) { more.style.setProperty('z-index', '48', 'important'); sc && sc.style.setProperty('z-index', '30', 'important') }
-    else { sc && sc.style.setProperty('z-index', '47', 'important'); more && more.style.setProperty('z-index', '46', 'important') }
+    if (!(e.target instanceof Element)) return;
+    const d = e.target.closest('dialog[open]');
+    if (d && !SKIP.has(d.id)) { bringToFront(d); return; }
+    const panel = e.target.closest(PANELS);
+    if (panel && visible(panel)) { bringToFront(panel); return; }
+    if (studio && e.target.closest('#sc_studio') && studio.open && palette && visible(palette)) bringToFront(palette);
   };
   addEventListener('pointerdown', front, true);
+  addEventListener('focusin', front, true);
 
   /* rotate / resize the browser: pull windows back on screen */
   addEventListener('resize', () => {
