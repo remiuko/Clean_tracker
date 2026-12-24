@@ -1,4 +1,5 @@
 /* Workspace customiser styles only. Loaded after the existing app styles. */
+:root {
   --nx-content-width:1180px;
   --nx-card-min:160px;
   --nx-card-gap:14px;
@@ -68,6 +69,7 @@ html[data-nx-density=spacious] #list {
     bottom:max(12px,env(safe-area-inset-bottom));
     padding:10px 12px;
   }
+}
 
 body[data-nx-button-shape=square] {
   --nx-control-radius:3px;
@@ -671,3 +673,14 @@ body[data-nx-insight-density="spacious"] .vw .nums>div {padding:14px 16px;}
 #nx_customizer .nx-c-color input[type="color"] {width:42px;height:32px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--well);}
 #nx_customizer .nx-c-color button {padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--t2);font-size:11px;}
 #nx_customizer .nx-c-note {margin:10px 0 0;color:var(--t3);font-size:11px;line-height:1.45;}
+
+
+/* Match the original Settings/Workspace glass window surface. */
+#nx_customizer#nx_customizer {
+  background:color-mix(in srgb,var(--surf) 62%,transparent)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(1.3)!important;
+  backdrop-filter:blur(22px) saturate(1.3)!important;
+  border:1px solid var(--line)!important;
+  border-radius:16px!important;
+  color:var(--t1)!important;
+}
