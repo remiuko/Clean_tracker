@@ -96,12 +96,24 @@
       }
     }
   }
+  const windowKey = el => isDlg(el) ? el.id : (el.id || (el.matches('.scsb') ? 'sc_palette' : el.matches('#more') ? 'advanced_filters' : ''));
   function remember(el) {
-    if (!isDlg(el) || !el.id) return;
+    const key = windowKey(el);
+    if (!key) return;
     const r = el.getBoundingClientRect(), s = S(el);
-    saved[el.id] = { l: Math.round(r.left), t: Math.round(r.top), w: Math.round(r.width), h: s.sized ? Math.round(r.height) : 0 };
-    s.preferred = { ...saved[el.id] };
+    saved[key] = { l: Math.round(r.left), t: Math.round(r.top), w: Math.round(r.width), h: s.sized ? Math.round(r.height) : 0 };
+    s.preferred = { ...saved[key] };
     persist();
+  }
+  function restorePanel(el) {
+    if (!el || isDlg(el)) return;
+    const s = S(el), key = windowKey(el), g = key && saved[key];
+    if (s.panelRestored || !g) { s.panelRestored = true; return; }
+    s.panelRestored = true;
+    if (!validGeometry(g)) { delete saved[key]; persist(); return; }
+    s.sized = g.h > 0;
+    const c = clampRect(g.l, g.t, Math.min(g.w, vw() - 16), g.h > 0 ? Math.min(g.h, vh() - 16) : el.getBoundingClientRect().height);
+    place(el, c.L, c.T, c.W, c.H);
   }
   function reset(el) {
     const s = S(el);
@@ -192,6 +204,7 @@
       const top = below + h <= innerHeight - 8 ? below : Math.max(8, r.top - h - 8);
       palette.style.setProperty('top', top + 'px', 'important');
     }
+    restorePanel(palette);
     bringToFront(palette);
   }
   function restorePalette() {
@@ -201,13 +214,16 @@
     if (paletteOriginalStyle === null) palette.removeAttribute('style');
     else palette.setAttribute('style', paletteOriginalStyle);
     studio.insertBefore(palette, paletteNext && paletteNext.parentNode === studio ? paletteNext : null);
+    const s = S(palette);
+    s.props.forEach(k => palette.style.removeProperty(k));
+    s.props.clear(); s.dx = s.dy = 0; s.sized = false; s.panelRestored = false;
     palettePortaled = false;
   }
   const initPanels = () => document.querySelectorAll(PANELS).forEach(watch);
   initPanels();
   if (studio) studio.addEventListener('toggle', () => { if (studio.open) mountPalette(); else restorePalette(); });
   if (moreOwner) {
-    const syncMoreStack = () => { if (moreOwner.hidden) removeFromStack(moreOwner); else bringToFront(moreOwner); };
+    const syncMoreStack = () => { if (moreOwner.hidden) removeFromStack(moreOwner); else { restorePanel(moreOwner); bringToFront(moreOwner); } };
     new MutationObserver(syncMoreStack).observe(moreOwner, { attributes: true, attributeFilter: ['hidden'] });
     if (!moreOwner.hidden) bringToFront(moreOwner);
   }
