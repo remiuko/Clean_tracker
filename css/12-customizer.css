@@ -158,6 +158,7 @@ body[data-nx-insight-density=compact] .vw .tc {
 }
 /* Compact,non-modal customiser: keep the real page visible for direct comparison. */
 
+main>#sc,main>#stats,main>.head,main>#ins,main>#lib {
   margin-bottom:var(--nx-page-gap);
 }
 #list article,#list .cv,.vw .jd {
@@ -169,15 +170,6 @@ body[data-nx-insight-density=compact] .vw .tc {
 #nav button {
   font-size:var(--nx-nav-font);
 }
-/* Shared window language: Settings,Palette and both editing surfaces share
-   compact chrome,restrained borders,practical controls and consistent depth. */
-#dlg.nx::backdrop {
-  background:rgba(6,8,12,.34);
-  -webkit-backdrop-filter:blur(2px);
-  backdrop-filter:blur(2px);
-}
-#dlg.nx .nx-body {
-  grid-template-columns:112px minmax(0,1fr);
 
 #list {
   row-gap:var(--nx-row-gap,24px)!important;
@@ -275,9 +267,6 @@ html[data-nx-density="spacious"] #list:not(.rows) {
   grid-template-columns:repeat(auto-fill,minmax(calc(var(--nx-card-min,160px) + 18px),1fr))!important;
   column-gap:calc(var(--nx-card-gap,14px) + 4px)!important;
 }
-/* Workspace header mirrors Settings: title left,quiet close control right. */
-/* Workspace uses the same glass surface and chrome as Settings. */
-
 
 #page {
   width:100%;
@@ -297,7 +286,6 @@ html[data-nx-density="spacious"] #list:not(.rows) {
 #page[data-nx-page-layout="stacked"] .cols {
   grid-template-columns:minmax(0,1fr)!important;
 }
-/* Workspace chrome: Settings-aligned translucent surface; Reset stays below the title,
 
 html[data-nx-cover-ratio="landscape"] #list:not(.rows) article {
   display:block!important;
@@ -365,10 +353,6 @@ html[data-nx-cover-ratio="landscape"] #list:not(.rows) article>.cv img {
 html[data-nx-cover-ratio="landscape"] #list:not(.rows) article>.meta,html[data-nx-cover-ratio="landscape"] #list:not(.rows) article>h2 {
   display:none!important;
 }
-/* Final Settings-parity shell for Workspace: the dialog is the overlay,and this inner window is the same surface system used by #um_dlg. */
-/* Website-wide Workspace: single source of truth for its floating shell and controls. */
-/* workspace_pages_parity_v1
-   Restore the roomy GitHub Pages Workspace treatment. The dialog itself is the
 
 #nx_customizer[hidden] {
   display:none!important;
@@ -665,6 +649,8 @@ html[data-nx-cover-ratio="landscape"] #list:not(.rows) article>.meta,html[data-n
   #nx_customizer *,#nx_customizer *::before,#nx_customizer *::after {
     transition:none!important;
     animation:none!important;
+  }
+}
 
 html[data-nx-columns="auto"] #list:not(.rows) {
   grid-template-columns:repeat(auto-fill,minmax(var(--nx-card-min,160px),1fr))!important;
