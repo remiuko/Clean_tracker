@@ -130,20 +130,6 @@
     if (!el.querySelector(':scope>header') && !el.querySelector(':scope>.wmx-bar')) {
       const b = document.createElement('div'); b.className = 'wmx-bar'; b.setAttribute('aria-hidden', 'true'); el.prepend(b);
     }
-    if (el.matches('.scsb')) {
-      let footer = el.querySelector(':scope>.wmx-footer');
-      if (!footer) {
-        footer = document.createElement('footer');
-        footer.className = 'wmx-footer';
-        footer.innerHTML = '<button type="button" class="wmx-reset">Reset</button>';
-        footer.addEventListener('click', e => {
-          if (e.target.closest('.wmx-reset')) { e.preventDefault(); e.stopPropagation(); reset(el); }
-        });
-      }
-      const resize = el.querySelector(':scope>.wmx-rz');
-      if (resize) el.insertBefore(footer, resize);
-      else el.append(footer);
-    }
     let z = el.querySelector(':scope>.wmx-rz');
     if (!z || z !== el.lastElementChild) {
       if (z) z.remove();
@@ -202,7 +188,7 @@
       palette.style.setProperty('width', 'min(560px, calc(100vw - 32px))', 'important');
       palette.style.setProperty('max-height', 'min(72vh, 640px)', 'important');
       palette.style.setProperty('overflow', 'auto', 'important');
-      palette.style.setProperty('background', 'rgba(16,13,16,.72)', 'important');
+      palette.style.setProperty('background', 'rgba(16,13,16,.95)', 'important');
       palette.style.setProperty('-webkit-backdrop-filter', 'blur(22px)', 'important');
       palette.style.setProperty('backdrop-filter', 'blur(22px)', 'important');
       palette.style.setProperty('border', '1px solid var(--line)', 'important');
