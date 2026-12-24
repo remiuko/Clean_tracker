@@ -91,27 +91,11 @@
     if(!p){
       p=document.createElement('dialog');p.id='nx_customizer';
       p.setAttribute('aria-label','Customise workspace');
-      p.innerHTML='<header class="nx-c-head"><div class="nx-c-heading"><h3 id="nx_c_title">Workspace<small>Customise your Library and Title Page</small></h3><button type="button" data-nx-reset>Reset</button></div><div class="nx-c-actions"><button type="button" data-nx-minimize aria-label="Minimise workspace" aria-expanded="true" title="Minimise">—</button><button type="button" data-nx-close aria-label="Close workspace" title="Close">×</button></div></header><div class="nx-c-window"><div id="nx_c_content" class="nx-c-content"></div></div>';
+      p.innerHTML='<header class="nx-c-head"><div class="nx-c-heading"><h3 id="nx_c_title">Workspace<small>Customise your Library and Title Page</small></h3></div><div class="nx-c-actions"><button type="button" data-nx-close aria-label="Close workspace" title="Close">×</button></div></header><div class="nx-c-window"><div id="nx_c_content" class="nx-c-content"></div></div><footer class="nx-c-foot"><button type="button" data-nx-reset>Reset</button></footer>';
       document.body.append(p);
       /* js/22-window-manager.js supplies shared drag, resize, pinch, stacking and geometry persistence. */
       p.addEventListener('click',e=>{
         if(e.target.closest('[data-nx-close]')){nxClose();return}
-        const min=e.target.closest('[data-nx-minimize]');
-        if(min){
-          const minimized=p.classList.toggle('is-minimized');
-          min.setAttribute('aria-expanded',String(!minimized));
-          min.setAttribute('aria-label',minimized?'Restore workspace':'Minimise workspace');
-          min.title=minimized?'Restore':'Minimise';min.textContent=minimized?'□':'—';
-          if(minimized){
-            p.dataset.nxRestoreWidth=p.style.width||'';
-            p.dataset.nxRestoreHeight=p.style.height||'';
-            p.style.setProperty('width','min(360px, calc(100vw - 28px))','important');p.style.setProperty('height','auto','important');
-          }else{
-            if(p.dataset.nxRestoreWidth)p.style.setProperty('width',p.dataset.nxRestoreWidth,'important');else p.style.removeProperty('width');
-            if(p.dataset.nxRestoreHeight)p.style.setProperty('height',p.dataset.nxRestoreHeight,'important');else p.style.removeProperty('height');
-          }
-          return;
-        }
         const choice=e.target.closest('[data-nx-choice]');
         if(choice){nxCfg[choice.dataset.nxChoice]=choice.dataset.nxOption;nxSave();nxDraw();return}
         if(e.target.closest('[data-nx-reset]')){const keys=nxOnTitlePage()?NX_PAGE_KEYS:NX_LIBRARY_KEYS;keys.forEach(k=>nxCfg[k]=NX_DEFAULT[k]);nxSave();nxApply();nxDraw();toast(nxOnTitlePage()?'Title Page reset':'Workspace reset');return}
@@ -142,13 +126,6 @@
       });
     }
     nxReturnFocus=document.activeElement;
-    if(p.classList.contains('is-minimized')){
-      p.classList.remove('is-minimized');
-      if(p.dataset.nxRestoreWidth)p.style.setProperty('width',p.dataset.nxRestoreWidth,'important');else p.style.removeProperty('width');
-      if(p.dataset.nxRestoreHeight)p.style.setProperty('height',p.dataset.nxRestoreHeight,'important');else p.style.removeProperty('height');
-      const min=$('[data-nx-minimize]',p);
-      if(min){min.setAttribute('aria-expanded','true');min.setAttribute('aria-label','Minimise workspace');min.title='Minimise';min.textContent='—'}
-    }
     if(!p.open)p.show();
     nxDraw();
     $('button[data-nx-close]',p).focus({preventScroll:true});
