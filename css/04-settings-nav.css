@@ -17,8 +17,9 @@
 #um_hold{display:none}
 
 /* blur layer: a real element, because Safari ignores backdrop-filter on dialog::backdrop */
-#um_ov{position:fixed;inset:0;z-index:2147483000;background:rgba(6,8,12,.35);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .2s}
-#um_ov.on{opacity:1;pointer-events:auto}
+#um_ov{position:fixed;inset:0;z-index:2147483646;background:rgba(6,8,12,.35);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .2s}
+/* Keep the blur layer above ordinary windows, but let the modal dialog's top layer receive input. */
+#um_ov.on{opacity:1;pointer-events:none}
 
 /* centred pop-up shared by Settings, Theme, Home sections and Upload / Import */
 #um_dlg{width:min(440px,94vw);max-height:min(88vh,780px);padding:0;border:1px solid var(--line);border-radius:18px;background:var(--surf);color:var(--t1);box-shadow:0 28px 70px #000b;overflow:hidden}
