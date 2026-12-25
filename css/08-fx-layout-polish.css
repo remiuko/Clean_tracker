@@ -115,53 +115,20 @@ html:not(.g1):not(.g2):not(.g3) #sc .scsb,#sc .scsb{position:absolute;left:0;top
 .find{position:relative}
 #more:not([hidden]){position:absolute;top:calc(100% + 6px);left:0;z-index:45;width:min(560px,100%);margin:0;padding:12px 14px;background:rgba(16,13,16,.96);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 44px rgba(0,0,0,.5)}
 #bk:not([hidden]),#ud:not([hidden]){position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));max-width:720px;margin:0 auto;z-index:40;box-shadow:0 12px 30px rgba(0,0,0,.45)}
-/* Palette effects are the studio header: keep the controls, move them above the palette tabs. */
-#sc .scsb>.fxp{grid-template-columns:minmax(0,1fr);gap:6px;padding:8px 10px 3px;margin:0 0 3px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent}
-#sc .scsb>.fxp .fxh{min-height:28px}
-#sc .scsb>.fxp>.sctabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;width:100%;max-width:none;padding:4px;overflow:visible;background:var(--well);border:1px solid var(--line);border-radius:10px}
-#sc .scsb>.fxp>.sctabs button{min-width:0;padding:6px 3px;white-space:nowrap;font-size:11px;line-height:1.2}
-#sc .scsb>.fxp>.sctabs button[aria-pressed="true"]{background:var(--surf);color:var(--t1);box-shadow:inset 0 0 0 1px var(--line)}
+/* The effect choices form the palette window's header, inside its outer outline. */
+#sc .scsb{padding:12px;gap:10px}
+#sc .scsb>.sctabs{
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;
+  width:100%;max-width:none;box-sizing:border-box;gap:3px;
+  margin:2px 0 5px;padding:4px;overflow:visible;
+  background:var(--well);border:1px solid var(--line);border-radius:10px;
+}
+#sc .scsb>.sctabs button{min-width:0;padding:7px 3px;white-space:nowrap;font-size:11px;line-height:1.2}
+#sc .scsb>.sctabs button[aria-pressed="true"]{background:var(--surf);color:var(--t1);box-shadow:inset 0 0 0 1px var(--line)}
+#sc .scsb>.fxp{margin:0 0 2px}
 #sc .scsb>.fxp .fxg{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-@media(max-width:560px){#sc .scsb>.fxp .fxg{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}}
-
-
-/* Effect choices stay in the palette header while the studio window opens/closes below. */
-#sc_studio>summary{display:flex!important;align-items:center;justify-content:flex-start;gap:8px;width:min(560px,calc(100vw - 20px))!important;height:auto!important;min-height:42px!important;padding:4px 8px!important}
-#sc_studio>summary .pal-ic{flex:0 0 20px}
-#sc_studio>summary>.sctabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;flex:1;min-width:0;gap:3px;margin:0;padding:3px;background:rgba(20,17,20,.32);border:1px solid color-mix(in srgb,var(--glass-tint,#ffc38c) 18%,transparent);border-radius:9px}
-#sc_studio>summary>.sctabs button{min-width:0;padding:6px 3px;white-space:nowrap;font-size:11px;line-height:1.2}
-#sc_studio>summary>.sctabs button[aria-pressed="true"]{background:rgba(255,255,255,.16);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
-#sc_studio>summary>.sctabs button:hover{background:rgba(255,255,255,.1)}
-#sc_studio>summary::after{display:none!important}
-@media(max-width:480px){
-  #sc_studio>summary{gap:5px;padding:4px 6px!important}
-  #sc_studio>summary>.sctabs{gap:2px;padding:2px}
-  #sc_studio>summary>.sctabs button{font-size:9px;padding:7px 1px}
-}
-
-
-/* Keep the effect tabs visible in the actual Showcase header, above the collapsible palette. */
-html:not(.g1):not(.g2):not(.g3) #sc #sc_studio>summary,
-html:not(.g1):not(.g2):not(.g3) #sc #sc_studio>summary:hover,
-html:not(.g1):not(.g2):not(.g3) #sc #sc_studio[open]>summary{
-  position:absolute!important;top:52px!important;left:10px!important;z-index:60!important;
-  display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;
-  place-items:initial!important;width:min(560px,calc(100vw - 20px))!important;height:auto!important;
-  min-height:42px!important;padding:4px 8px!important;margin:0!important;
-}
-html:not(.g1):not(.g2):not(.g3) #sc #sc_studio>summary>.sctabs{
-  display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;
-  flex:1;min-width:0;gap:3px;margin:0;padding:3px;
-  background:rgba(20,17,20,.32);border:1px solid color-mix(in srgb,var(--glass-tint,#ffc38c) 18%,transparent);border-radius:9px;
-}
-html:not(.g1):not(.g2):not(.g3) #sc #sc_studio>summary>.sctabs button{
-  min-width:0;padding:6px 3px;white-space:nowrap;font-size:11px;line-height:1.2;
-}
-html:not(.g1):not(.g2):not(.g3) #sc #sc_studio>summary>.sctabs button[aria-pressed="true"]{
-  background:rgba(255,255,255,.16);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);
-}
-@media(max-width:480px){
-  html:not(.g1):not(.g2):not(.g3) #sc #sc_studio>summary{gap:5px!important;padding:4px 6px!important}
-  html:not(.g1):not(.g2):not(.g3) #sc #sc_studio>summary>.sctabs{gap:2px;padding:2px}
-  html:not(.g1):not(.g2):not(.g3) #sc #sc_studio>summary>.sctabs button{font-size:9px;padding:7px 1px}
+@media(max-width:560px){
+  #sc .scsb>.fxp .fxg{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  #sc .scsb>.sctabs{gap:2px;padding:3px}
+  #sc .scsb>.sctabs button{font-size:10px;padding:7px 1px}
 }
