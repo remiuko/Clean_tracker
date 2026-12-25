@@ -668,7 +668,7 @@ const scJ=(k,d) => {
   }
 };
 
-const SCP={ tpl: [1,2,3,4,5].includes(+scLs('sc.tpl'))? +scLs('sc.tpl'):3,pal: scJ('sc.pal2',{}),tok: null };
+const SCP={ tpl: [1,2,3,4,5,6].includes(+scLs('sc.tpl'))? +scLs('sc.tpl'):3,pal: scJ('sc.pal2',{}),tok: null };
 SCP.rg=scJ('sc.rg',{});
 SCP.ov=scJ('sc.ov',{});
 
@@ -873,7 +873,8 @@ const SCT={
   2: { css: 'linear-gradient(118deg,var(--bg-base) 0%,var(--color-primary) 16%,color-mix(in srgb,var(--color-accent) 75%,var(--color-primary)) 31%,var(--color-primary) 44%,var(--color-secondary) 60%,color-mix(in srgb,var(--color-highlight) 40%,var(--color-secondary)) 68%,var(--color-primary) 80%,var(--bg-base) 100%)' },
   3: { css: 'repeating-conic-gradient(from 188deg at 80% -16%,color-mix(in srgb,var(--color-highlight) 26%,transparent) 0deg,transparent 2.5deg,transparent 6deg,color-mix(in srgb,var(--color-highlight) 14%,transparent) 8deg,transparent 10deg),radial-gradient(ellipse 80% 70% at 80% -5%,color-mix(in srgb,var(--color-accent) 75%,transparent),transparent 70%),var(--bg-base)' },
   4: { css: 'radial-gradient(ellipse 65% 85% at 50% 38%,var(--color-accent) 0%,var(--color-primary) 34%,var(--bg-base) 82%)' },
-  5: { css: 'var(--sk-stars,url("'+SKY_STARS+'")),var(--sk-rim,url("'+SKY_RIM+'")),radial-gradient(circle min(60vmax,430px) at 27% 70%,#fff 0,color-mix(in srgb,var(--color-highlight) 90%,#fff) 2.5%,color-mix(in srgb,var(--color-highlight) 70%,transparent) 7%,color-mix(in srgb,var(--color-highlight) 35%,transparent) 22%,transparent 46%),var(--sk-shade,url("'+SKY_SHADE+'")),radial-gradient(ellipse 60% 60% at 82% 22%,color-mix(in srgb,var(--color-primary) 90%,#000) 0,transparent 70%),linear-gradient(180deg,color-mix(in srgb,var(--color-primary) 85%,#000) 0%,var(--color-primary) 30%,color-mix(in srgb,var(--color-primary) 60%,var(--color-accent)) 55%,var(--color-accent) 80%,color-mix(in srgb,var(--color-accent) 80%,#000) 100%)',x: 'background-size:cover,cover,auto,cover,auto,auto;background-repeat:no-repeat;background-position:34% 45%,38% 45%,0 0,66% 45%,0 0,0 0;background-blend-mode:screen,screen,normal,multiply,normal,normal;animation:scsky 90s ease-in-out infinite alternate;' }
+  5: { css: 'var(--sk-stars,url("'+SKY_STARS+'")),var(--sk-rim,url("'+SKY_RIM+'")),radial-gradient(circle min(60vmax,430px) at 27% 70%,#fff 0,color-mix(in srgb,var(--color-highlight) 90%,#fff) 2.5%,color-mix(in srgb,var(--color-highlight) 70%,transparent) 7%,color-mix(in srgb,var(--color-highlight) 35%,transparent) 22%,transparent 46%),var(--sk-shade,url("'+SKY_SHADE+'")),radial-gradient(ellipse 60% 60% at 82% 22%,color-mix(in srgb,var(--color-primary) 90%,#000) 0,transparent 70%),linear-gradient(180deg,color-mix(in srgb,var(--color-primary) 85%,#000) 0%,var(--color-primary) 30%,color-mix(in srgb,var(--color-primary) 60%,var(--color-accent)) 55%,var(--color-accent) 80%,color-mix(in srgb,var(--color-accent) 80%,#000) 100%)',x: 'background-size:cover,cover,auto,cover,auto,auto;background-repeat:no-repeat;background-position:34% 45%,38% 45%,0 0,66% 45%,0 0,0 0;background-blend-mode:screen,screen,normal,multiply,normal,normal;animation:scsky 90s ease-in-out infinite alternate;' },
+  6: { css: 'linear-gradient(180deg,color-mix(in srgb,var(--color-primary) 48%,#07111d) 0%,color-mix(in srgb,var(--color-secondary) 55%,#101b29) 52%,color-mix(in srgb,var(--bg-base) 82%,#03080f) 100%)',x: 'background-size:100% 100%;background-repeat:no-repeat;background-position:center;' }
 };
 
 (() => {
