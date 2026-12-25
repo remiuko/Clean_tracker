@@ -2,7 +2,7 @@
 /* FX: per-effect sliders (speed, intensity, backdrop dim), the Animate setting, and a live WebGL sky */
 const FX=(() => {
   const KEY='shelf.fx.v1',DEF={ s: 50,i: 50,d: 0 },NAMES={ 1: 'Gradient',2: 'Silk',3: 'Light rays',4: 'Spotlight',5: 'Sky',6: 'Rain' },
-    INT={ 1: 'Colour spread',2: 'Fold depth',3: 'Beam strength',4: 'Light size',5: 'Cloud cover & shear',6: 'Rain density' },
+    INT={ 1: 'Colour spread',2: 'Fold depth',3: 'Beam strength',4: 'Light size',5: 'Cloud cover & shear',6: 'Rain amount' },
     SPD={ 1: 'Flow speed',2: 'Flow speed',3: 'Sweep speed',4: 'Drift speed',5: 'Wind speed',6: 'Rain speed' },
     root=document.documentElement,mq=window.matchMedia? matchMedia('(prefers-reduced-motion:reduce)'):null;
   const rd=(k,d) => { try { const v=localStorage.getItem(k); return v==null? d:v } catch(_) { return d } };
@@ -201,49 +201,55 @@ void main(){
  col+=(fbm(q*2.0+t)-0.5)*0.035*(0.4+halo);
  gl_FragColor=vec4(fin(col,gl_FragCoord.xy),1.0);}`;
   
-  const SH_W=COMMON+`float streak(vec2 q,float scale,float speed,float t,float width,float density){
- vec2 g=vec2(q.x*scale,q.y*scale-t*speed);
- vec2 id=floor(g),f=fract(g);float h=h21(id);if(h>density)return 0.0;
- float x=h21(id+7.1)*0.72+0.14;
- vec2 a=vec2(x+0.075,0.98),b=vec2(x-0.045,0.08),pa=f-a,ba=b-a;
- float u=clamp(dot(pa,ba)/dot(ba,ba),0.0,1.0),d=length(pa-ba*u);
- float taper=1.0-smoothstep(0.68,1.0,u);
- return exp(-d*d/(width*width))*taper*(0.38+0.62*h21(id+13.7));
-}
-/* Rounded beads on the viewing surface: a soft lens body, bright upper-left catchlight,
-   darker lower rim and a short wet trail. The transparent canvas leaves the image visible. */
-float beads(vec2 q,float t,float I){
- vec2 g=q*vec2(8.0,4.8)+vec2(0.0,-t*0.018);
- vec2 id=floor(g),f=fract(g);float h=h21(id+31.7);
- if(h>0.20+0.18*I)return 0.0;
- vec2 c=vec2(0.16+0.68*h21(id+4.2),0.16+0.68*h21(id+8.6));
- float r=0.052+0.045*h21(id+17.1);
- vec2 d=f-c;float e=length(d*vec2(0.92,1.28))/r;
- float body=1.0-smoothstep(0.72,1.08,e);
- float rim=exp(-pow((e-0.88)/0.13,2.0));
- vec2 hi=d-vec2(-r*0.27,r*0.30);
- float shine=exp(-dot(hi*vec2(1.35,1.8),hi*vec2(1.35,1.8))/(r*r*0.075));
- vec2 lo=d-vec2(r*0.22,-r*0.24);
- float lower=exp(-dot(lo*vec2(1.0,1.5),lo*vec2(1.0,1.5))/(r*r*0.20));
- float tail=exp(-pow(d.x/(r*0.20),2.0))*smoothstep(-r*2.8,-r*0.8,d.y)*(1.0-smoothstep(-r*0.8,-r*0.1,d.y));
- return body*0.34+rim*0.20+shine*0.72+lower*0.16+tail*0.13;
+  const SH_W=COMMON+`uniform float uDropSize;uniform float uStop;uniform float uRefract;uniform float uRim;uniform float uSpec;uniform float uSharp;uniform float uLightning;uniform float uFlash;
+float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float saw(float x,float stop){float f=fract(x);float stick=mix(0.28,0.88,stop);return f<stick?f/stick:1.0-(f-stick)/(1.0-stick);}
+float dropField(vec2 p,float t,float scale,float layer,float size,float stop){
+ vec2 g=p*scale;vec2 id=floor(g);vec2 f=fract(g);
+ float best=0.0;
+ for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+  vec2 cell=id+vec2(float(x),float(y));float seed=h2(cell+layer*17.0);
+  vec2 off=vec2(h2(cell+3.1),h2(cell+8.7));
+  float phase=h2(cell+12.4)*6.283;
+  float fall=saw(t*(0.13+0.22*(1.0-stop))+phase,stop);
+  vec2 c=vec2(0.5)+ (off-0.5)*0.54;
+  c.y=fract(c.y-fall*0.95);
+  c.x+=0.025*sin(t*0.8+phase);
+  vec2 d=f-(vec2(float(x),float(y))+c);
+  d.x*=0.82;
+  float rad=(0.075+0.035*seed)*size;
+  float dist=length(d)/rad;
+  float body=1.0-smoothstep(0.78,1.08,dist);
+  float tail=exp(-pow(d.x/(rad*0.23),2.0))*smoothstep(-rad*4.2,-rad*0.7,d.y)*(1.0-smoothstep(-rad*0.7,0.0,d.y));
+  best=max(best,body+tail*0.42);
+ }
+ return best;
 }
 void main(){
- vec2 p=gl_FragCoord.xy/uRes.xy;float asp=uRes.x/uRes.y;
- vec2 q=p*vec2(asp,1.0);float t=uTime;float I=clamp(uIntensity,0.0,2.0);
- float r1=streak(q,24.0,1.8,t,0.026,0.66);
- float r2=streak(q,48.0,2.8,t+19.0,0.018,0.52);
- float r3=streak(q,82.0,4.0,t+43.0,0.012,0.36);
- float rain=clamp(r1*0.34+r2*0.25+r3*0.16,0.0,0.75)*(0.55+0.55*I);
- float glass=beads(q,t,I);
- float alpha=clamp(rain*0.72+glass*0.52,0.0,0.72);
- vec3 rainCol=mix(vec3(0.48,0.61,0.73),uCloudLit,0.22);
- rainCol+=vec3(0.16,0.21,0.27)*clamp(glass,0.0,1.0);
- rainCol+=vec3(0.20,0.25,0.31)*clamp(rain,0.0,1.0);
- gl_FragColor=vec4(rainCol,alpha);
+ vec2 p=gl_FragCoord.xy/uRes.xy;float asp=uRes.x/uRes.y;vec2 uv=p*vec2(asp,1.0);
+ float t=uTime;float I=clamp(uIntensity,0.0,2.0);float sz=clamp(uDropSize,0.45,1.8);
+ float d1=dropField(uv,t,vec2(10.0,6.2).x,0.0,sz,uStop);
+ float d2=dropField(uv*vec2(1.0,1.0),t*1.28+19.0,18.0,1.0,sz*0.56,uStop);
+ float drops=clamp(d1*0.72+d2*0.42,0.0,1.0);
+ vec2 e=vec2(0.0025,0.0025);
+ float dx=dropField(uv+vec2(e.x,0.0),t,10.0,0.0,sz,uStop)-dropField(uv-vec2(e.x,0.0),t,10.0,0.0,sz,uStop);
+ float dy=dropField(uv+vec2(0.0,e.y),t,10.0,0.0,sz,uStop)-dropField(uv-vec2(0.0,e.y),t,10.0,0.0,sz,uStop);
+ vec2 normal=vec2(dx,dy)*uRefract*1.8;
+ float edge=smoothstep(0.12,0.75,length(normal))*drops;
+ vec2 hi=vec2(0.28,0.70);
+ float spec=pow(max(0.0,1.0-length((p-hi)*vec2(1.0,1.25))*2.8),mix(8.0,64.0,uSharp))*uSpec;
+ float rim=edge*uRim*2.4;
+ float trail=clamp(d1+d2,0.0,1.0);
+ float lightning=uLightning*pow(max(0.0,sin(t*0.47+sin(t*3.1))),22.0)*uFlash;
+ vec3 cool=vec3(0.60,0.74,0.88);
+ vec3 col=cool*(0.16+0.22*trail)+vec3(0.75,0.86,1.0)*(rim+spec*0.8);
+ col+=vec3(0.55,0.68,0.86)*normal.x*0.12;
+ col+=vec3(0.72,0.82,1.0)*lightning*0.8;
+ float alpha=clamp(drops*(0.12+uRim*0.55+uRefract*0.14)+trail*0.12+spec*0.24+lightning*0.18,0.0,0.76);
+ gl_FragColor=vec4(col,alpha);
 }`;  const SH={ 1: SH_G,2: SH_S,3: SH_R,4: SH_P,5: FS,6: SH_W };
   const RATE={ 1: 1,2: 1,3: 1,4: 1,5: 1.47,6: 1.15 };
-  const UN=['uRes','uTime','uIntensity','uDim','uZenith','uMid','uCloudLit','uSun','uHorizon'];
+  const UN=['uRes','uTime','uIntensity','uDim','uZenith','uMid','uCloudLit','uSun','uHorizon','uDropSize','uStop','uRefract','uRim','uSpec','uSharp','uLightning','uFlash'];
   let cv,gl,U,vsh,ok=null,curT=0,progs={},bad={},gone=false,ro,io,host=null,raf=0,last=0,T=0,vis=true,cs=null,tgt=null,origSync=null;
   const cc=document.createElement('canvas').getContext('2d');
   const rgb=c => { cc.fillStyle='#000'; cc.fillStyle=c; const h=cc.fillStyle; return [1,3,5].map(i => parseInt(h.substr(i,2),16)/255) };
@@ -286,6 +292,10 @@ void main(){
   function draw(v) {
     gl.uniform2f(U.uRes,cv.width,cv.height); gl.uniform1f(U.uTime,T+7.5);
     gl.uniform1f(U.uIntensity,v.i/50); gl.uniform1f(U.uDim,v.d/100*.75);
+    gl.uniform1f(U.uDropSize,(v.z||50)/50); gl.uniform1f(U.uStop,(v.p||40)/100);
+    gl.uniform1f(U.uRefract,(v.r||30)/100); gl.uniform1f(U.uRim,(v.l||8)/100);
+    gl.uniform1f(U.uSpec,(v.q||15)/100); gl.uniform1f(U.uSharp,(v.h||40)/100);
+    gl.uniform1f(U.uLightning,v.x===false?0:1); gl.uniform1f(U.uFlash,(v.y||30)/100);
     gl.uniform3fv(U.uZenith,cs[0]); gl.uniform3fv(U.uMid,cs[1]); gl.uniform3fv(U.uCloudLit,cs[2]); gl.uniform3fv(U.uSun,cs[3]); gl.uniform3fv(U.uHorizon,cs[4]);
     gl.drawArrays(gl.TRIANGLE_STRIP,0,4)
   }
@@ -293,7 +303,7 @@ void main(){
   function frame(now) {
     raf=0;
     if(!host||!vis||document.hidden||!cs) return;
-    const v=cur(),m=v.s/50,moving=animOn()&&m>0;
+    const v=cur(),m=v.s/50,moving=animOn()&&m>0&&!v.pause;
     if(moving&&root.classList.contains('is-scrolling')) { raf=requestAnimationFrame(frame); return }  /* use the display refresh loop; target 60fps where the device can sustain it */
     const dt=Math.min(.1,(now-last)/1000||0.016); last=now;
     if(moving) T+=dt*m*(RATE[curT]||1)*(curT===5? gust(now):1);
@@ -339,6 +349,7 @@ void main(){
     $('fx_t').textContent=NAMES[t]+' effect';
     $('fx_s_l').textContent=SPD[t]; $('fx_i_l').textContent=INT[t]||'Intensity'; $('fx_d_l').textContent='Backdrop dim';
     $('fx_s').value=v.s; $('fx_i').value=v.i; $('fx_d').value=v.d;
+    const rain=$('fx_rain_controls'); if(rain) { rain.hidden=t!==6; ['z','p','r','l','q','h','y'].forEach(k=>{ const el=rain.querySelector('[data-k="'+k+'"]'),out=$('fxv_'+k); if(el) el.value=v[k]??({z:50,p:40,r:30,l:8,q:15,h:40,y:30}[k]); if(out) out.textContent=(el?el.value:0)+'%' }); const lx=rain.querySelector('[data-k="x"]'),px=rain.querySelector('[data-k="pause"]'); if(lx) lx.checked=v.x!==false; if(px) px.checked=!!v.pause; const vo=rain.querySelector('[data-k="volume"]'); if(vo) vo.value=v.volume??40; const vv=$('fxv_volume'); if(vv) vv.textContent=(vo?vo.value:40)+'%' }
     $('fx_s_v').textContent=(v.s/50).toFixed(1)+'×'; $('fx_i_v').textContent=v.i+'%'; $('fx_d_v').textContent=v.d+'%';
     const on=animOn();
     $('fx_n').textContent=on? '':(reduced()&&rd('shelf.ui.anim',null)===null? 'Reduce Motion is on for this device, so effects stay still. Change this in Settings.':'Speed shows once animation is enabled in Settings.')
@@ -348,7 +359,9 @@ void main(){
     const d=document.createElement('div'); d.id='fx_panel'; d.className='fxp';
     d.innerHTML='<div class="fxh"><b id="fx_t"></b></div><div class="fxg">'+
       [['s','fx_s'],['i','fx_i'],['d','fx_d']].map(([k,id]) => `<label class="fxr"><span><i id="${id}_l"></i><em id="${id}_v"></em></span><input type="range" id="${id}" min="0" max="100" step="1" data-k="${k}"></label>`).join('')+
-      '</div><small class="fxn" id="fx_n"></small>';
+      '</div><div class="fx-rain-controls" id="fx_rain_controls" hidden><div class="fxh"><b>Raindrop glass</b></div><div class="fxg">'+
+      [['z','Drop size'],['p','Stop probability'],['r','Refraction'],['l','Rim light'],['q','Specular'],['h','Highlight sharpness'],['y','Lightning intensity']].map(([k,n]) => `<label class="fxr"><span><i>${n}</i><em id="fxv_${k}"></em></span><input type="range" min="0" max="100" step="1" data-k="${k}"></label>`).join('')+
+      '</div><label class="fx-toggle"><input type="checkbox" data-k="x" checked> Lightning</label><label class="fx-toggle"><input type="checkbox" data-k="pause"> Pause rain</label><label class="fx-toggle"><input type="checkbox" data-k="sound"> Rain sound</label><label class="fxr"><span><i>Sound volume</i><em id="fxv_volume"></em></span><input type="range" min="0" max="100" data-k="volume" value="40"></label></div><small class="fxn" id="fx_n"></small>';
     const palettePanel=sw.closest('.scsb');
     if(palettePanel) {
       const effectTabs=palettePanel.querySelector('#sc_tabs');
@@ -357,10 +370,33 @@ void main(){
          rather than attaching them to the external open/close button. */
       if(effectTabs) palettePanel.prepend(effectTabs);
     } else sw.after(d);
-    d.addEventListener('input',e => {
+    const change=e=>{
       const k=e.target.dataset&&e.target.dataset.k; if(!k) return;
-      const t=tpl(); vals[t]=Object.assign({},DEF,vals[t]||{},{ [k]: +e.target.value }); save(); sync()
-    });
+      const t=tpl(),v=Object.assign({},DEF,vals[t]||{});
+      v[k]=e.target.type==='checkbox'?e.target.checked:+e.target.value;
+      vals[t]=v; save();
+      if(k==='pause') { if(v.pause&&raf){cancelAnimationFrame(raf);raf=0} else schedule() }
+      if(k==='sound') sound(v.sound,v.volume??40);
+      if(k==='volume') sound(v.sound,v.volume);
+      sync()
+    };
+    d.addEventListener('input',change); d.addEventListener('change',change);
+  }
+  let audioCtx=null,noiseNode=null,noiseGain=null;
+  function sound(on,volume=40) {
+    if(!on) { if(noiseGain) noiseGain.gain.setTargetAtTime(0,audioCtx.currentTime,0.12); return }
+    try {
+      const C=window.AudioContext||window.webkitAudioContext; if(!C) return;
+      if(!audioCtx) {
+        audioCtx=new C(); const n=audioCtx.createBuffer(1,audioCtx.sampleRate*2,audioCtx.sampleRate),d=n.getChannelData(0);
+        for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*0.22;
+        noiseNode=audioCtx.createBufferSource(); noiseNode.buffer=n; noiseNode.loop=true;
+        const filter=audioCtx.createBiquadFilter(); filter.type='lowpass'; filter.frequency.value=850;
+        noiseGain=audioCtx.createGain(); noiseNode.connect(filter); filter.connect(noiseGain); noiseGain.connect(audioCtx.destination); noiseNode.start()
+      }
+      if(audioCtx.state==='suspended') audioCtx.resume();
+      noiseGain.gain.setTargetAtTime(Math.max(0,volume/100)*0.055,audioCtx.currentTime,0.12)
+    } catch(_) { }
   }
   function sync() { build(); applyCss(); label(); useSky() }
   return { sync,animOn }
