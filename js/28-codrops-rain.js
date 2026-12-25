@@ -2,7 +2,7 @@
  * https://github.com/SardineFish/raindrop-fx
  * Keeps the window.CODROPS_RAIN name so 20-fx-controls.js needs no changes. */
 const LIB='https://cdn.jsdelivr.net/npm/raindrop-fx@1.0.8/bundle/index.js';
-let loading=null,fx=null,canvas=null,host=null,key='',gen=0,settings={s:50,i:50,d:0},motion=true,running=false,freeze=0,timer=0;
+let loading=null,fx=null,canvas=null,host=null,key='',settings={s:50,i:50,d:0},motion=true,running=false,freeze=0,timer=0;
 const load=()=>loading||(loading=new Promise((ok,no)=>{const s=document.createElement('script');s.src=LIB;s.crossOrigin='anonymous';s.onload=()=>ok(window.RaindropFX);s.onerror=()=>{s.remove();loading=null;no(new Error('raindrop-fx did not download'))};document.head.appendChild(s)}));
 const target=()=>document.getElementById(document.documentElement.classList.contains('pgm')?'pgbg':'sc_bg');
 const css=(n,f)=>getComputedStyle(host).getPropertyValue(n).trim()||f;
@@ -37,38 +37,48 @@ function play(){
   if(!motion||settings.s===0)freeze=setTimeout(pause,1500);
 }
 function pause(){if(fx&&running){fx.stop();running=false}}
-function dispose(){
-  gen++;clearTimeout(freeze);pause();
-  if(canvas){const gl=canvas.getContext('webgl2'),lose=gl&&gl.getExtension('WEBGL_lose_context');if(lose)lose.loseContext();canvas.remove()}
-  fx=canvas=host=null;key='';
-}
+/* The library is created once and then updated: rebuilding it on every colour change left a black screen */
+let size='',busy=false,again=false;
+function dispose(){clearTimeout(freeze);pause();if(canvas)canvas.remove();host=null;key=''}
+function scrap(){dispose();if(canvas)canvas.remove();fx=canvas=null;size=''}
 async function setup(){
-  const el=target();if(!el)return;
-  const w=el.clientWidth,h=el.clientHeight;if(w<2||h<2)return;
-  const st=getComputedStyle(el),next=[el.id,w,h,...['--bg-base','--color-primary','--color-secondary','--color-accent','--color-highlight'].map(n=>st.getPropertyValue(n))].join('|');
-  if(next===key){tune();play();return}
-  dispose();key=next;host=el;const mine=gen;
+  if(busy){again=true;return}
+  busy=true;
   try{
-    const RaindropFX=await load();if(mine!==gen)return;
+    const RaindropFX=await load();
+    const el=target();if(!enabled||!el)return;
+    const w=el.clientWidth,h=el.clientHeight;if(w<2||h<2)return;
+    host=el;
     const k=Math.min(1,1200/w,900/h),cw=Math.round(w*k),ch=Math.round(h*k);
-    canvas=document.createElement('canvas');canvas.className='codrops-rain-canvas';canvas.width=cw;canvas.height=ch;
-    canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block';
-    el.appendChild(canvas);
-    fx=new RaindropFX({canvas,background:backdrop(cw,ch),spawnSize:[35,85],backgroundBlurSteps:2,mist:true,mistColor:[.01,.01,.01,.5]});
-    tune();await fx.start();
-    if(mine!==gen)return;
-    running=true;play();
-  }catch(e){console.warn('Rain could not start:',e);if(mine===gen){if(canvas)canvas.remove();fx=canvas=null;key=''}}
+    const colours=['--bg-base','--color-primary','--color-secondary','--color-accent','--color-highlight'].map(n=>css(n,'')).join('|');
+    const nextSize=cw+'x'+ch,nextKey=nextSize+'|'+colours;
+    if(!fx){
+      canvas=document.createElement('canvas');canvas.className='codrops-rain-canvas';canvas.width=cw;canvas.height=ch;
+      canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block';
+      canvas.addEventListener('webglcontextlost',()=>{scrap();later()});
+      el.appendChild(canvas);
+      fx=new RaindropFX({canvas,background:backdrop(cw,ch),spawnSize:[35,85],backgroundBlurSteps:2,mist:true,mistColor:[.01,.01,.01,.5]});
+      tune();await fx.start();running=true;size=nextSize;key=nextKey;
+      if(!enabled){dispose();return}
+    }else{
+      if(canvas.parentElement!==el)el.appendChild(canvas);
+      if(size!==nextSize){canvas.width=cw;canvas.height=ch;fx.resize(cw,ch);size=nextSize}
+      if(key!==nextKey){await fx.setBackground(backdrop(cw,ch));key=nextKey}
+      if(!enabled){dispose();return}
+    }
+    tune();play();
+  }catch(e){console.warn('Rain could not start:',e);scrap()}
+  finally{busy=false;if(again){again=false;later()}}
 }
 let watching=false,enabled=false;
-const later=()=>{clearTimeout(timer);if(enabled)timer=setTimeout(setup,200)};
+const later=()=>{clearTimeout(timer);if(enabled)timer=setTimeout(setup,950)};
 function watch(){
   if(watching)return;watching=true;
   const m=new MutationObserver(later),r=new ResizeObserver(later);
   m.observe(document.documentElement,{attributes:true,attributeFilter:['class','style']});
   for(const id of ['sc_bg','pgbg','sc_stage']){const e=document.getElementById(id);if(e){m.observe(e,{attributes:true,attributeFilter:['hidden','style','class','data-t']});r.observe(e)}}
 }
-function sync(v,animate=true){settings=Object.assign({},settings,v||{});motion=!!animate;enabled=true;watch();setup()}
+function sync(v,animate=true){settings=Object.assign({},settings,v||{});motion=!!animate;enabled=true;watch();if(fx&&host&&host===target()){tune();play();later()}else setup()}
 function stop(){enabled=false;clearTimeout(timer);dispose()}
 document.addEventListener('visibilitychange',()=>{if(!enabled)return;document.hidden?pause():play()});
 window.CODROPS_RAIN={sync,stop};

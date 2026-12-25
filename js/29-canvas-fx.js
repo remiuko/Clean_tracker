@@ -3,29 +3,43 @@
   const TYPES=[7,8,9,10,11],TAU=Math.PI*2,root=document.documentElement;
   let host=null,cv=null,x=null,type=0,raf=0,last=0,time=0,W=0,H=0,S=null,vals={s:50,i:50,d:0},moving=true,visible=true,ro=null,io=null,pal=[];
   const col=(k,f)=>getComputedStyle(host).getPropertyValue(k).trim()||f;
-  const readPal=()=>{pal=[col('--color-primary','#3448c5'),col('--color-secondary','#3b1d7a'),col('--color-accent','#8b3dff'),col('--color-highlight','#7fd4ff')]};
+  const readPal=()=>{const next=[col('--color-primary','#3448c5'),col('--color-secondary','#3b1d7a'),col('--color-accent','#8b3dff'),col('--color-highlight','#7fd4ff')];if(type===7&&next.join()!==pal.join())S=null;pal=next};
   const rnd=Math.random,dens=()=>.4+vals.i/100*1.2;
 
-  /* ---- 7: Topology - particles tracing a slow flow field ---- */
-  const spawn=p=>{p.x=rnd()*W;p.y=rnd()*H;p.life=60+rnd()*200;return p};
+  /* ---- 7: Topology - fine lines that build up into veins (drawn at full screen resolution) ---- */
+  let K=1;                                     /* canvas pixels per screen pixel */
+  const spawn=(p,w,h)=>{p.x=rnd()*(w+200)-100;p.y=rnd()*(h+100)-50;p.life=80+rnd()*260;return p};
   function topology(dt){
-    if(!S){S={p:Array.from({length:Math.round(650*dens())},()=>spawn({}))};for(let i=0;i<160;i++)stepTopo(1)}
-    else stepTopo(dt);
+    const w=W/K,h=H/K;
+    if(!S){
+      x.clearRect(0,0,W,H);
+      S={p:Array.from({length:Math.round(Math.min(4200,w*h/330)*dens())},()=>spawn({},w,h)),age:0};
+      for(let i=0;i<150;i++)stepTopo(w,h);      /* start part-grown, then keep filling in */
+      return;
+    }
+    S.owe=(S.owe||0)+dt;
+    for(let i=0;i<3&&S.owe>=.5;i++,S.owe-=.5)stepTopo(w,h);
+    S.owe=Math.min(S.owe,1);
   }
-  function stepTopo(dt){
-    x.globalCompositeOperation='destination-out';x.globalAlpha=.012*dt;x.fillRect(0,0,W,H);
-    x.globalCompositeOperation='source-over';x.lineWidth=1;
-    for(const [c,from,a] of [[pal[3],0,.3],['#ffffff',.93,.4]]){
-      x.strokeStyle=c;x.globalAlpha=a;x.beginPath();
-      for(let i=Math.floor(S.p.length*from);i<(from?S.p.length:Math.floor(S.p.length*.8));i++){
-        const p=S.p[i],u=p.x/260,v=p.y/260;
-        const an=-1.57+1.3*Math.sin(u*1.3+Math.sin(v*1.7+time*.04))+.8*Math.cos(v*.9-u*.5);
-        x.moveTo(p.x,p.y);p.x+=Math.cos(an)*1.6*dt;p.y+=Math.sin(an)*1.6*dt;x.lineTo(p.x,p.y);
-        if((p.life-=dt)<0||p.x<0||p.y<0||p.x>W||p.y>H)spawn(p);
+  function stepTopo(w,h){
+    x.setTransform(K,0,0,K,0,0);
+    if(++S.age%24===0){x.globalCompositeOperation='destination-out';x.globalAlpha=.06;x.fillRect(0,0,w,h)}
+    x.globalCompositeOperation='source-over';
+    const L=Math.max(300,w*.42),n=S.p.length;
+    for(const [c,width,a,from,to] of [[pal[2],.6,.2,0,.45],[pal[3],.55,.17,.45,.96],['#ffffff',.6,.1,.96,1]]){
+      x.strokeStyle=c;x.lineWidth=width;x.globalAlpha=a;x.beginPath();
+      for(let i=Math.floor(n*from);i<Math.floor(n*to);i++){
+        const p=S.p[i],v=p.y/h;
+        /* veins: every line is drawn towards a bending trunk, and the trunks splay towards the edges */
+        const trunk=w*.55+w*.1*Math.sin(v*4.2+.6)+(p.x-w*.55)*.22*Math.sin(v*2.6+1);
+        const pull=-.55*Math.sin((p.x-trunk)/L*TAU)+.5*(v-.55)*Math.sin(p.x/w*5+v*2)+.12*Math.sin(p.y/90+p.x/170);
+        const m=2.2/Math.hypot(pull,1);
+        x.moveTo(p.x,p.y);p.x+=pull*m;p.y-=m;x.lineTo(p.x,p.y);
+        if((p.life-=1)<0||p.y<-50||p.x<-120||p.x>w+120)spawn(p,w,h);
       }
       x.stroke();
     }
-    x.globalAlpha=1;
+    x.globalAlpha=1;x.setTransform(1,0,0,1,0,0);
   }
 
   /* ---- 8: Halo - glowing, wobbling ring ---- */
@@ -113,7 +127,7 @@
   function fit(){
     if(!host)return false;
     const w=host.clientWidth,h=host.clientHeight;if(w<2||h<2)return false;
-    const k=Math.min(1,1100/w,900/h),cw=Math.round(w*k),ch=Math.round(h*k);
+    const k=type===7?Math.min(window.devicePixelRatio||1,2,2800/w,2000/h):Math.min(1,1100/w,900/h),cw=Math.round(w*k),ch=Math.round(h*k);K=k;
     if(cw===W&&ch===H)return false;
     cv.width=W=cw;cv.height=H=ch;S=null;return true;
   }
