@@ -767,3 +767,37 @@ body[data-nx-insight-density="spacious"] .vw .nums>div {padding:14px 16px;}
   #nx_customizer>.nx-c-head{padding:16px 15px 12px!important}
   #nx_customizer>.nx-c-foot{padding-inline:15px!important}
 }
+
+
+/* Match the Settings dialog surface and keep the footer tightly fitted to Reset. */
+#nx_customizer#nx_customizer {
+  background:var(--surf)!important;
+  border:1px solid var(--line)!important;
+  border-radius:16px!important;
+  box-shadow:0 28px 70px #000b!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+#nx_customizer>.nx-c-head {
+  background:transparent!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+#nx_customizer>.nx-c-foot {
+  min-height:0!important;
+  padding:4px 16px calc(4px + env(safe-area-inset-bottom,0px))!important;
+  background:#0000001a!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+#nx_customizer>.nx-c-foot [data-nx-reset] {
+  min-height:0!important;
+  padding:5px 6px!important;
+  font-size:13px!important;
+  line-height:1.25!important;
+}
+@media(max-width:700px) {
+  #nx_customizer>.nx-c-foot {
+    padding:4px 15px calc(4px + env(safe-area-inset-bottom,0px))!important;
+  }
+}
