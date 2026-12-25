@@ -310,7 +310,11 @@ void main(){
       [['s','fx_s'],['i','fx_i'],['d','fx_d']].map(([k,id]) => `<label class="fxr"><span><i id="${id}_l"></i><em id="${id}_v"></em></span><input type="range" id="${id}" min="0" max="100" step="1" data-k="${k}"></label>`).join('')+
       '</div><small class="fxn" id="fx_n"></small>';
     const palettePanel=sw.closest('.scsb');
-    if(palettePanel) palettePanel.prepend(d); else sw.after(d);
+    if(palettePanel) {
+      const effectTabs=palettePanel.querySelector('#sc_tabs');
+      if(effectTabs) d.prepend(effectTabs);
+      palettePanel.prepend(d);
+    } else sw.after(d);
     d.addEventListener('input',e => {
       const k=e.target.dataset&&e.target.dataset.k; if(!k) return;
       const t=tpl(); vals[t]=Object.assign({},DEF,vals[t]||{},{ [k]: +e.target.value }); save(); sync()
