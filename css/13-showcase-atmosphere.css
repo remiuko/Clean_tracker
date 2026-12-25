@@ -1,5 +1,7 @@
 /* Match Showcase atmospheric effects: transparent overlays over the selected background. */
-#sc_bg,#pgbg{position:relative}
+#sc_bg{position:relative}
+/* The matched page background is a viewport layer, never a document-flow section. */
+html.pgm #pgbg{position:fixed!important;inset:0!important}
 .sc-atmosphere{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;contain:strict;opacity:var(--sc-fx-opacity,.22)}
 .sc-atmosphere[hidden]{display:none!important}
 .sc-atmosphere .sc-atmo-layer{position:absolute;inset:-18%;pointer-events:none}
@@ -18,7 +20,5 @@
 @keyframes sc-fog-b{from{transform:translate3d(7%,0,0) scale(1.05)}to{transform:translate3d(-8%,3%,0) scale(.96)}}
 @keyframes sc-fog-c{from{transform:translate3d(0,3%,0)}to{transform:translate3d(0,-3%,0)}}
 .sc-atmosphere[data-effect="stars"] canvas{display:block;width:100%;height:100%;opacity:.9}
-.scsb>.sctabs{grid-template-columns:repeat(3,minmax(0,1fr))}
-@media(max-width:560px){.scsb>.sctabs button{font-size:10px;padding:7px 3px}}
 html:not(.fx-anim) .sc-atmosphere[data-effect="aurora"] .sc-atmo-layer,html:not(.fx-anim) .sc-atmosphere[data-effect="fog"] .sc-atmo-layer{animation:none!important}
 @media(prefers-reduced-motion:reduce){.sc-atmosphere .sc-atmo-layer{animation:none!important}}
