@@ -385,7 +385,7 @@
       const s = S(el), r = el.getBoundingClientRect();
       /* Keep preferred geometry intact while the viewport temporarily shrinks. */
       const g = s.preferred || (s.preferred = { l: r.left, t: r.top, w: r.width, h: r.height });
-      const c = clampRect(g.l, g.t, g.w, g.h);
+      const c = clampRect(g.l, g.t, g.w, g.h, el);
       if (Math.abs(c.L-r.left) > 1 || Math.abs(c.T-r.top) > 1 || c.W < r.width-1 || c.H < r.height-1 || c.W > r.width+1 || c.H > r.height+1)
         place(el, c.L, c.T, c.W, c.H);
     });
@@ -459,9 +459,9 @@
     const ex = ratio > 1 + PZ_DEAD ? ratio - 1 - PZ_DEAD : ratio < 1 - PZ_DEAD ? ratio - 1 + PZ_DEAD : 0;
     if (!P.on) { if (!ex) return; P.on = true; S(P.el).sized = true; document.documentElement.classList.add('wmx-busy') }
     const k = Math.max(0.3, 1 + ex * PZ_GAIN), r = P.r0;
-    const minW = Math.min(260, vw() - 16), minH = Math.min(160, vh() - 16);
+    const minW = Math.min(P.el.matches('.scsb') ? 360 : 260, vw() - 16), minH = Math.min(P.el.matches('.scsb') ? 100 : 160, vh() - 16);
     const W = Math.min(Math.max(minW, r.width * k), vw() - 8), H = Math.min(Math.max(minH, r.height * k), vh() - 8);
-    const c = clampRect(r.left + (r.width - W) / 2, r.top + (r.height - H) / 2, W, H);   /* grows and shrinks around its centre */
+    const c = clampRect(r.left + (r.width - W) / 2, r.top + (r.height - H) / 2, W, H, P.el);   /* grows and shrinks around its centre */
     place(P.el, c.L, c.T, c.W, c.H);
     e.preventDefault();
   }, { capture: true, passive: false });
