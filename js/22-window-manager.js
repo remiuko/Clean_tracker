@@ -241,6 +241,17 @@
   if (studio && studio.open) mountPalette();
   document.querySelectorAll('dialog[open]').forEach(prepare);
 
+  /* Close floating windows whenever navigation changes the active page.
+     Keep window geometry preferences; only dismiss the currently open UI. */
+  addEventListener('hashchange', () => {
+    document.querySelectorAll('dialog[open]').forEach(d => {
+      try { d.close() } catch (_) { d.removeAttribute('open') }
+    });
+    if (studio && studio.open) studio.open = false;
+    if (moreOwner) moreOwner.hidden = true;
+    document.querySelectorAll('[data-window-panel]').forEach(panel => { panel.hidden = true });
+  });
+
   /* ---- which window and which gesture is under the pointer ---- */
   function pick(e) {
     const t = e.target; if (!(t instanceof Element)) return null;
