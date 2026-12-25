@@ -115,3 +115,8 @@ html:not(.g1):not(.g2):not(.g3) #sc .scsb,#sc .scsb{position:absolute;left:0;top
 .find{position:relative}
 #more:not([hidden]){position:absolute;top:calc(100% + 6px);left:0;z-index:45;width:min(560px,100%);margin:0;padding:12px 14px;background:rgba(16,13,16,.96);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 44px rgba(0,0,0,.5)}
 #bk:not([hidden]),#ud:not([hidden]){position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));max-width:720px;margin:0 auto;z-index:40;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+/* Palette effects are the studio header: keep the controls, move them above the palette tabs. */
+#sc .scsb>.fxp{grid-template-columns:minmax(0,1fr);gap:8px;padding:8px 10px 10px;margin:0 0 8px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent}
+#sc .scsb>.fxp .fxh{min-height:28px}
+#sc .scsb>.fxp .fxg{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:560px){#sc .scsb>.fxp .fxg{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}}
