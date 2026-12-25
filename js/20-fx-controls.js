@@ -285,9 +285,75 @@ void main(){vec2 p=gl_FragCoord.xy/uRes.xy;float asp=uRes.x/uRes.y,t=uTime,I=cla
     if(raf) { cancelAnimationFrame(raf); raf=0 }
     if(host) { host.removeAttribute('data-live'); try { ro.unobserve(host); io.unobserve(host) } catch(_) { } if(cv) cv.remove(); host=null }
   }
+
+  /* ---- low-cost fallback for Aurora, Starfield and Fog ----
+     Keep fallback rendering inside the existing FX controller so the
+     Showcase tabs, sliders, page-background mode and Animate setting share
+     one source of truth. WebGL remains the primary renderer. */
+  let atmosphereHost=null,atmosphereLayer=null,starCanvas=null,starCtx=null,starRaf=0,starLast=0,stars=[],meteor=null,starCount=0,atmosphereEffect='';
+  let atmosphereValues={s:50,i:50,d:0},atmosphereMoving=true;
+  const clampFx=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const atmosphereTarget=()=>root.classList.contains('pgm')?document.getElementById('pgbg'):document.getElementById('sc_bg');
+  const themeColor=(el,k,fallback)=>getComputedStyle(el).getPropertyValue(k).trim()||getComputedStyle(root).getPropertyValue(k).trim()||fallback;
+  function stopAtmosphereLoop(){if(starRaf)cancelAnimationFrame(starRaf);starRaf=0;starLast=0}
+  function stopAtmosphere(){stopAtmosphereLoop();if(atmosphereLayer)atmosphereLayer.remove();atmosphereLayer=null;starCanvas=null;starCtx=null;atmosphereHost=null;atmosphereEffect='';stars=[];starCount=0;meteor=null}
+  function resizeAtmosphereStars(){
+    if(!starCanvas||!atmosphereHost)return;
+    const w=atmosphereHost.clientWidth,h=atmosphereHost.clientHeight;if(w<2||h<2)return;
+    const scale=Math.min(1,1200/w,700/h),cw=Math.max(2,Math.round(w*scale)),ch=Math.max(2,Math.round(h*scale)),count=Math.round(48+atmosphereValues.i*.72);
+    if(starCanvas.width!==cw||starCanvas.height!==ch||starCount!==count){
+      starCanvas.width=cw;starCanvas.height=ch;starCount=count;stars=[];
+      for(let i=0;i<count;i++)stars.push({x:Math.random()*cw,y:Math.random()*ch,r:.35+Math.random()*1.05,a:.22+Math.random()*.7,v:.08+Math.random()*.28,p:Math.random()*6.28});
+    }
+  }
+  function drawAtmosphereStars(now=0){
+    starRaf=0;if(!atmosphereHost||atmosphereEffect!=='stars'||document.hidden)return;
+    if(now-starLast<1000/24){starRaf=requestAnimationFrame(drawAtmosphereStars);return}
+    const dt=Math.min(2,(now-starLast||40)/40);starLast=now;if(!starCtx)return;
+    const w=starCanvas.width,h=starCanvas.height;starCtx.clearRect(0,0,w,h);
+    const color=themeColor(atmosphereHost,'--color-highlight','#dbeafe'),secondary=themeColor(atmosphereHost,'--color-accent','#9bbcff');
+    for(const p of stars){
+      if(atmosphereMoving&&atmosphereValues.s>0)p.y=(p.y+p.v*dt*(atmosphereValues.s/50))%h;
+      const tw=atmosphereMoving?(.72+.28*Math.sin(now*.0012+p.p)):1;
+      starCtx.globalAlpha=p.a*tw;starCtx.fillStyle=p.r>1?color:secondary;starCtx.beginPath();starCtx.arc(p.x,p.y,p.r,0,Math.PI*2);starCtx.fill();
+    }
+    if(atmosphereMoving&&atmosphereValues.s>0){
+      if(!meteor&&Math.random()<.004)meteor={x:Math.random()*w*.8+w*.1,y:Math.random()*h*.45,life:0,len:22+Math.random()*28};
+      if(meteor){
+        meteor.life+=dt;starCtx.globalAlpha=Math.max(0,1-meteor.life/18)*.85;starCtx.strokeStyle=color;starCtx.lineWidth=1.2;
+        starCtx.beginPath();starCtx.moveTo(meteor.x,meteor.y);starCtx.lineTo(meteor.x-meteor.len,meteor.y+meteor.len*.45);starCtx.stroke();
+        meteor.x+=3.2*dt;meteor.y+=1.5*dt;if(meteor.life>18)meteor=null;
+      }
+    }
+    starCtx.globalAlpha=1;if(atmosphereMoving&&atmosphereValues.s>0)starRaf=requestAnimationFrame(drawAtmosphereStars);
+  }
+  function syncAtmosphere(type,values,animate=true){
+    if(![7,8,9].includes(+type)){stopAtmosphere();return}
+    const next=+type===7?'aurora':+type===8?'stars':'fog',el=atmosphereTarget();
+    if(!el){stopAtmosphere();return}
+    atmosphereValues=Object.assign({s:50,i:50,d:0},values||{});atmosphereMoving=!!animate;
+    if(atmosphereHost!==el||atmosphereEffect!==next){
+      stopAtmosphere();atmosphereHost=el;atmosphereEffect=next;
+      atmosphereLayer=document.createElement('div');atmosphereLayer.className='sc-atmosphere';atmosphereLayer.dataset.effect=next;atmosphereLayer.setAttribute('aria-hidden','true');
+      if(next==='stars'){
+        starCanvas=document.createElement('canvas');starCanvas.setAttribute('aria-hidden','true');atmosphereLayer.appendChild(starCanvas);starCtx=starCanvas.getContext('2d',{alpha:true});
+      }else for(let i=0;i<3;i++){const n=document.createElement('div');n.className='sc-atmo-layer';atmosphereLayer.appendChild(n)}
+      el.appendChild(atmosphereLayer);
+    }
+    atmosphereLayer.style.setProperty('--sc-fx-opacity',clampFx(.08+atmosphereValues.i/100*.22,.08,.30).toFixed(2));
+    atmosphereLayer.style.setProperty('--sc-fx-duration',Math.max(12,60/Math.max(.2,atmosphereValues.s/50)).toFixed(1)+'s');
+    atmosphereLayer.style.setProperty('--sc-fx-play',atmosphereMoving&&atmosphereValues.s>0?'running':'paused');
+    if(next==='stars'){
+      resizeAtmosphereStars();stopAtmosphereLoop();
+      if(atmosphereMoving&&atmosphereValues.s>0)starRaf=requestAnimationFrame(drawAtmosphereStars);else drawAtmosphereStars(performance.now());
+    }else{stopAtmosphereLoop();atmosphereLayer.style.animationPlayState=atmosphereMoving&&atmosphereValues.s>0?'running':'paused'}
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAtmosphereLoop();else if(atmosphereEffect==='stars'&&atmosphereMoving&&atmosphereValues.s>0&&!starRaf)starRaf=requestAnimationFrame(drawAtmosphereStars)});
+  addEventListener('resize',()=>{if(atmosphereEffect==='stars'){resizeAtmosphereStars();if(atmosphereMoving&&atmosphereValues.s>0&&!starRaf)starRaf=requestAnimationFrame(drawAtmosphereStars)}},{passive:true});
+
   function useSky() {
     const tp=tpl();
-    if(window.SHOWCASE_ATMOSPHERE) window.SHOWCASE_ATMOSPHERE.stop();
+    stopAtmosphere();
     if(tp===6) {
       detach();
       if(window.CODROPS_RAIN) window.CODROPS_RAIN.sync(cur(),animOn());
@@ -297,7 +363,7 @@ void main(){vec2 p=gl_FragCoord.xy/uRes.xy;float asp=uRes.x/uRes.y,t=uTime,I=cla
     const t=tokens();
     if(!SH[tp]||!t||gone||!init()||!prog(tp)) {
       detach();
-      if(tp>=7&&tp<=9&&window.SHOWCASE_ATMOSPHERE) window.SHOWCASE_ATMOSPHERE.sync(tp,cur(),animOn());
+      if(tp>=7&&tp<=9) syncAtmosphere(tp,cur(),animOn());
       return
     }
     const h=root.classList.contains('pgm')? document.getElementById('pgbg'):document.getElementById('sc_bg');
