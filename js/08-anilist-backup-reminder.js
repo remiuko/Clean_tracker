@@ -64,11 +64,14 @@ res.onclick=async e => {
 const K='shelf.bk.',g=(k,d) => { try { return localStorage.getItem(K+k)??d } catch(_) { return d } },p=(k,v) => { try { localStorage.setItem(K+k,v) } catch(_) { } };
 if(!g('last','')) p('last',Date.now());
 const bk=$('#bk');
+let bkTimer=0;
 const show=() => {
+  clearTimeout(bkTimer);
   const days=(Date.now()-(+g('last',Date.now())))/864e5,ch=+g('chg',0),snooze=+g('snz',0);
   bk.hidden=!(list.length&&Date.now()>snooze&&(days>=7||ch>=25));
   if(bk.hidden) return;
-  bk.innerHTML=`<span>${ch? ch+' change'+(ch>1? 's':'')+' since':'Last backup:'} ${days<1? 'today':Math.floor(days)+' day'+(Math.floor(days)===1? '':'s')+' ago'}. Titles and covers live only on this device, so keep a copy somewhere safe.</span><button class="main" data-bk="now">Back up now</button><button data-bk="later">Later</button>`
+  bk.innerHTML=`<span>${ch? ch+' change'+(ch>1? 's':'')+' since':'Last backup:'} ${days<1? 'today':Math.floor(days)+' day'+(Math.floor(days)===1? '':'s')+' ago'}. Titles and covers live only on this device, so keep a copy somewhere safe.</span><button class="main" data-bk="now">Back up now</button><button data-bk="later">Later</button>`;
+  bkTimer=setTimeout(() => { bk.hidden=true },3000)
 };
 const sv=save;
 save=function() { sv.apply(this,arguments); p('chg',+g('chg',0)+1); show() };
