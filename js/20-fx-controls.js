@@ -349,7 +349,8 @@ void main(){
     $('fx_t').textContent=NAMES[t]+' effect';
     $('fx_s_l').textContent=SPD[t]; $('fx_i_l').textContent=INT[t]||'Intensity'; $('fx_d_l').textContent='Backdrop dim';
     $('fx_s').value=v.s; $('fx_i').value=v.i; $('fx_d').value=v.d;
-    const rain=$('fx_rain_controls'); if(rain) { rain.hidden=t!==6; ['z','p','r','l','q','h','y'].forEach(k=>{ const el=rain.querySelector('[data-k="'+k+'"]'),out=$('fxv_'+k); if(el) el.value=v[k]??({z:50,p:40,r:30,l:8,q:15,h:40,y:30}[k]); if(out) out.textContent=(el?el.value:0)+'%' }); const lx=rain.querySelector('[data-k="x"]'),px=rain.querySelector('[data-k="pause"]'); if(lx) lx.checked=v.x!==false; if(px) px.checked=!!v.pause; const vo=rain.querySelector('[data-k="volume"]'); if(vo) vo.value=v.volume??40; const vv=$('fxv_volume'); if(vv) vv.textContent=(vo?vo.value:40)+'%' }
+    const rain=$('fx_rain_controls'),openRain=$('fx_rain_open'); if(rain) rain.hidden=t!==6; if(openRain) openRain.hidden=t!==6;
+    const rw=$('rain_settings_window'); if(rw) { ['z','p','r','l','q','h','y'].forEach(k=>{ const el=rw.querySelector('[data-k="'+k+'"]'),out=$('fxv_'+k); if(el) el.value=v[k]??({z:50,p:40,r:30,l:8,q:15,h:40,y:30}[k]); if(out) out.textContent=(el?el.value:0)+'%' }); const lx=rw.querySelector('[data-k="x"]'),px=rw.querySelector('[data-k="pause"]'),sx=rw.querySelector('[data-k="sound"]'); if(lx) lx.checked=v.x!==false; if(px) px.checked=!!v.pause; if(sx) sx.checked=!!v.sound; const vo=rw.querySelector('[data-k="volume"]'); if(vo) vo.value=v.volume??40; const vv=$('fxv_volume'); if(vv) vv.textContent=(vo?vo.value:40)+'%' }
     $('fx_s_v').textContent=(v.s/50).toFixed(1)+'×'; $('fx_i_v').textContent=v.i+'%'; $('fx_d_v').textContent=v.d+'%';
     const on=animOn();
     $('fx_n').textContent=on? '':(reduced()&&rd('shelf.ui.anim',null)===null? 'Reduce Motion is on for this device, so effects stay still. Change this in Settings.':'Speed shows once animation is enabled in Settings.')
@@ -361,7 +362,18 @@ void main(){
       [['s','fx_s'],['i','fx_i'],['d','fx_d']].map(([k,id]) => `<label class="fxr"><span><i id="${id}_l"></i><em id="${id}_v"></em></span><input type="range" id="${id}" min="0" max="100" step="1" data-k="${k}"></label>`).join('')+
       '</div><div class="fx-rain-controls" id="fx_rain_controls" hidden><div class="fxh"><b>Raindrop glass</b></div><div class="fxg">'+
       [['z','Drop size'],['p','Stop probability'],['r','Refraction'],['l','Rim light'],['q','Specular'],['h','Highlight sharpness'],['y','Lightning intensity']].map(([k,n]) => `<label class="fxr"><span><i>${n}</i><em id="fxv_${k}"></em></span><input type="range" min="0" max="100" step="1" data-k="${k}"></label>`).join('')+
-      '</div><label class="fx-toggle"><input type="checkbox" data-k="x" checked> Lightning</label><label class="fx-toggle"><input type="checkbox" data-k="pause"> Pause rain</label><label class="fx-toggle"><input type="checkbox" data-k="sound"> Rain sound</label><label class="fxr"><span><i>Sound volume</i><em id="fxv_volume"></em></span><input type="range" min="0" max="100" data-k="volume" value="40"></label></div><small class="fxn" id="fx_n"></small>';
+      '</div><button type="button" class="fx-rain-open" id="fx_rain_open" hidden>Advanced rain settings</button></div><small class="fxn" id="fx_n"></small>';
+    let rainWindow=document.getElementById('rain_settings_window');
+    if(!rainWindow) {
+      rainWindow=document.createElement('dialog'); rainWindow.id='rain_settings_window'; rainWindow.className='rain-settings-window';
+      rainWindow.innerHTML='<header><b>Rain glass settings</b><button type="button" class="rain-window-close" aria-label="Close">×</button></header><div class="rain-window-content"><div class="fxg">'+
+      [['z','Drop size'],['p','Stop probability'],['r','Refraction'],['l','Rim light'],['q','Specular'],['h','Highlight sharpness'],['y','Lightning intensity']].map(([k,n])=>'<label class="fxr"><span><i>'+n+'</i><em id="fxv_'+k+'"></em></span><input type="range" min="0" max="100" step="1" data-k="'+k+'"></label>').join('')+
+      '</div><div class="rain-window-toggles"><label class="fx-toggle"><input type="checkbox" data-k="x" checked> Lightning</label><label class="fx-toggle"><input type="checkbox" data-k="pause"> Pause rain</label><label class="fx-toggle"><input type="checkbox" data-k="sound"> Rain sound</label></div><label class="fxr"><span><i>Sound volume</i><em id="fxv_volume"></em></span><input type="range" min="0" max="100" data-k="volume" value="40"></label></div>';
+      document.body.append(rainWindow);
+      rainWindow.querySelector('.rain-window-close').addEventListener('click',()=>rainWindow.close());
+      rainWindow.addEventListener('click',e=>{if(e.target===rainWindow)rainWindow.close()});
+    }
+    d.querySelector('#fx_rain_open').addEventListener('click',()=>{if(!rainWindow.open)rainWindow.show();});
     const palettePanel=sw.closest('.scsb');
     if(palettePanel) {
       const effectTabs=palettePanel.querySelector('#sc_tabs');
@@ -381,6 +393,7 @@ void main(){
       sync()
     };
     d.addEventListener('input',change); d.addEventListener('change',change);
+    rainWindow.addEventListener('input',change); rainWindow.addEventListener('change',change);
   }
   let audioCtx=null,noiseNode=null,noiseGain=null;
   function sound(on,volume=40) {
