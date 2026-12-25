@@ -1,9 +1,9 @@
 /* Manhwa shelf - Effect sliders, Animate setting, live WebGL sky */
 /* FX: per-effect sliders (speed, intensity, backdrop dim), the Animate setting, and a live WebGL sky */
 const FX=(() => {
-  const KEY='shelf.fx.v1',DEF={ s: 50,i: 50,d: 0 },NAMES={ 1: 'Gradient',2: 'Silk',3: 'Light rays',4: 'Spotlight',5: 'Sky',6: 'Rain' },
-    INT={ 1: 'Colour spread',2: 'Fold depth',3: 'Beam strength',4: 'Light size',5: 'Cloud cover & shear',6: 'Rain density' },
-    SPD={ 1: 'Flow speed',2: 'Flow speed',3: 'Sweep speed',4: 'Drift speed',5: 'Wind speed',6: 'Rain speed' },
+  const KEY='shelf.fx.v1',DEF={ s: 50,i: 50,d: 0 },NAMES={ 1: 'Gradient',2: 'Silk',3: 'Light rays',4: 'Spotlight',5: 'Sky',6: 'Rain',7: 'Aurora',8: 'Starfield',9: 'Fog' },
+    INT={ 1: 'Colour spread',2: 'Fold depth',3: 'Beam strength',4: 'Light size',5: 'Cloud cover & shear',6: 'Rain density',7: 'Light intensity',8: 'Star density',9: 'Mist density' },
+    SPD={ 1: 'Flow speed',2: 'Flow speed',3: 'Sweep speed',4: 'Drift speed',5: 'Wind speed',6: 'Rain speed',7: 'Drift speed',8: 'Star movement',9: 'Mist speed' },
     root=document.documentElement,mq=window.matchMedia? matchMedia('(prefers-reduced-motion:reduce)'):null;
   const rd=(k,d) => { try { const v=localStorage.getItem(k); return v==null? d:v } catch(_) { return d } };
   let vals={}; try { vals=JSON.parse(rd(KEY,'{}'))||{} } catch(_) { vals={} }
@@ -282,6 +282,13 @@ void main(){
   }
   function useSky() {
     const tp=tpl();
+    if(tp>=7&&tp<=9) {
+      detach();
+      if(window.CODROPS_RAIN) window.CODROPS_RAIN.stop();
+      if(window.SHOWCASE_ATMOSPHERE) window.SHOWCASE_ATMOSPHERE.sync(tp,cur(),animOn());
+      return
+    }
+    if(window.SHOWCASE_ATMOSPHERE) window.SHOWCASE_ATMOSPHERE.stop();
     if(tp===6) {
       detach();
       if(window.CODROPS_RAIN) window.CODROPS_RAIN.sync(cur(),animOn());
