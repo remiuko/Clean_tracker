@@ -1,6 +1,6 @@
 /* Match Showcase atmospheric effects: transparent overlays over the selected background. */
 #sc_bg,#pgbg{position:relative}
-.sc-atmosphere{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;contain:strict;opacity:var(--sc-fx-opacity,.8)}
+.sc-atmosphere{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;contain:strict;opacity:var(--sc-fx-opacity,.22)}
 .sc-atmosphere[hidden]{display:none!important}
 .sc-atmosphere .sc-atmo-layer{position:absolute;inset:-18%;pointer-events:none}
 .sc-atmosphere[data-effect="aurora"] .sc-atmo-layer{filter:blur(34px);mix-blend-mode:screen;opacity:.72;animation-play-state:var(--sc-fx-play,running)}
