@@ -309,7 +309,8 @@ void main(){
     d.innerHTML='<div class="fxh"><b id="fx_t"></b><span class="fxa"><button type="button" id="fx_anim" aria-pressed="false"></button><button type="button" id="fx_reset">Reset</button></span></div><div class="fxg">'+
       [['s','fx_s'],['i','fx_i'],['d','fx_d']].map(([k,id]) => `<label class="fxr"><span><i id="${id}_l"></i><em id="${id}_v"></em></span><input type="range" id="${id}" min="0" max="100" step="1" data-k="${k}"></label>`).join('')+
       '</div><small class="fxn" id="fx_n"></small>';
-    sw.after(d);
+    const palettePanel=sw.closest('.scsb');
+    if(palettePanel) palettePanel.prepend(d); else sw.after(d);
     d.addEventListener('input',e => {
       const k=e.target.dataset&&e.target.dataset.k; if(!k) return;
       const t=tpl(); vals[t]=Object.assign({},DEF,vals[t]||{},{ [k]: +e.target.value }); save(); sync()
