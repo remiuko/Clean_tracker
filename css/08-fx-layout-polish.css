@@ -118,5 +118,8 @@ html:not(.g1):not(.g2):not(.g3) #sc .scsb,#sc .scsb{position:absolute;left:0;top
 /* Palette effects are the studio header: keep the controls, move them above the palette tabs. */
 #sc .scsb>.fxp{grid-template-columns:minmax(0,1fr);gap:6px;padding:8px 10px 3px;margin:0 0 3px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent}
 #sc .scsb>.fxp .fxh{min-height:28px}
+#sc .scsb>.fxp>.sctabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;width:100%;max-width:none;padding:4px;overflow:visible;background:var(--well);border:1px solid var(--line);border-radius:10px}
+#sc .scsb>.fxp>.sctabs button{min-width:0;padding:6px 3px;white-space:nowrap;font-size:11px;line-height:1.2}
+#sc .scsb>.fxp>.sctabs button[aria-pressed="true"]{background:var(--surf);color:var(--t1);box-shadow:inset 0 0 0 1px var(--line)}
 #sc .scsb>.fxp .fxg{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 @media(max-width:560px){#sc .scsb>.fxp .fxg{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}}
