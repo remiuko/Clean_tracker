@@ -299,14 +299,13 @@ void main(){
     $('fx_s_l').textContent=SPD[t]; $('fx_i_l').textContent=INT[t]||'Intensity'; $('fx_d_l').textContent='Backdrop dim';
     $('fx_s').value=v.s; $('fx_i').value=v.i; $('fx_d').value=v.d;
     $('fx_s_v').textContent=(v.s/50).toFixed(1)+'×'; $('fx_i_v').textContent=v.i+'%'; $('fx_d_v').textContent=v.d+'%';
-    const on=animOn(),b=$('fx_anim');
-    b.setAttribute('aria-pressed',String(on)); b.textContent=on? 'Animated':'Still';
-    $('fx_n').textContent=on? '':(reduced()&&rd('shelf.ui.anim',null)===null? 'Reduce Motion is on for this device, so effects stay still. Tap Still above to switch to Animated.':'Speed shows once Animate is on (here or in Settings).')
+    const on=animOn();
+    $('fx_n').textContent=on? '':(reduced()&&rd('shelf.ui.anim',null)===null? 'Reduce Motion is on for this device, so effects stay still. Change this in Settings.':'Speed shows once animation is enabled in Settings.')
   }
   function build() {
     const sw=document.getElementById('sc_sw'); if(!sw||document.getElementById('fx_panel')) return;
     const d=document.createElement('div'); d.id='fx_panel'; d.className='fxp';
-    d.innerHTML='<div class="fxh"><b id="fx_t"></b><span class="fxa"><button type="button" id="fx_anim" aria-pressed="false"></button><button type="button" id="fx_reset">Reset</button></span></div><div class="fxg">'+
+    d.innerHTML='<div class="fxh"><b id="fx_t"></b></div><div class="fxg">'+
       [['s','fx_s'],['i','fx_i'],['d','fx_d']].map(([k,id]) => `<label class="fxr"><span><i id="${id}_l"></i><em id="${id}_v"></em></span><input type="range" id="${id}" min="0" max="100" step="1" data-k="${k}"></label>`).join('')+
       '</div><small class="fxn" id="fx_n"></small>';
     const palettePanel=sw.closest('.scsb');
@@ -321,11 +320,6 @@ void main(){
       const k=e.target.dataset&&e.target.dataset.k; if(!k) return;
       const t=tpl(); vals[t]=Object.assign({},DEF,vals[t]||{},{ [k]: +e.target.value }); save(); sync()
     });
-    d.addEventListener('click',e => {
-      const b=e.target.closest('button'); if(!b) return;
-      if(b.id==='fx_reset') { delete vals[tpl()]; save(); sync() }
-      if(b.id==='fx_anim') { try { localStorage.setItem('shelf.ui.anim',animOn()? 'off':'on') } catch(_) { } sync() }
-    })
   }
   function sync() { build(); applyCss(); label(); useSky() }
   return { sync,animOn }
