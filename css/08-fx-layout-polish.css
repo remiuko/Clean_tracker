@@ -132,3 +132,6 @@ html:not(.g1):not(.g2):not(.g3) #sc .scsb,#sc .scsb{position:absolute;left:0;top
   .scsb>.sctabs{gap:2px;padding:3px}
   .scsb>.sctabs button{font-size:9px;padding:7px 0}
 }
+
+/* Atmospheric fallback layers are painted inside the existing background host. */
+
