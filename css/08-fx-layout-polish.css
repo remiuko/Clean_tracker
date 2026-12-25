@@ -143,3 +143,18 @@ html:not(.g1):not(.g2):not(.g3) #sc .scsb,#sc .scsb{position:absolute;left:0;top
 .scsb>.fxp .fx-toggle{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--t2)}
 .scsb>.fxp .fx-toggle input{accent-color:var(--acc)}
 @media(max-width:560px){.scsb>.fxp .fx-rain-controls{gap:7px}}
+
+/* Advanced rain controls live in their own draggable window. */
+.scsb>.fxp .fx-rain-controls{display:block;padding-top:8px;border-top:1px solid var(--line)}
+.scsb>.fxp .fx-rain-controls[hidden],#fx_rain_open[hidden]{display:none!important}
+.fx-rain-open{justify-self:start;padding:6px 11px;border:1px solid var(--line);border-radius:8px;background:var(--surf);color:var(--t1);font:600 11.5px var(--font,system-ui,sans-serif);cursor:pointer}
+.rain-settings-window{box-sizing:border-box;width:min(520px,calc(100vw - 28px));max-width:calc(100vw - 28px);max-height:min(76vh,620px);padding:0;border:1px solid var(--line);border-radius:14px;background:rgba(16,13,16,.97);color:var(--t1);box-shadow:0 20px 60px rgba(0,0,0,.58);overflow:auto}
+.rain-settings-window::backdrop{background:rgba(0,0,0,.24)}
+.rain-settings-window>header{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;background:rgba(16,13,16,.98);border-bottom:1px solid var(--line);font:600 13px var(--font,system-ui,sans-serif)}
+.rain-settings-window>header button{width:28px;height:28px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--t1);font-size:20px;line-height:1;cursor:pointer}
+.rain-window-content{display:grid;gap:15px;padding:15px}
+.rain-window-content>.fxg{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+.rain-window-toggles{display:flex;flex-wrap:wrap;gap:14px 20px;padding-top:12px;border-top:1px solid var(--line)}
+.rain-window-content .fx-toggle{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--t2)}
+.rain-window-content .fx-toggle input{accent-color:var(--acc)}
+@media(max-width:480px){.rain-window-content{padding:12px}.rain-window-content>.fxg{gap:12px}.rain-window-toggles{gap:10px}}
