@@ -63,7 +63,13 @@ async function setup(){
     }else{
       if(canvas.parentElement!==el)el.appendChild(canvas);
       if(size!==nextSize){canvas.width=cw;canvas.height=ch;fx.resize(cw,ch);size=nextSize}
-      if(key!==nextKey){await fx.setBackground(backdrop(cw,ch));key=nextKey}
+      if(key!==nextKey){
+        /* dip to the (smoothly fading) theme gradient, swap the scene unseen, fade back */
+        canvas.style.transition='opacity .45s';canvas.style.opacity='0';
+        await new Promise(r=>setTimeout(r,470));
+        await fx.setBackground(backdrop(cw,ch));key=nextKey;
+        requestAnimationFrame(()=>requestAnimationFrame(()=>{if(canvas)canvas.style.opacity='1'}));
+      }
       if(!enabled){dispose();return}
     }
     tune();play();

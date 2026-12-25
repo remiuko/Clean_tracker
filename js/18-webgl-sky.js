@@ -94,6 +94,9 @@ void main(){
       let T=SCP.tok;
       if(!T) { try { const q=JSON.parse(localStorage.getItem('shelf.sc.last')); if(q&&q.primary) T=scTokens(q) } catch(_) { } }
       if(!T) return off();
+      /* the live sky already covers these, so don't re-render and encode a 2000px image on every swipe */
+      await new Promise(r => setTimeout(r,60));
+      if(my!==seq||document.querySelector('#sc_bg[data-live],#pgbg[data-live]')) return;
       const u=await bake(T);
       if(my!==seq) return;
       if(!u) return off();
