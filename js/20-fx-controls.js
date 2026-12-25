@@ -1,9 +1,9 @@
 /* Manhwa shelf - Effect sliders, Animate setting, live WebGL sky */
 /* FX: per-effect sliders (speed, intensity, backdrop dim), the Animate setting, and a live WebGL sky */
 const FX=(() => {
-  const KEY='shelf.fx.v1',DEF={ s: 50,i: 50,d: 0 },NAMES={ 1: 'Gradient',2: 'Silk',3: 'Light rays',4: 'Spotlight',5: 'Sky',6: 'Rain',7: 'Aurora',8: 'Starfield',9: 'Fog' },
-    INT={ 1: 'Colour spread',2: 'Fold depth',3: 'Beam strength',4: 'Light size',5: 'Cloud cover & shear',6: 'Rain density',7: 'Light intensity',8: 'Star density',9: 'Mist density' },
-    SPD={ 1: 'Flow speed',2: 'Flow speed',3: 'Sweep speed',4: 'Drift speed',5: 'Wind speed',6: 'Rain speed',7: 'Drift speed',8: 'Star movement',9: 'Mist speed' },
+  const KEY='shelf.fx.v1',DEF={ s: 50,i: 50,d: 0 },NAMES={ 1: 'Gradient',2: 'Silk',3: 'Light rays',4: 'Spotlight',5: 'Sky',6: 'Rain',7: 'Topology',8: 'Halo',9: 'Warp',10: 'Serpentine flow',11: 'Lava flow' },
+    INT={ 1: 'Colour spread',2: 'Fold depth',3: 'Beam strength',4: 'Light size',5: 'Cloud cover & shear',6: 'Rain density',7: 'Line density',8: 'Glow strength',9: 'Star density',10: 'Line count',11: 'Cell density' },
+    SPD={ 1: 'Flow speed',2: 'Flow speed',3: 'Sweep speed',4: 'Drift speed',5: 'Wind speed',6: 'Rain speed',7: 'Flow speed',8: 'Swirl speed',9: 'Warp speed',10: 'Flow speed',11: 'Wave speed' },
     root=document.documentElement,mq=window.matchMedia? matchMedia('(prefers-reduced-motion:reduce)'):null;
   const rd=(k,d) => { try { const v=localStorage.getItem(k); return v==null? d:v } catch(_) { return d } };
   let vals={}; try { vals=JSON.parse(rd(KEY,'{}'))||{} } catch(_) { vals={} }
@@ -201,12 +201,7 @@ void main(){
  col+=(fbm(q*2.0+t)-0.5)*0.035*(0.4+halo);
  gl_FragColor=vec4(fin(col,gl_FragCoord.xy),1.0);}`;
   
-  const SH_A=COMMON+`float band(vec2 p,float t,float s){float n=fbm(vec2(p.x*2.0+s,p.x+t*.02));float y=.52+.15*sin(p.x*8.0+t*.3+s*5.0+n*3.0)+.1*n;float b=1.0-smoothstep(.015,.12,abs(p.y-y));return b*smoothstep(.12,.4,p.y)*(1.0-smoothstep(.84,1.0,p.y));}
-void main(){vec2 p=gl_FragCoord.xy/uRes.xy;float t=uTime,I=clamp(uIntensity,0.0,2.0);vec2 q=vec2(p.x*uRes.x/uRes.y,p.y);vec3 c=mix(uHorizon*.2,uZenith*.75,smoothstep(0.0,.9,p.y));float h=fbm(q*vec2(1.2,2.0)+vec2(t*.018,0.0));c=mix(c,uMid*.4,smoothstep(.35,.8,h)*.2);float a=band(p,t,.2),b=band(vec2(p.x,p.y*.92+.08),t*.8,1.7),d=band(vec2(p.x*1.1,p.y*1.08-.06),t*1.1,3.1);float g=clamp(a*.85+b*.65+d*.55,0.0,1.0)*(.4+.6*I);vec3 aur=mix(uCloudLit,uSun,.25+.25*sin(p.x*4.0+t*.08));aur=mix(aur,uMid,.28*b+.16*d);c=mix(c,aur,min(g,.88));c+=uCloudLit*pow(g,2.2)*.2;gl_FragColor=vec4(fin(c,gl_FragCoord.xy),1.0);}`;
-  const SH_ST=COMMON+`float star(vec2 p,float s,float threshold){vec2 g=p*s,id=floor(g),f=fract(g)-.5;float h=h21(id);if(h>threshold)return 0.0;vec2 o=(h22(id+7.1)-.5)*.62;float d=length(f-o),r=.035+.055*h21(id+13.7);return exp(-d*d/(r*r))*(1.0-smoothstep(0.0,threshold,h))*.8;}
-void main(){vec2 p=gl_FragCoord.xy/uRes.xy;float asp=uRes.x/uRes.y,t=uTime,I=clamp(uIntensity,0.0,2.0);vec2 q=vec2(p.x*asp,p.y);float cloud=fbm(q*vec2(2.4,3.8)+vec2(t*.006,0.0));float cover=smoothstep(.48,.76,cloud)*smoothstep(.08,.34,p.y)*(1.0-smoothstep(.78,.98,p.y));vec3 c=mix(uHorizon*.42,uZenith*.72,smoothstep(0.0,.86,p.y));c=mix(c,uMid*.52,smoothstep(.3,.78,cloud)*.22);vec3 cl=mix(uMid*.48,uCloudLit*.78,smoothstep(.35,.78,cloud));c=mix(c,cl,cover*.72);float stars=(star(q,asp*58.0,.13)+.7*star(q,asp*23.0,.075))*(.35+.9*I)*(1.0-cover)*smoothstep(.12,.42,p.y)*(1.0-smoothstep(.82,.98,p.y));c+=mix(uCloudLit,uSun,.16)*stars;gl_FragColor=vec4(fin(c,gl_FragCoord.xy),1.0);}`;
-  const SH_F=COMMON+`void main(){vec2 p=gl_FragCoord.xy/uRes.xy;float asp=uRes.x/uRes.y,t=uTime,I=clamp(uIntensity,0.0,2.0);vec2 q=vec2(p.x*asp,p.y);float n=fbm(q*vec2(2.2,4.0)+vec2(t*.012,-t*.004)),m=fbm(q*vec2(5.0,7.0)+vec2(-t*.018,t*.006));float ra=.26+.1*n+.035*sin(p.x*8.0+t*.018),rb=.15+.07*m+.025*sin(p.x*13.0-t*.014+1.0);float la=1.0-smoothstep(ra-.012,ra+.018,p.y),lb=(1.0-smoothstep(rb-.012,rb+.016,p.y))*(1.0-la);vec3 c=mix(uZenith*.48,uHorizon*.55,smoothstep(0.0,.72,p.y));c=mix(c,mix(uMid*.3,uHorizon*.42,n),la*.88);c=mix(c,mix(uZenith*.12,uMid*.24,m),lb*.92);float low=1.0-smoothstep(.05,.48,p.y),banks=smoothstep(.34,.68,fbm(q*vec2(3.0,8.0)+vec2(t*.018,0.0)))*low,veil=clamp((.16+banks*.46)*I,0.0,.72);vec3 fog=mix(uCloudLit,uHorizon,.24+.18*n);fog=mix(fog,uSun,.08+.08*m);c=mix(c,fog,veil);c=mix(c,uCloudLit*.78,la*low*.16);gl_FragColor=vec4(fin(c,gl_FragCoord.xy),1.0);}`;
-  const SH={ 1: SH_G,2: SH_S,3: SH_R,4: SH_P,5: FS,7: SH_A,8: SH_ST,9: SH_F };
+  const SH={ 1: SH_G,2: SH_S,3: SH_R,4: SH_P,5: FS };
   const RATE={ 1: 1,2: 1,3: 1,4: 1,5: 1.47 };
   const UN=['uRes','uTime','uIntensity','uDim','uZenith','uMid','uCloudLit','uSun','uHorizon'];
   let cv,gl,U,vsh,ok=null,curT=0,progs={},bad={},gone=false,ro,io,host=null,raf=0,last=0,T=0,vis=true,cs=null,tgt=null,origSync=null;
@@ -286,74 +281,9 @@ void main(){vec2 p=gl_FragCoord.xy/uRes.xy;float asp=uRes.x/uRes.y,t=uTime,I=cla
     if(host) { host.removeAttribute('data-live'); try { ro.unobserve(host); io.unobserve(host) } catch(_) { } if(cv) cv.remove(); host=null }
   }
 
-  /* ---- low-cost fallback for Aurora, Starfield and Fog ----
-     Keep fallback rendering inside the existing FX controller so the
-     Showcase tabs, sliders, page-background mode and Animate setting share
-     one source of truth. WebGL remains the primary renderer. */
-  let atmosphereHost=null,atmosphereLayer=null,starCanvas=null,starCtx=null,starRaf=0,starLast=0,stars=[],meteor=null,starCount=0,atmosphereEffect='';
-  let atmosphereValues={s:50,i:50,d:0},atmosphereMoving=true;
-  const clampFx=(v,a,b)=>Math.max(a,Math.min(b,v));
-  const atmosphereTarget=()=>root.classList.contains('pgm')?document.getElementById('pgbg'):document.getElementById('sc_bg');
-  const themeColor=(el,k,fallback)=>getComputedStyle(el).getPropertyValue(k).trim()||getComputedStyle(root).getPropertyValue(k).trim()||fallback;
-  function stopAtmosphereLoop(){if(starRaf)cancelAnimationFrame(starRaf);starRaf=0;starLast=0}
-  function stopAtmosphere(){stopAtmosphereLoop();if(atmosphereLayer)atmosphereLayer.remove();atmosphereLayer=null;starCanvas=null;starCtx=null;atmosphereHost=null;atmosphereEffect='';stars=[];starCount=0;meteor=null}
-  function resizeAtmosphereStars(){
-    if(!starCanvas||!atmosphereHost)return;
-    const w=atmosphereHost.clientWidth,h=atmosphereHost.clientHeight;if(w<2||h<2)return;
-    const scale=Math.min(1,1200/w,700/h),cw=Math.max(2,Math.round(w*scale)),ch=Math.max(2,Math.round(h*scale)),count=Math.round(48+atmosphereValues.i*.72);
-    if(starCanvas.width!==cw||starCanvas.height!==ch||starCount!==count){
-      starCanvas.width=cw;starCanvas.height=ch;starCount=count;stars=[];
-      for(let i=0;i<count;i++)stars.push({x:Math.random()*cw,y:Math.random()*ch,r:.35+Math.random()*1.05,a:.22+Math.random()*.7,v:.08+Math.random()*.28,p:Math.random()*6.28});
-    }
-  }
-  function drawAtmosphereStars(now=0){
-    starRaf=0;if(!atmosphereHost||atmosphereEffect!=='stars'||document.hidden)return;
-    if(now-starLast<1000/24){starRaf=requestAnimationFrame(drawAtmosphereStars);return}
-    const dt=Math.min(2,(now-starLast||40)/40);starLast=now;if(!starCtx)return;
-    const w=starCanvas.width,h=starCanvas.height;starCtx.clearRect(0,0,w,h);
-    const color=themeColor(atmosphereHost,'--color-highlight','#dbeafe'),secondary=themeColor(atmosphereHost,'--color-accent','#9bbcff');
-    for(const p of stars){
-      if(atmosphereMoving&&atmosphereValues.s>0)p.y=(p.y+p.v*dt*(atmosphereValues.s/50))%h;
-      const tw=atmosphereMoving?(.72+.28*Math.sin(now*.0012+p.p)):1;
-      starCtx.globalAlpha=p.a*tw;starCtx.fillStyle=p.r>1?color:secondary;starCtx.beginPath();starCtx.arc(p.x,p.y,p.r,0,Math.PI*2);starCtx.fill();
-    }
-    if(atmosphereMoving&&atmosphereValues.s>0){
-      if(!meteor&&Math.random()<.004)meteor={x:Math.random()*w*.8+w*.1,y:Math.random()*h*.45,life:0,len:22+Math.random()*28};
-      if(meteor){
-        meteor.life+=dt;starCtx.globalAlpha=Math.max(0,1-meteor.life/18)*.85;starCtx.strokeStyle=color;starCtx.lineWidth=1.2;
-        starCtx.beginPath();starCtx.moveTo(meteor.x,meteor.y);starCtx.lineTo(meteor.x-meteor.len,meteor.y+meteor.len*.45);starCtx.stroke();
-        meteor.x+=3.2*dt;meteor.y+=1.5*dt;if(meteor.life>18)meteor=null;
-      }
-    }
-    starCtx.globalAlpha=1;if(atmosphereMoving&&atmosphereValues.s>0)starRaf=requestAnimationFrame(drawAtmosphereStars);
-  }
-  function syncAtmosphere(type,values,animate=true){
-    if(![7,8,9].includes(+type)){stopAtmosphere();return}
-    const next=+type===7?'aurora':+type===8?'stars':'fog',el=atmosphereTarget();
-    if(!el){stopAtmosphere();return}
-    atmosphereValues=Object.assign({s:50,i:50,d:0},values||{});atmosphereMoving=!!animate;
-    if(atmosphereHost!==el||atmosphereEffect!==next){
-      stopAtmosphere();atmosphereHost=el;atmosphereEffect=next;
-      atmosphereLayer=document.createElement('div');atmosphereLayer.className='sc-atmosphere';atmosphereLayer.dataset.effect=next;atmosphereLayer.setAttribute('aria-hidden','true');
-      if(next==='stars'){
-        starCanvas=document.createElement('canvas');starCanvas.setAttribute('aria-hidden','true');atmosphereLayer.appendChild(starCanvas);starCtx=starCanvas.getContext('2d',{alpha:true});
-      }else for(let i=0;i<3;i++){const n=document.createElement('div');n.className='sc-atmo-layer';atmosphereLayer.appendChild(n)}
-      el.appendChild(atmosphereLayer);
-    }
-    atmosphereLayer.style.setProperty('--sc-fx-opacity',clampFx(.08+atmosphereValues.i/100*.22,.08,.30).toFixed(2));
-    atmosphereLayer.style.setProperty('--sc-fx-duration',Math.max(12,60/Math.max(.2,atmosphereValues.s/50)).toFixed(1)+'s');
-    atmosphereLayer.style.setProperty('--sc-fx-play',atmosphereMoving&&atmosphereValues.s>0?'running':'paused');
-    if(next==='stars'){
-      resizeAtmosphereStars();stopAtmosphereLoop();
-      if(atmosphereMoving&&atmosphereValues.s>0)starRaf=requestAnimationFrame(drawAtmosphereStars);else drawAtmosphereStars(performance.now());
-    }else{stopAtmosphereLoop();atmosphereLayer.style.animationPlayState=atmosphereMoving&&atmosphereValues.s>0?'running':'paused'}
-  }
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAtmosphereLoop();else if(atmosphereEffect==='stars'&&atmosphereMoving&&atmosphereValues.s>0&&!starRaf)starRaf=requestAnimationFrame(drawAtmosphereStars)});
-  addEventListener('resize',()=>{if(atmosphereEffect==='stars'){resizeAtmosphereStars();if(atmosphereMoving&&atmosphereValues.s>0&&!starRaf)starRaf=requestAnimationFrame(drawAtmosphereStars)}},{passive:true});
-
   function useSky() {
     const tp=tpl();
-    stopAtmosphere();
+    if(tp<7&&window.CANVASFX) window.CANVASFX.stop();
     if(tp===6) {
       detach();
       if(window.CODROPS_RAIN) window.CODROPS_RAIN.sync(cur(),animOn());
@@ -363,7 +293,7 @@ void main(){vec2 p=gl_FragCoord.xy/uRes.xy;float asp=uRes.x/uRes.y,t=uTime,I=cla
     const t=tokens();
     if(!SH[tp]||!t||gone||!init()||!prog(tp)) {
       detach();
-      if(tp>=7&&tp<=9) syncAtmosphere(tp,cur(),animOn());
+      if(tp>=7&&window.CANVASFX) window.CANVASFX.sync(tp,cur(),animOn());
       return
     }
     const h=root.classList.contains('pgm')? document.getElementById('pgbg'):document.getElementById('sc_bg');

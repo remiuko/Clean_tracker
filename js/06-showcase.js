@@ -668,7 +668,7 @@ const scJ=(k,d) => {
   }
 };
 
-const SCP={ tpl: [1,2,3,4,5,6,7,8,9].includes(+scLs('sc.tpl'))? +scLs('sc.tpl'):3,pal: scJ('sc.pal2',{}),tok: null };
+const SCP={ tpl: [1,2,3,4,5,6,7,8,9,10,11].includes(+scLs('sc.tpl'))? +scLs('sc.tpl'):3,pal: scJ('sc.pal2',{}),tok: null };
 SCP.rg=scJ('sc.rg',{});
 SCP.ov=scJ('sc.ov',{});
 
@@ -877,7 +877,9 @@ const SCT={
   6: { css: 'linear-gradient(180deg,color-mix(in srgb,var(--color-primary) 48%,#07111d) 0%,color-mix(in srgb,var(--color-secondary) 55%,#101b29) 52%,color-mix(in srgb,var(--bg-base) 82%,#03080f) 100%)',x: 'background-size:100% 100%;background-repeat:no-repeat;background-position:center;' },
   7: { css: 'var(--bg-base)' },
   8: { css: 'var(--bg-base)' },
-  9: { css: 'var(--bg-base)' }
+  9: { css: 'var(--bg-base)' },
+  10: { css: 'var(--bg-base)' },
+  11: { css: 'var(--bg-base)' }
 };
 
 (() => {

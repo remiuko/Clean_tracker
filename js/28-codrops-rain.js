@@ -1,30 +1,75 @@
-/* Codrops RainEffect adaptation for Match Showcase.
- * Original rain simulation and water shader by Lucas Bebber / Codrops.
- * Adapted to refract the Showcase background, behind the cover artwork.
- * See js/vendor/codrops-rain/README.md for attribution and licence.
- */
-import Raindrops from './vendor/codrops-rain/raindrops.js';
-const VERT="precision mediump float;\n\nattribute vec2 a_position;\n\nvoid main() {\n   gl_Position = vec4(a_position,0.0,1.0);\n}\n";
-const FRAG="precision mediump float;\n\n// textures\nuniform sampler2D u_waterMap;\nuniform sampler2D u_textureShine;\nuniform sampler2D u_textureFg;\nuniform sampler2D u_textureBg;\n\n// the texCoords passed in from the vertex shader.\nvarying vec2 v_texCoord;\nuniform vec2 u_resolution;\nuniform vec2 u_parallax;\nuniform float u_parallaxFg;\nuniform float u_parallaxBg;\nuniform float u_textureRatio;\nuniform bool u_renderShine;\nuniform bool u_renderShadow;\nuniform float u_minRefraction;\nuniform float u_refractionDelta;\nuniform float u_brightness;\nuniform float u_alphaMultiply;\nuniform float u_alphaSubtract;\n\n// alpha-blends two colors\nvec4 blend(vec4 bg,vec4 fg){\n  vec3 bgm=bg.rgb*bg.a;\n  vec3 fgm=fg.rgb*fg.a;\n  float ia=1.0-fg.a;\n  float a=(fg.a + bg.a * ia);\n  vec3 rgb;\n  if(a!=0.0){\n    rgb=(fgm + bgm * ia) / a;\n  }else{\n    rgb=vec3(0.0,0.0,0.0);\n  }\n  return vec4(rgb,a);\n}\n\nvec2 pixel(){\n  return vec2(1.0,1.0)/u_resolution;\n}\n\nvec2 parallax(float v){\n  return u_parallax*pixel()*v;\n}\n\nvec2 texCoord(){\n  return vec2(gl_FragCoord.x, u_resolution.y-gl_FragCoord.y)/u_resolution;\n}\n\n// scales the bg up and proportionally to fill the container\nvec2 scaledTexCoord(){\n  float ratio=u_resolution.x/u_resolution.y;\n  vec2 scale=vec2(1.0,1.0);\n  vec2 offset=vec2(0.0,0.0);\n  float ratioDelta=ratio-u_textureRatio;\n  if(ratioDelta>=0.0){\n    scale.y=(1.0+ratioDelta);\n    offset.y=ratioDelta/2.0;\n  }else{\n    scale.x=(1.0-ratioDelta);\n    offset.x=-ratioDelta/2.0;\n  }\n  return (texCoord()+offset)/scale;\n}\n\n// get color from fg\nvec4 fgColor(float x, float y){\n  float p2=u_parallaxFg*2.0;\n  vec2 scale=vec2(\n    (u_resolution.x+p2)/u_resolution.x,\n    (u_resolution.y+p2)/u_resolution.y\n  );\n\n  vec2 scaledTexCoord=texCoord()/scale;\n  vec2 offset=vec2(\n    (1.0-(1.0/scale.x))/2.0,\n    (1.0-(1.0/scale.y))/2.0\n  );\n\n  return texture2D(u_waterMap,\n    (scaledTexCoord+offset)+(pixel()*vec2(x,y))+parallax(u_parallaxFg)\n  );\n}\n\nvoid main() {\n  vec4 bg=texture2D(u_textureBg,scaledTexCoord()+parallax(u_parallaxBg));\n\n  vec4 cur = fgColor(0.0,0.0);\n\n  float d=cur.b; // \"thickness\"\n  float x=cur.g;\n  float y=cur.r;\n\n  float a=clamp(cur.a*u_alphaMultiply-u_alphaSubtract, 0.0,1.0);\n\n  vec2 refraction = (vec2(x,y)-0.5)*2.0;\n  vec2 refractionParallax=parallax(u_parallaxBg-u_parallaxFg);\n  vec2 refractionPos = scaledTexCoord()\n    + (pixel()*refraction*(u_minRefraction+(d*u_refractionDelta)))\n    + refractionParallax;\n\n  vec4 tex=texture2D(u_textureFg,refractionPos);\n\n  if(u_renderShine){\n    float maxShine=490.0;\n    float minShine=maxShine*0.18;\n    vec2 shinePos=vec2(0.5,0.5) + ((1.0/512.0)*refraction)* -(minShine+((maxShine-minShine)*d));\n    vec4 shine=texture2D(u_textureShine,shinePos);\n    tex=blend(tex,shine);\n  }\n\n  vec4 fg=vec4(tex.rgb*u_brightness,a);\n\n  if(u_renderShadow){\n    float borderAlpha = fgColor(0.,0.-(d*6.0)).a;\n    borderAlpha=borderAlpha*u_alphaMultiply-(u_alphaSubtract+0.5);\n    borderAlpha=clamp(borderAlpha,0.,1.);\n    borderAlpha*=0.2;\n    vec4 border=vec4(0.,0.,0.,borderAlpha);\n    fg=blend(border,fg);\n  }\n\n  gl_FragColor = blend(bg,fg);\n}\n";
-const DROP_ALPHA='./assets/codrops-rain/drop-alpha.png';
-const DROP_COLOR='./assets/codrops-rain/drop-color.png';
-let enabled=false,lastFrame=0,settings={s:50,i:50,d:0},motion=true,figure=null,canvas=null,gl=null,program=null,U=null,drops=null,raf=0,resizeObserver=null,mutationObserver=null,sourceKey='',dropAlpha=null,dropColor=null,textureFg=null,textureBg=null,setupTimer=0,previousIsolation='';
-const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
-const loadImage=src=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=src});
-function currentFigure(){return document.documentElement.classList.contains('pgm')?document.getElementById('pgbg'):document.getElementById('sc_bg')}
-function makeTextures(host,w,h){const ratio=w/h,fw=128,fh=Math.max(2,Math.round(fw/ratio)),bw=512,bh=Math.max(2,Math.round(bw/ratio)),cs=getComputedStyle(host),root=getComputedStyle(document.documentElement),read=k=>cs.getPropertyValue(k).trim()||root.getPropertyValue(k).trim()||'#20242d',base=read('--bg-base'),primary=read('--color-primary'),secondary=read('--color-secondary');const mix=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('');const top=mix(primary,'#07111d',.52),middle=mix(secondary,'#101b29',.45),bottom=mix(base,'#03080f',.18);const paint=target=>{const x=target.getContext('2d'),W=target.width,H=target.height,g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,top);g.addColorStop(.52,middle);g.addColorStop(1,bottom);x.clearRect(0,0,W,H);x.fillStyle=g;x.fillRect(0,0,W,H)};textureFg=document.createElement('canvas');textureFg.width=fw;textureFg.height=fh;textureBg=document.createElement('canvas');textureBg.width=bw;textureBg.height=bh;paint(textureFg);paint(textureBg)}
-function compile(type,source){const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s)||'Codrops shader compile failed');return s}
-function makeTexture(unit,source){gl.activeTexture(gl.TEXTURE0+unit);const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);if(source)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source);else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,2,2,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(16));return t}
-function initGL(){gl=canvas.getContext('webgl',{alpha:false,antialias:false,powerPreference:'high-performance'});if(!gl)throw new Error('WebGL unavailable');const vs=compile(gl.VERTEX_SHADER,VERT),fs=compile(gl.FRAGMENT_SHADER,FRAG);program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program)||'Codrops program link failed');gl.useProgram(program);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);const a=gl.getAttribLocation(program,'a_position');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);U={};['resolution','textureRatio','renderShine','renderShadow','minRefraction','refractionDelta','brightness','alphaMultiply','alphaSubtract','parallaxBg','parallaxFg','waterMap','textureShine','textureFg','textureBg'].forEach(n=>U[n]=gl.getUniformLocation(program,'u_'+n));makeTexture(0,null);makeTexture(1,null);makeTexture(2,textureFg);makeTexture(3,textureBg);gl.uniform1i(U.waterMap,0);gl.uniform1i(U.textureShine,1);gl.uniform1i(U.textureFg,2);gl.uniform1i(U.textureBg,3);gl.uniform1i(U.renderShine,0);gl.uniform1i(U.renderShadow,0);gl.uniform1f(U.minRefraction,256);gl.uniform1f(U.refractionDelta,256);gl.uniform1f(U.alphaMultiply,6);gl.uniform1f(U.alphaSubtract,3);gl.uniform1f(U.parallaxBg,0);gl.uniform1f(U.parallaxFg,0);gl.activeTexture(gl.TEXTURE2);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,textureFg);gl.activeTexture(gl.TEXTURE3);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,textureBg)}
-function draw(){if(!gl||!drops||!canvas)return;gl.viewport(0,0,canvas.width,canvas.height);gl.useProgram(program);gl.uniform2f(U.resolution,canvas.width,canvas.height);gl.uniform1f(U.textureRatio,canvas.width/canvas.height);gl.uniform1f(U.brightness,1-settings.d/100*.5);gl.activeTexture(gl.TEXTURE0);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,drops.canvas);gl.drawArrays(gl.TRIANGLES,0,6)}
-function loop(now=0){raf=0;if(!enabled||!motion||document.hidden||!drops)return;if(now-lastFrame<1000/30){raf=requestAnimationFrame(loop);return}lastFrame=now;draw();raf=requestAnimationFrame(loop)}
-function applySettings(){if(!drops)return;const intensity=clamp(settings.i/50,0,2),speed=clamp(settings.s/50,0,2.5);drops.options.rainChance=.18+.12*intensity;drops.options.rainLimit=Math.max(1,Math.round(2+3*intensity));drops.options.dropletsRate=Math.round(18+32*intensity);drops.options.globalTimeScale=Math.max(.05,speed);drops.options.raining=settings.s>0;if(motion&&settings.s>0)drops.start();else drops.stop();if(raf)cancelAnimationFrame(raf);raf=0;draw();if(enabled&&motion&&settings.s>0&&!document.hidden)raf=requestAnimationFrame(loop)}
-function disposeEngine(){if(raf)cancelAnimationFrame(raf);raf=0;if(drops)drops.stop();drops=null;if(canvas)canvas.remove();canvas=null;gl=null;program=null;U=null;if(resizeObserver)resizeObserver.disconnect();resizeObserver=null;if(figure){if(previousIsolation)figure.style.isolation=previousIsolation;else figure.style.removeProperty('isolation')}previousIsolation='';figure=null;sourceKey=''}
-function setup(){if(!enabled)return;const f=currentFigure();if(!f)return;const dpr=1,w=Math.round(f.clientWidth*dpr),h=Math.round(f.clientHeight*dpr);if(w<2||h<2)return;const cs=getComputedStyle(f),root=getComputedStyle(document.documentElement),key=[w,h,cs.getPropertyValue('--bg-base'),cs.getPropertyValue('--color-primary'),cs.getPropertyValue('--color-secondary'),cs.getPropertyValue('--color-accent'),cs.getPropertyValue('--color-highlight'),root.getPropertyValue('--bg-base'),root.getPropertyValue('--color-primary')].join('|');if(key===sourceKey&&canvas&&figure===f){applySettings();return}disposeEngine();figure=f;sourceKey=key;canvas=document.createElement('canvas');canvas.className='codrops-rain-canvas';canvas.width=w;canvas.height=h;canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;display:block';previousIsolation=f.style.isolation;f.style.isolation='isolate';if(getComputedStyle(f).position==='static')f.style.position='relative';f.appendChild(canvas);try{makeTextures(f,w,h);initGL();drops=new Raindrops(w,h,dpr,dropAlpha,dropColor,{trailRate:1,trailScaleRange:[.2,.45],collisionRadius:.45,dropletsCleaningRadiusMultiplier:.28,minR:10,maxR:38,maxDrops:400,rainChance:.25,rainLimit:3,dropletsRate:28,dropletsSize:[2.5,5]});resizeObserver=new ResizeObserver(()=>{if(enabled)scheduleSetup()});resizeObserver.observe(f);applySettings()}catch(e){console.warn('Codrops RainEffect could not start:',e);disposeEngine()}}
-function scheduleSetup(){clearTimeout(setupTimer);setupTimer=setTimeout(setup,100)}
-async function start(){if(!dropAlpha||!dropColor)[dropAlpha,dropColor]=await Promise.all([loadImage(DROP_ALPHA),loadImage(DROP_COLOR)]);if(!mutationObserver){mutationObserver=new MutationObserver(()=>{if(enabled)scheduleSetup()});const root=document.documentElement,stage=document.getElementById('sc_stage'),showcase=document.getElementById('sc_bg'),page=document.getElementById('pgbg');if(root)mutationObserver.observe(root,{attributes:true,attributeFilter:['class']});if(stage)mutationObserver.observe(stage,{attributes:true,attributeFilter:['hidden','style','class']});for(const host of [showcase,page])if(host)mutationObserver.observe(host,{attributes:true,attributeFilter:['style','class','data-t']})}setup()}
-function sync(v,animate=true){settings=Object.assign({},settings,v||{});motion=!!animate;enabled=true;start().then(applySettings).catch(e=>console.warn('Codrops RainEffect assets failed:',e))}
-function stop(){enabled=false;disposeEngine()}
-document.addEventListener('visibilitychange',()=>{if(!enabled)return;if(document.hidden){if(raf)cancelAnimationFrame(raf);raf=0;if(drops)drops.stop()}else applySettings()});
+/* Manhwa shelf - Rain effect, powered by raindrop-fx by SardineFish (MIT licence)
+ * https://github.com/SardineFish/raindrop-fx
+ * Keeps the window.CODROPS_RAIN name so 20-fx-controls.js needs no changes. */
+const LIB='https://cdn.jsdelivr.net/npm/raindrop-fx@1.0.8/bundle/index.js';
+let loading=null,fx=null,canvas=null,host=null,key='',gen=0,settings={s:50,i:50,d:0},motion=true,running=false,freeze=0,timer=0;
+const load=()=>loading||(loading=new Promise((ok,no)=>{const s=document.createElement('script');s.src=LIB;s.crossOrigin='anonymous';s.onload=()=>ok(window.RaindropFX);s.onerror=()=>{s.remove();loading=null;no(new Error('raindrop-fx did not download'))};document.head.appendChild(s)}));
+const target=()=>document.getElementById(document.documentElement.classList.contains('pgm')?'pgbg':'sc_bg');
+const css=(n,f)=>getComputedStyle(host).getPropertyValue(n).trim()||f;
+
+/* Rain needs something to refract: your theme colours plus soft city lights */
+function backdrop(w,h){
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,css('--color-primary','#34425f'));g.addColorStop(.55,css('--color-secondary','#4a3d63'));g.addColorStop(1,css('--bg-base','#12151c'));
+  x.fillStyle=g;x.fillRect(0,0,w,h);
+  const lights=[css('--color-highlight','#9ecbff'),css('--color-accent','#b48cff'),'#ffd9a0'];
+  for(let i=0;i<45;i++){
+    const px=(i*.618%1)*w,py=(.35+(i*.377%1)*.6)*h,r=8+(i*.233%1)*Math.min(w,h)*.07;
+    x.globalAlpha=.18+(i*.517%1)*.3;x.fillStyle=lights[i%3];
+    for(const k of [1,.66,.36]){x.beginPath();x.arc(px,py,r*k,0,Math.PI*2);x.fill()}
+  }
+  return c;
+}
+function tune(){
+  if(!fx)return;
+  const i=settings.i/100,s=Math.max(.2,settings.s/50),o=fx.options;
+  o.spawnInterval=[.08/(.3+i*1.4)/s,.2/(.3+i*1.4)/s];
+  o.spawnLimit=Math.round(200+900*i);
+  o.dropletsPerSeconds=Math.round(100+600*i);
+  o.gravity=2400*s;
+  canvas.style.filter='brightness('+(1-settings.d/100*.6).toFixed(2)+')';
+}
+function play(){
+  clearTimeout(freeze);
+  if(!fx||document.hidden)return;
+  if(!running){fx.start();running=true}
+  /* with animation off, let some drops land and then hold that frame */
+  if(!motion||settings.s===0)freeze=setTimeout(pause,1500);
+}
+function pause(){if(fx&&running){fx.stop();running=false}}
+function dispose(){
+  gen++;clearTimeout(freeze);pause();
+  if(canvas){const gl=canvas.getContext('webgl2'),lose=gl&&gl.getExtension('WEBGL_lose_context');if(lose)lose.loseContext();canvas.remove()}
+  fx=canvas=host=null;key='';
+}
+async function setup(){
+  const el=target();if(!el)return;
+  const w=el.clientWidth,h=el.clientHeight;if(w<2||h<2)return;
+  const st=getComputedStyle(el),next=[el.id,w,h,...['--bg-base','--color-primary','--color-secondary','--color-accent','--color-highlight'].map(n=>st.getPropertyValue(n))].join('|');
+  if(next===key){tune();play();return}
+  dispose();key=next;host=el;const mine=gen;
+  try{
+    const RaindropFX=await load();if(mine!==gen)return;
+    const k=Math.min(1,1200/w,900/h),cw=Math.round(w*k),ch=Math.round(h*k);
+    canvas=document.createElement('canvas');canvas.className='codrops-rain-canvas';canvas.width=cw;canvas.height=ch;
+    canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block';
+    el.appendChild(canvas);
+    fx=new RaindropFX({canvas,background:backdrop(cw,ch),spawnSize:[35,85],backgroundBlurSteps:2,mist:true,mistColor:[.01,.01,.01,.5]});
+    tune();await fx.start();
+    if(mine!==gen)return;
+    running=true;play();
+  }catch(e){console.warn('Rain could not start:',e);if(mine===gen){if(canvas)canvas.remove();fx=canvas=null;key=''}}
+}
+let watching=false,enabled=false;
+const later=()=>{clearTimeout(timer);if(enabled)timer=setTimeout(setup,200)};
+function watch(){
+  if(watching)return;watching=true;
+  const m=new MutationObserver(later),r=new ResizeObserver(later);
+  m.observe(document.documentElement,{attributes:true,attributeFilter:['class','style']});
+  for(const id of ['sc_bg','pgbg','sc_stage']){const e=document.getElementById(id);if(e){m.observe(e,{attributes:true,attributeFilter:['hidden','style','class','data-t']});r.observe(e)}}
+}
+function sync(v,animate=true){settings=Object.assign({},settings,v||{});motion=!!animate;enabled=true;watch();setup()}
+function stop(){enabled=false;clearTimeout(timer);dispose()}
+document.addEventListener('visibilitychange',()=>{if(!enabled)return;document.hidden?pause():play()});
 window.CODROPS_RAIN={sync,stop};
 if(window.FX)window.FX.sync();
