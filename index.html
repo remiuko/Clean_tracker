@@ -289,15 +289,9 @@ if('serviceWorker' in navigator) addEventListener('load',() => {
   const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js').catch(() => { });
   navigator.serviceWorker.addEventListener('controllerchange',() => {
-    if(!had||document.getElementById('upd_bar')) return;
-    const b=document.createElement('div');
-    b.id='upd_bar';
-    b.setAttribute('role','status');
-    b.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:99999;display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 12px;background:#181c22;color:#eef0f2;border:1px solid #303743;border-radius:12px;box-shadow:0 8px 24px #0008;font-size:14px';
-    b.innerHTML='<span>Shelf was updated.</span><span><button type="button" class="main" id="upd_go">Reload</button> <button type="button" id="upd_x" aria-label="Dismiss">Later</button></span>';
-    document.body.appendChild(b);
-    b.querySelector('#upd_go').onclick=() => location.reload();
-    b.querySelector('#upd_x').onclick=() => b.remove()
+    if(!had||window.__shelfUpdateReloading) return;
+    window.__shelfUpdateReloading=true;
+    location.reload();
   })
 });
 
