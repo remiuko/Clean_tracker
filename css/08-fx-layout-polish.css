@@ -116,14 +116,14 @@ html:not(.g1):not(.g2):not(.g3) #sc .scsb,#sc .scsb{position:absolute;left:0;top
 #more:not([hidden]){position:absolute;top:calc(100% + 6px);left:0;z-index:45;width:min(560px,100%);margin:0;padding:12px 14px;background:rgba(16,13,16,.96);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 44px rgba(0,0,0,.5)}
 #bk:not([hidden]),#ud:not([hidden]){position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));max-width:720px;margin:0 auto;z-index:40;box-shadow:0 12px 30px rgba(0,0,0,.45)}
 /* The effect choices form the palette window's header, inside its outer outline. */
-.scsb{padding:12px;gap:10px}
+.scsb{box-sizing:border-box;min-width:360px!important;min-height:100px!important;padding:12px;gap:10px}
 .scsb>.sctabs{
-  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;
+  display:grid;grid-template-columns:repeat(5,minmax(max-content,1fr));align-items:center;
   width:100%;max-width:none;box-sizing:border-box;gap:3px;
   margin:2px 0 5px;padding:4px;overflow:visible;
   background:var(--well);border:1px solid var(--line);border-radius:10px;
 }
-.scsb>.sctabs button{min-width:0;padding:7px 3px;white-space:nowrap;font-size:11px;line-height:1.2}
+.scsb>.sctabs button{min-width:max-content;padding:7px 5px;white-space:nowrap;font-size:11px;line-height:1.2}
 .scsb>.sctabs button[aria-pressed="true"]{background:var(--surf);color:var(--t1);box-shadow:inset 0 0 0 1px var(--line)}
 .scsb>.fxp{margin:0 0 2px}
 .scsb>.fxp .fxg{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
