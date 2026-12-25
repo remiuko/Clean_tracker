@@ -1,9 +1,9 @@
 /* Manhwa shelf - Effect sliders, Animate setting, live WebGL sky */
 /* FX: per-effect sliders (speed, intensity, backdrop dim), the Animate setting, and a live WebGL sky */
 const FX=(() => {
-  const KEY='shelf.fx.v1',DEF={ s: 50,i: 50,d: 0 },NAMES={ 1: 'Gradient',2: 'Silk',3: 'Light rays',4: 'Spotlight',5: 'Sky' },
-    INT={ 1: 'Colour spread',2: 'Fold depth',3: 'Beam strength',4: 'Light size',5: 'Cloud cover & shear' },
-    SPD={ 1: 'Flow speed',2: 'Flow speed',3: 'Sweep speed',4: 'Drift speed',5: 'Wind speed' },
+  const KEY='shelf.fx.v1',DEF={ s: 50,i: 50,d: 0 },NAMES={ 1: 'Gradient',2: 'Silk',3: 'Light rays',4: 'Spotlight',5: 'Sky',6: 'Rain' },
+    INT={ 1: 'Colour spread',2: 'Fold depth',3: 'Beam strength',4: 'Light size',5: 'Cloud cover & shear',6: 'Rain density' },
+    SPD={ 1: 'Flow speed',2: 'Flow speed',3: 'Sweep speed',4: 'Drift speed',5: 'Wind speed',6: 'Rain speed' },
     root=document.documentElement,mq=window.matchMedia? matchMedia('(prefers-reduced-motion:reduce)'):null;
   const rd=(k,d) => { try { const v=localStorage.getItem(k); return v==null? d:v } catch(_) { return d } };
   let vals={}; try { vals=JSON.parse(rd(KEY,'{}'))||{} } catch(_) { vals={} }
@@ -200,8 +200,49 @@ void main(){
  col*=1.0-0.55*smoothstep(0.30,1.15,length(q*vec2(0.9,1.1)));
  col+=(fbm(q*2.0+t)-0.5)*0.035*(0.4+halo);
  gl_FragColor=vec4(fin(col,gl_FragCoord.xy),1.0);}`;
-  const SH={ 1: SH_G,2: SH_S,3: SH_R,4: SH_P,5: FS };
-  const RATE={ 1: 1,2: 1,3: 1,4: 1,5: 1.47 };
+  
+  const SH_W=COMMON+`float streak(vec2 q,float scale,float speed,float t,float width,float density){
+ vec2 g=vec2(q.x*scale,q.y*scale-t*speed);
+ vec2 id=floor(g),f=fract(g);float h=h21(id);if(h>density)return 0.0;
+ float x=h21(id+7.1)*0.72+0.14;
+ vec2 a=vec2(x+0.075,0.98),b=vec2(x-0.045,0.08),pa=f-a,ba=b-a;
+ float u=clamp(dot(pa,ba)/dot(ba,ba),0.0,1.0),d=length(pa-ba*u);
+ return exp(-d*d/(width*width))*(1.0-smoothstep(0.72,1.0,u))*(0.45+0.55*h21(id+13.7));
+}
+float beads(vec2 q,float t,float I){
+ vec2 g=q*vec2(8.5,5.0)+vec2(0.0,-t*0.012);
+ vec2 id=floor(g),f=fract(g);float h=h21(id+31.7);
+ if(h>0.24+0.12*I)return 0.0;
+ vec2 c=vec2(0.18+0.64*h21(id+4.2),0.18+0.64*h21(id+8.6));
+ float r=0.075+0.055*h21(id+17.1);
+ vec2 d=f-c;float ell=length(d*vec2(1.0,1.28));
+ float body=exp(-pow(ell/r,2.0)*2.2);
+ float trail=exp(-pow((d.x+0.018)/max(r*0.22,0.008),2.0))*smoothstep(c.y-r*0.1,c.y-r*2.2,f.y)*smoothstep(c.y-r*3.2,c.y-r*0.3,f.y);
+ vec2 sh=d-vec2(-r*0.28,r*0.3);
+ float shine=exp(-dot(sh*vec2(1.5,2.0),sh*vec2(1.5,2.0))/(r*r*0.12));
+ return body*0.48+trail*0.12+shine*0.32;
+}
+void main(){
+ vec2 p=gl_FragCoord.xy/uRes.xy;float asp=uRes.x/uRes.y;
+ vec2 q=p*vec2(asp,1.0);float t=uTime;float I=clamp(uIntensity,0.0,2.0);
+ float cloud=fbm(q*vec2(2.0,1.4)+vec2(t*0.012,-t*0.008));
+ float horizon=smoothstep(0.0,0.9,p.y);
+ vec3 col=mix(uZenith*0.42,uMid*0.72,horizon);
+ col=mix(col,uCloudLit*0.48,clamp((cloud-0.28)*0.65,0.0,0.32));
+ col+=uHorizon*0.10*(1.0-p.y);
+ float r1=streak(q,24.0,1.8,t,0.026,0.66);
+ float r2=streak(q,48.0,2.8,t+19.0,0.018,0.52);
+ float r3=streak(q,82.0,4.0,t+43.0,0.012,0.36);
+ float rain=clamp(r1*0.34+r2*0.25+r3*0.16,0.0,0.75)*(0.55+0.55*I);
+ col=mix(col,col+uCloudLit*0.72,rain);
+ float glass=beads(q,t,I);
+ col=mix(col,col+vec3(0.32,0.42,0.52)*glass,clamp(glass*0.65,0.0,0.5));
+ col+=vec3(0.72,0.82,0.92)*glass*0.16;
+ col*=1.0-0.16*dot(p-0.5,p-0.5);
+ gl_FragColor=vec4(fin(col,gl_FragCoord.xy),1.0);
+}`;
+  const SH={ 1: SH_G,2: SH_S,3: SH_R,4: SH_P,5: FS,6: SH_W };
+  const RATE={ 1: 1,2: 1,3: 1,4: 1,5: 1.47,6: 1.15 };
   const UN=['uRes','uTime','uIntensity','uDim','uZenith','uMid','uCloudLit','uSun','uHorizon'];
   let cv,gl,U,vsh,ok=null,curT=0,progs={},bad={},gone=false,ro,io,host=null,raf=0,last=0,T=0,vis=true,cs=null,tgt=null,origSync=null;
   const cc=document.createElement('canvas').getContext('2d');
