@@ -207,20 +207,26 @@ void main(){
  float x=h21(id+7.1)*0.72+0.14;
  vec2 a=vec2(x+0.075,0.98),b=vec2(x-0.045,0.08),pa=f-a,ba=b-a;
  float u=clamp(dot(pa,ba)/dot(ba,ba),0.0,1.0),d=length(pa-ba*u);
- return exp(-d*d/(width*width))*(1.0-smoothstep(0.72,1.0,u))*(0.45+0.55*h21(id+13.7));
+ float taper=1.0-smoothstep(0.68,1.0,u);
+ return exp(-d*d/(width*width))*taper*(0.38+0.62*h21(id+13.7));
 }
+/* Rounded beads on the viewing surface: a soft lens body, bright upper-left catchlight,
+   darker lower rim and a short wet trail. The transparent canvas leaves the image visible. */
 float beads(vec2 q,float t,float I){
- vec2 g=q*vec2(8.5,5.0)+vec2(0.0,-t*0.012);
+ vec2 g=q*vec2(8.0,4.8)+vec2(0.0,-t*0.018);
  vec2 id=floor(g),f=fract(g);float h=h21(id+31.7);
- if(h>0.24+0.12*I)return 0.0;
- vec2 c=vec2(0.18+0.64*h21(id+4.2),0.18+0.64*h21(id+8.6));
- float r=0.075+0.055*h21(id+17.1);
- vec2 d=f-c;float ell=length(d*vec2(1.0,1.28));
- float body=exp(-pow(ell/r,2.0)*2.2);
- float trail=exp(-pow((d.x+0.018)/max(r*0.22,0.008),2.0))*smoothstep(c.y-r*0.1,c.y-r*2.2,f.y)*smoothstep(c.y-r*3.2,c.y-r*0.3,f.y);
- vec2 sh=d-vec2(-r*0.28,r*0.3);
- float shine=exp(-dot(sh*vec2(1.5,2.0),sh*vec2(1.5,2.0))/(r*r*0.12));
- return body*0.48+trail*0.12+shine*0.32;
+ if(h>0.20+0.18*I)return 0.0;
+ vec2 c=vec2(0.16+0.68*h21(id+4.2),0.16+0.68*h21(id+8.6));
+ float r=0.052+0.045*h21(id+17.1);
+ vec2 d=f-c;float e=length(d*vec2(0.92,1.28))/r;
+ float body=1.0-smoothstep(0.72,1.08,e);
+ float rim=exp(-pow((e-0.88)/0.13,2.0));
+ vec2 hi=d-vec2(-r*0.27,r*0.30);
+ float shine=exp(-dot(hi*vec2(1.35,1.8),hi*vec2(1.35,1.8))/(r*r*0.075));
+ vec2 lo=d-vec2(r*0.22,-r*0.24);
+ float lower=exp(-dot(lo*vec2(1.0,1.5),lo*vec2(1.0,1.5))/(r*r*0.20));
+ float tail=exp(-pow(d.x/(r*0.20),2.0))*smoothstep(-r*2.8,-r*0.8,d.y)*(1.0-smoothstep(-r*0.8,-r*0.1,d.y));
+ return body*0.34+rim*0.20+shine*0.72+lower*0.16+tail*0.13;
 }
 void main(){
  vec2 p=gl_FragCoord.xy/uRes.xy;float asp=uRes.x/uRes.y;
@@ -230,13 +236,12 @@ void main(){
  float r3=streak(q,82.0,4.0,t+43.0,0.012,0.36);
  float rain=clamp(r1*0.34+r2*0.25+r3*0.16,0.0,0.75)*(0.55+0.55*I);
  float glass=beads(q,t,I);
- float alpha=clamp(rain*1.25+glass*0.42,0.0,0.82);
- vec3 rainCol=mix(vec3(0.52,0.66,0.78),uCloudLit,0.28);
- rainCol+=vec3(0.18,0.23,0.28)*clamp(glass,0.0,1.0);
- rainCol+=vec3(0.22,0.27,0.32)*clamp(rain,0.0,1.0);
+ float alpha=clamp(rain*0.72+glass*0.52,0.0,0.72);
+ vec3 rainCol=mix(vec3(0.48,0.61,0.73),uCloudLit,0.22);
+ rainCol+=vec3(0.16,0.21,0.27)*clamp(glass,0.0,1.0);
+ rainCol+=vec3(0.20,0.25,0.31)*clamp(rain,0.0,1.0);
  gl_FragColor=vec4(rainCol,alpha);
-}`;
-  const SH={ 1: SH_G,2: SH_S,3: SH_R,4: SH_P,5: FS,6: SH_W };
+}`;  const SH={ 1: SH_G,2: SH_S,3: SH_R,4: SH_P,5: FS,6: SH_W };
   const RATE={ 1: 1,2: 1,3: 1,4: 1,5: 1.47,6: 1.15 };
   const UN=['uRes','uTime','uIntensity','uDim','uZenith','uMid','uCloudLit','uSun','uHorizon'];
   let cv,gl,U,vsh,ok=null,curT=0,progs={},bad={},gone=false,ro,io,host=null,raf=0,last=0,T=0,vis=true,cs=null,tgt=null,origSync=null;
@@ -253,7 +258,7 @@ void main(){
     if(ok!==null) return ok;
     try {
       cv=document.createElement('canvas'); cv.className='fxcv'; cv.setAttribute('aria-hidden','true');
-      gl=cv.getContext('webgl',{ antialias: false,alpha: false,preserveDrawingBuffer: true,powerPreference: 'low-power' });
+      gl=cv.getContext('webgl',{ antialias: false,alpha: true,premultipliedAlpha: false,preserveDrawingBuffer: false,powerPreference: 'high-performance' });
       if(!gl) throw 0;
       vsh=gl.createShader(gl.VERTEX_SHADER); gl.shaderSource(vsh,VS); gl.compileShader(vsh); if(!gl.getShaderParameter(vsh,gl.COMPILE_STATUS)) throw 0;
       const b=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,b);
