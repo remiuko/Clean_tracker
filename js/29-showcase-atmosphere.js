@@ -29,7 +29,7 @@
     settings=Object.assign({s:50,i:50,d:0},values||{});moving=!!animate;
     if(host!==el||effect!==next){dispose();host=el;effect=next;layer=makeLayer(next);el.appendChild(layer)}
     layer.style.setProperty('--sc-fx-opacity',clamp(.36+settings.i/100*.58,.36,.94).toFixed(2));
-    layer.style.setProperty('--sc-fx-duration',Math.max(12,60/Math.max(.2,settings.s/50)).toFixed(1)+'s');
+    layer.style.setProperty('--sc-fx-duration',Math.max(12,60/Math.max(.2,settings.s/50)).toFixed(1)+'s');layer.style.setProperty('--sc-fx-play',moving&&settings.s>0?'running':'paused');
     if(next==='stars'){resizeStars();stopLoop();if(moving&&settings.s>0)raf=requestAnimationFrame(draw);else draw(performance.now())}
     else{stopLoop();layer.style.animationPlayState=moving&&settings.s>0?'running':'paused'}
   }
