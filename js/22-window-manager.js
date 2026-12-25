@@ -56,9 +56,9 @@
 
   /* Keep the complete window inside the available layout viewport.
      Clamp dimensions first so small screens never receive negative sizes. */
-  const clampRect = (L, T, W, H) => {
+  const clampRect = (L, T, W, H, el = null) => {
     const b = view(), maxW = Math.max(1, b.W - 16), maxH = Math.max(1, b.H - 16);
-    const minW = Math.min(260, maxW), minH = Math.min(160, maxH);
+    const minW = Math.min(el && el.matches('.scsb') ? 360 : 260, maxW), minH = Math.min(el && el.matches('.scsb') ? 100 : 160, maxH);
     W = Math.min(maxW, Math.max(minW, Number.isFinite(W) ? W : minW));
     H = Math.min(maxH, Math.max(minH, Number.isFinite(H) ? H : minH));
     L = Number.isFinite(L) ? L : b.L + 8; T = Number.isFinite(T) ? T : b.T + 8;
@@ -114,7 +114,7 @@
     s.panelRestored = true;
     if (!validGeometry(g)) { delete saved[key]; persist(); return; }
     s.sized = g.h > 0;
-    const c = clampRect(g.l, g.t, Math.min(g.w, vw() - 16), g.h > 0 ? Math.min(g.h, vh() - 16) : el.getBoundingClientRect().height);
+    const c = clampRect(g.l, g.t, Math.min(g.w, vw() - 16), g.h > 0 ? Math.min(g.h, vh() - 16) : el.getBoundingClientRect().height, el);
     place(el, c.L, c.T, c.W, c.H);
   }
   function reset(el) {
@@ -162,7 +162,7 @@
       } else {
         s.sized = g.h > 0;
         const W = Math.min(g.w, vw() - 16), H = g.h > 0 ? Math.min(g.h, vh() - 16) : 0;
-        const c = clampRect(g.l, g.t, W, H);
+        const c = clampRect(g.l, g.t, W, H, d);
         place(d, c.L, c.T, c.W, c.H);
       }
     }
@@ -196,7 +196,7 @@
       palette.style.setProperty('box-shadow', '0 18px 44px rgba(0,0,0,.5)', 'important');
       palette.style.setProperty('right', 'auto', 'important');
       palette.style.setProperty('bottom', 'auto', 'important');
-      const width = Math.max(1, Math.min(560, innerWidth - 16));
+      const width = Math.max(360, Math.min(560, innerWidth - 16));
       const left = Math.min(Math.max(r.left, 8), Math.max(8, innerWidth - width - 8));
       const header = studio.querySelector(':scope>summary');
       const headerBottom = header ? header.getBoundingClientRect().bottom : r.bottom;
@@ -304,7 +304,7 @@
       const r = A.r0; let L = r.left, T = r.top, W = r.width, H = r.height;
       if (A.mode === 'mv') { L += dx; T += dy }
       else {
-        const minW = Math.min(260, vw() - 16), minH = Math.min(160, vh() - 16);
+        const minW = Math.min(A.el.matches('.scsb') ? 360 : 260, vw() - 16), minH = Math.min(A.el.matches('.scsb') ? 100 : 160, vh() - 16);
         if (A.E) W = Math.max(minW, r.width + dx);
         if (A.W) { W = Math.max(minW, r.width - dx); L = r.right - W }
         if (A.S) H = Math.max(minH, r.height + dy);
@@ -313,7 +313,7 @@
         if (!A.N) H = Math.min(H, vh() - T);
         W = Math.min(W, vw()); H = Math.min(H, vh());
       }
-      const c = clampRect(L, T, W, H);
+      const c = clampRect(L, T, W, H, A.el);
       place(A.el, c.L, c.T, c.W, c.H);
       e.preventDefault(); return;
     }
