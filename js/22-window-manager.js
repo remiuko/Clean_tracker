@@ -198,7 +198,9 @@
       palette.style.setProperty('bottom', 'auto', 'important');
       const width = Math.max(1, Math.min(560, innerWidth - 16));
       const left = Math.min(Math.max(r.left, 8), Math.max(8, innerWidth - width - 8));
-      const below = Math.max(8, r.bottom + (showcase.classList.contains('mg') ? 84 : 8));
+      const header = studio.querySelector(':scope>summary');
+      const headerBottom = header ? header.getBoundingClientRect().bottom : r.bottom;
+      const below = Math.max(8, r.bottom + (showcase.classList.contains('mg') ? 84 : 8), headerBottom + 8);
       palette.style.setProperty('width', width + 'px', 'important');
       palette.style.setProperty('left', left + 'px', 'important');
       palette.style.setProperty('top', below + 'px', 'important');
