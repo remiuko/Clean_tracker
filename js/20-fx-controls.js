@@ -312,10 +312,10 @@ void main(){
     const palettePanel=sw.closest('.scsb');
     if(palettePanel) {
       const effectTabs=palettePanel.querySelector('#sc_tabs');
-      const studio=document.getElementById('sc_studio');
-      const studioHeader=studio&&studio.querySelector(':scope > summary');
-      if(effectTabs&&studioHeader) studioHeader.append(effectTabs);
       palettePanel.prepend(d);
+      /* Keep the effect choices inside the palette window as its header,
+         rather than attaching them to the external open/close button. */
+      if(effectTabs) palettePanel.prepend(effectTabs);
     } else sw.after(d);
     d.addEventListener('input',e => {
       const k=e.target.dataset&&e.target.dataset.k; if(!k) return;
