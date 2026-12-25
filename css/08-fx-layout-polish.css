@@ -132,3 +132,14 @@ html:not(.g1):not(.g2):not(.g3) #sc .scsb,#sc .scsb{position:absolute;left:0;top
   .scsb>.sctabs{gap:2px;padding:3px}
   .scsb>.sctabs button{font-size:9px;padding:7px 0}
 }
+
+/* Rain glass overlay: sits above the selected showcase image without changing its object-fit/crop. */
+#sc_stage{position:relative}
+#sc_stage>.fxcv.fx-rain-overlay{z-index:8;pointer-events:none}
+.scsb>.fxp .fx-rain-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;padding-top:8px;border-top:1px solid var(--line)}
+.scsb>.fxp .fx-rain-controls[hidden]{display:none}
+.scsb>.fxp .fx-rain-controls>.fxh{grid-column:1/-1;margin:0}
+.scsb>.fxp .fx-rain-controls .fxg{display:contents}
+.scsb>.fxp .fx-toggle{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--t2)}
+.scsb>.fxp .fx-toggle input{accent-color:var(--acc)}
+@media(max-width:560px){.scsb>.fxp .fx-rain-controls{gap:7px}}
