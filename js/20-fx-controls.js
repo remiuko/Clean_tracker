@@ -225,21 +225,16 @@ float beads(vec2 q,float t,float I){
 void main(){
  vec2 p=gl_FragCoord.xy/uRes.xy;float asp=uRes.x/uRes.y;
  vec2 q=p*vec2(asp,1.0);float t=uTime;float I=clamp(uIntensity,0.0,2.0);
- float cloud=fbm(q*vec2(2.0,1.4)+vec2(t*0.012,-t*0.008));
- float horizon=smoothstep(0.0,0.9,p.y);
- vec3 col=mix(uZenith*0.42,uMid*0.72,horizon);
- col=mix(col,uCloudLit*0.48,clamp((cloud-0.28)*0.65,0.0,0.32));
- col+=uHorizon*0.10*(1.0-p.y);
  float r1=streak(q,24.0,1.8,t,0.026,0.66);
  float r2=streak(q,48.0,2.8,t+19.0,0.018,0.52);
  float r3=streak(q,82.0,4.0,t+43.0,0.012,0.36);
  float rain=clamp(r1*0.34+r2*0.25+r3*0.16,0.0,0.75)*(0.55+0.55*I);
- col=mix(col,col+uCloudLit*0.72,rain);
  float glass=beads(q,t,I);
- col=mix(col,col+vec3(0.32,0.42,0.52)*glass,clamp(glass*0.65,0.0,0.5));
- col+=vec3(0.72,0.82,0.92)*glass*0.16;
- col*=1.0-0.16*dot(p-0.5,p-0.5);
- gl_FragColor=vec4(fin(col,gl_FragCoord.xy),1.0);
+ float alpha=clamp(rain*1.25+glass*0.42,0.0,0.82);
+ vec3 rainCol=mix(vec3(0.52,0.66,0.78),uCloudLit,0.28);
+ rainCol+=vec3(0.18,0.23,0.28)*clamp(glass,0.0,1.0);
+ rainCol+=vec3(0.22,0.27,0.32)*clamp(rain,0.0,1.0);
+ gl_FragColor=vec4(rainCol,alpha);
 }`;
   const SH={ 1: SH_G,2: SH_S,3: SH_R,4: SH_P,5: FS,6: SH_W };
   const RATE={ 1: 1,2: 1,3: 1,4: 1,5: 1.47,6: 1.15 };
@@ -276,7 +271,7 @@ void main(){
   function fit() {
     if(!host||!cv) return;
     const w=host.clientWidth,h=host.clientHeight; if(!w||!h) return;
-    const dpr=Math.min(window.devicePixelRatio||1,2),sc=animOn()? .6:1;
+    const dpr=Math.min(window.devicePixelRatio||1,2),sc=1;
     let cw=Math.round(w*dpr*sc),ch=Math.round(h*dpr*sc);
     if(cw>2000) { ch=Math.round(ch*2000/cw); cw=2000 }
     if(ch>2000) { cw=Math.round(cw*2000/ch); ch=2000 }
@@ -294,7 +289,7 @@ void main(){
     raf=0;
     if(!host||!vis||document.hidden||!cs) return;
     const v=cur(),m=v.s/50,moving=animOn()&&m>0;
-    if(moving&&(now-last<32||root.classList.contains('is-scrolling'))) { raf=requestAnimationFrame(frame); return }  /* about 30 frames a second is plenty for slow clouds */
+    if(moving&&root.classList.contains('is-scrolling')) { raf=requestAnimationFrame(frame); return }  /* use the display refresh loop; target 60fps where the device can sustain it */
     const dt=Math.min(.1,(now-last)/1000||0.016); last=now;
     if(moving) T+=dt*m*(RATE[curT]||1)*(curT===5? gust(now):1);
     let fading=false; const k=1-Math.exp(-dt*7);
