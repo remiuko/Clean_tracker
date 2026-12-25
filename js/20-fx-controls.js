@@ -228,7 +228,7 @@ float dropField(vec2 p,float t,float scale,float layer,float size,float stop){
 void main(){
  vec2 p=gl_FragCoord.xy/uRes.xy;float asp=uRes.x/uRes.y;vec2 uv=p*vec2(asp,1.0);
  float t=uTime;float I=clamp(uIntensity,0.0,2.0);float sz=clamp(uDropSize,0.45,1.8);
- float d1=dropField(uv,t,vec2(10.0,6.2).x,0.0,sz,uStop);
+ float d1=dropField(uv,t,10.0,0.0,sz,uStop);
  float d2=dropField(uv*vec2(1.0,1.0),t*1.28+19.0,18.0,1.0,sz*0.56,uStop);
  float drops=clamp(d1*0.72+d2*0.42,0.0,1.0);
  vec2 e=vec2(0.0025,0.0025);
@@ -245,7 +245,7 @@ void main(){
  vec3 col=cool*(0.16+0.22*trail)+vec3(0.75,0.86,1.0)*(rim+spec*0.8);
  col+=vec3(0.55,0.68,0.86)*normal.x*0.12;
  col+=vec3(0.72,0.82,1.0)*lightning*0.8;
- float alpha=clamp(drops*(0.12+uRim*0.55+uRefract*0.14)+trail*0.12+spec*0.24+lightning*0.18,0.0,0.76);
+ float alpha=clamp((drops*(0.12+uRim*0.55+uRefract*0.14)+trail*0.12+spec*0.24+lightning*0.18)*clamp(I,0.0,1.8),0.0,0.76);
  gl_FragColor=vec4(col,alpha);
 }`;  const SH={ 1: SH_G,2: SH_S,3: SH_R,4: SH_P,5: FS,6: SH_W };
   const RATE={ 1: 1,2: 1,3: 1,4: 1,5: 1.47,6: 1.15 };
@@ -282,7 +282,7 @@ void main(){
   function fit() {
     if(!host||!cv) return;
     const w=host.clientWidth,h=host.clientHeight; if(!w||!h) return;
-    const dpr=Math.min(window.devicePixelRatio||1,2),sc=1;
+    const dpr=Math.min(window.devicePixelRatio||1,2),sc=tpl()===6?0.78:1;
     let cw=Math.round(w*dpr*sc),ch=Math.round(h*dpr*sc);
     if(cw>2000) { ch=Math.round(ch*2000/cw); cw=2000 }
     if(ch>2000) { cw=Math.round(cw*2000/ch); ch=2000 }
