@@ -20,7 +20,7 @@
     if(!ctx)return;const w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);const color=css(host,'--color-highlight','#dbeafe'),secondary=css(host,'--color-accent','#9bbcff');
     for(const p of stars){if(moving&&settings.s>0)p.y=(p.y+p.v*dt*(settings.s/50))%h;const tw=moving?(.72+.28*Math.sin(now*.0012+p.p)):1;ctx.globalAlpha=p.a*tw;ctx.fillStyle=p.r>1?color:secondary;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill()}
     if(moving&&settings.s>0){if(!meteor&&Math.random()<.004)meteor={x:Math.random()*w*.8+w*.1,y:Math.random()*h*.45,life:0,len:22+Math.random()*28};if(meteor){meteor.life+=dt;ctx.globalAlpha=Math.max(0,1-meteor.life/18)*.85;ctx.strokeStyle=color;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(meteor.x,meteor.y);ctx.lineTo(meteor.x-meteor.len,meteor.y+meteor.len*.45);ctx.stroke();meteor.x+=3.2*dt;meteor.y+=1.5*dt;if(meteor.life>18)meteor=null}}
-    ctx.globalAlpha=1;raf=requestAnimationFrame(draw)
+    ctx.globalAlpha=1;if(moving&&settings.s>0)raf=requestAnimationFrame(draw)
   }
   function stopLoop(){if(raf)cancelAnimationFrame(raf);raf=0;last=0}
   function dispose(){stopLoop();if(layer)layer.remove();layer=null;canvas=null;ctx=null;host=null;effect='';stars=[];starCount=0;meteor=null}
