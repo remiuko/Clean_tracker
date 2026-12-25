@@ -822,3 +822,21 @@ body[data-nx-insight-density="spacious"] .vw .nums>div {padding:14px 16px;}
   background:rgba(136,136,136,.13)!important;
   border-color:rgba(255,255,255,.08)!important;
 }
+
+
+/* Remove the outer accent/focus ring and the close-button highlight in Workspace. */
+#nx_customizer#nx_customizer,
+#nx_customizer#nx_customizer:focus,
+#nx_customizer#nx_customizer:focus-visible {
+  outline:none!important;
+  border-color:transparent!important;
+}
+#nx_customizer>.nx-c-head .nx-c-actions button,
+#nx_customizer>.nx-c-head .nx-c-actions button:hover,
+#nx_customizer>.nx-c-head .nx-c-actions button:focus,
+#nx_customizer>.nx-c-head .nx-c-actions button:focus-visible,
+#nx_customizer>.nx-c-head .nx-c-actions button:active {
+  outline:none!important;
+  box-shadow:none!important;
+  background:transparent!important;
+}
