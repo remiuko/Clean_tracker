@@ -312,7 +312,9 @@ void main(){
     const palettePanel=sw.closest('.scsb');
     if(palettePanel) {
       const effectTabs=palettePanel.querySelector('#sc_tabs');
-      if(effectTabs) d.prepend(effectTabs);
+      const studio=document.getElementById('sc_studio');
+      const studioHeader=studio&&studio.querySelector(':scope > summary');
+      if(effectTabs&&studioHeader) studioHeader.append(effectTabs);
       palettePanel.prepend(d);
     } else sw.after(d);
     d.addEventListener('input',e => {
