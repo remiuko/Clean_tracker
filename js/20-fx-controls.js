@@ -292,10 +292,10 @@ void main(){
   function draw(v) {
     gl.uniform2f(U.uRes,cv.width,cv.height); gl.uniform1f(U.uTime,T+7.5);
     gl.uniform1f(U.uIntensity,v.i/50); gl.uniform1f(U.uDim,v.d/100*.75);
-    gl.uniform1f(U.uDropSize,(v.z||50)/50); gl.uniform1f(U.uStop,(v.p||40)/100);
-    gl.uniform1f(U.uRefract,(v.r||30)/100); gl.uniform1f(U.uRim,(v.l||8)/100);
-    gl.uniform1f(U.uSpec,(v.q||15)/100); gl.uniform1f(U.uSharp,(v.h||40)/100);
-    gl.uniform1f(U.uLightning,v.x===false?0:1); gl.uniform1f(U.uFlash,(v.y||30)/100);
+    gl.uniform1f(U.uDropSize,(v.z??50)/50); gl.uniform1f(U.uStop,(v.p??40)/100);
+    gl.uniform1f(U.uRefract,(v.r??30)/100); gl.uniform1f(U.uRim,(v.l??8)/100);
+    gl.uniform1f(U.uSpec,(v.q??15)/100); gl.uniform1f(U.uSharp,(v.h??40)/100);
+    gl.uniform1f(U.uLightning,v.x===false?0:1); gl.uniform1f(U.uFlash,(v.y??30)/100);
     gl.uniform3fv(U.uZenith,cs[0]); gl.uniform3fv(U.uMid,cs[1]); gl.uniform3fv(U.uCloudLit,cs[2]); gl.uniform3fv(U.uSun,cs[3]); gl.uniform3fv(U.uHorizon,cs[4]);
     gl.drawArrays(gl.TRIANGLE_STRIP,0,4)
   }
@@ -334,9 +334,9 @@ void main(){
     const t=tokens();
     const tp=tpl();
     if(!SH[tp]||!t||gone||!init()||!prog(tp)) return detach();
-    const h=root.classList.contains('pgm')? document.getElementById('pgbg'):document.getElementById('sc_bg');
+    const h=root.classList.contains('pgm')? document.getElementById('pgbg'):(tp===6?document.getElementById('sc_stage'):document.getElementById('sc_bg'));
     if(!h) return detach();
-    if(host!==h) { detach(); host=h; h.prepend(cv); h.setAttribute('data-live','1'); ro.observe(h); io.observe(h); vis=true }
+    if(host!==h) { detach(); host=h; h.prepend(cv); h.setAttribute('data-live','1'); ro.observe(h); io.observe(h); vis=true } cv.classList.toggle('fx-rain-overlay',tp===6&&!root.classList.contains('pgm'));
     if(curT!==tp) { gl.useProgram(progs[tp].pr); U=progs[tp].u; curT=tp }
     tgt=palette(t); if(!cs) cs=tgt.map(a => a.slice());
     fit(); schedule()
