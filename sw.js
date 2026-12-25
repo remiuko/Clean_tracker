@@ -2,7 +2,7 @@
    Bump VER whenever you change SHELL or LIBS, or ANY file other than index.html
    (that now includes everything in css/ and js/). Add every new css/js file to SHELL. */
 
-const VER='shelf-v72';
+const VER='shelf-v75';
 
 const SHELL=[
   './','./index.html','./manifest.json','./IMG_0708.png','./IMG_0709.png','./IMG_0710.png',
@@ -48,6 +48,7 @@ const SHELL=[
   './js/26-cloud-sync.js',
   './js/27-customizer.js',
   './js/28-codrops-rain.js',
+  './js/29-canvas-fx.js',
   './js/vendor/codrops-rain/raindrops.js',
   './js/vendor/codrops-rain/random.js',
   './js/vendor/codrops-rain/times.js',
@@ -59,10 +60,11 @@ const SHELL=[
 const LIBS=[
   'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/fuse.js/7.0.0/fuse.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js'
+  'https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js',
+  'https://cdn.jsdelivr.net/npm/raindrop-fx@1.0.8/bundle/index.js'
 ];
 
-const HOSTS=['cdnjs.cloudflare.com','fonts.googleapis.com','fonts.gstatic.com'];
+const HOSTS=['cdnjs.cloudflare.com','cdn.jsdelivr.net','fonts.googleapis.com','fonts.gstatic.com'];
 
 const PAGE_KEY='./index.html';
 
