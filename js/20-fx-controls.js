@@ -201,7 +201,12 @@ void main(){
  col+=(fbm(q*2.0+t)-0.5)*0.035*(0.4+halo);
  gl_FragColor=vec4(fin(col,gl_FragCoord.xy),1.0);}`;
   
-  const SH={ 1: SH_G,2: SH_S,3: SH_R,4: SH_P,5: FS };
+  const SH_A=COMMON+`float band(vec2 p,float t,float s){float n=fbm(vec2(p.x*2.0+s,p.x+t*.02));float y=.52+.15*sin(p.x*8.0+t*.3+s*5.0+n*3.0)+.1*n;float b=1.0-smoothstep(.015,.12,abs(p.y-y));return b*smoothstep(.12,.4,p.y)*(1.0-smoothstep(.84,1.0,p.y));}
+void main(){vec2 p=gl_FragCoord.xy/uRes.xy;float t=uTime,I=clamp(uIntensity,0.0,2.0);vec2 q=vec2(p.x*uRes.x/uRes.y,p.y);vec3 c=mix(uHorizon*.2,uZenith*.75,smoothstep(0.0,.9,p.y));float h=fbm(q*vec2(1.2,2.0)+vec2(t*.018,0.0));c=mix(c,uMid*.4,smoothstep(.35,.8,h)*.2);float a=band(p,t,.2),b=band(vec2(p.x,p.y*.92+.08),t*.8,1.7),d=band(vec2(p.x*1.1,p.y*1.08-.06),t*1.1,3.1);float g=clamp(a*.85+b*.65+d*.55,0.0,1.0)*(.4+.6*I);vec3 aur=mix(uCloudLit,uSun,.25+.25*sin(p.x*4.0+t*.08));aur=mix(aur,uMid,.28*b+.16*d);c=mix(c,aur,min(g,.88));c+=uCloudLit*pow(g,2.2)*.2;gl_FragColor=vec4(fin(c,gl_FragCoord.xy),1.0);}`;
+  const SH_ST=COMMON+`float star(vec2 p,float s,float threshold){vec2 g=p*s,id=floor(g),f=fract(g)-.5;float h=h21(id);if(h>threshold)return 0.0;vec2 o=(h22(id+7.1)-.5)*.62;float d=length(f-o),r=.035+.055*h21(id+13.7);return exp(-d*d/(r*r))*(1.0-smoothstep(0.0,threshold,h))*.8;}
+void main(){vec2 p=gl_FragCoord.xy/uRes.xy;float asp=uRes.x/uRes.y,t=uTime,I=clamp(uIntensity,0.0,2.0);vec2 q=vec2(p.x*asp,p.y);float cloud=fbm(q*vec2(2.4,3.8)+vec2(t*.006,0.0));float cover=smoothstep(.48,.76,cloud)*smoothstep(.08,.34,p.y)*(1.0-smoothstep(.78,.98,p.y));vec3 c=mix(uHorizon*.42,uZenith*.72,smoothstep(0.0,.86,p.y));c=mix(c,uMid*.52,smoothstep(.3,.78,cloud)*.22);vec3 cl=mix(uMid*.48,uCloudLit*.78,smoothstep(.35,.78,cloud));c=mix(c,cl,cover*.72);float stars=(star(q,asp*58.0,.13)+.7*star(q,asp*23.0,.075))*(.35+.9*I)*(1.0-cover)*smoothstep(.12,.42,p.y)*(1.0-smoothstep(.82,.98,p.y));c+=mix(uCloudLit,uSun,.16)*stars;gl_FragColor=vec4(fin(c,gl_FragCoord.xy),1.0);}`;
+  const SH_F=COMMON+`void main(){vec2 p=gl_FragCoord.xy/uRes.xy;float asp=uRes.x/uRes.y,t=uTime,I=clamp(uIntensity,0.0,2.0);vec2 q=vec2(p.x*asp,p.y);float n=fbm(q*vec2(2.2,4.0)+vec2(t*.012,-t*.004)),m=fbm(q*vec2(5.0,7.0)+vec2(-t*.018,t*.006));float ra=.26+.1*n+.035*sin(p.x*8.0+t*.018),rb=.15+.07*m+.025*sin(p.x*13.0-t*.014+1.0);float la=1.0-smoothstep(ra-.012,ra+.018,p.y),lb=(1.0-smoothstep(rb-.012,rb+.016,p.y))*(1.0-la);vec3 c=mix(uZenith*.48,uHorizon*.55,smoothstep(0.0,.72,p.y));c=mix(c,mix(uMid*.3,uHorizon*.42,n),la*.88);c=mix(c,mix(uZenith*.12,uMid*.24,m),lb*.92);float low=1.0-smoothstep(.05,.48,p.y),banks=smoothstep(.34,.68,fbm(q*vec2(3.0,8.0)+vec2(t*.018,0.0)))*low,veil=clamp((.16+banks*.46)*I,0.0,.72);vec3 fog=mix(uCloudLit,uHorizon,.24+.18*n);fog=mix(fog,uSun,.08+.08*m);c=mix(c,fog,veil);c=mix(c,uCloudLit*.78,la*low*.16);gl_FragColor=vec4(fin(c,gl_FragCoord.xy),1.0);}`;
+  const SH={ 1: SH_G,2: SH_S,3: SH_R,4: SH_P,5: FS,7: SH_A,8: SH_ST,9: SH_F };
   const RATE={ 1: 1,2: 1,3: 1,4: 1,5: 1.47 };
   const UN=['uRes','uTime','uIntensity','uDim','uZenith','uMid','uCloudLit','uSun','uHorizon'];
   let cv,gl,U,vsh,ok=null,curT=0,progs={},bad={},gone=false,ro,io,host=null,raf=0,last=0,T=0,vis=true,cs=null,tgt=null,origSync=null;
@@ -236,7 +241,7 @@ void main(){
   function fit() {
     if(!host||!cv) return;
     const w=host.clientWidth,h=host.clientHeight; if(!w||!h) return;
-    const dpr=Math.min(window.devicePixelRatio||1,2),sc=1;
+    const quality=rd('shelf.ui.effectQuality','standard')==='high'?2:1,dpr=Math.min(window.devicePixelRatio||1,quality),sc=1;
     let cw=Math.round(w*dpr*sc),ch=Math.round(h*dpr*sc);
     if(cw>2000) { ch=Math.round(ch*2000/cw); cw=2000 }
     if(ch>2000) { cw=Math.round(cw*2000/ch); ch=2000 }
@@ -282,12 +287,6 @@ void main(){
   }
   function useSky() {
     const tp=tpl();
-    if(tp>=7&&tp<=9) {
-      detach();
-      if(window.CODROPS_RAIN) window.CODROPS_RAIN.stop();
-      if(window.SHOWCASE_ATMOSPHERE) window.SHOWCASE_ATMOSPHERE.sync(tp,cur(),animOn());
-      return
-    }
     if(window.SHOWCASE_ATMOSPHERE) window.SHOWCASE_ATMOSPHERE.stop();
     if(tp===6) {
       detach();
@@ -296,7 +295,11 @@ void main(){
     }
     if(window.CODROPS_RAIN) window.CODROPS_RAIN.stop();
     const t=tokens();
-    if(!SH[tp]||!t||gone||!init()||!prog(tp)) return detach();
+    if(!SH[tp]||!t||gone||!init()||!prog(tp)) {
+      detach();
+      if(tp>=7&&tp<=9&&window.SHOWCASE_ATMOSPHERE) window.SHOWCASE_ATMOSPHERE.sync(tp,cur(),animOn());
+      return
+    }
     const h=root.classList.contains('pgm')? document.getElementById('pgbg'):document.getElementById('sc_bg');
     if(!h) return detach();
     if(host!==h) { detach(); host=h; h.prepend(cv); h.setAttribute('data-live','1'); ro.observe(h); io.observe(h); vis=true }
