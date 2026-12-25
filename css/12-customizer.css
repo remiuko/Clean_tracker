@@ -801,3 +801,24 @@ body[data-nx-insight-density="spacious"] .vw .nums>div {padding:14px 16px;}
     padding:4px 15px calc(4px + env(safe-area-inset-bottom,0px))!important;
   }
 }
+
+
+/* Match the dark charcoal Settings dialog, not the user's brown workspace accent. */
+#nx_customizer#nx_customizer {
+  background:rgba(15,19,26,.78)!important;
+  border:1px solid #242c3a!important;
+  color:#f1f5f9!important;
+  -webkit-backdrop-filter:blur(26px) saturate(145%)!important;
+  backdrop-filter:blur(26px) saturate(145%)!important;
+}
+#nx_customizer>.nx-c-head,
+#nx_customizer>.nx-c-foot {
+  background:rgba(15,19,26,.42)!important;
+  border-color:#242c3a!important;
+  -webkit-backdrop-filter:blur(18px) saturate(130%)!important;
+  backdrop-filter:blur(18px) saturate(130%)!important;
+}
+#nx_customizer .nx-c-content .nx-c-group {
+  background:rgba(136,136,136,.13)!important;
+  border-color:rgba(255,255,255,.08)!important;
+}
