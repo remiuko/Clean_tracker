@@ -65,10 +65,7 @@ html.pgm .lnk{color:var(--acc)}
 })();
 window.PGM=PGM;
 (() => {
-  const a0=scApply;
-  scApply=function() { const r=a0.apply(this,arguments); PGM.sync(); return r };
-  const t0=scSetTpl;
-  scSetTpl=function() { const r=t0.apply(this,arguments); PGM.sync(); return r };
+  scOnChange(() => PGM.sync());
   PGM.sync()
 })();
 

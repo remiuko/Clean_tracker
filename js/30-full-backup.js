@@ -1,0 +1,60 @@
+/* Full backup: everything this app keeps on this device, including Showcase images, trackers and settings.
+   The older "Export JSON" (titles and their pictures) is unchanged. */
+(() => {
+  // The library and pictures live in the browser database (see `run` in index.html); settings in localStorage.
+  // Cloud sign-in details are deliberately never written into a backup.
+  const ours=k => /^(manhwaShelf\.|manhwa\.|shelf[._])/.test(k)&&!k.startsWith('shelf.cloud.')&&k!==KEY+'.c';
+  const LIB='data/users/me/shelf',COV=LIB+'/covers/';
+
+  async function build() {
+    const range=IDBKeyRange.bound(COV,COV+'\uffff');
+    const [doc,keys,vals]=await Promise.all([run('readonly',o => o.get(LIB)),run('readonly',o => o.getAllKeys(range)),run('readonly',o => o.getAll(range))]);
+    const pictures=Object.fromEntries(keys.map((k,i) => [k.slice(COV.length),vals[i]?.d]));
+    const local=Object.fromEntries(Object.keys(localStorage).filter(k => k.startsWith('ct.')).map(k => k.slice(3)).filter(ours).map(k => [k,localStorage.getItem(k)]));
+    return { app: 'clean-tracker',type: 'full-backup',version: 1,made: new Date().toISOString(),library: doc?.items||list,covers: { ...covers,...pictures },local };
+  }
+
+  async function restore(data) {
+    if(!data||data.type!=='full-backup'||data.version!==1||!Array.isArray(data.library)||!data.covers||!data.local) throw new Error('not a full backup');
+    const keys=Object.keys(data.local).filter(k => ours(k)&&typeof data.local[k]==='string');
+    const before=keys.map(k => [k,localStorage.getItem(k)]);
+    try {
+      for(const k of keys) localStorage.setItem(k,data.local[k]);
+      // one transaction, so the library and pictures are written completely or not at all
+      await run('readwrite',o => {
+        for(const [k,d] of Object.entries(data.covers)) if(typeof d==='string') o.put({ d },COV+k);   // pictures not in the file are kept
+        return o.put({ items: data.library },LIB);
+      });
+    } catch(e) {
+      for(const [k,v] of before) if(v===null) localStorage.removeItem(k);
+      for(const [k,v] of before) if(v!==null) localStorage.setItem(k,v);
+      throw e;
+    }
+  }
+
+  const row=document.getElementById('io');
+  if(!row) return;
+  const make=(id,text) => { const b=document.createElement('button'); b.type='button'; b.id=id; b.textContent=text; row.append(b); return b };
+  const file=document.createElement('input');
+  file.type='file'; file.id='fbf'; file.hidden=true; file.accept='.json';
+  make('fbx','Full backup').onclick=async () => {
+    if(!ready) return warn('Still loading. Try again in a moment.');
+    try { await dl('clean-tracker-full-backup.json',JSON.stringify(await build())) }
+    catch(e) { console.warn(e); warn('Couldn’t make the backup.') }
+  };
+  make('fbr','Restore full backup').onclick=() => file.click();
+  row.append(file);
+  file.onchange=async () => {
+    const f=file.files[0]; file.value='';
+    if(!f) return;
+    if(!ready) return warn('Still loading. Try again in a moment.');
+    if(localStorage.getItem('shelf.cloud.session')) return warn('Sign out of cloud sync before restoring.');
+    let data;
+    try { data=JSON.parse(await f.text()) } catch(_) { return warn('That file couldn’t be read.') }
+    if(data?.type!=='full-backup') return warn('That isn’t a full backup. Use “Import JSON” for it.');
+    if(!confirm('Restore this backup? Your current titles and settings will be replaced by the ones in the file.')) return;
+    try { await restore(data) } catch(e) { console.warn(e); return warn('Couldn’t restore, so nothing was changed.') }
+    location.reload();
+  };
+  window.FULLBACKUP={ build,restore };
+})();

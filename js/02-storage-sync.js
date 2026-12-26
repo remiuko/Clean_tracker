@@ -56,6 +56,8 @@ addEventListener('online',() => { SYNC.ae=false; syncUI() });
 addEventListener('offline',syncUI);
 
 const warn=t => $('#warn').textContent=t;
+/* A failed write must never pass silently: what is on screen would vanish on reload. */
+const saveFailed=(what,e) => { console.warn('Save failed: '+what,e); warn('Couldn’t save '+what+' on this device. Export a backup now.') };
 
 function local() {
   try {

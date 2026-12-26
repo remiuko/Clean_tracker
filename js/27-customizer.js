@@ -32,7 +32,7 @@
     pageWidth:nxClamp(v.pageWidth,760,1800,NX_DEFAULT.pageWidth),pageAside:nxClamp(v.pageAside,220,440,NX_DEFAULT.pageAside),pageColumnGap:nxClamp(v.pageColumnGap,4,40,NX_DEFAULT.pageColumnGap),pageCoverWidth:nxClamp(v.pageCoverWidth,72,240,NX_DEFAULT.pageCoverWidth),pageSectionGap:nxClamp(v.pageSectionGap,4,32,NX_DEFAULT.pageSectionGap),pageLayout:['columns','stacked'].includes(v.pageLayout)?v.pageLayout:NX_DEFAULT.pageLayout
   }}catch(_){return {...NX_DEFAULT}}};
   let nxCfg=nxRead(nxActiveTracker),nxReturnFocus=null;
-  const nxSave=()=>{try{localStorage.setItem(nxStorageKey(nxActiveTracker),JSON.stringify(nxCfg))}catch(_){}};
+  const nxSave=()=>{try{localStorage.setItem(nxStorageKey(nxActiveTracker),JSON.stringify(nxCfg))}catch(e){saveFailed('your customisation',e)}};
   addEventListener('shelf:trackerchange',e=>{
     const next=String(e.detail&&e.detail.trackerId||'all');
     if(next===nxActiveTracker)return;

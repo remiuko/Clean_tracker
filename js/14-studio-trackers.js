@@ -4,7 +4,7 @@
 const $1=s => document.querySelector(s),$$=(s,r=document) => [...r.querySelectorAll(s)];
 const LK='shelf.ui.layout',VK='shelf.ui.vis',TKK=KEY+'.trackers',TKC=KEY+'.trackerCur';
 const jget=(k,d) => { try { const v=JSON.parse(localStorage.getItem(k)||''); return v&&typeof v==='object'? v:d } catch(_) { return d } };
-const jset=(k,v) => { try { localStorage.setItem(k,JSON.stringify(v)) } catch(_) { } };
+const jset=(k,v) => { try { localStorage.setItem(k,JSON.stringify(v)) } catch(e) { saveFailed('your tracker or layout changes',e) } };
 const EYE='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const EYEOFF='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 5.1A10 10 0 0112 5c6.5 0 10.5 7 10.5 7a17 17 0 01-3.2 3.9M6.6 6.6A17 17 0 001.5 12S5.5 19 12 19a10 10 0 004.2-.9"/></svg>';
 const COG='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>';
@@ -19,7 +19,7 @@ if(!Array.isArray(TR)||!TR.length) TR=[{ id: 'manhwa',name: 'Manhwa',unit: 'Chap
 let curT=localStorage.getItem(TKC)||'';
 if(curT&&!TR.some(t => t.id===curT)) curT='';
 const trOf=m => TR.find(t => t.id===(m&&m.kind))||TR[0];
-const saveTR=() => { jset(TKK,TR); localStorage.setItem(TKC,curT) };
+const saveTR=() => { jset(TKK,TR); try { localStorage.setItem(TKC,curT) } catch(e) { saveFailed('the selected tracker',e) } };
 const srcOf=t => (t&&t.src)||(/novel/i.test((t&&t.name)||'')? 'mal':'anilist');
 const kOf=x => TR.some(t => t.id===(x&&x.k))? x.k:TR[0].id;
 window.TRK={

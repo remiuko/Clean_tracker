@@ -410,7 +410,7 @@ function saveTag(k,t) {
     const saved=JSON.parse(localStorage.getItem(KEY+'.tags')||'{}');
     saved[k]=[...new Set([...(saved[k]||[]),t])];
     localStorage.setItem(KEY+'.tags',JSON.stringify(saved))
-  } catch(e) { }
+  } catch(e) { saveFailed('that tag',e) }
 }
 
 const blank=i => ({ i,id: '',t: 0,ch: '',mode: 'Reading',context: '',characters: '',art: '',story: '',world: '',text: '',good: [],bad: [],attachments: [] });

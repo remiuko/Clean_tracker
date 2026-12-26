@@ -118,6 +118,8 @@
   }
 
   async function sign(up){
+    // paused: the online library path is shared with Manhwa Shelf, so signing in would mix the two again
+    return say('Cloud sync is paused in Clean Tracker so it can’t mix with Manhwa Shelf.');
     const email=document.getElementById('cl_email').value.trim(),password=document.getElementById('cl_pass').value;
     if(!email||password.length<8)return say('Enter your email and a password of at least 8 characters.');
     try{
