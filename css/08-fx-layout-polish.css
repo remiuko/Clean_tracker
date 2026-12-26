@@ -43,16 +43,12 @@ html.pgm .scbg .fxcv{display:none}
 @keyframes fxd1{from{background-position:25% 35%,0 0;background-size:130% 130%,auto}to{background-position:75% 65%,0 0;background-size:150% 150%,auto}}
 @keyframes fxw{from{transform:translate(-2.5%,1.5%) rotate(-1.2deg) scale(1.03)}to{transform:translate(2.5%,-1.5%) rotate(1.2deg) scale(1.08)}}
 @keyframes fxd2{from{background-position:20% 30%,80% 20%,70% 80%,10% 70%;background-size:130% 130%}to{background-position:55% 55%,45% 45%,40% 60%,40% 40%;background-size:155% 155%}}
-@keyframes fxd3{from{background-position:35% 40%;background-size:125% 125%}to{background-position:65% 60%;background-size:150% 150%}}
 html:not(.fx-anim) #sc #sc_bg.sctb,html:not(.fx-anim) #pgbg.sctb,html:not(.fx-anim) #sc #sc_mock.sctb{animation:none!important}
 html.fx-anim .sctb[data-t="1"]{background-size:130% 130%,auto;animation:fxd1 var(--fx-dur,38s) ease-in-out infinite alternate;animation-play-state:var(--fx-play,running)}
 html.fx-anim .sctb[data-t="2"]{background-size:130% 130%;animation:fxd2 var(--fx-dur,38s) ease-in-out infinite alternate;animation-play-state:var(--fx-play,running)}
-html.fx-anim .sctb[data-t="3"]{background-size:125% 125%;animation:fxd3 var(--fx-dur,38s) ease-in-out infinite alternate;animation-play-state:var(--fx-play,running)}
 html .sctb[data-live]>.wisp{display:none}
 html .sctb[data-live]{animation:none!important}
 html.fx-anim .sctb[data-t="1"]>.wisp{animation:fxw var(--fx-dur,33s) ease-in-out infinite alternate;animation-play-state:var(--fx-play,running)}
-html.fx-anim .sctb[data-t="4"]{animation-duration:var(--fx-dur,12s);animation-play-state:var(--fx-play,running)}
-@media(prefers-reduced-motion:reduce){html.fx-anim .sctb[data-t="4"],html.fx-anim #pgbg.sctb[data-t="4"]{animation:scaura var(--fx-dur,24s) ease-in-out infinite alternate!important;animation-play-state:var(--fx-play,running)!important}}
 /* top of the page: no dark bar or dark box behind the tabs and buttons */
 html:root body #nav{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-color:transparent!important;box-shadow:none!important}
 html:root body #nav #trk{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-color:transparent!important;box-shadow:none!important}
@@ -118,7 +114,7 @@ html:not(.g1):not(.g2):not(.g3) #sc .scsb,#sc .scsb{position:absolute;left:0;top
 /* The effect choices form the palette window's header, inside its outer outline. */
 .scsb{box-sizing:border-box;min-width:360px!important;min-height:100px!important;padding:12px;gap:10px}
 .scsb>.sctabs{
-  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:center;
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;
   width:100%;max-width:none;box-sizing:border-box;gap:3px;
   margin:2px 0 5px;padding:4px;overflow:visible;
   background:var(--well);border:1px solid var(--line);border-radius:10px;

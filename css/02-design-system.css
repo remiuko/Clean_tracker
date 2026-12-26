@@ -1493,7 +1493,7 @@ inherits:true;
 initial-value:#ffffff
 }
 #sc {
-transition:--color-primary .8s,--color-secondary .8s,--color-accent .8s,--color-highlight .8s,--bg-base .8s,--text-primary .8s,--text-on-accent .8s
+transition:--color-primary .34s,--color-secondary .34s,--color-accent .34s,--color-highlight .34s,--bg-base .34s,--text-primary .34s,--text-on-accent .34s
 }
 .sctb {
 isolation:isolate;
@@ -1539,7 +1539,7 @@ stroke-linecap:round
 opacity:.55
 }
 @media(prefers-reduced-motion:reduce) {
-.sctb[data-t="4"],.sctb[data-t="5"] {
+.sctb[data-t="5"] {
 animation:none!important
 }
 }

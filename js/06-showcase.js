@@ -447,8 +447,11 @@ function scPlace() {
     if(hide) continue;
     el.style.transform='translate3d('+x.toFixed(1)+'px,0,0) scale('+s.toFixed(4)+')';
     el.style.zIndex=Math.max(0,60-Math.round(d*6));
-    el.fl.style.opacity=p.toFixed(3);
-    el.dm.style.opacity=(1-p).toFixed(3);
+    if(el._focus!==p) {
+      el._focus=p;
+      el.fl.style.opacity=p.toFixed(3);
+      el.dm.style.opacity=(1-p).toFixed(3)
+    }
     const on=a===a0;
     if(el.classList.contains('on')!==on) el.classList.toggle('on',on)
   }
@@ -472,8 +475,8 @@ function scTick(now) {
   SC.lt=now;
   let more=false;
 
-  if(SC.drag) more=true;
-  else if(SC.goal!=null) {
+  // Pointer and wheel events already kick a frame when the position changes.
+  if(!SC.drag&&SC.goal!=null) {
     const w=10,h=dt/2;
     for(let q=0;q<2;q++) {
       SC.vel+=(-w*w*(SC.pos-SC.goal)-2*w*SC.vel)*h;
@@ -487,7 +490,7 @@ function scTick(now) {
   }
 
   scPlace();
-  if(more) SC.raf=requestAnimationFrame(scTick); else scSettleSoon()
+  if(more) SC.raf=requestAnimationFrame(scTick); else if(!SC.drag) scSettleSoon()
 }
 
 function scKick() {
@@ -512,15 +515,21 @@ function scGo(d) {
 
 function scSettleSoon() {
   clearTimeout(SC.st);
-  SC.st=setTimeout(scSettle,120)
+  SC.st=setTimeout(scSettle,32)
 }
 
-/* heavy work waits until the strip has stopped: full-size swap for the centre card, palette theme, warming neighbours */
+/* heavy work waits until the strip has stopped: full-size swap for the centre card, palette editor, warming neighbours */
 function scSettle() {
   if(!SC.n||!SC.el||SC.drag||SC.goal!=null) return;
   SC.i=scMod(Math.round(SC.pos),SC.n);
   scFull();
   scTheme(SC.items[SC.i]);
+  // Warm thumbnails in idle time only if the same card is still resting.
+  const current=SC.items[SC.i];
+  if(SC.n>1&&window.requestIdleCallback) requestIdleCallback(()=>{
+    if(SC.drag||SC.goal!=null||SC.items[SC.i]!==current) return;
+    for(const d of [-1,1]) scPalette(SC.items[scMod(SC.i+d,SC.n)]).catch(()=>{})
+  });
   const K=SC.K+1,w=[];
 
   for(let o=-K;o<=K;o++) {
@@ -669,7 +678,7 @@ const scJ=(k,d) => {
   }
 };
 
-const SCP={ tpl: [1,2,3,4,5,6,7,8,10,11].includes(+scLs('sc.tpl'))? +scLs('sc.tpl'):3,pal: scJ('sc.pal2',{}),tok: null };
+const SCP={ tpl: [1,2,5,6,7,8,11,12,13,14].includes(+scLs('sc.tpl'))? +scLs('sc.tpl'):1,pal: scJ('sc.pal2',{}),tok: null };
 SCP.rg=scJ('sc.rg',{});
 SCP.ov=scJ('sc.ov',{});
 
@@ -695,9 +704,16 @@ async function scPaletteFromUrl(src) {
 
 window.scPaletteFromUrl=scPaletteFromUrl;
 
+const scPendingPalettes=new Map();
 async function scPalette(m) {
   if(SCP.rg[m.id]&&SCP.rg[m.id].p) return SCP.rg[m.id].p;
   if(SCP.pal[m.id]) return SCP.pal[m.id];
+  if(!scPendingPalettes.has(m.id)) {
+    scPendingPalettes.set(m.id,scExtractPalette(m).finally(()=>scPendingPalettes.delete(m.id)));
+  }
+  return scPendingPalettes.get(m.id)
+}
+async function scExtractPalette(m) {
   let p;
   for(const k of ['t','m','']) {
     if(!covers[m.id+k]) continue;
@@ -748,24 +764,23 @@ const SKY_STARS=svgUri(SKY_HEAD+"<defs><filter id='t' x='0' y='0' width='100%' h
 
 const SKY_KF='@keyframes scsky{from{background-position:34% 45%,38% 45%,0 0,66% 45%,0 0,0 0}to{background-position:66% 45%,62% 45%,0 0,34% 45%,0 0,0 0}}';
 
-const AURA_KF='@keyframes scaura{0%{background-position:0% 0%,100% 100%,0 0}100%{background-position:100% 100%,0% 0%,0 0}}';
 
 const SCT={
   1: { css: 'radial-gradient(at 18% 22%,var(--color-primary) 0,transparent 55%),radial-gradient(at 82% 18%,var(--color-secondary) 0,transparent 52%),radial-gradient(at 70% 88%,var(--color-accent) 0,transparent 55%),radial-gradient(at 8% 85%,var(--color-secondary) 0,transparent 50%),var(--bg-base)' },
   2: { css: 'linear-gradient(118deg,var(--bg-base) 0%,var(--color-primary) 16%,color-mix(in srgb,var(--color-accent) 75%,var(--color-primary)) 31%,var(--color-primary) 44%,var(--color-secondary) 60%,color-mix(in srgb,var(--color-highlight) 40%,var(--color-secondary)) 68%,var(--color-primary) 80%,var(--bg-base) 100%)' },
-  3: { css: 'repeating-conic-gradient(from 188deg at 80% -16%,color-mix(in srgb,var(--color-highlight) 26%,transparent) 0deg,transparent 2.5deg,transparent 6deg,color-mix(in srgb,var(--color-highlight) 14%,transparent) 8deg,transparent 10deg),radial-gradient(ellipse 80% 70% at 80% -5%,color-mix(in srgb,var(--color-accent) 75%,transparent),transparent 70%),var(--bg-base)' },
-  4: { css: 'radial-gradient(ellipse 65% 85% at 50% 38%,var(--color-accent) 0%,var(--color-primary) 34%,var(--bg-base) 82%)' },
   5: { css: 'var(--sk-stars,url("'+SKY_STARS+'")),var(--sk-rim,url("'+SKY_RIM+'")),radial-gradient(circle min(60vmax,430px) at 27% 70%,#fff 0,color-mix(in srgb,var(--color-highlight) 90%,#fff) 2.5%,color-mix(in srgb,var(--color-highlight) 70%,transparent) 7%,color-mix(in srgb,var(--color-highlight) 35%,transparent) 22%,transparent 46%),var(--sk-shade,url("'+SKY_SHADE+'")),radial-gradient(ellipse 60% 60% at 82% 22%,color-mix(in srgb,var(--color-primary) 90%,#000) 0,transparent 70%),linear-gradient(180deg,color-mix(in srgb,var(--color-primary) 85%,#000) 0%,var(--color-primary) 30%,color-mix(in srgb,var(--color-primary) 60%,var(--color-accent)) 55%,var(--color-accent) 80%,color-mix(in srgb,var(--color-accent) 80%,#000) 100%)',x: 'background-size:cover,cover,auto,cover,auto,auto;background-repeat:no-repeat;background-position:34% 45%,38% 45%,0 0,66% 45%,0 0,0 0;background-blend-mode:screen,screen,normal,multiply,normal,normal;animation:scsky 90s ease-in-out infinite alternate;' },
   6: { css: 'linear-gradient(180deg,color-mix(in srgb,var(--color-primary) 48%,#07111d) 0%,color-mix(in srgb,var(--color-secondary) 55%,#101b29) 52%,color-mix(in srgb,var(--bg-base) 82%,#03080f) 100%)',x: 'background-size:100% 100%;background-repeat:no-repeat;background-position:center;' },
   7: { css: 'var(--bg-base)' },
   8: { css: 'var(--bg-base)' },
-  10: { css: 'var(--bg-base)' },
+  12: { css: 'radial-gradient(circle,var(--bg-base) 18%,var(--color-highlight) 25%,var(--color-accent) 32%,var(--bg-base) 50%)' },
+  13: { css: 'linear-gradient(#020204,color-mix(in srgb,var(--color-primary) 42%,#000))' },
+  14: { css: 'color-mix(in srgb,var(--bg-base) 20%,#000)' },
   11: { css: 'var(--bg-base)' }
 };
 
 (() => {
   const s=document.createElement('style');
-  s.textContent=Object.entries(SCT).map(([k,t]) => `.sctb[data-t="${k}"]{background:${t.css};${t.x||''}}`).join('')+AURA_KF+SKY_KF+`.sctb::before{background:url("${GRAIN}")}`;
+  s.textContent=Object.entries(SCT).map(([k,t]) => `.sctb[data-t="${k}"]{background:${t.css};${t.x||''}}`).join('')+SKY_KF+`.sctb::before{background:url("${GRAIN}")}`;
   document.head.appendChild(s)
 })();
 
@@ -1107,11 +1122,13 @@ function scApplyPalette(p) {
   rgSync()
 }
 
+// Only commit the resting card. A new gesture may start while its thumbnail decodes.
 function scTheme(m) {
   if(!m) return;
   scPalette(m).then(p => {
-    const c=SC.items[SC.i%Math.max(1,SC.n)];
-    if(c&&c.id===m.id) scApply(SCP.ov[m.id]||p)
+    if(SC.drag||SC.goal!=null||SC.items[SC.i]?.id!==m.id) return;
+    const next=SCP.ov[m.id]||SCP.rg[m.id]?.p||p;
+    if(next!==SCP.cur) scApply(next)
   }).catch(() => { })
 }
 
@@ -1133,7 +1150,7 @@ function scExport() {
   if(!T) return '';
   const t=SCT[SCP.tpl],q=s => s.replace(/\n$/,'');
 
-  return q(`:root {\n${Object.entries(T).map(([k,v]) => `  ${k}: ${v};`).join('\n')}\n}\n\n/* Put your content inside .hero-bg; direct children sit above the grain. */\n.hero-bg {\n  position: relative;\n  isolation: isolate;\n  overflow: hidden;\n  color: var(--text-primary);\n  background-color: var(--bg-base);\n  background: ${t.css};\n${t.x? '  '+t.x.split(';').filter(Boolean).join(';\n  ')+';\n':''}}\n.hero-bg > * { position: relative; z-index: 1; }\n.hero-bg::before {\n  content: "";\n  position: absolute;\n  inset: 0;\n  z-index: 0;\n  pointer-events: none;\n  opacity: .22;\n  mix-blend-mode: overlay;\n  background: url("${GRAIN}");\n}\n${false? `.hero-bg::after {\n  content: "";\n  position: absolute;\n  inset: 0;\n  z-index: 0;\n  pointer-events: none;\n  mix-blend-mode: screen;\n  background: url("${wispUri(T['--color-highlight'])}") center / 100% 100% no-repeat;\n}\n`:''}${false? AURA_KF+'\n@media (prefers-reduced-motion: reduce) { .hero-bg { animation: none; } }\n':''}`)
+  return q(`:root {\n${Object.entries(T).map(([k,v]) => `  ${k}: ${v};`).join('\n')}\n}\n\n/* Put your content inside .hero-bg; direct children sit above the grain. */\n.hero-bg {\n  position: relative;\n  isolation: isolate;\n  overflow: hidden;\n  color: var(--text-primary);\n  background-color: var(--bg-base);\n  background: ${t.css};\n${t.x? '  '+t.x.split(';').filter(Boolean).join(';\n  ')+';\n':''}}\n.hero-bg > * { position: relative; z-index: 1; }\n.hero-bg::before {\n  content: "";\n  position: absolute;\n  inset: 0;\n  z-index: 0;\n  pointer-events: none;\n  opacity: .22;\n  mix-blend-mode: overlay;\n  background: url("${GRAIN}");\n}\n${false? `.hero-bg::after {\n  content: "";\n  position: absolute;\n  inset: 0;\n  z-index: 0;\n  pointer-events: none;\n  mix-blend-mode: screen;\n  background: url("${wispUri(T['--color-highlight'])}") center / 100% 100% no-repeat;\n}\n`:''}`)
 }
 
 async function scCopy(txt,done) {

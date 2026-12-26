@@ -31,7 +31,7 @@ if(/[?&]debug/.test(location.search)) (() => {
   addEventListener('DOMContentLoaded',() => { document.body.append(box); say('recording, screen '+innerWidth+'x'+innerHeight) });
 })();
 </script>
-<script src="js/00-isolate.js?v=85"></script>
+<script src="js/00-isolate.js?v=86"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Manhwa shelf</title>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com">
@@ -46,20 +46,20 @@ if(/[?&]debug/.test(location.search)) (() => {
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Shelf">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/01-base.css?v=85">
-<link rel="stylesheet" href="css/02-design-system.css?v=85">
-<link rel="stylesheet" href="css/03-arena-visibility-titlepage.css?v=85">
+<link rel="stylesheet" href="css/01-base.css?v=86">
+<link rel="stylesheet" href="css/02-design-system.css?v=86">
+<link rel="stylesheet" href="css/03-arena-visibility-titlepage.css?v=86">
 </head><body>
 <!-- later layers: must come after any <style> that scripts add to <head> -->
-<link rel="stylesheet" href="css/04-settings-nav.css?v=85">
-<link rel="stylesheet" href="css/05-dialogs-anilist-auth.css?v=85">
-<link rel="stylesheet" href="css/06-studio-trackers.css?v=85">
-<link rel="stylesheet" href="css/07-glass.css?v=85">
-<link rel="stylesheet" href="css/08-fx-layout-polish.css?v=85">
-<link rel="stylesheet" href="css/09-windows.css?v=85">
-<link rel="stylesheet" href="css/10-notion-editor.css?v=85">
-<link rel="stylesheet" href="css/11-ui-fixes.css?v=85">
-<link rel="stylesheet" href="css/12-customizer.css?v=85">
+<link rel="stylesheet" href="css/04-settings-nav.css?v=86">
+<link rel="stylesheet" href="css/05-dialogs-anilist-auth.css?v=86">
+<link rel="stylesheet" href="css/06-studio-trackers.css?v=86">
+<link rel="stylesheet" href="css/07-glass.css?v=86">
+<link rel="stylesheet" href="css/08-fx-layout-polish.css?v=86">
+<link rel="stylesheet" href="css/09-windows.css?v=86">
+<link rel="stylesheet" href="css/10-notion-editor.css?v=86">
+<link rel="stylesheet" href="css/11-ui-fixes.css?v=86">
+<link rel="stylesheet" href="css/12-customizer.css?v=86">
 <nav
     id="nav" aria-label="Main"><a
     class="wm" href="#">Shelf</a><label
@@ -90,7 +90,7 @@ if(/[?&]debug/.test(location.search)) (() => {
     id="sc_add" aria-label="Add images" title="Add images">+</button><input
     type="file" id="sc_f" accept="image/*" multiple hidden></div><div
     class="scs" id="sc_stage" tabindex="0" hidden><div
-    class="scbg sctb" id="sc_bg" data-t="3"></div><div
+    class="scbg sctb" id="sc_bg" data-t="1"></div><div
     class="sctr showcase-track" id="sc_track"></div><div
     class="scpill" id="sc_pill" aria-hidden="true"></div></div><div
     class="scor" id="sc_order" aria-label="Drag to reorder showcase images" title="Drag to reorder" hidden></div><details
@@ -106,13 +106,13 @@ if(/[?&]debug/.test(location.search)) (() => {
     class="sctabs" id="sc_tabs"><button
     data-tp="1">Gradient</button><button
     data-tp="2">Silk</button><button
-    data-tp="3">Light rays</button><button
-    data-tp="4">Spotlight</button><button
+    data-tp="12">Halo</button><button
+    data-tp="13" title="Signature Flow">Flow</button><button
     data-tp="5">Sky</button><button
     data-tp="6">Rain</button><button
     data-tp="7">Topology</button><button
-    data-tp="8">Halo</button><button
-    data-tp="10">Serpentine</button><button
+    data-tp="8">Halo Ring</button><button
+    data-tp="14">Warp</button><button
     data-tp="11">Lava</button></div><div
     class="scsw" id="sc_sw"></div><div
     class="scpair"><details
@@ -173,7 +173,7 @@ if(/[?&]debug/.test(location.search)) (() => {
     type="color" id="ed_col" value="#888888" aria-label="Custom colour"></label><button
     type="button" id="ed_reset">Reset</button></div></div></details></div><small
     class="scpv">Preview: your background with sample text and a button on top. This is what Copy production CSS exports.</small><div
-    class="scm sctb" id="sc_mock" data-t="3"><nav><b>Brand</b><span>Work</span><span>About</span><span>Contact</span></nav><div><h3>Colour that follows the art</h3><p>A background tuned to the active image, with type that stays readable.</p><button
+    class="scm sctb" id="sc_mock" data-t="1"><nav><b>Brand</b><span>Work</span><span>About</span><span>Contact</span></nav><div><h3>Colour that follows the art</h3><p>A background tuned to the active image, with type that stays readable.</p><button
     class="cta" type="button">Get started</button></div></div><div
     class="scsa"><button
     id="sc_css" type="button">Copy production CSS</button></div></div></details></section><dialog
@@ -324,15 +324,15 @@ if('serviceWorker' in navigator) addEventListener('load',() => {
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" crossorigin="anonymous" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/fuse.js/7.0.0/fuse.min.js" crossorigin="anonymous" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js" crossorigin="anonymous" defer></script>
-<script defer src="js/01-core.js?v=85"></script>
-<script defer src="js/02-storage-sync.js?v=85"></script>
-<script defer src="js/03-library-render.js?v=85"></script>
-<script defer src="js/04-import-export.js?v=85"></script>
-<script defer src="js/05-reviews-insights.js?v=85"></script><script defer src="js/06-showcase-color-engine.js?v=85"></script>
-<script defer src="js/06-showcase.js?v=85"></script>
+<script defer src="js/01-core.js?v=86"></script>
+<script defer src="js/02-storage-sync.js?v=86"></script>
+<script defer src="js/03-library-render.js?v=86"></script>
+<script defer src="js/04-import-export.js?v=86"></script>
+<script defer src="js/05-reviews-insights.js?v=86"></script><script defer src="js/06-showcase-color-engine.js?v=86"></script>
+<script defer src="js/06-showcase.js?v=86"></script>
 
-<script defer src="js/07-settings-theme-data.js?v=85"></script>
-<script defer src="js/26-cloud-sync.js?v=85"></script>
+<script defer src="js/07-settings-theme-data.js?v=86"></script>
+<script defer src="js/26-cloud-sync.js?v=86"></script>
 
 <dialog
     id="dp_dlg" aria-label="Find duplicates"><header><h3>Find duplicates</h3><button
@@ -351,36 +351,36 @@ if('serviceWorker' in navigator) addEventListener('load',() => {
     type="button" data-aux aria-label="Close">×</button></header><div
     id="au_body"></div><div
     id="au_foot"></div></dialog>
-<script defer src="js/08-anilist-backup-reminder.js?v=85"></script>
-<script defer src="js/09-edit-form.js?v=85"></script>
+<script defer src="js/08-anilist-backup-reminder.js?v=86"></script>
+<script defer src="js/09-edit-form.js?v=86"></script>
 
-<script defer src="js/10-popup-behaviour.js?v=85"></script>
+<script defer src="js/10-popup-behaviour.js?v=86"></script>
 
-<script defer src="js/11-announce-undo-titlepage.js?v=85"></script>
-<script defer src="js/12-arena.js?v=85"></script><script defer src="js/13-visibility.js?v=85"></script>
-<script defer src="js/14-studio-trackers.js?v=85"></script>
+<script defer src="js/11-announce-undo-titlepage.js?v=86"></script>
+<script defer src="js/12-arena.js?v=86"></script><script defer src="js/13-visibility.js?v=86"></script>
+<script defer src="js/14-studio-trackers.js?v=86"></script>
 
-<script defer src="js/15-covers-find-dialog.js?v=85"></script>
-<script defer src="js/16-number-boxes.js?v=85"></script>
-<script defer src="js/17-match-showcase.js?v=85"></script>
+<script defer src="js/15-covers-find-dialog.js?v=86"></script>
+<script defer src="js/16-number-boxes.js?v=86"></script>
+<script defer src="js/17-match-showcase.js?v=86"></script>
 
-<script defer src="js/18-webgl-sky.js?v=85"></script>
+<script defer src="js/18-webgl-sky.js?v=86"></script>
 
-<script defer src="js/19-glass-header.js?v=85"></script>
+<script defer src="js/19-glass-header.js?v=86"></script>
 
-<script defer src="js/29-canvas-fx.js?v=85"></script>
-<script defer src="js/30-full-backup.js?v=85"></script>
-<script defer src="js/20-fx-controls.js?v=85"></script>
-<script type="module" src="js/28-codrops-rain.js?v=85"></script>
+<script defer src="js/29-canvas-fx.js?v=86"></script>
+<script defer src="js/30-full-backup.js?v=86"></script>
+<script defer src="js/20-fx-controls.js?v=86"></script>
+<script type="module" src="js/28-codrops-rain.js?v=86"></script>
 
-<script defer src="js/21-ui-pass.js?v=85"></script>
+<script defer src="js/21-ui-pass.js?v=86"></script>
 
-<script defer src="js/22-window-manager.js?v=85"></script>
+<script defer src="js/22-window-manager.js?v=86"></script>
 
-<script defer src="js/23-notion-editor.js?v=85"></script>
+<script defer src="js/23-notion-editor.js?v=86"></script>
 
-<script defer src="js/24-scroll-flag.js?v=85"></script>
+<script defer src="js/24-scroll-flag.js?v=86"></script>
 
-<script defer src="js/25-showcase-add-tap.js?v=85"></script>
-<script defer src="js/27-customizer.js?v=85"></script>
+<script defer src="js/25-showcase-add-tap.js?v=86"></script>
+<script defer src="js/27-customizer.js?v=86"></script>
 </body></html>
