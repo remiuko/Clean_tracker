@@ -19,7 +19,7 @@
     const r=show.apply(this,arguments);
     if(coarse()) {
       const off=() => { const a=document.activeElement; if(a&&this.contains(a)&&/^(INPUT|TEXTAREA)$/.test(a.tagName)) a.blur() };
-      off(); setTimeout(off,0); setTimeout(off,120)
+      off()
     }
     return r
   };
@@ -36,7 +36,7 @@
     vv.addEventListener('resize',upd);
     vv.addEventListener('scroll',upd);
     document.addEventListener('focusin',e => {
-      if(e.target.closest&&e.target.closest('dialog[open]')) setTimeout(() => { upd(); try { e.target.scrollIntoView({ block: 'nearest' }) } catch(_) {} },350)
+      if(e.target.closest&&e.target.closest('dialog[open]')) setTimeout(() => { if(document.activeElement!==e.target)return; upd(); try { e.target.scrollIntoView({ block: 'nearest' }) } catch(_) {} },350)
     });
     document.addEventListener('close',() => setTimeout(upd,50),true)
   }

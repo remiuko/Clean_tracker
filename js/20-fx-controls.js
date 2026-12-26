@@ -241,7 +241,7 @@ void main(){
     const v=cur(),m=v.s/50,moving=animOn()&&m>0;
     // Leave more frame time for card transforms during gestures and spring motion.
     if(moving&&(SC.drag||SC.goal!=null)&&now-last<32){schedule();return}
-    const scrolling=root.classList.contains('is-scrolling');
+    const scrolling=root.classList.contains('is-scrolling')||root.classList.contains('wmx-busy');
     if(scrolling&&moving&&!blending) { schedule(); return }
     const dt=Math.max(.001,Math.min(.1,(now-last)/1000)); last=now;
     if(moving&&!scrolling) T+=dt*m*(RATE[curT]||1)*(curT===5? gust(now):1);

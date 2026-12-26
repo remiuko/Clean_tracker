@@ -15,4 +15,28 @@ dialog.wmx-on>header button{cursor:pointer}
 [data-wmx-cur="ew"]{cursor:ew-resize!important}
 [data-wmx-cur="nwse"]{cursor:nwse-resize!important}
 [data-wmx-cur="nesw"]{cursor:nesw-resize!important}
-html.wmx-busy,html.wmx-busy *{-webkit-user-select:none!important;user-select:none!important}
+.wmx-moving,.wmx-moving *{-webkit-user-select:none!important;user-select:none!important}
+
+/* Only promote the window being moved. Keep scrolling native away from grips. */
+.wmx-moving{will-change:translate;transition:none!important}
+.wmx-moving>header,.wmx-moving>.wmx-bar{cursor:grabbing!important}
+html.wmx-busy :is(#pgbg,.sctb,.sctb>.wisp){animation-play-state:paused!important}
+dialog.wmx-on>header [data-window-size]{display:grid;place-items:center;width:32px;height:32px;flex:none;padding:0;margin:0;background:none;border:0;color:inherit}
+dialog.wmx-on>header [data-window-size]:focus-visible{outline:2px solid currentColor!important;outline-offset:-3px}
+dialog.wmx-on>header h3{min-width:0;overflow-wrap:anywhere}
+@media (pointer:coarse){
+ .wmx-bar{height:26px;flex-basis:26px}
+ .wmx-rz{touch-action:none}
+ .wmx-rz::after{content:"";position:absolute;inset:-7px 0 0 -7px;touch-action:none}
+}
+#more:not([hidden]){overflow:auto;max-height:calc(100dvh - 16px);overscroll-behavior:contain}
+.scsb.wmx-portal{min-width:min(360px,calc(100vw - 16px))!important}
+dialog.wmx-on>header{flex-shrink:0}
+@media(max-width:480px){
+ #um_dlg.wmx-on>header{padding-inline:10px;gap:5px}
+ #um_dlg.wmx-on>header small{letter-spacing:normal}
+}
+dialog>.wmx-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+:is(.scsb,#more)>.wmx-bar{display:flex;align-items:center;justify-content:flex-end;height:30px;margin:0;min-height:30px}
+:is(.scsb,#more)>.wmx-bar::before{top:13px}
+:is(.scsb,#more)>.wmx-bar button{font-size:21px;line-height:1;width:30px;height:30px;padding:0;margin:0;background:transparent;color:var(--t2);border:0}
