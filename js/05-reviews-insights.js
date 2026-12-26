@@ -42,28 +42,28 @@ function reviewsUI(m) {
     if(a!==null) pv=a
   });
 
-  const pin=all.find(x => x.pinned),rest=all.filter(x => x!==pin),rated=all.filter(x => avg(x)!==null);
+  const pin=all.find(x => x.pinned),rest=all.filter(x => x!==pin);
 
-  const sum=!rated.length? '':rated.length>1? f1(avg(rated[0]))+' → '+f1(avg(rated[rated.length-1])):'★ '+f1(avg(rated[0]));
-
-  const row=(x,k,hr) => {
+  const row=(x,k) => {
 
     const a=avg(x),c=a===null? '#6b7681':scol(a),dv=dl.get(x.id),at=x.attachments||[],ctx=x.context||'',chap=x.ch!==''&&x.ch!=null? 'Ch. '+x.ch:'',chip=ctx||chap,tx=[x.mode,ctx? chap:'',when(x.t)].filter(Boolean).map(esc).join(' · ');
 
     const dd=dv==null? '':Math.abs(dv)<.05? '<span class="dl eq">±0</span>':`<span class="dl ${dv>0? 'up':'dn'}">${dv>0? '+':'−'}${f1(Math.abs(dv))}</span>`,sg=CATS.filter(q => x[q]!=='');
 
-    return `<div class="cm ${k}${hr? ' hr':''}"><div class="av" style="color:${c};border-color:${c}55;background:${c}14">${a===null? '–':f1(a)}</div><div class="cb">${x.pinned? `<div class="pn">${pinI}<span>Pinned</span></div>`:''}<div class="cm-m">${chip? `<span class="cp">${esc(chip)}</span>`:''}<span class="cm-t">${tx}</span>${dd}</div>${sg.length? `<div class="sg">${sg.map(q => `<span>${SN[q]} <b style="color:${scol(x[q])}">${f1(x[q])}</b></span>`).join('')}</div>`:''}${x.text? `<p class="cm-p">${esc(x.text)}</p>`:''}${x.good.length||x.bad.length? `<div class="tg2">${x.good.map(t => `<span class="tag good">${esc(t)}</span>`).join('')}${x.bad.map(t => `<span class="tag bad">${esc(t)}</span>`).join('')}</div>`:''}${at.length? `<div class="review-photos">${at.map(k2 => `<img src="${src({ cover: k2 })}" alt="Review attachment">`).join('')}</div>`:''}<div class="ac"><button data-rv="pin:${x.id}" aria-pressed="${!!x.pinned}">${pinI}${x.pinned? 'Unpin':'Pin'}</button><button data-rv="ed:${x.id}">Edit</button><button data-rv="del:${x.id}">${armR===x.id? 'Tap again':'Delete'}</button></div></div></div>`
+    return `<div class="cm ${k}"><div class="av" style="color:${c};border-color:${c}55;background:${c}14">${a===null? '–':f1(a)}</div><div class="cb">${x.pinned? `<div class="pn">${pinI}<span>Pinned</span></div>`:''}<div class="cm-m"><strong>You</strong>${chip? `<span class="cp">${esc(chip)}</span>`:''}<span class="cm-t">${tx}</span>${dd}</div>${sg.length? `<div class="sg">${sg.map(q => `<span>${SN[q]} <b style="color:${scol(x[q])}">${f1(x[q])}</b></span>`).join('')}</div>`:''}${x.text? `<p class="cm-p">${esc(x.text)}</p>`:''}${x.good.length||x.bad.length? `<div class="tg2">${x.good.map(t => `<span class="tag good">${esc(t)}</span>`).join('')}${x.bad.map(t => `<span class="tag bad">${esc(t)}</span>`).join('')}</div>`:''}${at.length? `<div class="review-photos">${at.map(k2 => `<img src="${src({ cover: k2 })}" alt="Review attachment">`).join('')}</div>`:''}<div class="ac"><button data-rv="pin:${esc(x.id)}" aria-pressed="${!!x.pinned}">${pinI}${x.pinned? 'Unpin':'Pin'}</button><button data-rv="ed:${esc(x.id)}">Edit</button><button data-rv="del:${esc(x.id)}">${armR===x.id? 'Tap again':'Delete'}</button></div></div></div>`
   };
 
-  const pinH=pin? row(pin,'pin'):'',ord=rvDesc? [...rest].reverse():rest,th=ord.length? `<div class="th">${row(ord[0],'root',ord.length>1)}${ord.length>1? `<div class="rp">${ord.slice(1).map(x => row(x,'rpl')).join('')}</div>`:''}</div>`:'';
-
-  const tb=rest.length>1? `<div class="tb"><button data-ai="order">${rvDesc? 'Newest first':'Oldest first'} ⇅</button></div>`:'',full=n? pinH+tb+th:'<p class="empty">No reviews yet.</p>',part=pin? pinH+(rest.length? `<div class="ac more"><button data-ai="rtoggle">View all ${n} reviews</button></div>`:''):'';
+  const ord=rvDesc?[...rest].reverse():rest;
+  const tb=rest.length>1? `<button class="feed-sort" data-ai="order">${rvDesc?'Newest first':'Oldest first'} ⇅</button>`:'';
+  const full=n?(pin?row(pin,'pin'):'')+ord.map(x=>row(x,'entry')).join(''):'<p class="empty">No reviews yet. Write your first impressions at this chapter.</p>';
 
   const comp=cmpOpen||!!d.id,hasDraft=!!(m.reviewDraft||(!d.id&&(d.text.trim()||d.context.trim()||d.good.length||d.bad.length||CATS.some(q => d[q]!==''))));
 
   const side=`<button class="sx-a" data-ai="compose">${comp? (d.id? 'Cancel':'Close'):hasDraft? 'Resume draft':'Write review'}</button>`;
 
-  return `${aiBlock(m)}`+sx({ title: 'Reviews',count: n,dot: '#6b7a89',pv: sum,pvAlways: true,always: true,open: rvOpen,act: 'rtoggle',side,body: (comp? composer:'')+(rvOpen? full:part) })
+  return `${aiBlock(m)}<section class="sx review-feed" aria-label="Reviews">
+    <div class="feed-head"><h3 class="sx-t static"><b>Reviews</b> <span class="ct">${n}</span></h3>${tb}${side}</div>
+    <div class="sx-b">${comp?composer:''}${full}</div></section>`
 
 }
 
@@ -304,7 +304,6 @@ const flush=k => {
   if(t&&draft[k].length<20&&!draft[k].some(x => x.toLowerCase()===t.toLowerCase())) draft[k].push(t);
   draft[key]=''
 },fin=m => {
-  rvOpen=true;
   const L=[...m.reviews].sort((a,b) => b.t-a.t).find(x => avg(x)!==null);
   CATS.forEach(k => m[k]=L? L[k]:'');
   m.updated=Date.now();

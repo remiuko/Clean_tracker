@@ -119,6 +119,8 @@
   }
   function reset(el) {
     const s = S(el);
+    s.restore=null;
+    el.querySelector('[data-window-size]')?.setAttribute('aria-label','Maximise window');
     s.props.forEach(k => el.style.removeProperty(k));
     s.props.clear(); s.dx = s.dy = 0; s.sized = false; s.base = null; s.preferred = null;
     const key = windowKey(el);
@@ -156,7 +158,7 @@
       const r = d.getBoundingClientRect();
       s.preferred = validGeometry(g) ? { ...g } : { l: r.left, t: r.top, w: r.width, h: 0 };
     }
-    if (g && s.props.size === 0) {
+    if (g && (s.props.size === 0 || d.id === "dlg")) {
       if (!validGeometry(g)) {
         delete saved[d.id]; persist();
       } else {
@@ -358,6 +360,21 @@
     if (hov && (!p || hov !== p.el)) { delete hov.dataset.wmxCur; hov = null }
     if (p && cur) { p.el.dataset.wmxCur = cur; hov = p.el }
   }
+
+  // Expand within the visual viewport, then return to the previous bounds.
+  document.addEventListener('click',e=>{
+    const button=e.target.closest('[data-window-size]');
+    if(!button)return;
+    const el=button.closest('dialog'),s=S(el),b=view(),r=el.getBoundingClientRect();
+    const prior=s.restore;
+    s.restore=prior?null:r;
+    const box=prior||{left:b.L+8,top:b.T+8,width:b.W-16,height:b.H-16};
+    const c=clampRect(box.left,box.top,box.width,box.height,el);
+    s.sized=true;
+    place(el,c.L,c.T,c.W,c.H);
+    button.setAttribute('aria-label',prior?'Maximise window':'Restore window');
+    remember(el)
+  });
 
   /* double-click the title or grip to put a window back where it started */
   addEventListener('dblclick', e => {

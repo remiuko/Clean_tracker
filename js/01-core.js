@@ -1,5 +1,5 @@
 /* Manhwa shelf - Seed data, helpers, fuzzy search, sorting, drag-to-reorder, sparklines */
-const SEED=[],KEY='manhwaShelf.v1',FIELDS=['zoom','fit','pos','gallery','added','updated','readAt','cover','title','genre','status','rel','read','total','latest','al','characters','art','story','world','notes','reviews','reviewDraft','doneAt','desc','unfollow','bm','kind','mal','link'],
+const SEED=[],KEY='manhwaShelf.v1',FIELDS=['zoom','fit','pos','gallery','added','updated','readAt','cover','title','genre','status','rel','read','total','latest','al','characters','art','story','world','notes','reviews','reviewDraft','doneAt','desc','unfollow','bm','kind','mal','link','goalChapter','goalDate','startedOn','finishedOn','journal'],
   ST=['Reading','Backlog','Completed','Dropped'],CATS=['characters','art','story','world'],RELS=['Ongoing','Hiatus','Completed','Cancelled'],RC={ Ongoing: '#22C55E',Hiatus: '#64748B',Completed: '#94A3B8',Cancelled: '#EF4444' },TABS=['Reading','Backlog','Completed','Dropped'],L=s => s,GS=m => String(m.genre||'').split(',').map(t => t.trim()).filter(Boolean),$=s => document.querySelector(s);
 
 let covers={},covRef=null,pic=null,list=SEED,canSave=true,editing=null;
@@ -214,13 +214,13 @@ context: x.context||(x.ch!==''&&x.ch!=null? 'Ch. '+x.ch:''),status: i===P.length
 }
 }
 
-let aiOpen=false,rvOpen=false,cmpOpen=false,rvDesc=true;
+let aiOpen=false,cmpOpen=false,rvDesc=true;
 try {
   rvDesc=localStorage.getItem(KEY+'.rvOrder')!=='asc'
 } catch(e) { }
 
 addEventListener('hashchange',() => {
-  aiOpen=rvOpen=cmpOpen=false
+  aiOpen=cmpOpen=false
 });
 
 const scol=v => v>=7.495? '#22C55E':v>=5.995? '#F59E0B':'#EF4444';
@@ -260,12 +260,6 @@ document.addEventListener('click',async e => {
 
   if(act==='toggle') {
     aiOpen=!aiOpen;
-    page();
-    return
-  }
-
-  if(act==='rtoggle') {
-    rvOpen=!rvOpen;
     page();
     return
   }
@@ -328,3 +322,27 @@ document.addEventListener('click',async e => {
 });
 
 
+
+// Reading plans use local calendar days. Counting both endpoints gives today one day.
+function readingPlan(read,goal,date,total){
+  const progress=+read||0,target=+goal||+total||0;
+  const remaining=Math.max(0,+(target-progress).toFixed(3));
+  const now=new Date(),today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
+  const days=date?1+(Date.parse(date)-today)/86400000:null;
+  let hint=target?remaining+' chapters left':'Set a target chapter to track your pace.';
+  if(target&&!remaining) hint=+goal?'Goal reached':'Caught up';
+  else if(target&&days!==null){
+    const pace=Math.ceil(remaining/Math.max(1,days));
+    hint=days<1?'Target date passed · '+remaining+' left':days===1?remaining+' left today':
+      pace+(pace===1?' chapter':' chapters')+' a day · '+days+' days left';
+  }
+  return {target,progress,hint,percent:target?Math.min(100,progress/target*100):0}
+}
+function readingNotes(value){
+  if(typeof value==='string')try{value=JSON.parse(value)}catch(_){return []}
+  if(!Array.isArray(value))return [];
+  return value.filter(n=>n&&typeof n.text==='string'&&n.text.trim()).map(n=>({
+    ch:n.ch!==''&&Number.isFinite(+n.ch)&&+n.ch>=0?+n.ch:'',
+    text:n.text,t:Number(n.t)||0
+  }))
+}

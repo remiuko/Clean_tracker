@@ -272,8 +272,8 @@ function page() {
   const block=(k,t,icon) => c[k].length? `<h3>${t} (${c[k].length})</h3>`+c[k].map(x => `<div class="com ${k}"><b aria-hidden="true">${icon}</b><div>${esc(x)}</div></div>`).join(''):'';
 
   const fa=document.activeElement,fk=fa&&fa.dataset&&fa.dataset.d,fp=fa&&fa.selectionStart;
-  $('#page').innerHTML=`<button class="back" data-p="back">← Library</button><div class="hd"><button class="cv" data-p="cover" aria-label="Cover images">${src(m)? `<img src="${src(m)}" alt="" style="${look(m)}">`:'<span class="ph">Add cover</span>'}</button><div><h2>${esc(m.title)}</h2><p>${score(a)} overall score</p><div class="step"><button data-p="-1" aria-label="One chapter back">−</button><span>Ch. ${chap(m)}</span><button data-p="1" aria-label="One chapter forward">+</button></div>${journey(m)}</div>${revBox(m)}</div>
-<div class="cols"><div class="mc">${descBox(m)}${dash(m)}${reviewsUI(m)}</div><aside><div class="props">${row('read','Current chapter')}${m.rel==='Ongoing'? '':row('latest','Latest chapter')+row('total','Total chapters')}${row('genre','Genres','type="text"')}${row('link','Link','type="url" inputmode="url"')}${/^https?:\/\//i.test(m.link||'')? `<a class="lnk" href="${esc(m.link)}" target="_blank" rel="noopener noreferrer">Open link ↗</a>`:''}<label>Added<span>${day(m.added)}</span></label><label>Last updated<span>${day(m.updated)}</span></label></div><div class="bar"><button data-p="edit">Edit title and cover</button></div></aside></div>`;
+  $('#page').innerHTML=`<button class="back" data-p="back">← Library</button><div class="hd"><button class="cv" data-p="cover" aria-label="Cover images">${src(m)? `<img src="${src(m)}" alt="" style="${look(m)}">`:'<span class="ph">Add cover</span>'}</button><div class="book-info"><div class="book-kicker">${score(a)} <span>Overall rating</span></div><h2>${esc(m.title)}</h2><div class="step"><button data-p="-1" aria-label="One chapter back">−</button><span>Ch. ${chap(m)}</span><button data-p="1" aria-label="One chapter forward">+</button></div>${journey(m)}${revBox(m)}</div>${readingSummary(m)}</div>
+<div class="cols"><div class="mc">${journalPreview(m)}${descBox(m)}${dash(m)}${reviewsUI(m)}</div><aside><div class="props">${row('read','Current chapter')}${m.rel==='Ongoing'? '':row('latest','Latest chapter')+row('total','Total chapters')}${row('genre','Genres','type="text"')}${row('link','Link','type="url" inputmode="url"')}${/^https?:\/\//i.test(m.link||'')? `<a class="lnk" href="${esc(m.link)}" target="_blank" rel="noopener noreferrer">Open link ↗</a>`:''}<label>Added<span>${day(m.added)}</span></label><label>Last updated<span>${day(m.updated)}</span></label></div><div class="bar"><button data-p="edit">Edit title</button></div></aside></div>`;
   if(fk) {
     const e=$('#page [data-d="'+fk+'"]');
     if(e) {
@@ -356,7 +356,7 @@ $('#f').addEventListener('click',e => {
   reframe()
 });
 
-function open_(i) {
+function open_(i,section='') {
   if(!ready) return;
   editing=i;
   const m=i===null? clean({}):list[i];
@@ -369,16 +369,14 @@ function open_(i) {
 <div class="bar"><button class="main" value="save">Save title</button><button value="x" formnovalidate>Cancel</button>${i===null? '':'<button type="button" id="del">Delete</button>'}</div>`;
 
   $('#dlg').returnValue='';
-  $('#dlg').showModal()
+  window.setupTitleEditor(m,section);
+  $('#dlg').showModal();
+  window.sizeEditorTitle()
 }
 
 $('#dlg').onclose=() => {
   if($('#dlg').returnValue!=='save') return;
-  const fd=Object.fromEntries(new FormData($('#f'))),join=(k,mark) => {
-    const a=String(fd[k]||'').split('\n').map(t => t.trim()).filter(Boolean);
-    return a.length? mark+a.join(' • '):''
-  };
-  fd.notes=[join('good','✔ '),join('bad','✘ '),join('other','')].filter(Boolean).join('\n');
+  const fd=Object.fromEntries(new FormData($('#f')));
   const prior=list[editing]||{},m=clean({ ...prior,...fd });
   if(!m.title) return;
   const keys=[prior.cover,...extra(prior)].filter(Boolean);
@@ -396,6 +394,7 @@ $('#dlg').onclose=() => {
   }
 
   const o=list[editing]||{},t=Date.now();
+  if(m.status!==prior.status) m.doneAt=m.status==='Completed'?(m.read!==''?m.read:m.total):'';
   m.added=editing===null? t:o.added;
   m.updated=t;
   m.readAt=m.read!==(editing===null? '':o.read)? t:o.readAt;
@@ -490,6 +489,7 @@ $('#page').onclick=e => {
   } else if(a==='cover') {
     imgs(m).length? lightbox(i):open_(i)
   } else if(a==='edit') open_(i);
+  else if(a==='plan'||a==='journal') open_(i,a);
   else {
     if(!ready) return;
     const was=+m.read||0,n=Math.max(0,+m.total>0&&+a>0? Math.min(was+ +a,Math.max(+m.total,was)):was+ +a);
@@ -726,3 +726,23 @@ $('#fb').onclick=() => {
 };
 
 
+
+function readingSummary(m){
+  const plan=readingPlan(m.read,m.goalChapter,m.goalDate,m.total||m.latest);
+  const dates=[['Target',m.goalDate],['Started',m.startedOn],['Finished',m.finishedOn]].filter(([,v])=>v)
+    .map(([label,v])=>label+' '+new Date(v+'T12:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}));
+  return `<section class="plan-summary">
+    <div class="plan-label">${+m.goalChapter||m.goalDate?'Reading goal':'Progress'}<button data-p="plan">${+m.goalChapter||m.goalDate?'Edit goal':'Set goal'}</button></div>
+    <strong>${plan.progress}${plan.target?` <span>/ ${plan.target}</span>`:''}</strong> chapters
+    <progress max="100" value="${plan.percent}" aria-label="Reading progress"></progress>
+    <div>${esc(plan.hint)}</div>${dates.length?`<small>${dates.join(' · ')}</small>`:''}
+  </section>`
+}
+function journalPreview(m){
+  const notes=m.journal||[];
+  return `<section class="journal-preview">
+    <div class="plan-label">Reading journal<button data-p="journal">${notes.length?'View all ('+notes.length+')':'Add note'}</button></div>
+    ${notes.length?notes.slice(0,2).map(n=>`<div class="journal-line"><b>${n.ch===''?'Note':'Ch. '+n.ch}</b><span>${esc(n.text)}</span></div>`).join(''):
+      '<p>Save a thought or a reminder for your next chapter.</p>'}
+  </section>`
+}
