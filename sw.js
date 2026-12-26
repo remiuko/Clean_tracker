@@ -2,7 +2,7 @@
    Bump VER whenever you change SHELL or LIBS, or ANY file other than index.html
    (that now includes everything in css/ and js/). Add every new css/js file to SHELL. */
 
-const VER='shelf-v79';
+const VER='clean-shelf-v84';
 
 const SHELL=[
   './','./index.html','./manifest.json','./IMG_0708.png','./IMG_0709.png','./IMG_0710.png',
@@ -20,11 +20,13 @@ const SHELL=[
   './css/11-ui-fixes.css',
   './css/12-customizer.css',
   // scripts (load order)
+  './js/00-isolate.js',
   './js/01-core.js',
   './js/02-storage-sync.js',
   './js/03-library-render.js',
   './js/04-import-export.js',
   './js/05-reviews-insights.js',
+  './js/06-showcase-color-engine.js',
   './js/06-showcase.js',
   './js/07-settings-theme-data.js',
   './js/08-anilist-backup-reminder.js',
@@ -49,6 +51,7 @@ const SHELL=[
   './js/27-customizer.js',
   './js/28-codrops-rain.js',
   './js/29-canvas-fx.js',
+  './js/30-full-backup.js',
   './js/vendor/codrops-rain/raindrops.js',
   './js/vendor/codrops-rain/random.js',
   './js/vendor/codrops-rain/times.js',
@@ -88,7 +91,7 @@ self.addEventListener('install',e => {
 /** Deletes caches from older versions and takes control of open pages. */
 self.addEventListener('activate',e => {
   e.waitUntil((async () => {
-    for(const k of await caches.keys()) if(k.startsWith('shelf-')&&k!==VER) await caches.delete(k);
+    for(const k of await caches.keys()) if(k.startsWith('clean-shelf-')&&k!==VER) await caches.delete(k);
     await self.clients.claim();
   })());
 });

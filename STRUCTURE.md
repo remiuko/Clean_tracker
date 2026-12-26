@@ -27,6 +27,7 @@ js/    loaded in numeric order - they share globals, so keep the order
 - 03-library-render.js
 - 04-import-export.js
 - 05-reviews-insights.js
+- 06-showcase-color-engine.js (pure colour maths; must load before 06-showcase.js)
 - 06-showcase.js
 - 07-settings-theme-data.js
 - 08-anilist-backup-reminder.js
@@ -52,3 +53,9 @@ js/    loaded in numeric order - they share globals, so keep the order
 - New feature: add css/NN-name.css and js/NN-name.js, add the <link>/<script> to index.html in order, add both to SHELL in sw.js, bump VER.
 - Fixing something: edit the file that owns it. The *-fixes / ui-pass files are older patch layers; fold their rules into the owning file when you touch them.
 - Scripts are plain (non-module) scripts: top-level const/let/function are shared across files.
+
+## Module contracts
+- Showcase changes: subscribe with `scOnChange(fn)` (js/06-showcase.js). Do not reassign `scApply` or `scSetTpl`.
+- After any change run `node tests/smoke.test.js`.
+- 30-full-backup.js (full device backup and restore)
+- 00-isolate.js (runs first; keeps this app's storage separate from Manhwa Shelf)
