@@ -2,56 +2,56 @@
    Bump VER whenever you change SHELL or LIBS, or ANY file other than index.html
    (that now includes everything in css/ and js/). Add every new css/js file to SHELL. */
 
-const VER='clean-shelf-v84';
+const VER='clean-shelf-v85';
 
 const SHELL=[
   './','./index.html','./manifest.json','./IMG_0708.png','./IMG_0709.png','./IMG_0710.png',
   // styles (load order)
-  './css/01-base.css',
-  './css/02-design-system.css',
-  './css/03-arena-visibility-titlepage.css',
-  './css/04-settings-nav.css',
-  './css/05-dialogs-anilist-auth.css',
-  './css/06-studio-trackers.css',
-  './css/07-glass.css',
-  './css/08-fx-layout-polish.css',
-  './css/09-windows.css',
-  './css/10-notion-editor.css',
-  './css/11-ui-fixes.css',
-  './css/12-customizer.css',
+  './css/01-base.css?v=85',
+  './css/02-design-system.css?v=85',
+  './css/03-arena-visibility-titlepage.css?v=85',
+  './css/04-settings-nav.css?v=85',
+  './css/05-dialogs-anilist-auth.css?v=85',
+  './css/06-studio-trackers.css?v=85',
+  './css/07-glass.css?v=85',
+  './css/08-fx-layout-polish.css?v=85',
+  './css/09-windows.css?v=85',
+  './css/10-notion-editor.css?v=85',
+  './css/11-ui-fixes.css?v=85',
+  './css/12-customizer.css?v=85',
   // scripts (load order)
-  './js/00-isolate.js',
-  './js/01-core.js',
-  './js/02-storage-sync.js',
-  './js/03-library-render.js',
-  './js/04-import-export.js',
-  './js/05-reviews-insights.js',
-  './js/06-showcase-color-engine.js',
-  './js/06-showcase.js',
-  './js/07-settings-theme-data.js',
-  './js/08-anilist-backup-reminder.js',
-  './js/09-edit-form.js',
-  './js/10-popup-behaviour.js',
-  './js/11-announce-undo-titlepage.js',
-  './js/12-arena.js',
-  './js/13-visibility.js',
-  './js/14-studio-trackers.js',
-  './js/15-covers-find-dialog.js',
-  './js/16-number-boxes.js',
-  './js/17-match-showcase.js',
-  './js/18-webgl-sky.js',
-  './js/19-glass-header.js',
-  './js/20-fx-controls.js',
-  './js/21-ui-pass.js',
-  './js/22-window-manager.js',
-  './js/23-notion-editor.js',
-  './js/24-scroll-flag.js',
-  './js/25-showcase-add-tap.js',
-  './js/26-cloud-sync.js',
-  './js/27-customizer.js',
-  './js/28-codrops-rain.js',
-  './js/29-canvas-fx.js',
-  './js/30-full-backup.js',
+  './js/00-isolate.js?v=85',
+  './js/01-core.js?v=85',
+  './js/02-storage-sync.js?v=85',
+  './js/03-library-render.js?v=85',
+  './js/04-import-export.js?v=85',
+  './js/05-reviews-insights.js?v=85',
+  './js/06-showcase-color-engine.js?v=85',
+  './js/06-showcase.js?v=85',
+  './js/07-settings-theme-data.js?v=85',
+  './js/08-anilist-backup-reminder.js?v=85',
+  './js/09-edit-form.js?v=85',
+  './js/10-popup-behaviour.js?v=85',
+  './js/11-announce-undo-titlepage.js?v=85',
+  './js/12-arena.js?v=85',
+  './js/13-visibility.js?v=85',
+  './js/14-studio-trackers.js?v=85',
+  './js/15-covers-find-dialog.js?v=85',
+  './js/16-number-boxes.js?v=85',
+  './js/17-match-showcase.js?v=85',
+  './js/18-webgl-sky.js?v=85',
+  './js/19-glass-header.js?v=85',
+  './js/20-fx-controls.js?v=85',
+  './js/21-ui-pass.js?v=85',
+  './js/22-window-manager.js?v=85',
+  './js/23-notion-editor.js?v=85',
+  './js/24-scroll-flag.js?v=85',
+  './js/25-showcase-add-tap.js?v=85',
+  './js/26-cloud-sync.js?v=85',
+  './js/27-customizer.js?v=85',
+  './js/28-codrops-rain.js?v=85',
+  './js/29-canvas-fx.js?v=85',
+  './js/30-full-backup.js?v=85',
   './js/vendor/codrops-rain/raindrops.js',
   './js/vendor/codrops-rain/random.js',
   './js/vendor/codrops-rain/times.js',
@@ -102,7 +102,7 @@ async function page(req) {
   const cache=await caches.open(VER);
   const saved=await cache.match(PAGE_KEY,{ ignoreSearch: true })||await cache.match('./',{ ignoreSearch: true });
   const net=fetch(req).then(r => {
-    if(r&&r.ok) cache.put(PAGE_KEY,r.clone());
+    if(r&&r.ok&&/\/(index\.html)?$/.test(new URL(req.url).pathname)) cache.put(PAGE_KEY,r.clone());
     return r;
   });
   if(!saved) return net.catch(() => Response.error());
@@ -117,7 +117,7 @@ async function page(req) {
 
 /** Everything else we host or depend on: cached copy now, refreshed in the background. */
 async function asset(e) {
-  const req=e.request,hit=await caches.match(req);
+  const req=e.request,hit=await (await caches.open(VER)).match(req);   // this version only
   const net=fetch(req).then(r => {
     if(r&&(r.ok||r.type==='opaque')) {
       const cp=r.clone();
