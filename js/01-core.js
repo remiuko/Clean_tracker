@@ -214,25 +214,16 @@ context: x.context||(x.ch!==''&&x.ch!=null? 'Ch. '+x.ch:''),status: i===P.length
 }
 }
 
-let aiOpen=false,cmpOpen=false,rvDesc=true;
+let cmpOpen=false,rvDesc=true;
 try {
   rvDesc=localStorage.getItem(KEY+'.rvOrder')!=='asc'
 } catch(e) { }
 
 addEventListener('hashchange',() => {
-  aiOpen=cmpOpen=false
+  cmpOpen=false
 });
 
 const scol=v => v>=7.495? '#22C55E':v>=5.995? '#F59E0B':'#EF4444';
-
-const sxChev='<svg class="chv" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
-
-const sx=o => `<section class="sx${o.open? '':' min'}"><div class="sx-h"><button class="sx-t" data-ai="${o.act}" aria-expanded="${!!o.open}"><span class="dot" style="--c:${o.dot}"></span><b>${o.title}</b>${o.count!=null? `<span class="ct">${o.count}</span>`:''}<span class="pv">${o.open&&!o.pvAlways? '':esc(o.pv||'')}</span>${sxChev}</button>${o.side||''}</div>${o.body&&(o.open||o.always)? `<div class="sx-b">${o.body}</div>`:''}</section>`;
-
-const aiHas=m => {
-  const c=aiLoad()[m.title];
-  return !!(c&&c.data)
-};
 
 function aiBlock(m) {
 
@@ -243,13 +234,13 @@ function aiBlock(m) {
 
   const err=aiS.t===key&&aiS.err? `<p class="ai-e">${esc(aiS.err)}</p>`:'';
 
-  const btn=`<button class="sx-a" data-ai="go" ${busy? 'disabled':''}>${busy? 'Reading your logs…':has? (fresh? 'Regenerate':'Update overview'):'Generate'}</button>`;
+  // Static GitHub Pages has no server-side AI endpoint. Keep the analysis local there.
+  const local=location.hostname.endsWith('.github.io')&&AI_URL.startsWith('/');
+  const btn=local?'':`<button type="button" data-ai="go" ${busy?'disabled':''}>${busy?'Analysing…':has?'Refresh AI analysis':'Analyse reviews with AI'}</button>`;
+  const narrative=fresh?`<strong>${esc(d.headline)}</strong><p>${esc(d.journey_analysis)}</p><p>${esc(d.looking_ahead)}</p>`:
+    overview(m);
+  return `<div class="ins-analysis">${narrative}${err}${btn}</div>`
 
-  if(!has) return `<section class="sx"><div class="sx-h"><div class="sx-t static"><span class="dot" style="--c:#a78bda"></span><b>AI overview</b><span class="pv">Not generated yet</span></div>${btn}</div>${err? `<div class="sx-b">${err}</div>`:''}</section>`;
-
-  const body=`<div class="ak"><span class="cp">${esc(d.trajectory_archetype)}</span><span class="sm">${esc(d.score_summary)}</span></div><p class="wr-h">${esc(d.headline)}</p><p class="wr-s">${esc(d.journey_analysis)}</p><p class="wr-s">${esc(d.looking_ahead)}</p>${fresh? '':'<p class="ai-n">Your reviews have changed since this was written.</p>'}${err}<div class="sx-f">${btn}</div>`;
-
-  return sx({ title: 'AI overview',dot: '#a78bda',pv: d.trajectory_archetype+' · '+d.score_summary,open: aiOpen,act: 'toggle',body })
 }
 
 document.addEventListener('click',async e => {
@@ -257,12 +248,6 @@ document.addEventListener('click',async e => {
   const b=e.target.closest('[data-ai]');
   if(!b) return;
   const act=b.dataset.ai;
-
-  if(act==='toggle') {
-    aiOpen=!aiOpen;
-    page();
-    return
-  }
 
   if(act==='order') {
     rvDesc=!rvDesc;
@@ -284,14 +269,18 @@ document.addEventListener('click',async e => {
 
   if(act!=='go'||aiS.busy) return;
 
-  const m=list[cur()];
-  if(!m) return;
+  const m=list[editing];
+  if(!m||!b.closest('#dlg')) return;
+  const refresh=()=>{
+    const pane=document.querySelector('#dlg[open] .ins-analysis');
+    if(pane&&list[editing]?.title===m.title)pane.outerHTML=aiBlock(list[editing])
+  };
   const p=aiPayload(m);
   if(!p) return;
 
   const key=m.title,sig=aiHash(JSON.stringify(p));
   aiS={ t: key,busy: true,err: '' };
-  page();
+  refresh();
 
   try {
 
@@ -318,7 +307,7 @@ document.addEventListener('click',async e => {
     aiS={ t: key,busy: false,err: 'Couldn’t get an AI overview ('+((x&&x.message)||'network error')+').' }
   }
 
-  page()
+  refresh()
 });
 
 

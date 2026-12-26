@@ -9,7 +9,7 @@ const EYE='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="c
 const EYEOFF='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 5.1A10 10 0 0112 5c6.5 0 10.5 7 10.5 7a17 17 0 01-3.2 3.9M6.6 6.6A17 17 0 001.5 12S5.5 19 12 19a10 10 0 004.2-.9"/></svg>';
 const COG='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>';
 const PEN='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>';
-const LBL={ hd: 'Header card',journal: 'Reading journal',desc: 'Description',journey: 'Rating journey',ai: 'AI overview',reviews: 'Reviews',props: 'Details panel',edit: 'Edit button','p-read': 'Current chapter','p-latest': 'Latest chapter','p-total': 'Total chapters','p-genre': 'Genres','p-added': 'Added','p-upd': 'Last updated','p-kind': 'Tracker' };
+const LBL={ hd: 'Header card',journal: 'Reading journal',desc: 'Description',reviews: 'Reviews' };
 const SW=['#1f2937','#14332a','#1d2a4a','#3b1f3f','#46301a','#4a1f26','#2b2f36','#0f4c5c'];
 
 /* ---------- trackers ---------- */
@@ -23,6 +23,7 @@ const saveTR=() => { jset(TKK,TR); try { localStorage.setItem(TKC,curT) } catch(
 const srcOf=t => (t&&t.src)||(/novel/i.test((t&&t.name)||'')? 'mal':'anilist');
 const kOf=x => TR.some(t => t.id===(x&&x.k))? x.k:TR[0].id;
 window.TRK={
+  options: m => TR.map(t=>`<option value="${esc(t.id)}" ${t.id===trOf(m).id?"selected":""}>${esc(t.icon)} ${esc(t.name)}</option>`).join(""),
   ok: m => !curT||trOf(m).id===curT,
   cur: () => curT,
   showOk: x => !curT||kOf(x)===curT,
@@ -65,43 +66,15 @@ function setOrder(group,keys) {
 }
 function tag(p) {
   p.querySelector('.hd').dataset.blk='hd';
-  const mc=p.querySelector('.mc'),as=p.querySelector('.cols>aside');
+  const mc=p.querySelector('.mc');
   if(mc) {
     mc.dataset.lay='mc';
     [...mc.children].forEach(c => {
       let id='';
       if(c.matches('.journal-preview')) id='journal';
       else if(c.matches('details.dsc')) id='desc';
-      else if(c.matches('.jd')) id='journey';
-      else if(c.matches('section.sx')) { const t=(c.querySelector('.sx-t b')||{}).textContent||''; id=/AI overview/i.test(t)? 'ai':/Reviews/i.test(t)? 'reviews':'sx-'+t.toLowerCase().replace(/\W+/g,'') }
+      else if(c.matches('.review-feed')) id='reviews';
       if(id) c.dataset.blk=id
-    })
-  }
-  if(as) {
-    as.dataset.lay='aside';
-    const m=list[+location.hash.slice(3)],T=trOf(m),u=T.unit.toLowerCase();
-    [...as.children].forEach(c => {
-      if(c.matches('.props')) {
-        c.dataset.blk='props'; c.dataset.lay='props';
-        if(!c.querySelector('[data-f="kind"]')) {
-          const l=document.createElement('label');
-          l.innerHTML='Tracker<select data-f="kind" aria-label="Tracker">'+TR.map(t => `<option value="${esc(t.id)}" ${t.id===T.id? 'selected':''}>${esc((t.icon||'')+' '+t.name)}</option>`).join('')+'</select>';
-          const g=c.querySelector('[data-f="genre"]'); (g? g.closest('label'):c.lastElementChild).after(l)
-        }
-        [...c.children].forEach(r => {
-          if(r.tagName!=='LABEL') return;
-          const f=(r.querySelector('[data-f]')||{ dataset: {} }).dataset.f,tx=(r.firstChild&&r.firstChild.nodeType===3)? r.firstChild:null;
-          let id='';
-          if(f==='read') { id='p-read'; if(tx) tx.nodeValue='Current '+u }
-          else if(f==='latest') { id='p-latest'; if(tx) tx.nodeValue='Latest '+u }
-          else if(f==='total') { id='p-total'; if(tx) tx.nodeValue='Total '+u+'s' }
-          else if(f==='genre') id='p-genre';
-          else if(f==='kind') id='p-kind';
-          else if(/^Added/.test(r.textContent)) id='p-added';
-          else if(/^Last updated/.test(r.textContent)) id='p-upd';
-          if(id) r.dataset.blk=id
-        })
-      } else if(c.matches('.bar')) c.dataset.blk='edit'
     })
   }
   arrangeBlocks(p);

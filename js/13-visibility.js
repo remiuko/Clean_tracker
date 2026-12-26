@@ -30,23 +30,13 @@ const ALL=[
  ['tp_reviewed','Reviewed-at box',0,'#page .rvch{display:none!important}'],
  ['tp_journal','Reading journal',0,'#page [data-blk="journal"]{display:none!important}'],
  ['tp_desc','Description',0,'#page [data-blk="desc"]{display:none!important}'],
- ['tp_journey','Rating journey',0,'#page [data-blk="journey"]{display:none!important}'],
- ['tp_ai','AI overview',0,'#page [data-blk="ai"]{display:none!important}'],
- ['tp_aigo','AI Generate / Regenerate button',0,'#page [data-ai="go"]{display:none!important}'],
  ['tp_reviews','Reviews section',0,'#page [data-blk="reviews"]{display:none!important}'],
  ['tp_write','Write review button',0,'#page [data-ai="compose"]{display:none!important}'],
  ['tp_pin','Pin',0,'#page [data-rv^="pin:"]{display:none!important}'],
  ['tp_ed','Edit',0,'#page [data-rv^="ed:"]{display:none!important}'],
  ['tp_del','Delete',0,'#page [data-rv^="del:"]{display:none!important}'],
- ['tp_props','Details panel',0,'#page [data-blk="props"]{display:none!important}'],
- ['tp_p-read','Current chapter',0,'#page [data-blk="p-read"]{display:none!important}'],
- ['tp_p-latest','Latest chapter',0,'#page [data-blk="p-latest"]{display:none!important}'],
- ['tp_p-total','Total chapters',0,'#page [data-blk="p-total"]{display:none!important}'],
- ['tp_p-genre','Genres',0,'#page [data-blk="p-genre"]{display:none!important}'],
- ['tp_p-kind','Tracker',0,'#page [data-blk="p-kind"]{display:none!important}'],
- ['tp_p-added','Added',0,'#page [data-blk="p-added"]{display:none!important}'],
- ['tp_p-upd','Last updated',0,'#page [data-blk="p-upd"]{display:none!important}'],
- ['tp_edit','Edit title button',0,'#page [data-blk="edit"]{display:none!important}'],
+ ['tp_edit','Title hub button',0,'#page [data-p="edit"]{display:none!important}'],
+ ['tp_link','Reading link',0,'#page .title-actions a{display:none!important}'],
  ['saveView','Save view',0,'#sv_b{display:none!important}'],
  ['sc_arrows','Previous and next arrows',0,'#sc .scarr{display:none!important}'],
  ['sc_count','Image counter',0,'#sc_pill{display:none!important}'],
@@ -79,12 +69,11 @@ if('sc' in legacy){
 const children={
  sc:['sc_arrows','sc_count','sc_palette'],head:['al','face'],folders:['add','rated','newch'],
  filters:['filt','saved'],demo:['demos','backup'],
- tp_hd:['tp_cover','tp_share','tp_stepbtn','tp_rel','tp_stat','tp_genres','tp_reviewed'],
- tp_ai:['tp_aigo'],tp_reviews:['tp_write','tp_pin','tp_ed','tp_del']
+ tp_hd:['tp_cover','tp_share','tp_stepbtn','tp_rel','tp_stat','tp_genres','tp_reviewed','tp_edit','tp_link'],
+ tp_reviews:['tp_write','tp_pin','tp_ed','tp_del']
 };
 const defaults={
- mc:['journal','desc','journey','ai','reviews'],aside:['props','edit'],
- props:['p-read','p-latest','p-total','p-genre','p-kind','p-added','p-upd']
+ mc:['journal','desc','reviews']
 };
 const general=['nav','sel','saveView','sync','stats'];
 const pages={library:'Library',title:'Title page',general:'General'};
@@ -111,7 +100,7 @@ function content(){
     const item=byId[id],label=home?HOME.sections[key][0]:item[1];
     const off=home?hidden.includes(key):hiddenNow(item,prefs);
     const kids=id==='sort'?fixed(['views'])+'<div class="vl-caption">Sort options</div>'+list('sorts'):
-      id==='tp_props'?list('props'):fixed(children[id]||[]);
+      fixed(children[id]||[]);
     const open=expanded.has(id);
     const move=dir=>`<button type="button" data-step="${dir}" aria-label="Move ${label} ${dir<0?'up':'down'}" ${index+dir<0||index+dir>=total?'disabled':''}>${arrow(dir)}</button>`;
     return `<div class="vl-item" data-key="${key}">
@@ -133,7 +122,7 @@ function content(){
   let body;
   if(page==='library') body=list('home');
   if(page==='title') body=fixed(['tp_back','tp_hd'])+'<div class="vl-caption">Main column</div>'+list('mc')+
-    '<div class="vl-caption">Side panel</div>'+list('aside')+tools('layout','Title page editor','Open')+tools('resetlay','Reset layout and styling','Reset');
+    tools('layout','Title page editor','Open')+tools('resetlay','Reset layout and styling','Reset');
   if(page==='general') body='<div class="vl-caption">Top bar</div>'+fixed(general.slice(0,-1))+
     '<div class="vl-caption">Data pages</div>'+fixed(['stats'])+tools('trackers','Trackers','Manage');
   return `<div class="vl-tabs" role="group" aria-label="Choose a page">${Object.entries(pages).map(([key,name])=>
@@ -177,7 +166,7 @@ function reset(){
   }
   save_(prefs);
   if(page==='library'){HOME.reset();try{localStorage.removeItem(sortOrderKey)}catch(e){saveFailed('sort order',e)}draw()}
-  if(page==='title')for(const group of ['mc','aside','props'])STUDIO.setOrder(group,defaults[group].slice());
+  if(page==='title')STUDIO.setOrder('mc',defaults.mc.slice());
   apply();refresh('[data-defaults]')
 }
 document.addEventListener('click',e=>{

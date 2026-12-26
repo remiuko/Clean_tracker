@@ -62,10 +62,9 @@
   function nxDraw(){
     const host=$('#nx_c_content');if(!host)return;
     if(nxOnTitlePage()){
-      const ranges=[['pageWidth','Page content width',760,1800,20],['pageAside','Sidebar width',220,440,10],['pageColumnGap','Column spacing',4,40,1],['pageCoverWidth','Cover width',72,240,4],['pageSectionGap','Section spacing',4,32,1]];
+      const ranges=[['pageWidth','Page content width',760,1800,20],['pageCoverWidth','Cover width',72,240,4],['pageSectionGap','Section spacing',4,32,1]];
       const slider=r=>'<label class="nx-c-control"><span>'+r[1]+'</span><output>'+nxFormat(r[0],nxCfg[r[0]])+'</output><input type="range" data-nx-value="'+r[0]+'" min="'+r[2]+'" max="'+r[3]+'" step="'+r[4]+'" value="'+nxCfg[r[0]]+'"></label>';
-      const tiles=(key,items)=>'<div class="nx-c-options" role="group" aria-label="'+key+'">'+items.map(([v,l])=>'<button type="button" data-nx-choice="'+key+'" data-nx-option="'+v+'" aria-pressed="'+(nxCfg[key]===v)+'">'+l+'</button>').join('')+'</div>';
-      host.innerHTML='<section class="nx-c-group"><h3>Title Page</h3><div class="nx-c-range-grid">'+ranges.map(slider).join('')+'</div><b class="nx-c-subhead">Page layout</b>'+tiles('pageLayout',[['columns','Content + sidebar'],['stacked','Stacked']])+'</section><section class="nx-c-group"><button type="button" data-nx-action="page-layout">Edit page blocks</button></section>';
+      host.innerHTML='<section class="nx-c-group"><h3>Title Page</h3><div class="nx-c-range-grid">'+ranges.map(slider).join('')+'</div></section><section class="nx-c-group"><button type="button" data-nx-action="page-layout">Edit page blocks</button></section>';
       nxApply();return;
     }
     const ranges=[

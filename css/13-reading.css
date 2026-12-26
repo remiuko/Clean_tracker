@@ -1,12 +1,12 @@
 /* Title editor. Keep the window controls and actions in view when resizing. */
 #dlg{
  --tint:color-mix(in srgb,var(--acc) 10%,var(--surf));
- width:min(850px,95vw);height:min(628px,91dvh);max-width:96vw;max-height:94dvh;
+ width:min(850px,95vw);height:min(692px,91dvh);max-width:96vw;max-height:94dvh;
  border-radius:18px;border:1px solid var(--line);padding:0;background:var(--surf);
  color:var(--t1);overflow:hidden;box-shadow:0 24px 80px #0008;container-type:inline-size
 }
 #dlg[open],#dlg #f{display:flex;flex-direction:column}
-#dlg::backdrop{background:#0308119c;backdrop-filter:blur(5px)}
+#dlg::backdrop{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 #dlg>header,#dlg #f>.bar{display:flex;align-items:center;gap:10px;padding:12px 22px;margin:0;flex:none;background:var(--surf)}
 #dlg>header{border-bottom:1px solid var(--line)}
 #dlg header strong{font-size:16px;flex:1}
@@ -39,7 +39,7 @@
 #dlg #f .ed-tabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--t2);padding:10px 0;font-weight:600;border-radius:0}
 #dlg #f .ed-tabs button[aria-pressed=true]{color:var(--acc);border-color:var(--acc)}
 #ed-count:not(:empty){margin-left:3px;border-radius:5px;padding:1px 5px;background:var(--well);font-size:11px}
-#dlg .ed-meter{padding:16px;border-radius:12px;background:var(--tint);margin-bottom:18px}
+#dlg .ed-meter{margin-bottom:18px}
 #dlg .ed-meter>div,#dlg .ed-note-tools,#dlg .ed-note>div,.plan-label{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:14px}
 #dlg .ed-meter span{font-size:13px;color:var(--t2)}
 #dlg progress,#page progress{appearance:none;width:100%;height:7px;border:0;display:block;border-radius:9px;overflow:hidden;background:var(--well);margin:12px 0 0;accent-color:var(--acc)}
@@ -100,14 +100,11 @@ progress::-webkit-progress-value{background:var(--acc);border-radius:9px}
 #page .plan-summary progress{margin:10px 0;background:var(--line)}
 #page .plan-summary progress::-webkit-progress-bar{background:var(--line)}
 #page .plan-summary small{display:block;margin-top:10px;line-height:1.5}
-#page .journal-preview,#page .review-feed,#page .props{background:var(--guard-surface,var(--surf));border:1px solid var(--guard-border,var(--line));border-radius:14px;padding:14px 18px;min-width:0}
+#page .journal-preview,#page .review-feed{background:var(--guard-surface,var(--surf));border:1px solid var(--guard-border,var(--line));border-radius:14px;padding:14px 18px;min-width:0}
 #page .journal-preview p{margin:0 0 4px;font-size:13px;color:var(--t2)}
 #page .journal-line{display:flex;align-items:baseline;gap:12px;padding:5px 0;line-height:1.5;font-size:14px}
 #page .journal-line b{font-size:12px;white-space:nowrap;color:var(--acc)}
 #page .journal-line span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
-#page .props::before{content:"Details";display:block;font-size:16px;font-weight:600;margin-bottom:6px}
-#page .props label{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);font-size:13px}
-#page [data-p=edit]{width:100%;padding:12px;border-radius:10px;font-weight:600;color:var(--acc);background:color-mix(in srgb,var(--acc) 9%,var(--surf))}
 #page .review-feed{padding:0}
 #page .feed-head{display:flex;align-items:center;gap:10px;padding:16px 18px;flex-wrap:wrap}
 #page .feed-head h3{font-size:18px;display:flex;align-items:center;gap:8px;flex:1;min-width:max-content;padding:0;margin:0}
@@ -141,4 +138,44 @@ progress::-webkit-progress-value{background:var(--acc);border-radius:9px}
  #page .review-feed .sx-b,#page .feed-head{padding-inline:12px}
  #page .review-feed .av{width:35px;height:35px;flex-basis:35px;font-size:13px}
 }
-#page .props input:is([data-f=genre],[data-f=link]){width:100%;max-width:none;min-width:0;text-overflow:ellipsis}
+
+/* Title hub */
+#page .cols{display:block}
+#page .title-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#page .title-actions :is(button,a){display:inline-flex;align-items:center;justify-content:center;padding:8px 15px;margin:0;font-size:14px;font-weight:600;border-radius:9px;color:var(--acc);background:transparent;border:1px solid var(--line);text-decoration:none}
+#page .title-actions button{background:var(--acc);color:var(--well);border-color:transparent}
+#page .title-actions :is(button,a):hover{filter:brightness(1.1);text-decoration:underline}
+#dlg#dlg[open]{outline:none!important;box-shadow:0 12px 48px #0005!important;border:1px solid var(--line)!important}
+#dlg .ed-main{container-type:inline-size}
+#dlg .ed-grid{min-width:0}
+#dlg .ed-title .tsw{height:auto;min-height:0}
+#dlg #f .ed-tabs{margin:10px 0 18px;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#dlg #f .ed-tabs button{padding:10px 2px}
+#dlg #ed-numbers{font-size:19px;letter-spacing:-.03em}
+#dlg #ed-pace{display:block;margin-top:8px}
+#dlg #ed-pct{color:var(--acc)}
+#dlg progress[hidden]{display:none}
+#dlg [data-pane=plan] h4{margin:17px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
+#dlg #f .ed-quick button{min-height:32px;padding-inline:12px}
+#dlg #f .ed-fields input,#dlg #f .ed-fields select{box-sizing:border-box;max-width:100%;min-width:0;width:100%;height:44px}
+#dlg #f .ed-fields input[type=date]{-webkit-appearance:none;appearance:none;display:block;text-align:left}
+#dlg #f input::-webkit-date-and-time-value{text-align:left;min-width:0}
+#dlg [data-pane=insights]{font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+#dlg .ins-trend{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:17px}
+#dlg .ins-shift{color:var(--acc);margin:8px 0 14px}
+#dlg .ins-shift blockquote{color:var(--t1);margin:10px 0;border-left:2px solid var(--acc);padding:4px 14px;white-space:pre-wrap}
+#dlg .ins-analysis p{color:var(--t2);margin:5px 0}
+#dlg #f [data-ai=go]{background:var(--tint);color:var(--acc);padding:9px 12px;margin-top:10px}
+#dlg .pcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr));gap:8px;margin-top:16px}
+#dlg .pc{min-width:0;padding:10px}
+#dlg .tl{padding:0}
+@container(max-width:625px){
+ #dlg .ed-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+ #dlg .ed-art{grid-template-columns:68px minmax(0,1fr)}
+}
+@container(max-width:355px){
+ #dlg #f .ed-tabs button{font-size:11px}
+ #dlg #ed-count{display:none}
+ #dlg .ed-fields{grid-template-columns:minmax(0,1fr)}
+}
+#dlg#dlg[open]{background:linear-gradient(var(--guard-surface-strong),var(--guard-surface-strong)),#0f131a!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
