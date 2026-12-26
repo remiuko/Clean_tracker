@@ -1,6 +1,6 @@
 <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Shelf check</title>
-<style>body{font:14px system-ui;margin:16px}pre{white-space:pre-wrap;word-break:break-word}button{font:inherit;padding:10px 16px}iframe{width:100%;height:600px;border:1px solid #888}</style>
+<style>body{font:14px system-ui;margin:16px}pre{white-space:pre-wrap;word-break:break-word}button{font:inherit;padding:10px 16px}iframe{width:100%;height:85vh;border:1px solid #888}</style>
 <button id="copy">Copy report</button><pre id="out">Checking… wait about 15 seconds.</pre><iframe id="app" title="app"></iframe>
 <script>
 const L=[],out=document.getElementById('out'),say=t=>{L.push(t);out.textContent=L.join('\n')};
@@ -51,6 +51,23 @@ const step=async(n,f)=>{try{await f()}catch(e){say(n+' FAILED: '+(e&&e.message||
     (await createImageBitmap(blob)).close();
     say('image decoding: ok');
   });
-  say('DONE');
+  await step('tap log',async()=>{
+    const fr=document.getElementById('app'),w=fr.contentWindow,d=w.document;
+    d.getElementById('um_dlg')?.close();
+    const name=e=>e?e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(typeof e.className==='string'&&e.className?'.'+e.className.trim().split(/\s+/)[0]:''):'nothing';
+    const state=()=>'count="'+(d.getElementById('scc')?.textContent||'')+'" settingsOpen='+!!d.getElementById('um_dlg')?.open+' banner="'+(d.getElementById('warn')?.textContent||'')+'"';
+    for(const type of ['pointerup','click'])w.addEventListener(type,e=>{
+      say(type+' '+e.pointerType+' on '+name(e.target)+', top element there: '+name(d.elementFromPoint(e.clientX,e.clientY)));
+      if(type==='click')setTimeout(()=>say('  after tap: '+state()),700);
+    },true);
+    w.addEventListener('change',e=>{
+      if(e.target.type!=='file')return;
+      say('picked '+e.target.files.length+' file(s) in '+name(e.target)+': '+[...e.target.files].map(f=>f.type+' '+f.size).join(', '));
+      say('  before: '+state());
+      setTimeout(()=>say('  8s later: '+state()),8000);
+    },true);
+    say('NOW: in the box below, tap the gear, close it, then tap + and pick an image. Wait 10s and copy.');
+  });
+  say('READY');
 })();
 </script>
