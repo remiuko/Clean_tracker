@@ -14,102 +14,166 @@
   const fire = (el, type) => el.dispatchEvent(new Event(type, { bubbles: true }));
   const num = v => { const n = parseFloat(v); return isFinite(n) ? n : 0 };
 
-  /* ---------------- 1. The edit pop-up, laid out like a Notion page ---------------- */
-  let snap = '', touched = false, deleting = false;
-  const ser = () => JSON.stringify([...new FormData(form).entries()].map(([k, v]) => [k, typeof v === 'string' ? v : '']));
-  const isNew = () => !form.querySelector('#del');
-  const dirty = () => touched || ser() !== snap;
-  const auto = () => !deleting && !isNew() && dirty() && ($('[name=title]', form)?.value || '').trim() !== '';
-  const mkState = () => {
-    const s = $('.nx-state', form); if (!s) return;
-    const d = dirty(); s.classList.toggle('on', d);
-    s.textContent = isNew() ? 'New title' : d ? 'Unsaved · saves when you close' : 'All changes saved';
-  };
-  const stepper = (inp, step) => {
-    const w = document.createElement('div'); w.className = 'nx-num'; inp.replaceWith(w); w.append(inp);
-    const mk = (t, d, l) => {
-      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', l);
-      b.onclick = () => { let n = Math.max(0, +(num(inp.value) + d).toFixed(2)); const max = num($('[name=total]', form)?.value); if (d > 0 && inp.name === 'read' && max > 0) n = Math.min(n, Math.max(max, num(inp.value))); inp.value = String(n); fire(inp, 'input'); fire(inp, 'change'); inp.focus() };
-      return b;
-    };
-    w.prepend(mk('-', -step, 'One less')); w.append(mk('+', step, 'One more'));
-  };
-  function progress() {
-    const r = num($('[name=read]', form)?.value), t = num($('[name=total]', form)?.value) || num($('[name=latest]', form)?.value);
-    const u = $('.nx-prog u', form), s = $('.nx-prog .pc', form); if (!u) return;
-    const p = t > 0 ? Math.max(0, Math.min(100, r / t * 100)) : 0;
-    u.style.width = p + '%'; s.textContent = t > 0 ? Math.round(p) + '% · ' + r + ' of ' + t : (r ? r + ' read' : 'No chapter count yet');
+  // One editor for Add, the cover menu and the title page.
+  const header=document.createElement('header');
+  header.innerHTML=`<span class="ed-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h13a2 2 0 0 1 2 2v14H6a2 2 0 0 1-2-2zM4 18q0-2 2-2h13M9 4v7l2-2 2 2V4"/></svg></span>
+    <strong id="ed-heading"></strong><button type="button" data-window-size aria-label="Maximise window" title="Maximise or restore"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button>
+    <button type="button" class="ed-close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>`;
+  dlg.prepend(header);
+  dlg.setAttribute('aria-labelledby','ed-heading');
+  const field=name=>form.elements.namedItem(name);
+  const submit=()=>$('.bar [value=save]',form);
+  const snapshot=()=>JSON.stringify([...new FormData(form)],(k,v)=>v instanceof File?v.name:v);
+  let initial;
+  function switchTab(tab){
+    $$('[data-editor]',form).forEach(b=>b.setAttribute('aria-pressed',b.dataset.editor===tab));
+    $$('[data-pane]',form).forEach(p=>p.hidden=p.dataset.pane!==tab);
   }
-  function enhance() {
-    if ($('.nx-top', form)) return;
-    const title = $('[name=title]', form); if (!title) return;
-    dlg.classList.add('nx');
-    const ic = { status: '◐', rel: '◷', read: '▤', total: 'Σ', link: '↗' };
-    const kids = [...form.children];
-    const tl = kids.find(k => k.tagName === 'LABEL' && k.contains(title));
-    const frame = $('#frame', form), cvp = $('.cvp', form), pic = $('label.addpic', form), picn = $('#picn', form), bar = $('.bar', form), rn = $('#f_rn', form);
-    const labels = $$('label', form).filter(l => l !== tl && l !== pic && l.querySelector('[name]') && !l.closest('.cvp'));
-    const top = document.createElement('div'); top.className = 'nx-top';
-    top.innerHTML = '<span class="crumb"><b>Library</b> / <span class="ct"></span></span><span class="nx-state"></span><button type="button" class="nx-x" aria-label="Close" title="Close">×</button>';
-    const body = document.createElement('div'); body.className = 'nx-body';
-    const side = document.createElement('div'); side.className = 'nx-side';
-    const main = document.createElement('div'); main.className = 'nx-main';
-    const props = document.createElement('div'); props.className = 'nx-props';
-    if (frame) side.append(frame);
-    if (pic) side.append(pic); if (picn) side.append(picn);
-    if (cvp) { const d = document.createElement('details'); d.className = 'nx-cs'; d.innerHTML = '<summary>Cover settings</summary>'; d.append(cvp); side.append(d) }
-    if (tl) { tl.classList.add('nx-title'); main.append(tl) }
-    const h = document.createElement('div'); h.className = 'nx-h'; h.textContent = 'Properties'; main.append(h);
-    labels.forEach(l => { const n = $('[name]', l).name; if (ic[n]) l.dataset.ic = ic[n]; props.append(l) });
-    $$('.two', form).forEach(t => t.remove());
-    main.append(props);
-    const pr = document.createElement('div'); pr.className = 'nx-prog';
-    pr.innerHTML = '<i><u></u></i><div><span class="pc"></span><span><button type="button" data-q="one">+1 chapter</button> <button type="button" data-q="up">Mark caught up</button></span></div>';
-    main.append(pr); if (rn) main.append(rn);
-    body.append(side, main);
-    form.prepend(top, body);
-    if (bar) {
-      form.append(bar);
-      const ok = $('[value=save]', bar), no = $('[value=x]', bar);
-      if (ok) ok.innerHTML = (isNew() ? 'Add title' : 'Done') + '<span class="nx-kbd"><kbd>Ctrl</kbd> <kbd>↵</kbd></span>';
-      if (no) no.textContent = isNew() ? 'Cancel' : 'Discard changes';
-    }
-    ['read', 'total'].forEach(n => { const i = $('[name=' + n + ']', form); if (i) stepper(i, 1) });
-    const st = $('[name=status]', form); if (st) st.dataset.v = st.value;
-    $('.ct', top).textContent = title.value || 'New title';
-    snap = ''; touched = false; deleting = false;
-    setTimeout(() => { snap = ser(); mkState(); progress() }, 160);
-    mkState(); progress();
+  function sizeTitle(){
+    const t=field('title');
+    if(!t||!dlg.open)return;
+    t.style.height='auto';
+    t.style.height=t.scrollHeight+4+'px';
   }
-  new MutationObserver(() => { if (!$('.nx-top', form)) enhance() }).observe(form, { childList: true });
-  new MutationObserver(() => {
-    if (dlg.open) { touched = false; deleting = false; snap = ''; setTimeout(() => { snap = ser(); mkState() }, 200); if (!$('.nx-top', form)) enhance() }
-  }).observe(dlg, { attributes: true, attributeFilter: ['open'] });
-  const upd = e => {
-    if (e.target.name === 'title') { const c = $('.nx-top .ct', form); if (c) c.textContent = e.target.value || 'Untitled' }
-    if (e.target.name === 'status') e.target.dataset.v = e.target.value;
-    if (e.type === 'change' || e.type === 'input') touched = touched || (e.target.name && e.target.type !== 'range' ? ser() !== snap : true);
-    progress(); mkState();
+  window.sizeEditorTitle=sizeTitle;
+  function journalRow(note){
+    const row=document.createElement('div');
+    row.className='ed-note';
+    row.dataset.time=note.t||Date.now();
+    row.innerHTML=`<div><label>Chapter<input type="number" min="0" step="any" data-ch value="${esc_(note.ch)}"></label>
+      <small>${new Date(+row.dataset.time).toLocaleDateString()}</small>
+      <button type="button" data-remove>Remove</button></div>
+      <textarea rows="3" data-note aria-label="Journal note" placeholder="What happened here? What do you want to remember?">${esc_(note.text)}</textarea>`;
+    return row
+  }
+  function update(){
+    const notes=$$('.ed-note',form).map(row=>({
+      text:$('[data-note]',row).value.trim(),ch:$('[data-ch]',row).value,t:+row.dataset.time
+    })).filter(n=>n.text);
+    field('journal').value=JSON.stringify(notes);
+    $('#ed-count').textContent=notes.length||'';
+    const goal=field('goalChapter'),date=field('goalDate');
+    const plan=readingPlan(field('read').value,goal.value,date.value,field('total').value||field('latest').value);
+    $('#ed-progress').value=plan.percent;
+    $('#ed-pace').textContent=plan.hint;
+    $('#ed-numbers').textContent=plan.progress+(plan.target?' / '+plan.target:'')+' chapters';
+    field('finishedOn').min=field('startedOn').value;
+    goal.required=!!date.value&&!+field('total').value&&!+field('latest').value;
+    $('#ed-state').textContent=snapshot()===initial?'':'Unsaved changes';
+  }
+  window.setupTitleEditor=(m,section)=>{
+    const fresh=editing===null;
+    const opening=section||(fresh?'details':'plan');
+    $('.ed-close',header).title=fresh?'Cancel':'Save and close';
+    $('#ed-heading').textContent=fresh?'Add title':'Edit title';
+    const body=document.createElement('div');
+    body.className='ed-scroll';
+    body.innerHTML=`<div class="ed-grid"><div class="ed-art"></div>
+      <div class="ed-main"><div class="ed-title"></div>
+      <div class="ed-tabs" role="group" aria-label="Title settings">
+        <button type="button" data-editor="plan">Reading plan</button>
+        <button type="button" data-editor="journal">Journal <span id="ed-count"></span></button>
+        <button type="button" data-editor="details">Details</button>
+      </div>
+      <section data-pane="plan">
+        <div class="ed-meter"><div><b id="ed-numbers"></b><span id="ed-pace"></span></div>
+        <progress id="ed-progress" max="100" aria-label="Reading progress"></progress></div>
+        <div class="ed-fields">
+          <label>Target chapter<input name="goalChapter" type="number" min="0.01" step="any" placeholder="Series total" value="${esc_(m.goalChapter)}"></label>
+          <label>Target date<input type="date" name="goalDate" value="${esc_(m.goalDate)}"></label>
+        </div>
+        <div class="ed-quick"><button type="button" data-goal="7">+7 days</button><button type="button" data-goal="30">+30 days</button><button type="button" data-goal="clear">Clear goal</button></div>
+        <h4>Reading history</h4>
+        <div class="ed-fields"><label>Started<input type="date" name="startedOn" value="${esc_(m.startedOn)}"></label>
+        <label>Finished<input type="date" name="finishedOn" value="${esc_(m.finishedOn)}"></label></div>
+      </section>
+      <section data-pane="journal">
+        <input type="hidden" name="journal">
+        <div class="ed-note-tools">Chapter notes<button type="button" data-insert>+ Add note</button></div>
+        <div class="ed-notes"></div>
+      </section>
+      <section data-pane="details"><div class="ed-fields ed-meta"></div>
+        <label>Synopsis<textarea name="desc" rows="4" placeholder="Add a short description">${esc_(m.desc)}</textarea></label>
+      </section></div></div>`;
+    const art=$('.ed-art',body),meta=$('.ed-meta',body),details=$('[data-pane=details]',body);
+    const cover=document.createElement('details');
+    cover.innerHTML='<summary>Cover settings</summary>';
+    cover.append($('.cvp',form));
+    art.append($('#frame'),$('.addpic',form),$('#picn'),cover);
+    const old=field('title'),title=document.createElement('textarea');
+    title.name='title';title.rows=1;title.required=true;title.placeholder=old.placeholder;
+    title.value=m.title;title.setAttribute('aria-label','Title');
+    old.replaceWith(title);
+    $('.ed-title',body).append($('.tsw',form));
+    title.closest('.tsw').querySelector('.tsi')?.remove();
+    for(const name of ['status','rel','read','total'])meta.append(field(name).closest('label'));
+    const genre=field('genre'),genreLabel=document.createElement('label');
+    genre.type='text';genreLabel.append('Genres',genre);
+    details.insertBefore(genreLabel,meta.nextSibling);
+    details.insertBefore(field('link').closest('label'),genreLabel.nextSibling);
+    meta.after($('#f_rn'));
+    const notes=$('.ed-notes',body);
+    for(const note of m.journal||[])notes.append(journalRow(note));
+    if(!m.journal?.length)notes.append(journalRow({ch:m.read,text:''}));
+    const bar=$('.bar',form),ok=submit(),discard=$('[value=x]',bar);
+    ok.textContent=fresh?'Add title':'Save changes';
+    discard.textContent=fresh?'Cancel':'Discard';
+    const state=document.createElement('span');state.id='ed-state';
+    bar.append(state,ok,discard);
+    // Keep hidden values used by cover framing and catalogue search.
+    form.replaceChildren(...$$(':scope>input[type=hidden]',form),body,bar);
+    switchTab(opening);
+    update();initial=snapshot();update();
   };
-  form.addEventListener('input', upd);
-  form.addEventListener('change', upd);
-  form.addEventListener('click', e => {
-    const q = e.target.closest('[data-q]');
-    if (q) {
-      const r = $('[name=read]', form), t = $('[name=total]', form), l = $('[name=latest]', form);
-      if (q.dataset.q === 'one') { const n = num(r.value) + 1, max = num(t && t.value); r.value = String(max > 0 ? Math.min(n, Math.max(max, num(r.value))) : n) }
-      else { const goal = num(l && l.value) || num(t && t.value); if (goal) r.value = String(goal); else { toast('Set the total chapters first'); return } }
-      fire(r, 'input'); fire(r, 'change'); return;
+  new ResizeObserver(sizeTitle).observe(dlg);
+  form.addEventListener('invalid',e=>{
+    const pane=e.target.closest('[data-pane]');
+    if(pane)switchTab(pane.dataset.pane)
+  },true);
+  form.addEventListener('input',e=>{
+    if(e.target.name==='title')sizeTitle();
+    update()
+  });
+  form.addEventListener('change',update);
+  form.addEventListener('click',e=>{
+    const b=e.target.closest('button');
+    if(!b)return;
+    const d=b.dataset;
+    if(d.editor)switchTab(d.editor);
+    if(d.goal){
+      if(d.goal==='clear')field('goalChapter').value=field('goalDate').value='';
+      else{
+        const day=new Date();
+        field('goalDate').valueAsNumber=Date.UTC(day.getFullYear(),day.getMonth(),day.getDate()+Number(d.goal))
+      }
     }
-    if (e.target.closest('.nx-x')) { e.preventDefault(); dlg.close() }
-    if (e.target.id === 'del' && e.target.dataset.sure) deleting = true;
-  }, true);
-  /* closing the page saves it, like Notion; Discard changes throws edits away */
-  const oc = dlg.close;
-  dlg.close = function (v) { if (v === undefined && dlg.classList.contains('nx') && auto()) v = 'save'; return oc.call(this, v) };
-  dlg.addEventListener('cancel', () => { if (dlg.classList.contains('nx') && auto()) dlg.returnValue = 'save' });
-  form.addEventListener('keydown', e => {
-    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); const b = $('.bar [value=save]', form); if (b) form.requestSubmit(b) }
+    if('insert' in d){
+      const row=journalRow({ch:field('read').value,text:''});
+      $('.ed-notes',form).prepend(row);$('[data-note]',row).focus()
+    }
+    if('remove' in d)b.closest('.ed-note').remove();
+    if(b.closest('#ts_res'))sizeTitle();
+    update()
+  });
+  form.addEventListener('submit',e=>{
+    if(e.submitter?.value==='x')return;
+    update();
+    if(submit().disabled||!field('title').value.trim()){
+      e.preventDefault();field('title').focus()
+    }
+  });
+  // Preserve save-on-close for edits, including Escape, with the same validation as Save.
+  function closeEditor(){
+    if(submit().disabled)return;
+    if((snapshot()!==initial||pic?.length)&&editing!==null)form.requestSubmit(submit());
+    else dlg.close('x')
+  }
+  $('.ed-close',header).onclick=closeEditor;
+  dlg.addEventListener('cancel',e=>{e.preventDefault();closeEditor()});
+  form.addEventListener('keydown',e=>{
+    if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){
+      e.preventDefault();if(!submit().disabled)form.requestSubmit(submit())
+    }
   });
 
   /* ---------------- 2. Title page: click the name to rename, steppers on numbers ---------------- */

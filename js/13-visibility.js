@@ -28,6 +28,7 @@ const ALL=[
  ['tp_stat','Reading status dropdown',0,'#page .jctl [data-f="status"]{display:none!important}'],
  ['tp_genres','Genre tags',0,'#page .hd .gn{display:none!important}'],
  ['tp_reviewed','Reviewed-at box',0,'#page .rvch{display:none!important}'],
+ ['tp_journal','Reading journal',0,'#page [data-blk="journal"]{display:none!important}'],
  ['tp_desc','Description',0,'#page [data-blk="desc"]{display:none!important}'],
  ['tp_journey','Rating journey',0,'#page [data-blk="journey"]{display:none!important}'],
  ['tp_ai','AI overview',0,'#page [data-blk="ai"]{display:none!important}'],
@@ -45,7 +46,7 @@ const ALL=[
  ['tp_p-kind','Tracker',0,'#page [data-blk="p-kind"]{display:none!important}'],
  ['tp_p-added','Added',0,'#page [data-blk="p-added"]{display:none!important}'],
  ['tp_p-upd','Last updated',0,'#page [data-blk="p-upd"]{display:none!important}'],
- ['tp_edit','Edit title and cover button',0,'#page [data-blk="edit"]{display:none!important}'],
+ ['tp_edit','Edit title button',0,'#page [data-blk="edit"]{display:none!important}'],
  ['saveView','Save view',0,'#sv_b{display:none!important}'],
  ['sc_arrows','Previous and next arrows',0,'#sc .scarr{display:none!important}'],
  ['sc_count','Image counter',0,'#sc_pill{display:none!important}'],
@@ -82,7 +83,7 @@ const children={
  tp_ai:['tp_aigo'],tp_reviews:['tp_write','tp_pin','tp_ed','tp_del']
 };
 const defaults={
- mc:['desc','journey','ai','reviews'],aside:['props','edit'],
+ mc:['journal','desc','journey','ai','reviews'],aside:['props','edit'],
  props:['p-read','p-latest','p-total','p-genre','p-kind','p-added','p-upd']
 };
 const general=['nav','sel','saveView','sync','stats'];
