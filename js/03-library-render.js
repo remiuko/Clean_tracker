@@ -10,35 +10,39 @@
  *   Promise<string>: Image data URL.
  */
 async function shrink(file,o={}) {
-  const hi=cq()==='high',im=await createImageBitmap(file),LIM=o.lim||(hi? 800000:400000),MAXD=o.maxd||(hi? 1800:1400),side=Math.max(im.width,im.height);
+  const hi=cq()==='high',LIM=o.lim||(hi? 800000:400000),MAXD=o.maxd||(hi? 1800:1400);
+  // Decode through the same image path used by the preview and library on Safari.
+  const url=URL.createObjectURL(file),c=document.createElement('canvas');
+  try {
+    const im=await decodeCover(url),side=Math.max(im.naturalWidth,im.naturalHeight);
+    if(/^image\/(jpeg|png|webp)$/.test(file.type)&&file.size*1.37<LIM&&side<=MAXD) {
+      return await new Promise((ok,no) => {
+        const r=new FileReader();
+        r.onload=() => ok(r.result);
+        r.onerror=() => no(r.error);
+        r.readAsDataURL(file)
+      })
+    }
 
-  if(/^image\/(jpeg|png|webp)$/.test(file.type)&&file.size*1.37<LIM&&side<=MAXD) {
-    const d=await new Promise((ok,no) => {
-      const r=new FileReader();
-      r.onload=() => ok(r.result);
-      r.onerror=no;
-      r.readAsDataURL(file)
-    });
-    if(/^data:image\//.test(d)) return d
+    const x=c.getContext('2d');
+    let max=Math.min(side,MAXD),q=.92;
+    for(let n=0;n<16;n++) {
+      const k=max/side;
+      c.width=Math.max(1,Math.round(im.naturalWidth*k));
+      c.height=Math.max(1,Math.round(im.naturalHeight*k));
+      x.fillStyle='#fff';
+      x.fillRect(0,0,c.width,c.height);
+      x.imageSmoothingQuality='high';
+      x.drawImage(im,0,0,c.width,c.height);
+      const out=c.toDataURL('image/jpeg',q);
+      if(out.length<=LIM) return await checkCoverJPEG(out);
+      if(q>.81) q-=.04; else max*=.9
+    }
+    throw new Error('Cover exceeds size limit')
+  } finally {
+    c.width=c.height=0;
+    URL.revokeObjectURL(url)
   }
-
-  const c=document.createElement('canvas'),x=c.getContext('2d');
-  let max=MAXD,q=.92,out;
-
-  for(let n=0;n<16;n++) {
-    const k=Math.min(1,max/side);
-    c.width=Math.round(im.width*k);
-    c.height=Math.round(im.height*k);
-    x.fillStyle='#fff';
-    x.fillRect(0,0,c.width,c.height);
-    x.imageSmoothingQuality='high';
-    x.drawImage(im,0,0,c.width,c.height);
-    out=c.toDataURL('image/jpeg',q);
-    if(out.length<=LIM||max<500) break;
-    if(q>.81) q-=.04; else max*=.9
-  }
-
-  return out
 }
 
 const src=m => {
@@ -426,7 +430,7 @@ $('#f').onchange=async e => {
   }
 
   if(save_) save_.disabled=false;
-  $('#picn').textContent=target.length+' ready, tap Save';
+  $('#picn').textContent=target.length? target.length+' ready, tap Save':'Couldn’t prepare this image. Try a JPEG or PNG.';
   if(target[0]&&$('#prev').hidden) {
     $('#prev').src=target[0];
     $('#prev').hidden=false

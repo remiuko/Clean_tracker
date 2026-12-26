@@ -183,6 +183,55 @@ function queueDraw() {
   requestAnimationFrame(() => { drawQueued=false; draw() })
 }
 
+// A successful decode alone does not guarantee that a canvas draw produced pixels.
+// Probe a small copy before trusting a JPEG, including older cached white thumbnails.
+const coverProbe=document.createElement('canvas');
+coverProbe.width=coverProbe.height=32;
+function hasCoverArt(image) {
+  const ctx=coverProbe.getContext('2d',{willReadFrequently:true});
+  ctx.fillStyle='#fff';
+  ctx.fillRect(0,0,32,32);
+  ctx.drawImage(image,0,0,32,32);
+  const pixels=ctx.getImageData(0,0,32,32).data;
+  for(let i=0;i<pixels.length;i+=4) {
+    if(pixels[i]<253||pixels[i+1]<253||pixels[i+2]<253) return true
+  }
+  return false
+}
+
+async function decodeCover(url) {
+  const image=new Image();
+  image.src=url;
+  await image.decode();
+  if(!image.naturalWidth||!image.naturalHeight) throw new Error('Empty cover');
+  return image
+}
+
+async function checkCoverJPEG(data) {
+  if(!data.startsWith('data:image/jpeg')||!hasCoverArt(await decodeCover(data))) {
+    throw new Error('Blank cover conversion')
+  }
+  return data
+}
+
+// Check only visible thumbnails, once per session. Keep the full image untouched.
+const checkedThumbs=new Set();
+function checkLibraryThumb(event) {
+  const img=event.target,k=img.dataset?.th;
+  if(!k) return;
+  const key=k+'_th'+thSize(),cached=covers[key];
+  if(!cached||checkedThumbs.has(key)||img.getAttribute('src')!==cached) return;
+  if(event.type==='load') {
+    try {
+      if(hasCoverArt(img)) { checkedThumbs.add(key); return }
+    } catch(_) { /* Use the original if the thumbnail can't be read. */ }
+  }
+  delete covers[key];
+  img.src=thumb({cover:k});
+  if(covRef) covRef.doc(key).delete().catch(()=>{});
+}
+for(const event of ['load','error']) $('#list').addEventListener(event,checkLibraryThumb,true);
+
 /**
  * Returns a small copy of a cover for the library, making it in the background.
  *
@@ -192,7 +241,7 @@ function queueDraw() {
  * Returns:
  *   string: The thumbnail if ready, otherwise the original image.
  */
-const thQueue=new Set();
+const thQueue=new Set(),attemptedThumbs=new Set();
 const thSize=() => { try { return localStorage.getItem('shelf.ui.q')==='600'? 600:900 } catch(e) { return 900 } };
 let thBusy=false;
 function thumb(m) {
@@ -200,7 +249,10 @@ function thumb(m) {
   if(t) return t;
   const d=src(m);
   // Small images are already light, and GIFs must stay animated.
-  if(d.length>120000&&!d.startsWith('data:image/gif')) { thQueue.add(m.cover); nextThumb() }
+  if(d.length>120000&&!d.startsWith('data:image/gif')&&!attemptedThumbs.has(m.cover+'_th'+thSize())) {
+    thQueue.add(m.cover);
+    nextThumb()
+  }
   return d
 }
 
@@ -213,25 +265,32 @@ function nextThumb() {
   const k=thQueue.values().next().value,size=thSize();
   setTimeout(async () => {
     try {
-      const im=new Image();
-      im.src=covers[k];
-      await im.decode();
-      const s=Math.min(1,size/im.width),c=document.createElement('canvas');
-      c.width=Math.round(im.width*s);
-      c.height=Math.round(im.height*s);
-      const x=c.getContext('2d');
-      x.fillStyle='#fff';
-      x.fillRect(0,0,c.width,c.height);
-      x.imageSmoothingQuality='high';
-      x.drawImage(im,0,0,c.width,c.height);
-      const out=c.toDataURL('image/jpeg',.86);
-      covers[k+'_th'+size]=out;
-      document.querySelectorAll(`img[data-th="${k}"]`).forEach(e => e.src=out);
-      if(covRef) await covRef.doc(k+'_th'+size).set({ d: out })
-    } catch(e) { }
-    thQueue.delete(k);
-    thBusy=false;
-    nextThumb()
+      attemptedThumbs.add(k+'_th'+size);
+      const original=covers[k],im=await decodeCover(original);
+      if(im.naturalWidth<=size) return; // Already small enough. Avoid a second JPEG encode.
+      const c=document.createElement('canvas');
+      try {
+        c.width=size;
+        c.height=Math.max(1,Math.round(im.naturalHeight*size/im.naturalWidth));
+        const x=c.getContext('2d');
+        x.fillStyle='#fff';
+        x.fillRect(0,0,c.width,c.height);
+        x.imageSmoothingQuality='high';
+        x.drawImage(im,0,0,c.width,c.height);
+        const out=await checkCoverJPEG(c.toDataURL('image/jpeg',.86));
+        if(covers[k]!==original) return;
+        const key=k+'_th'+size;
+        checkedThumbs.add(key);
+        covers[key]=out;
+        if(size===thSize()) document.querySelectorAll(`img[data-th="${CSS.escape(k)}"]`).forEach(e => e.src=out);
+        if(covRef) await covRef.doc(key).set({ d: out })
+      } finally { c.width=c.height=0 }
+    } catch(e) { /* Leave the original displayed if conversion fails. */ }
+    finally {
+      thQueue.delete(k);
+      thBusy=false;
+      nextThumb()
+    }
   },60)
 }
 

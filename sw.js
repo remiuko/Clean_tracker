@@ -22,7 +22,7 @@ const SHELL=[
   // scripts (load order)
   './js/00-isolate.js?v=86',
   './js/01-core.js?v=86',
-  './js/02-storage-sync.js?v=86',
+  './js/02-storage-sync.js?v=87',
   './js/03-library-render.js?v=88',
   './js/04-import-export.js?v=86',
   './js/05-reviews-insights.js?v=86',
