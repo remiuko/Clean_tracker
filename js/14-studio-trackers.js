@@ -48,6 +48,21 @@ const mk=(t,c,h) => { const e=document.createElement(t); e.className=c; e.innerH
 const obs=new MutationObserver(() => run());
 const watch=() => { const p=pg(); if(p) obs.observe(p,{ childList: true }) };
 
+function arrangeBlocks(p) {
+  $$('[data-lay]',p).forEach(c => {
+    const saved=LAY.order[c.dataset.lay]||[],kids=[...c.children].filter(k => k.dataset.blk);
+    const at=id => { const i=saved.indexOf(id); return i<0? 1e3+kids.findIndex(k => k.dataset.blk===id):i };
+    kids.slice().sort((a,b) => at(a.dataset.blk)-at(b.dataset.blk)).forEach(k => c.appendChild(k))
+  });
+}
+
+// Settings and the on-page editor share the same saved block order.
+function setOrder(group,keys) {
+  LAY.order[group]=keys;
+  saveLay();
+  arrangeBlocks(pg());
+  decorate()
+}
 function tag(p) {
   p.querySelector('.hd').dataset.blk='hd';
   const mc=p.querySelector('.mc'),as=p.querySelector('.cols>aside');
@@ -88,11 +103,7 @@ function tag(p) {
       } else if(c.matches('.bar')) c.dataset.blk='edit'
     })
   }
-  $$('[data-lay]',p).forEach(c => {
-    const saved=LAY.order[c.dataset.lay]||[],kids=[...c.children].filter(k => k.dataset.blk);
-    const at=id => { const i=saved.indexOf(id); return i<0? 1e3+kids.findIndex(k => k.dataset.blk===id):i };
-    kids.slice().sort((a,b) => at(a.dataset.blk)-at(b.dataset.blk)).forEach(k => c.appendChild(k))
-  });
+  arrangeBlocks(p);
   $$('[data-blk]',p).forEach(applyBlock);
   p.querySelectorAll(':scope>.lay-open').forEach(x => x.remove())
 }
@@ -145,7 +156,14 @@ function move(id,dir) {
   while(s&&!s.dataset.blk) s=dir<0? s.previousElementSibling:s.nextElementSibling;
   if(!s) return;
   obs.disconnect(); dir<0? s.before(el):s.after(el);
-  const par=el.parentElement; LAY.order[par.dataset.lay]=[...par.children].filter(c => c.dataset.blk).map(c => c.dataset.blk); saveLay(); decorate()
+  // Keep slots for conditional blocks that this particular title doesn't have.
+  const par=el.parentElement,group=par.dataset.lay;
+  const visible=[...par.children].map(c=>c.dataset.blk).filter(Boolean);
+  const saved=LAY.order[group]||[];
+  let i=0;
+  const merged=saved.map(key=>visible.includes(key)?visible[i++]:key);
+  LAY.order[group]=merged.concat(visible.slice(i));
+  saveLay(); decorate()
 }
 
 function toggleHide(id) {
@@ -223,7 +241,7 @@ document.addEventListener('click',e => {
   if(act==='layout') openLayout();
   else if(act==='toggle') { editOn=!editOn; decorate() }
   else if(act==='reset') { if(confirm('Reset this page layout to the default?')) resetLay() }
-  else if(act==='resetlay') { if(confirm('Reset the title-page layout to the default?')) resetLay() }
+  else if(act==='resetlay') { if(confirm('Reset the title-page layout to the default?')) {resetLay();window.VIS.refresh()} }
   else if(act==='up') move(id,-1);
   else if(act==='down') move(id,1);
   else if(act==='hide') toggleHide(id);
@@ -282,5 +300,7 @@ addEventListener('hashchange',() => { if(!/^#t-\d+$/.test(location.hash)) { edit
   document.head.appendChild(st)
 }
 trkBar(); watch(); run();
-window.STUDIO={ openLayout,openTrk,trkBar };
+window.STUDIO={openLayout,openTrk,trkBar,setOrder,order:group=>LAY.order[group]||[]};
+HOME.arrangeHome();
+
 })();

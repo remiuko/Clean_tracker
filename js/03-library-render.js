@@ -66,6 +66,15 @@ try {
 
 const SORTS={ score: 'Top rated',elo: 'Rankings',read: 'Most read',left: 'Nearly caught up',title: 'A to Z',manual: 'My order' },HUE={ Reading: '#22C55E',Backlog: '#64748B',Completed: '#94A3B8',Dropped: '#EF4444' };
 
+// The first library draw can precede the settings module. Read the same order here.
+const sortOrderKey='shelf.ui.sortOrder';
+const sortOptions={s_elo:'elo',s_read:'read',s_left:'left',s_title:'title',s_man:'manual'};
+function orderedSortOptions(){
+  let saved=[];
+  try { saved=(localStorage.getItem(sortOrderKey)||'').split(',') } catch(_) {}
+  return [...new Set([...saved,...Object.keys(sortOptions)])].filter(id=>Object.hasOwn(sortOptions,id))
+}
+
 const ago=t => {
   if(!+t) return '';
   const h=(Date.now()-t)/36e5;
@@ -117,7 +126,7 @@ function draw() {
 
   $('#shown').textContent=(v.length===FL.length? FL.length+' titles':v.length+' of '+FL.length+' titles')+(sortOn()&&window.Sortable? ' · drag to reorder (long-press on touch)':'');
 
-  $('#sorts').innerHTML=Object.keys(SORTS).map(k => btn('s',k,so===k,(so===k&&k!=='manual'? '↓ ':'')+SORTS[k])).join('');
+  $('#sorts').innerHTML=['score',...orderedSortOptions().map(id=>sortOptions[id])].map(k => btn('s',k,so===k,(so===k&&k!=='manual'? '↓ ':'')+SORTS[k])).join('');
 
   [...$('#views').children].forEach(b => b.setAttribute('aria-pressed',b.dataset.v===view));
 
