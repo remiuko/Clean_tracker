@@ -2,6 +2,35 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+/* tap recorder: only runs when the address ends in ?debug */
+if(/[?&]debug/.test(location.search)) (() => {
+  const L=[],box=document.createElement('div'),pre=document.createElement('pre'),btn=document.createElement('button');
+  box.style.cssText='position:fixed;left:8px;bottom:8px;width:min(560px,90vw);z-index:2147483647;background:#000d;color:#fff;border:1px solid #888;border-radius:10px;padding:8px';
+  pre.style.cssText='font:11px monospace;white-space:pre-wrap;max-height:30vh;overflow:auto;margin:6px 0 0;pointer-events:none';
+  btn.textContent='Copy log'; btn.onclick=() => navigator.clipboard.writeText(L.join('\n'));
+  box.append(btn,pre);
+  const say=t => { L.push(t); pre.textContent=L.slice(-14).join('\n') };
+  const name=e => e&&e.tagName? e.tagName.toLowerCase()+(e.id? '#'+e.id:'') : 'nothing';
+  const state=() => {
+    const d=document.getElementById('um_dlg'),r=d&&d.getBoundingClientRect();
+    return 'count="'+(document.getElementById('scc')?.textContent||'')+'" settings='+(d&&d.open? 'open at '+[r.x,r.y,r.width,r.height].map(Math.round):'closed')+' banner="'+(document.getElementById('warn')?.textContent||'')+'"';
+  };
+  for(const type of ['pointerdown','pointerup','pointercancel','click']) addEventListener(type,e => {
+    if(box.contains(e.target)) return;
+    say(type+' '+name(e.target)+' top='+name(document.elementFromPoint(e.clientX,e.clientY)));
+    if(type==='click') setTimeout(() => say('  after: '+state()),800);
+  },true);
+  addEventListener('change',e => {
+    if(e.target.type!=='file') return;
+    say('picked '+[...e.target.files].map(f => f.type+' '+f.size).join(', ')+' | '+state());
+    setTimeout(() => say('  8s later: '+state()),8000);
+  },true);
+  addEventListener('error',e => say('ERROR '+(e.message||'load failed '+(e.target.src||e.target.href))+' '+(e.filename||'')+':'+(e.lineno||'')),true);
+  addEventListener('unhandledrejection',e => say('ERROR '+(e.reason?.message||e.reason)));
+  addEventListener('DOMContentLoaded',() => { document.body.append(box); say('recording, screen '+innerWidth+'x'+innerHeight) });
+})();
+</script>
 <script src="js/00-isolate.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Manhwa shelf</title>
