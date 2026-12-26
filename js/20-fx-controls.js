@@ -1,13 +1,13 @@
 /* Manhwa shelf - Effect sliders, Animate setting, live WebGL sky */
 /* FX: per-effect sliders (speed, intensity, backdrop dim), the Animate setting, and a live WebGL sky */
 const FX=(() => {
-  const KEY='shelf.fx.v1',DEF={ s: 50,i: 50,d: 0 },NAMES={ 1: 'Gradient',2: 'Silk',3: 'Light rays',4: 'Spotlight',5: 'Sky',6: 'Rain',7: 'Topology',8: 'Halo',10: 'Serpentine flow',11: 'Lava flow' },
-    INT={ 1: 'Colour spread',2: 'Fold depth',3: 'Beam strength',4: 'Light size',5: 'Cloud cover & shear',6: 'Rain density',7: 'Line density',8: 'Glow strength',10: 'Line count',11: 'Cell density' },
-    SPD={ 1: 'Flow speed',2: 'Flow speed',3: 'Sweep speed',4: 'Drift speed',5: 'Wind speed',6: 'Rain speed',7: 'Flow speed',8: 'Swirl speed',10: 'Flow speed',11: 'Wave speed' },
+  const KEY='shelf.fx.v1',DEF={ s: 50,i: 50,d: 0 },NAMES={ 1: 'Gradient',2: 'Silk',12: 'Halo',13: 'Signature Flow',5: 'Sky',6: 'Rain',7: 'Topology',8: 'Halo Ring',14: 'Warp',11: 'Lava flow' },
+    INT={ 1: 'Colour spread',2: 'Fold depth',12: 'Glow strength',13: 'Ribbon count',5: 'Cloud cover & shear',6: 'Rain density',7: 'Line density',8: 'Glow strength',14: 'Star density',11: 'Cell density' },
+    SPD={ 1: 'Flow speed',2: 'Flow speed',12: 'Swirl speed',13: 'Flow speed',5: 'Wind speed',6: 'Rain speed',7: 'Flow speed',8: 'Swirl speed',14: 'Warp speed',11: 'Wave speed' },
     root=document.documentElement,mq=window.matchMedia? matchMedia('(prefers-reduced-motion:reduce)'):null;
   const rd=(k,d) => { try { const v=localStorage.getItem(k); return v==null? d:v } catch(_) { return d } };
   let vals={}; try { vals=JSON.parse(rd(KEY,'{}'))||{} } catch(_) { vals={} }
-  const tpl=() => (typeof SCP!=='undefined'&&SCP.tpl)||3;
+  const tpl=() => (typeof SCP!=='undefined'&&SCP.tpl)||1;
   const cur=() => Object.assign({},DEF,vals[tpl()]||{});
   const reduced=() => !!(mq&&mq.matches),animOn=() => { const v=rd('shelf.ui.anim',null); return v==='on'||(v===null&&!reduced()) };  /* an explicit choice wins over the device's Reduce Motion; with no choice, Reduce Motion keeps it still */
   const save=() => { try { localStorage.setItem(KEY,JSON.stringify(vals)) } catch(_) { } };
@@ -17,7 +17,7 @@ const FX=(() => {
     const v=cur(),k=v.i/50,m=v.s/50,set=(n,x) => root.style.setProperty(n,x);
     set('--fx-dim',(v.d/100*.75).toFixed(3));
     set('--fx-filter',Math.abs(k-1)<.01? 'none':`saturate(${(.4+.6*k).toFixed(3)}) contrast(${(.85+.15*k).toFixed(3)})`);
-    set('--fx-dur',m>0? ((tpl()===4? 24:33)/m).toFixed(2)+'s':'1s');
+    set('--fx-dur',m>0? (33/m).toFixed(2)+'s':'1s');
     set('--fx-play',m>0? 'running':'paused');
     root.classList.toggle('fx-anim',animOn())
   }
@@ -159,50 +159,34 @@ void main(){
  col+=uCloudLit*sp1*0.35+uSun*sp2*0.9+uHorizon*0.22*pow(1.0-n.z,1.5);
  col*=1.0-0.7*dot(p-0.5,p-0.5);
  gl_FragColor=vec4(fin(col,gl_FragCoord.xy),1.0);}`;
-  const SH_R=COMMON+`float dust(vec2 q,float sc,float spd,float t){
- vec2 g=q*sc+vec2(sin(t*0.07)*0.6,t*0.07*spd);
- vec2 id=floor(g),f=fract(g)-0.5;float h=h21(id);if(h>0.3)return 0.0;
- vec2 o=(h22(id+3.0)-0.5)*0.5+0.12*vec2(sin(t*0.5+h*40.0),cos(t*0.4+h*70.0));
- float d=length(f-o);float sg=max(0.05+0.05*h21(id+9.0),0.9*sc/uRes.y);
- return exp(-d*d/(2.0*sg*sg))*(0.35+0.65*(0.5+0.5*sin(t*1.3+h*60.0)));}
-void main(){
- vec2 p=gl_FragCoord.xy/uRes.xy;float asp=uRes.x/uRes.y;
- float t=uTime;float I=clamp(uIntensity,0.0,2.0);
- vec2 q=p*vec2(asp,1.0);vec2 src=vec2(0.80*asp,1.20);
- vec2 dv=q-src;float dist=length(dv);float a=atan(dv.y,dv.x)+0.05*sin(t*0.11);
- float rays=0.5*vn(vec2(a*9.0+t*0.05,1.7))+0.3*vn(vec2(a*22.0-t*0.08,5.3))+0.2*vn(vec2(a*54.0+t*0.11,9.1));
- rays=smoothstep(0.34-0.08*(I-1.0),0.82,rays);
- float patch=0.5+1.0*fbm(vec2(dist*2.6-t*0.04,a*3.0+t*0.02));
- float fall=exp(-dist*(1.45-0.3*I));
- float beam=rays*patch*fall;
- vec3 bg=mix(uZenith*0.22,uHorizon*0.2,1.0-p.y);
- vec3 res=bg+mix(uSun,uCloudLit,smoothstep(0.2,1.6,dist))*beam*(0.8+0.7*I);
- res+=uSun*(0.45+0.4*I)*exp(-dist*3.0)+uCloudLit*0.25*exp(-dist*1.1);
- float lit=clamp(beam*2.2+exp(-dist*3.0),0.0,1.5);
- float ds=dust(q,22.0,1.0,t)*0.8+dust(q,40.0,1.6,t)*0.6;
- res+=mix(uSun,vec3(1.0),0.5)*ds*lit*1.3;
- res=1.0-exp(-res*1.4);
- gl_FragColor=vec4(fin(res,gl_FragCoord.xy),1.0);}`;
-  const SH_P=COMMON+`void main(){
- vec2 p=gl_FragCoord.xy/uRes.xy;float asp=uRes.x/uRes.y;
- float t=uTime*0.08;float I=clamp(uIntensity,0.0,2.0);
- vec2 q=(p-0.5)*vec2(asp,1.0);
- vec2 c=vec2(0.14*sin(t*1.3),0.20+0.05*cos(t*0.9));
- vec2 d=(q-c)*vec2(1.0,1.2);float r=length(d);
- float sz=0.50+0.28*I;
- float core=exp(-r*r/(sz*sz*0.30));
- float halo=exp(-r/(sz*0.85));
- vec3 base=uZenith*0.40;
- vec3 col=mix(base,uMid*0.95,smoothstep(0.0,1.0,halo*1.05));
- col=mix(col,mix(uCloudLit,uSun,0.35),core*0.85);
- col+=uSun*0.10*exp(-r*r/(sz*sz*0.04));
- col+=uHorizon*0.12*exp(-length(q-vec2(-0.45*asp,-0.45))*2.2);
- col*=1.0-0.55*smoothstep(0.30,1.15,length(q*vec2(0.9,1.1)));
- col+=(fbm(q*2.0+t)-0.5)*0.035*(0.4+halo);
+  // Nested, twisting bands with a bright inner fold and a diffuse outer glow.
+  const SH_H=COMMON+`void main(){
+ vec2 q=(gl_FragCoord.xy-uRes*.5)/min(uRes.x,uRes.y);
+ // Spread the halo around the centre card on wide stages.
+ q.x/=clamp(uRes.x/uRes.y*.82,1.0,3.4);
+ float t=uTime*.32;
+ float a=atan(q.y,q.x+.00001);
+ float r=length(q);
+ vec3 col=mix(uZenith,uMid,.5+.5*sin(a+t))*.26;
+ for(int i=0;i<3;i++){
+   float f=float(i);
+   float b=a+t*.7+f*.84;
+   float wave=sin(2.0*b-t)+.55*cos(3.0*b+t);
+   float rim=.155+.071*f+.037*wave;
+   float width=.105+.065*sin(b+t+f);
+   float d=r-rim;
+   float band=smoothstep(-.01,.006,d)*(1.0-smoothstep(width-.012,width+.008,d));
+   float shine=.5+.5*cos(b*2.0+t+1.4);
+   vec3 hue=mix(uCloudLit,uMid,.5+.5*sin(b*2.0));
+   hue=mix(hue,uSun,shine*.8);
+   float edge=exp(-abs(d)*75.0)*shine;
+   float glow=exp(-abs(d)*13.0);
+   col+=(.35+.65*uIntensity)*(hue*(band*(.48+.45*shine)+.22*glow)+edge*uSun*1.25)/(1.0+f*.9);
+ }
  gl_FragColor=vec4(fin(col,gl_FragCoord.xy),1.0);}`;
-  
-  const SH={ 1: SH_G,2: SH_S,3: SH_R,4: SH_P,5: FS };
-  const RATE={ 1: 1,2: 1,3: 1,4: 1,5: 1.47 };
+
+  const SH={ 1: SH_G,2: SH_S,5: FS,12: SH_H };
+  const RATE={ 5: 1.47 };
   const UN=['uRes','uTime','uIntensity','uDim','uZenith','uMid','uCloudLit','uSun','uHorizon'];
   let cv,gl,U,vsh,ok=null,curT=0,progs={},bad={},gone=false,ro,io,host=null,raf=0,last=0,T=0,vis=true,cs=null,tgt=null,origSync=null;
   const cc=document.createElement('canvas').getContext('2d');
@@ -236,7 +220,7 @@ void main(){
   function fit() {
     if(!host||!cv) return;
     const w=host.clientWidth,h=host.clientHeight; if(!w||!h) return;
-    const quality=rd('shelf.ui.effectQuality','standard')==='high'?2:1,dpr=Math.min(window.devicePixelRatio||1,quality),sc=1;
+    const quality=rd('shelf.ui.effectQuality','standard')==='high'?2:1,dpr=Math.min(window.devicePixelRatio||1,quality),sc=quality===1&&curT===5 ? .72 : 1;
     let cw=Math.round(w*dpr*sc),ch=Math.round(h*dpr*sc);
     if(cw>2000) { ch=Math.round(ch*2000/cw); cw=2000 }
     if(ch>2000) { cw=Math.round(cw*2000/ch); ch=2000 }
@@ -250,15 +234,20 @@ void main(){
     gl.drawArrays(gl.TRIANGLE_STRIP,0,4)
   }
   const gust=n => { const q=n/1000; return 1+.2*Math.sin(q*.13)+.1*Math.sin(q*.31+1.7)+.05*Math.sin(q*.77+.4) };  /* wind is never perfectly steady */
+  let blending=false;
   function frame(now) {
     raf=0;
     if(!host||!vis||document.hidden||!cs) return;
     const v=cur(),m=v.s/50,moving=animOn()&&m>0;
-    if(moving&&root.classList.contains('is-scrolling')) { raf=requestAnimationFrame(frame); return }  /* use the display refresh loop; target 60fps where the device can sustain it */
-    const dt=Math.min(.1,(now-last)/1000||0.016); last=now;
-    if(moving) T+=dt*m*(RATE[curT]||1)*(curT===5? gust(now):1);
-    let fading=false; const k=1-Math.exp(-dt*7);
+    // Leave more frame time for card transforms during gestures and spring motion.
+    if(moving&&(SC.drag||SC.goal!=null)&&now-last<32){schedule();return}
+    const scrolling=root.classList.contains('is-scrolling');
+    if(scrolling&&moving&&!blending) { schedule(); return }
+    const dt=Math.max(.001,Math.min(.1,(now-last)/1000)); last=now;
+    if(moving&&!scrolling) T+=dt*m*(RATE[curT]||1)*(curT===5? gust(now):1);
+    let fading=false; const k=1-Math.exp(-dt*11);
     for(let i=0;i<5;i++) for(let j=0;j<3;j++) { const d=tgt[i][j]-cs[i][j]; if(Math.abs(d)>.002) { cs[i][j]+=d*k; fading=true } else cs[i][j]=tgt[i][j] }
+    blending=fading;
     draw(v);
     if(moving||fading) raf=requestAnimationFrame(frame)
   }
@@ -286,21 +275,24 @@ void main(){
     if(tp<7&&window.CANVASFX) window.CANVASFX.stop();
     if(tp===6) {
       detach();
-      if(window.CODROPS_RAIN) window.CODROPS_RAIN.sync(cur(),animOn());
+      if(window.CODROPS_RAIN) window.CODROPS_RAIN.sync(cur(),animOn(),tokens());
       return
     }
     if(window.CODROPS_RAIN) window.CODROPS_RAIN.stop();
     const t=tokens();
     if(!SH[tp]||!t||gone||!init()||!prog(tp)) {
       detach();
-      if(tp>=7&&window.CANVASFX) window.CANVASFX.sync(tp,cur(),animOn());
+      if(tp>=7&&window.CANVASFX) window.CANVASFX.sync(tp===12?8:tp,cur(),animOn(),t);
       return
     }
+    if(window.CANVASFX) window.CANVASFX.stop();
     const h=root.classList.contains('pgm')? document.getElementById('pgbg'):document.getElementById('sc_bg');
     if(!h) return detach();
     if(host!==h) { detach(); host=h; h.prepend(cv); h.setAttribute('data-live','1'); ro.observe(h); io.observe(h); vis=true }
     if(curT!==tp) { gl.useProgram(progs[tp].pr); U=progs[tp].u; curT=tp }
     tgt=palette(t); if(!cs) cs=tgt.map(a => a.slice());
+    blending=true;
+    if(!raf) last=performance.now();
     fit(); schedule()
   }
 

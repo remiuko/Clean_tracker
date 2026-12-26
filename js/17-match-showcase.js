@@ -3,7 +3,7 @@
 const PGM=(() => {
   const css=document.createElement('style'),sty=document.createElement('style'),L=document.createElement('div');
   css.id='pgm_base';
-  css.textContent=`#pgbg{position:fixed;inset:0;z-index:-1;pointer-events:none;display:none;transition:--color-primary .8s,--color-secondary .8s,--color-accent .8s,--color-highlight .8s,--bg-base .8s}
+  css.textContent=`#pgbg{position:fixed;inset:0;z-index:-1;pointer-events:none;display:none;transition:--color-primary .34s,--color-secondary .34s,--color-accent .34s,--color-highlight .34s,--bg-base .34s}
 html.pgm #pgbg{display:block}
 #pgbg::after{content:"";position:absolute;inset:0;pointer-events:none;background:rgba(0,0,0,.1)}
 html.pgm body{background:transparent!important}
@@ -29,7 +29,7 @@ html.pgm .nums>div,html.pgm .ins>div{background:var(--sec-card)!important;border
 html.pgm .nums span,html.pgm .ins h3{color:var(--sec-text)!important}
 html.pgm .tile{background:color-mix(in srgb,var(--acc2) 22%,transparent)!important;color:var(--acc)!important}
 html.pgm .lnk{color:var(--acc)}
-@media (prefers-reduced-motion:reduce){#pgbg[data-t="4"],#pgbg[data-t="5"]{animation:none!important}}`;
+@media (prefers-reduced-motion:reduce){#pgbg[data-t="5"]{animation:none!important}}`;
   sty.id='pgm_vars';
   L.id='pgbg';
   L.className='sctb';
@@ -50,7 +50,7 @@ html.pgm .lnk{color:var(--acc)}
     root.classList.toggle('pgm',act);
     if(!act) { sty.textContent=''; return }
     for(const k in T) L.style.setProperty(k,T[k]);
-    L.dataset.t=String(typeof SCP!=='undefined'? SCP.tpl:3);
+    L.dataset.t=String(typeof SCP!=='undefined'? SCP.tpl:1);
     const b=T['--bg-base'],pr=T['--color-primary'],se=T['--color-secondary'],ac=T['--color-accent'],hi=T['--color-highlight'],
       cr=(x,y) => typeof scCr==='function'? scCr(x,y):4.5,
       txt=c => cr(c,'#ffffff')>=cr(c,'#1a1c22')? '#ffffff':'#1a1c22',

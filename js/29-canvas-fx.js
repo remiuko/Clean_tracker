@@ -1,21 +1,19 @@
-/* Manhwa shelf - canvas effects: Topology, Halo, Serpentine, Lava (no libraries, works offline) */
+/* Manhwa shelf - canvas effects: Topology, Halo Ring, Signature Flow, Warp, Lava (no libraries, works offline) */
 (() => {
-  const TYPES=[7,8,10,11],TAU=Math.PI*2,root=document.documentElement;
+  const TYPES=[7,8,11,13,14],TAU=Math.PI*2,root=document.documentElement;
   let host=null,cv=null,x=null,type=0,raf=0,last=0,time=0,W=0,H=0,S=null,vals={s:50,i:50,d:0},moving=true,visible=true,ro=null,io=null,pal=[];
-  const col=(k,f)=>getComputedStyle(host).getPropertyValue(k).trim()||f;
-  /* colours glide to the new palette instead of jumping */
-  const probe=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
-  const rgb=c=>{probe.clearRect(0,0,1,1);probe.fillStyle=c;probe.fillRect(0,0,1,1);return Array.from(probe.getImageData(0,0,1,1).data.slice(0,3))};
-  let cur=null,goal=null,watchUntil=0,polled=0,seen='';
+  // Use the target colours directly. Sampling CSS during its transition adds a second delay.
+  let cur=null,goal=null,seen='';
   const paint4=()=>{pal=cur.map(c=>'rgb('+c.map(Math.round).join(',')+')')};
-  function readPal(){
-    const raw=[col('--color-primary','#3448c5'),col('--color-secondary','#3b1d7a'),col('--color-accent','#8b3dff'),col('--color-highlight','#7fd4ff')];
+  function readPal(tokens){
+    const raw=['primary','secondary','accent','highlight'].map((key,i)=>
+      tokens?.['--color-'+key]||['#3448c5','#3b1d7a','#8b3dff','#7fd4ff'][i]);
     if(raw.join()===seen)return;
-    seen=raw.join();goal=raw.map(rgb);
+    seen=raw.join();goal=raw.map(c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)));
     if(!cur){cur=goal.map(c=>c.slice());paint4()}
   }
   function ease(sec){
-    let moved=false;const k=1-Math.exp(-sec*3.5);
+    let moved=false;const k=1-Math.exp(-sec*11);
     cur.forEach((c,i)=>c.forEach((v,j)=>{const d=goal[i][j]-v;if(Math.abs(d)>.6){c[j]=v+d*k;moved=true}else c[j]=goal[i][j]}));
     paint4();return moved;
   }
@@ -85,26 +83,64 @@
     x.globalAlpha=1;x.globalCompositeOperation='source-over';
   }
 
-  /* ---- 10: Serpentine flow - glowing liquid lines ---- */
-  function serpentine(){
+  // Signature Flow. Two intersecting fans of tapered translucent ribbons.
+  function flow(){
     x.clearRect(0,0,W,H);
-    const n=Math.round(8+vals.i*.16),gap=H/(n-2);
+    const n=Math.round(8+vals.i*.24);
+    x.save();
     x.globalCompositeOperation='lighter';
     for(let i=0;i<n;i++){
-      const f=i/(n-1),g=x.createLinearGradient(0,0,W,0);
-      const a=f<.5?pal[3]:pal[0],b=f<.5?pal[0]:pal[2];
-      g.addColorStop(0,a);g.addColorStop(.55,b);g.addColorStop(1,a);
-      x.strokeStyle=g;
-      const path=new Path2D();
-      for(let px=-10;px<=W+10;px+=12){
-        const py=(i-.5)*gap+Math.sin(px*.005+time*.7+i*.42)*H*.07+Math.sin(px*.002-time*.35+i*.9)*H*.045;
-        px<0?path.moveTo(px,py):path.lineTo(px,py);
-      }
-      for(let j=7;j>=0;j--){
-        x.save();x.translate(0,j*3.2);x.lineWidth=j?4:1.6;x.globalAlpha=j?.2*(1-j/8):.85;x.stroke(path);x.restore();
+      const f=i/n,phase=f*TAU,t=time*.32+phase;
+      const rise=i%2===0;
+      const a=H*(rise?1.25+.35*Math.sin(t):.46+.18*Math.cos(t));
+      const b=H*(rise?-.25+.3*Math.cos(t):.44+.25*Math.sin(t));
+      const c=H*(.76+.32*Math.sin(t*.8+phase));
+      const d=H*(.19+.3*Math.cos(t+phase));
+      const width=H*(.16+.08*Math.sin(phase+time*.2));
+      const edge=new Path2D();
+      edge.moveTo(-W*.1,a);
+      edge.bezierCurveTo(W*.43,c,W*.57,d,W*1.1,b);
+      const sheet=new Path2D(edge);
+      sheet.bezierCurveTo(W*.57,d+width,W*.43,c-width*1.6,-W*.1,a+width);
+      const g=x.createLinearGradient(0,0,W,0);
+      g.addColorStop(0,pal[1]);g.addColorStop(.5,pal[2]);g.addColorStop(1,pal[0]);
+      x.fillStyle=g;x.globalAlpha=.22;x.fill(sheet);
+      x.strokeStyle=i%3?g:pal[3];
+      for(const w of [12,5,1.3]){
+        x.lineWidth=w;x.globalAlpha=(i%3 ? .42 : .72)/w;x.stroke(edge);
       }
     }
-    x.globalAlpha=1;x.globalCompositeOperation='source-over';
+    x.restore();
+  }
+
+  // Warp. Batch stars by colour and draw progressively brighter segments towards each tip.
+  function warp(){
+    if(!S){
+      const count=Math.round(800*dens());
+      S=Array.from({length:count},()=>{
+        const a=rnd()*TAU;
+        return {dx:Math.cos(a),dy:Math.sin(a),offset:rnd(),speed:.14+rnd()*.22};
+      });
+    }
+    x.clearRect(0,0,W,H);
+    const radius=Math.hypot(W,H)*.52,start=[.48,.7,.86,.96,1];
+    x.save();x.translate(W/2,H/2);
+    for(let group=0;group<4;group++){
+      x.strokeStyle=group===3?'#fff':pal[group+1];
+      x.lineWidth=group===3?1.5:1.1;
+      for(let j=0;j<4;j++){
+        x.globalAlpha=[.035,.11,.32,.92][j];x.beginPath();
+        for(let i=group;i<S.length;i+=4){
+          const star=S[i],z=(time*star.speed+star.offset)%1;
+          const r=radius*z*z;
+          if(r<radius*.075)continue;
+          const u=star.dx*r,v=star.dy*r;
+          x.moveTo(u*start[j],v*start[j]);x.lineTo(u*start[j+1],v*start[j+1]);
+        }
+        x.stroke();
+      }
+    }
+    x.restore();
   }
 
   /* ---- 11: Lava flow - rippling hexagon wave ---- */
@@ -126,7 +162,7 @@
     x.globalAlpha=1;
   }
 
-  const DRAW={7:topology,8:halo,10:serpentine,11:lava};
+  const DRAW={7:topology,8:halo,13:flow,14:warp,11:lava};
   const animated=()=>moving&&vals.s>0;
   const running=()=>host&&visible&&!document.hidden;
   const paint=dt=>{if(W>1&&H>1)DRAW[type](dt)};
@@ -139,13 +175,12 @@
   }
   function frame(now){
     raf=0;if(!running())return;
-    if(now-last<1000/30){raf=requestAnimationFrame(frame);return}
+    if(now-last<32){raf=requestAnimationFrame(frame);return}
     const sec=Math.min(.1,(now-(last||now-33))/1000),sp=animated()?vals.s/50:0;last=now;
-    if(now-polled>200){polled=now;readPal()}
     const fading=ease(sec);
     time+=sec*sp;
     if(sp||fading||(S&&S.warm))paint(sec*30*sp);
-    if(sp||fading||now<watchUntil)raf=requestAnimationFrame(frame);
+    if(sp||fading)raf=requestAnimationFrame(frame);
   }
   function play(){if(!raf&&running()){last=0;raf=requestAnimationFrame(frame)}}
   function stop(){
@@ -153,7 +188,7 @@
     if(ro)ro.disconnect();if(io)io.disconnect();
     if(cv)cv.remove();host=cv=x=S=null;type=W=H=0;cur=goal=null;seen='';
   }
-  function sync(t,values,animate){
+  function sync(t,values,animate,tokens){
     if(!TYPES.includes(+t))return stop();
     const el=document.getElementById(root.classList.contains('pgm')?'pgbg':'sc_bg');
     if(!el)return stop();
@@ -166,7 +201,7 @@
       io=new IntersectionObserver(e=>{visible=e[e.length-1].isIntersecting;play()});io.observe(el);
     }else if(density!==vals.i)S=null;
     cv.style.opacity=(1-vals.d/100*.75).toFixed(2);
-    readPal();watchUntil=performance.now()+1500;
+    readPal(tokens);
     fit();paint(0);play();
   }
   document.addEventListener('visibilitychange',play);

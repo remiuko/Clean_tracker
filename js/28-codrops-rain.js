@@ -5,20 +5,49 @@ const LIB='https://cdn.jsdelivr.net/npm/raindrop-fx@1.0.8/bundle/index.js';
 let loading=null,fx=null,canvas=null,host=null,key='',settings={s:50,i:50,d:0},motion=true,running=false,freeze=0,timer=0;
 const load=()=>loading||(loading=new Promise((ok,no)=>{const s=document.createElement('script');s.src=LIB;s.crossOrigin='anonymous';s.onload=()=>ok(window.RaindropFX);s.onerror=()=>{s.remove();loading=null;no(new Error('raindrop-fx did not download'))};document.head.appendChild(s)}));
 const target=()=>document.getElementById(document.documentElement.classList.contains('pgm')?'pgbg':'sc_bg');
-const css=(n,f)=>getComputedStyle(host).getPropertyValue(n).trim()||f;
+let palette=null;
+const css=(n,f)=>palette?.[n]||getComputedStyle(host).getPropertyValue(n).trim()||f;
 
 /* Rain needs something to refract: your theme colours plus soft city lights */
-function backdrop(w,h){
-  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+const scene=document.createElement('canvas'),previous=document.createElement('canvas'),next=document.createElement('canvas');
+function backdrop(w,h,c=scene){
+  // The refracted artwork is blurred, so a half-size texture is sufficient.
+  w=Math.ceil(w/2);h=Math.ceil(h/2);
+  if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+  const x=c.getContext('2d');
+  x.globalAlpha=1;
   const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,css('--color-primary','#34425f'));g.addColorStop(.55,css('--color-secondary','#4a3d63'));g.addColorStop(1,css('--bg-base','#12151c'));
   x.fillStyle=g;x.fillRect(0,0,w,h);
   const lights=[css('--color-highlight','#9ecbff'),css('--color-accent','#b48cff'),'#ffd9a0'];
   for(let i=0;i<45;i++){
-    const px=(i*.618%1)*w,py=(.35+(i*.377%1)*.6)*h,r=8+(i*.233%1)*Math.min(w,h)*.07;
+    const px=(i*.618%1)*w,py=(.35+(i*.377%1)*.6)*h,r=4+(i*.233%1)*Math.min(w,h)*.07;
     x.globalAlpha=.18+(i*.517%1)*.3;x.fillStyle=lights[i%3];
     for(const k of [1,.66,.36]){x.beginPath();x.arc(px,py,r*k,0,Math.PI*2);x.fill()}
   }
   return c;
+}
+// Blend only the small refracted texture. Keep the same drops, canvas and simulation.
+let blendFrame=0;
+function transition(w,h){
+  cancelAnimationFrame(blendFrame);
+  previous.width=scene.width;previous.height=scene.height;
+  previous.getContext('2d').drawImage(scene,0,0);
+  backdrop(w,h,next);
+  const x=scene.getContext('2d'),start=performance.now();
+  let last=0;
+  async function step(now){
+    if(!fx||!enabled)return;
+    const t=Math.max(0,Math.min(1,(now-start)/340));
+    if(t===1||now-last>=30){
+      last=now;
+      x.globalAlpha=1;x.drawImage(previous,0,0);
+      x.globalAlpha=t*t*(3-2*t);x.drawImage(next,0,0);
+      x.globalAlpha=1;
+      try{await fx.setBackground(scene)}catch(e){console.warn('Rain colour update failed:',e);return}
+    }
+    if(t<1)blendFrame=requestAnimationFrame(step);
+  }
+  blendFrame=requestAnimationFrame(step);
 }
 function tune(){
   if(!fx)return;
@@ -39,7 +68,7 @@ function play(){
 function pause(){if(fx&&running){fx.stop();running=false}}
 /* The library is created once and then updated: rebuilding it on every colour change left a black screen */
 let size='',busy=false,again=false;
-function dispose(){clearTimeout(freeze);pause();if(canvas)canvas.remove();host=null;key=''}
+function dispose(){cancelAnimationFrame(blendFrame);clearTimeout(freeze);pause();if(canvas)canvas.remove();host=null;key=''}
 function scrap(){dispose();if(canvas)canvas.remove();fx=canvas=null;size=''}
 async function setup(){
   if(busy){again=true;return}
@@ -64,11 +93,10 @@ async function setup(){
       if(canvas.parentElement!==el)el.appendChild(canvas);
       if(size!==nextSize){canvas.width=cw;canvas.height=ch;fx.resize(cw,ch);size=nextSize}
       if(key!==nextKey){
-        /* dip to the (smoothly fading) theme gradient, swap the scene unseen, fade back */
-        canvas.style.transition='opacity .45s';canvas.style.opacity='0';
-        await new Promise(r=>setTimeout(r,470));
-        await fx.setBackground(backdrop(cw,ch));key=nextKey;
-        requestAnimationFrame(()=>requestAnimationFrame(()=>{if(canvas)canvas.style.opacity='1'}));
+        cancelAnimationFrame(blendFrame);
+        if(key&&scene.width===Math.ceil(cw/2)&&scene.height===Math.ceil(ch/2))transition(cw,ch);
+        else await fx.setBackground(backdrop(cw,ch));
+        key=nextKey;
       }
       if(!enabled){dispose();return}
     }
@@ -77,15 +105,17 @@ async function setup(){
   finally{busy=false;if(again){again=false;later()}}
 }
 let watching=false,enabled=false;
-const later=()=>{clearTimeout(timer);if(enabled)timer=setTimeout(setup,950)};
+const later=()=>{if(enabled&&!timer)timer=requestAnimationFrame(()=>{timer=0;setup()})};
 function watch(){
   if(watching)return;watching=true;
-  const m=new MutationObserver(later),r=new ResizeObserver(later);
-  m.observe(document.documentElement,{attributes:true,attributeFilter:['class','style']});
-  for(const id of ['sc_bg','pgbg','sc_stage']){const e=document.getElementById(id);if(e){m.observe(e,{attributes:true,attributeFilter:['hidden','style','class','data-t']});r.observe(e)}}
+  const r=new ResizeObserver(later);
+  for(const id of ['sc_bg','pgbg']){const e=document.getElementById(id);if(e)r.observe(e)}
 }
-function sync(v,animate=true){settings=Object.assign({},settings,v||{});motion=!!animate;enabled=true;watch();if(fx&&host&&host===target()){tune();play();later()}else setup()}
-function stop(){enabled=false;clearTimeout(timer);dispose()}
+function sync(v,animate=true,tokens){
+  settings=Object.assign({},settings,v||{});
+  palette=tokens;motion=!!animate;enabled=true;watch();later()
+}
+function stop(){enabled=false;cancelAnimationFrame(timer);timer=0;dispose()}
 document.addEventListener('visibilitychange',()=>{if(!enabled)return;document.hidden?pause():play()});
 window.CODROPS_RAIN={sync,stop};
 if(window.FX)window.FX.sync();
