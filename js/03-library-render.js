@@ -211,11 +211,11 @@ const descBox=m => {
   return `<details class="dsc" data-uio="desc"${UIO.desc===location.hash? ' open':''}><summary aria-label="Show or hide full description"><span class="dsc-c">${esc(short.slice(0,170))}${short.length>170? '…':''}</span><span class="dsc-o">${esc(m.desc)}</span>${tip}</summary></details>`
 };
 
-function dash(m) {
+function titleInsights(m) {
 
   const P=m.reviews.filter(x => avg(x)!==null).sort((a,b) => a.t-b.t||(+a.ch||0)-(+b.ch||0));
 
-  if(!P.length) return '<section class="jd jslim"><p class="empty">Log a review to see this title’s rating journey.</p></section>';
+  if(!P.length) return '<section class="jd jslim"><p class="empty">Rate a chapter in Reviews to start tracking your score.</p></section>';
 
   const o=P.map(avg),F=o[0],La=o[o.length-1],net=La-F,sg=v => (v>=0? '+':'−')+f1(Math.abs(v)),cl=v => Math.abs(v)<.05? 'eq':v>0? 'up':'dn';
 
@@ -223,7 +223,7 @@ function dash(m) {
 
   const pil=CATS.map(k => {
     const v=P.map(x => x[k]).filter(x => x!==''&&x!=null).map(Number);
-    if(!v.length) return `<div class="pc"><span class="ml">${CS[k]}</span><b class="eq">–</b></div>`;
+    if(!v.length) return '';
     const c=v[v.length-1],pk=Math.max(...v),d=c-pk;
     return `<div class="pc"><span class="ml">${CS[k]}</span><b>${f1(c)}<small>/10</small></b><i class="bar"><u style="${barCss(c)}"></u></i><span class="pd ${d>-.05? 'eq':'dn'}">${d>-.05? 'At peak':sg(d)+' from peak '+f1(pk)}</span></div>`
   }).join('');
@@ -241,9 +241,22 @@ function dash(m) {
     return `<li style="--c:${c}"><b>${f1(o[i])}</b><span>${esc(lb)}</span>${d===null? '':`<span class="${cl(d)}">${sg(d)}</span>`}</li>`
   }).join('');
 
-  const chips=`<span class="cp">${esc(arch)}</span>${P.length>1? `<span class="net ${cl(net)}">Net ${sg(net)}</span><span class="sm">${f1(F)} → ${f1(La)}</span>${spark(o,{ w: 64,h: 18,c: net>=.05? 'var(--g)':net<=-.05? 'var(--rd)':'var(--t3)',label: 'Score trend across reviews' })}`:''}`;
+  const label=i=>P[i].ch!==''&&P[i].ch!=null?'Ch. '+P[i].ch:'Review '+(i+1);
+  let shift=0;
+  for(let i=1;i<o.length;i++){
+    if(Math.abs(o[i]-o[i-1])>(shift?Math.abs(o[shift]-o[shift-1]):.049))shift=i;
+  }
+  const note=P[shift].text||'';
+  const change=shift?`Biggest change · ${label(shift-1)} → ${label(shift)} (${sg(o[shift]-o[shift-1])})`:
+    P.length===1?'First rating · '+label(0):'Steady across '+P.length+' ratings';
+  const summary=`${P.length===1?'Current rating':P.length===2?'Latest rating':arch} · ${f1(La)}/10${P.length>1?' ('+sg(net)+')':''}`;
+  return `<div class="ins-trend"><strong>${esc(summary)}</strong>
+    ${o.length>1?spark(o,{w:114,h:36,c:'var(--acc)',label:'Rating trend'}):''}</div>
+    <div class="ins-shift">${esc(change)}${note?`<blockquote>${esc(note)}</blockquote>`:''}</div>
+    ${aiBlock(m)}
+    <div class="pcs">${pil}</div>${tg?`<h4>Review tags</h4><div class="tgs">${tg}</div>`:''}
+    <h4>Rating history</h4><ol class="tl">${tl}</ol>`
 
-  return `<details class="jd jbox" data-uio="jd"${UIO.jd===location.hash? ' open':''}><summary><span class="dot" style="--c:#6b7a89"></span><b>Rating journey</b><span class="jsm">${chips}</span>${sxChev}</summary><div class="jbody"><div class="pcs">${pil}</div>${tg? `<h4 class="ml">Sentiment</h4><div class="tgs">${tg}</div>`:''}<h4 class="ml">Timeline</h4><ol class="tl">${tl}</ol></div></details>`
 }
 
 
@@ -265,15 +278,14 @@ function page() {
   $('#page').hidden=!m;
   if(!m) return;
 
-  const a=avg(m),c=split(m.notes),N={ characters: 'Characters',art: 'Art',story: 'Story',world: 'Worldbuilding' },day=t => +t? new Date(+t).toLocaleDateString('en-GB'):'–';
-
-  const row=(k,l,x='type="number" min="0" step="any" inputmode="decimal"',st='') => `<label>${l}<input data-f="${k}" value="${esc(m[k])}" placeholder="–" ${x} ${st}></label>`;
-
-  const block=(k,t,icon) => c[k].length? `<h3>${t} (${c[k].length})</h3>`+c[k].map(x => `<div class="com ${k}"><b aria-hidden="true">${icon}</b><div>${esc(x)}</div></div>`).join(''):'';
-
+  const a=avg(m);
+  const actions=`<div class="title-actions">
+    <button data-p="edit">Title hub</button>
+    ${/^https?:\/\//i.test(m.link||'')?`<a href="${esc(m.link)}" target="_blank" rel="noopener noreferrer">Read ↗</a>`:''}
+  </div>`;
   const fa=document.activeElement,fk=fa&&fa.dataset&&fa.dataset.d,fp=fa&&fa.selectionStart;
-  $('#page').innerHTML=`<button class="back" data-p="back">← Library</button><div class="hd"><button class="cv" data-p="cover" aria-label="Cover images">${src(m)? `<img src="${src(m)}" alt="" style="${look(m)}">`:'<span class="ph">Add cover</span>'}</button><div class="book-info"><div class="book-kicker">${score(a)} <span>Overall rating</span></div><h2>${esc(m.title)}</h2><div class="step"><button data-p="-1" aria-label="One chapter back">−</button><span>Ch. ${chap(m)}</span><button data-p="1" aria-label="One chapter forward">+</button></div>${journey(m)}${revBox(m)}</div>${readingSummary(m)}</div>
-<div class="cols"><div class="mc">${journalPreview(m)}${descBox(m)}${dash(m)}${reviewsUI(m)}</div><aside><div class="props">${row('read','Current chapter')}${m.rel==='Ongoing'? '':row('latest','Latest chapter')+row('total','Total chapters')}${row('genre','Genres','type="text"')}${row('link','Link','type="url" inputmode="url"')}${/^https?:\/\//i.test(m.link||'')? `<a class="lnk" href="${esc(m.link)}" target="_blank" rel="noopener noreferrer">Open link ↗</a>`:''}<label>Added<span>${day(m.added)}</span></label><label>Last updated<span>${day(m.updated)}</span></label></div><div class="bar"><button data-p="edit">Edit title</button></div></aside></div>`;
+  $('#page').innerHTML=`<button class="back" data-p="back">← Library</button><div class="hd"><button class="cv" data-p="cover" aria-label="Cover images">${src(m)? `<img src="${src(m)}" alt="" style="${look(m)}">`:'<span class="ph">Add cover</span>'}</button><div class="book-info"><div class="book-kicker">${score(a)} <span>Overall rating</span></div><h2>${esc(m.title)}</h2>${actions}<div class="step"><button data-p="-1" aria-label="One chapter back">−</button><span>Ch. ${chap(m)}</span><button data-p="1" aria-label="One chapter forward">+</button></div>${journey(m)}${revBox(m)}</div>${readingSummary(m)}</div>
+<div class="cols"><div class="mc">${journalPreview(m)}${descBox(m)}${reviewsUI(m)}</div></div>`;
   if(fk) {
     const e=$('#page [data-d="'+fk+'"]');
     if(e) {

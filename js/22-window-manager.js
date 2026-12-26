@@ -37,7 +37,7 @@
   }
   function bringToFront(el) {
     const owner = stackOwner(el);
-    if (!owner) return;
+    if (!owner || stack[stack.length-1] === owner) return;
     const old = stack.indexOf(owner);
     if (old >= 0) stack.splice(old, 1);
     stack.push(owner);
@@ -45,7 +45,8 @@
   }
   function removeFromStack(el) {
     const i = stack.indexOf(el);
-    if (i >= 0) stack.splice(i, 1);
+    if (i < 0) return;
+    stack.splice(i, 1);
     if (el && el.style) el.style.removeProperty('z-index');
     stack.forEach((node, n) => node.style.setProperty('z-index', String(STACK_BASE + n), 'important'));
   }
@@ -58,7 +59,8 @@
      Clamp dimensions first so small screens never receive negative sizes. */
   const clampRect = (L, T, W, H, el = null) => {
     const b = view(), maxW = Math.max(1, b.W - 16), maxH = Math.max(1, b.H - 16);
-    const minW = Math.min(el && el.matches('.scsb') ? 360 : 260, maxW), minH = Math.min(el && el.matches('.scsb') ? 100 : 160, maxH);
+    const minW = Math.min(el?.matches('.scsb') ? 360 : el?.id === 'nx_customizer' ? 300 : 260, maxW);
+    const minH = Math.min(el?.matches('.scsb') ? 100 : el?.id === 'nx_customizer' ? 220 : 160, maxH);
     W = Math.min(maxW, Math.max(minW, Number.isFinite(W) ? W : minW));
     H = Math.min(maxH, Math.max(minH, Number.isFinite(H) ? H : minH));
     L = Number.isFinite(L) ? L : b.L + 8; T = Number.isFinite(T) ? T : b.T + 8;
@@ -87,7 +89,7 @@
       setP(el, 'left', L + 'px'); setP(el, 'top', T + 'px');
       setP(el, 'width', cw + 'px'); setP(el, 'max-width', 'none');
       if (s.sized) { setP(el, 'height', ch + 'px'); setP(el, 'max-height', 'none') }
-      else setP(el, 'max-height', Math.max(160, Math.min(s.base, vh() - T - 8)) + 'px');
+      else setP(el, 'max-height', Math.max(1, Math.min(s.base, view().T + vh() - T - 8)) + 'px');
     } else {
       const c = el.getBoundingClientRect();
       s.dx += L - c.left; s.dy += T - c.top;
@@ -110,7 +112,14 @@
   function restorePanel(el) {
     if (!el || isDlg(el)) return;
     const s = S(el), key = windowKey(el), g = key && saved[key];
-    if (s.panelRestored || !g) { s.panelRestored = true; return; }
+    if (s.panelRestored) return;
+    if (!g) {
+      const r=el.getBoundingClientRect(), c=clampRect(r.left,r.top,r.width,r.height,el);
+      s.preferred={l:c.L,t:c.T,w:c.W,h:0};
+      if(c.L!==r.left || c.T!==r.top)place(el,c.L,c.T,c.W,c.H);
+      s.panelRestored=true;
+      return;
+    }
     s.panelRestored = true;
     if (!validGeometry(g)) { delete saved[key]; persist(); return; }
     s.sized = g.h > 0;
@@ -120,17 +129,61 @@
   function reset(el) {
     const s = S(el);
     s.restore=null;
-    el.querySelector('[data-window-size]')?.setAttribute('aria-label','Maximise window');
+    sizeIcon(el);
     s.props.forEach(k => el.style.removeProperty(k));
     s.props.clear(); s.dx = s.dy = 0; s.sized = false; s.base = null; s.preferred = null;
     const key = windowKey(el);
     if (key && saved[key]) { delete saved[key]; persist() }
+    if (el === palette && palettePortaled) { restorePalette(); mountPalette() }
   }
 
   /* ---- chrome: grip strip + resize corner, re-added if the app redraws the window ---- */
+  function sizeIcon(el, button = el.querySelector('[data-window-size]')) {
+    if (!button) return;
+    const full = !!S(el).restore;
+    button.title = full ? 'Restore window' : 'Maximise window';
+    button.setAttribute('aria-label', button.title);
+    button.innerHTML = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="' +
+      (full ? 'M9 4v5H4m11-5v5h5M4 15h5v5m6 0v-5h5' : 'M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5') + '"/></svg>';
+  }
   function chrome(el) {
-    if (!el.querySelector(':scope>header') && !el.querySelector(':scope>.wmx-bar')) {
-      const b = document.createElement('div'); b.className = 'wmx-bar'; b.setAttribute('aria-hidden', 'true'); el.prepend(b);
+    let head = el.querySelector(':scope>header');
+    const title = el.querySelector(':scope>h3:first-child');
+    if (!head && title && isDlg(el)) {
+      head = document.createElement('header');
+      head.className = 'wmx-heading';
+      title.replaceWith(head);
+      head.append(title);
+    }
+    if (head) {
+      let button = head.querySelector('[data-window-size]');
+      if (!button) {
+        button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.windowSize = '';
+        const actions = head.querySelector('.nx-c-actions') || head;
+        const close = actions.querySelector(':scope>button:last-child');
+        actions.insertBefore(button, close);
+      }
+      sizeIcon(el, button);
+    }
+    if (!head && !el.querySelector(':scope>.wmx-bar')) {
+      const b = document.createElement('div');
+      b.className = 'wmx-bar';
+      if (el.matches('#more,.scsb')) {
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.textContent = '×';
+        close.setAttribute('aria-label', el === moreOwner ? 'Close filters' : 'Close palette');
+        close.onclick = () => {
+          if (el === moreOwner) {
+            el.hidden = true;
+            document.getElementById('fb')?.setAttribute('aria-expanded','false');
+          } else if (studio) studio.open = false;
+        };
+        b.append(close);
+      }
+      el.prepend(b);
     }
     let z = el.querySelector(':scope>.wmx-rz');
     if (!z || z !== el.lastElementChild) {
@@ -158,7 +211,15 @@
       const r = d.getBoundingClientRect();
       s.preferred = validGeometry(g) ? { ...g } : { l: r.left, t: r.top, w: r.width, h: 0 };
     }
-    if (g && (s.props.size === 0 || d.id === "dlg")) {
+    if (!g && !s.restore && !s.props.size) {
+      const r=d.getBoundingClientRect();
+      if(r.bottom>view().T+vh()-8 || r.right>view().L+vw()-8 || r.top<view().T || r.left<view().L){
+        const c=clampRect(r.left,r.top,r.width,r.height,d);
+        place(d,c.L,c.T,c.W,c.H);
+      }
+    } else if (s.restore) {
+      fitWindow(d);
+    } else if (g) {
       if (!validGeometry(g)) {
         delete saved[d.id]; persist();
       } else {
@@ -198,7 +259,7 @@
       palette.style.setProperty('box-shadow', '0 18px 44px rgba(0,0,0,.5)', 'important');
       palette.style.setProperty('right', 'auto', 'important');
       palette.style.setProperty('bottom', 'auto', 'important');
-      const width = Math.max(360, Math.min(560, innerWidth - 16));
+      const width = Math.max(1, Math.min(560, vw() - 16));
       const left = Math.min(Math.max(r.left, 8), Math.max(8, innerWidth - width - 8));
       const header = studio.querySelector(':scope>summary');
       const headerBottom = header ? header.getBoundingClientRect().bottom : r.bottom;
@@ -236,7 +297,7 @@
   }))).observe(document.documentElement, { childList: true, subtree: true });
   if (studio) studio.addEventListener('toggle', () => { if (studio.open) mountPalette(); else restorePalette(); });
   if (moreOwner) {
-    const syncMoreStack = () => { if (moreOwner.hidden) removeFromStack(moreOwner); else { restorePanel(moreOwner); bringToFront(moreOwner); } };
+    const syncMoreStack = () => { if (moreOwner.hidden) { removeFromStack(moreOwner); S(moreOwner).panelRestored=false; } else { restorePanel(moreOwner); bringToFront(moreOwner); } };
     new MutationObserver(syncMoreStack).observe(moreOwner, { attributes: true, attributeFilter: ['hidden'] });
     if (!moreOwner.hidden) bringToFront(moreOwner);
   }
@@ -264,21 +325,18 @@
          A modal dialog already makes the rest of the document inert at browser level. */
       el = t.closest(PANELS); if (!el || !visible(el)) return null;
     }
-    const r = el.getBoundingClientRect(), x = e.clientX, y = e.clientY;
+    const x = e.clientX, y = e.clientY;
     /* The explicit resize grip wins, but ordinary controls must never be mistaken for edge handles.
        This check deliberately precedes the perimeter hit-test (especially important on touch). */
     if (t.closest('.wmx-rz')) return { el, mode: 'rz', E: true, S: true };
     if (t.closest(IA)) return null;
-    /* Make the visible top-centre grip a generous drag target. It wins over the
-       north-edge resize test, so users do not need to tap a 4px visual line. */
-    if (isDlg(el)) {
-      const h = el.querySelector(':scope>header'), hr = h && h.getBoundingClientRect();
-      const cx = (r.left + r.right) / 2, gripHalf = Math.min(56, Math.max(40, r.width * .18));
-      if (hr && x >= cx - gripHalf && x <= cx + gripHalf && y >= r.top && y <= Math.min(hr.bottom, r.top + 34))
-        return { el, mode: 'mv' };
-    }
-    /* The floating-panel grip is a deliberate drag target, not its top resize edge. */
-    if (!isDlg(el) && t.closest('.wmx-bar')) return { el, mode: 'mv' };
+    if (t.closest('.wmx-bar')) return { el, mode: 'mv' };
+    const r = el.getBoundingClientRect();
+    const header = t.closest('header');
+    if (header?.parentElement === el && (e.pointerType === 'touch' || y >= r.top + 6 ||
+        Math.abs(x - (r.left + r.right)/2) < 54)) return { el, mode: 'mv' };
+    // Touch scrolling in content always wins over invisible edge handles.
+    if (e.pointerType === 'touch') return null;
     const m = coarse() ? 12 : 7, c = coarse() ? 26 : 18;
     if (x >= r.left - out && x <= r.right + out && y >= r.top - out && y <= r.bottom + out) {
       const nearB = r.bottom - y < c, nearSide = (x - r.left < c) || (r.right - x < c);
@@ -290,90 +348,153 @@
       }
       if (Wd || Ed || N || Sd) return { el, mode: 'rz', W: Wd, E: Ed, N, S: Sd };
     }
-    if (isDlg(el)) {
-      const h = el.querySelector(':scope>header'), lim = h ? h.getBoundingClientRect().bottom : r.top + 46;
-      if (y >= r.top && y <= lim) return { el, mode: 'mv' };
-    }
     return null;
   }
 
   /* ---- drag and resize ---- */
-  let A = null, swallow = null;
+  let A = null, swallow = null, lastTap = null;
+  function startMotion(el) {
+    document.documentElement.classList.add('wmx-busy');
+    el.classList.add('wmx-moving');
+    if (S(el).restore) { S(el).restore = null; sizeIcon(el) }
+  }
+  function stopMotion(el) {
+    el.classList.remove('wmx-moving');
+    document.documentElement.classList.remove('wmx-busy');
+  }
+  // Keep pointer events cheap. Only the newest coordinates are painted each frame.
+  function schedule(a) {
+    if (a.frame) return;
+    a.frame = requestAnimationFrame(() => {
+      a.frame = 0;
+      if (a.mode !== 'pinch') a.bounds=dragBounds(a,a.x,a.y);
+      if (a.mode === 'mv') {
+        const {L,T} = a.bounds;
+        a.el.style.setProperty('translate', (a.tx+L-a.r0.left)+'px '+(a.ty+T-a.r0.top)+'px','important');
+      } else commit(a);
+    });
+  }
+  function commit(a) {
+    const {L,T,W,H} = a.bounds;
+    place(a.el,L,T,W,H);
+  }
+  function finish(a) {
+    cancelAnimationFrame(a.frame);
+    if (a.mode === 'mv') {
+      if (a.original) a.el.style.setProperty('translate',a.original,a.priority);
+      else a.el.style.removeProperty('translate');
+    }
+    stopMotion(a.el);
+    if (!a.el.isConnected || !visible(a.el)) return;
+    commit(a);
+    remember(a.el);
+    swallow = { el:a.el, id:a.id };
+  }
+  function dragBounds(a,x,y) {
+    const r = a.r0, dx = x-a.x0, dy = y-a.y0;
+    if (a.mode === 'mv') return clampRect(r.left+dx,r.top+dy,r.width,r.height,a.el);
+    // Keep the opposite edge fixed, even when the pointer leaves the viewport.
+    const b = view();
+    const w = a.W ? Math.min(r.width-dx,r.right-b.L-8) :
+      a.E ? Math.min(r.width+dx,b.L+b.W-r.left-8) : r.width;
+    const h = a.N ? Math.min(r.height-dy,r.bottom-b.T-8) :
+      a.S ? Math.min(r.height+dy,b.T+b.H-r.top-8) : r.height;
+    const c = clampRect(r.left,r.top,w,h,a.el);
+    if (a.W) c.L = Math.max(b.L+8,r.right-c.W);
+    if (a.N) c.T = Math.max(b.T+8,r.bottom-c.H);
+    return c;
+  }
   addEventListener('pointerdown', e => {
-    if (A || !e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    swallow = null;
+    if (A || P || !e.isPrimary || e.button !== 0) return;
     const p = pick(e); if (!p) return;
-    A = Object.assign({ id: e.pointerId, x0: e.clientX, y0: e.clientY, r0: p.el.getBoundingClientRect(), moved: false }, p);
-    if (p.mode === 'rz' || e.pointerType === 'mouse') e.preventDefault();
+    const el = p.el;
+    A = { ...p,id:e.pointerId,x0:e.clientX,y0:e.clientY,r0:el.getBoundingClientRect(),
+      original:el.style.translate,priority:el.style.getPropertyPriority('translate'),
+      tx:S(el).dx,ty:S(el).dy };
+    if (e.pointerType === 'mouse') e.preventDefault();
   }, true);
   addEventListener('pointermove', e => {
-    if (A) {
-      if (e.pointerId !== A.id) return;
-      const dx = e.clientX - A.x0, dy = e.clientY - A.y0;
-      if (!A.moved) {
-        if (Math.hypot(dx, dy) < 3) return;
-        A.moved = true; document.documentElement.classList.add('wmx-busy');
-        if (A.mode === 'rz') S(A.el).sized = true;
+    if (!A) {
+      if (!P && e.pointerType==='mouse' && !e.buttons) {
+        hoverEvent=e;
+        if (!hoverFrame) hoverFrame=requestAnimationFrame(()=>{
+          hoverFrame=0;
+          if(!A && !P)hover(hoverEvent);
+          hoverEvent=null;
+        });
       }
-      const r = A.r0; let L = r.left, T = r.top, W = r.width, H = r.height;
-      if (A.mode === 'mv') { L += dx; T += dy }
-      else {
-        const minW = Math.min(A.el.matches('.scsb') ? 360 : 260, vw() - 16), minH = Math.min(A.el.matches('.scsb') ? 100 : 160, vh() - 16);
-        if (A.E) W = Math.max(minW, r.width + dx);
-        if (A.W) { W = Math.max(minW, r.width - dx); L = r.right - W }
-        if (A.S) H = Math.max(minH, r.height + dy);
-        if (A.N) { H = Math.max(minH, r.height - dy); T = r.bottom - H }
-        if (!A.W) W = Math.min(W, vw() - L);
-        if (!A.N) H = Math.min(H, vh() - T);
-        W = Math.min(W, vw()); H = Math.min(H, vh());
-      }
-      const c = clampRect(L, T, W, H, A.el);
-      place(A.el, c.L, c.T, c.W, c.H);
-      e.preventDefault(); return;
+      return;
     }
-    if (e.pointerType === 'mouse') hover(e);
-  }, { capture: true, passive: false });
-  const end = e => {
-    if (!A || e.pointerId !== A.id) return;
+    if (e.pointerId !== A.id) return;
+    if (!A.moved) {
+      if (Math.hypot(e.clientX-A.x0,e.clientY-A.y0) < (e.pointerType==='touch'?5:3)) return;
+      A.moved = true;
+      try { A.el.setPointerCapture(A.id) } catch (_) {}
+      startMotion(A.el);
+      if (A.mode === 'rz') S(A.el).sized = true;
+    }
+    A.x=e.clientX; A.y=e.clientY;
+    schedule(A);
+  }, {capture:true,passive:true});
+  function end(e) {
+    if (!A || e.pointerId !== A.id || (e.type==='lostpointercapture' && e.target!==A.el)) return;
     const a = A; A = null;
-    document.documentElement.classList.remove('wmx-busy');
-    if (a.moved) { swallow = { el: a.el, until: Date.now() + 120 }; remember(a.el) }
-  };
-  addEventListener('pointerup', end, true);
-  addEventListener('pointercancel', end, true);
+    if (a.moved) {
+      lastTap=null;
+      a.bounds = e.type === 'pointerup' ? dragBounds(a,e.clientX,e.clientY) : dragBounds(a,a.x,a.y);
+      finish(a);
+    } else if (e.type === 'pointerup' && e.pointerType==='touch' && a.mode==='mv') {
+      const now = performance.now();
+      if (lastTap?.el===a.el && now-lastTap.time<350 &&
+          Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<24) {
+        reset(a.el); lastTap=null;
+      } else lastTap={el:a.el,x:e.clientX,y:e.clientY,time:now};
+    }
+  }
+  for (const event of ['pointerup','pointercancel','lostpointercapture']) addEventListener(event,end,true);
   addEventListener('click', e => {
-    if (!swallow) return;
     const block = swallow; swallow = null;
-    if (block.until >= Date.now() && e.target instanceof Element &&
-        (e.target === block.el || block.el.contains(e.target))) {
+    if (block && e.detail && block.el.contains(e.target) &&
+        (block.id == null || e.pointerId == null || block.id === e.pointerId)) {
       e.stopImmediatePropagation(); e.preventDefault();
     }
   }, true);
 
   /* mouse cursor hints */
-  let hov = null;
+  let hov = null, hoverFrame=0, hoverEvent=null;
   function hover(e) {
     const p = pick(e); let cur = null;
     if (p) {
       if (p.mode === 'mv') cur = 'grab';
       else cur = (p.N || p.S) && !(p.W || p.E) ? 'ns' : (p.W || p.E) && !(p.N || p.S) ? 'ew' : ((p.N && p.W) || (p.S && p.E)) ? 'nwse' : 'nesw';
     }
-    if (hov && (!p || hov !== p.el)) { delete hov.dataset.wmxCur; hov = null }
-    if (p && cur) { p.el.dataset.wmxCur = cur; hov = p.el }
+    if (hov && (!cur || hov !== p.el)) { delete hov.dataset.wmxCur; hov = null }
+    if (p && cur && p.el.dataset.wmxCur !== cur) { p.el.dataset.wmxCur = cur; hov = p.el }
   }
 
-  // Expand within the visual viewport, then return to the previous bounds.
+  function fitWindow(el) {
+    const b=view(), c=clampRect(b.L+8,b.T+8,b.W-16,b.H-16,el);
+    S(el).sized=true;
+    place(el,c.L,c.T,c.W,c.H);
+  }
+  // Maximising is temporary. Preserve the original bounds and automatic height.
   document.addEventListener('click',e=>{
     const button=e.target.closest('[data-window-size]');
     if(!button)return;
-    const el=button.closest('dialog'),s=S(el),b=view(),r=el.getBoundingClientRect();
-    const prior=s.restore;
-    s.restore=prior?null:r;
-    const box=prior||{left:b.L+8,top:b.T+8,width:b.W-16,height:b.H-16};
-    const c=clampRect(box.left,box.top,box.width,box.height,el);
-    s.sized=true;
-    place(el,c.L,c.T,c.W,c.H);
-    button.setAttribute('aria-label',prior?'Maximise window':'Restore window');
-    remember(el)
+    const el=button.closest('dialog'),s=S(el);
+    if(s.restore){
+      const {r,sized}=s.restore;
+      s.restore=null;
+      s.sized=sized;
+      if(!sized)el.style.removeProperty('height');
+      const c=clampRect(r.left,r.top,r.width,r.height,el);
+      place(el,c.L,c.T,c.W,c.H);
+    }else{
+      s.restore={r:el.getBoundingClientRect(),sized:s.sized};
+      fitWindow(el);
+    }
+    sizeIcon(el,button);
   });
 
   /* double-click the title or grip to put a window back where it started */
@@ -399,6 +520,8 @@
      geometry. When the keyboard closes or the device rotates back, restore it. */
   function reflowVisibleWindows() {
     document.querySelectorAll('dialog.wmx-on[open]').forEach(d => {
+      if(A?.el===d || P?.el===d)return;
+      if(S(d).restore){fitWindow(d);return}
       const s = S(d), r = d.getBoundingClientRect();
       const g = d.id && validGeometry(saved[d.id]) ? saved[d.id] : s.preferred;
       const L = g && Number.isFinite(g.l) ? g.l : r.left;
@@ -409,7 +532,7 @@
       place(d, c.L, c.T, c.W, c.H);
     });
     document.querySelectorAll(PANELS).forEach(el => {
-      if (!visible(el)) return;
+      if (A?.el===el || P?.el===el || !visible(el)) return;
       const s = S(el), r = el.getBoundingClientRect();
       /* Keep preferred geometry intact while the viewport temporarily shrinks. */
       const g = s.preferred || (s.preferred = { l: r.left, t: r.top, w: r.width, h: r.height });
@@ -433,15 +556,15 @@
   /* keyboard: Alt + arrows moves the front pop-up, Alt + Shift + arrows resizes it */
   addEventListener('keydown', e => {
     if (!e.altKey || !/^Arrow(Left|Right|Up|Down)$/.test(e.key)) return;
-    const ds = document.querySelectorAll('dialog[open]'), d = ds[ds.length - 1];
-    if (!d || SKIP.has(d.id)) return;
+    if (A || P || e.target.closest?.('input,textarea,select,[contenteditable]')) return;
+    const d = stack.slice().reverse().find(visible);
+    if (!d || S(d).restore || document.querySelector('dialog:is(#lb,#sc_view)[open]')) return;
     e.preventDefault();
-    prepare(d);
     const r = d.getBoundingClientRect(), k = 24, ax = e.key === 'ArrowLeft' ? -k : e.key === 'ArrowRight' ? k : 0, ay = e.key === 'ArrowUp' ? -k : e.key === 'ArrowDown' ? k : 0;
     let L = r.left, T = r.top, W = r.width, H = r.height;
     if (e.shiftKey) { S(d).sized = true; W = Math.min(Math.max(Math.min(260, vw() - 16), W + ax), vw()); H = Math.min(Math.max(Math.min(160, vh() - 16), H + ay), vh()) }
     else { L += ax; T += ay }
-    const c = clampRect(L, T, W, H); place(d, c.L, c.T, c.W, c.H); remember(d);
+    const c = clampRect(L, T, W, H,d); place(d, c.L, c.T, c.W, c.H); remember(d);
   }, true);
 
   /* ---- pinch with two fingers on a window to make it smaller or bigger ----
@@ -474,10 +597,9 @@
     if (P || TP.size !== 2) return;
     const [a, b] = [...TP.values()];
     if (!a.el || a.el !== b.el || !a.eligible || !b.eligible) return;
-    if (A) { A = null; document.documentElement.classList.remove('wmx-busy') }   /* a second finger cancels a drag */
-    if (isDlg(a.el)) prepare(a.el);
     const d0 = gap(); if (d0 < 40) return;
-    P = { el: a.el, d0, r0: a.el.getBoundingClientRect(), on: false, ids: [...TP.keys()] };
+    if (A) end({pointerId:A.id});
+    P = { mode: 'pinch', el: a.el, d0, r0: a.el.getBoundingClientRect(), on: false, ids: [...TP.keys()] };
   }, true);
   addEventListener('pointermove', e => {
     const t = TP.get(e.pointerId); if (!t) return;
@@ -485,21 +607,31 @@
     if (!P || !P.ids.every(i => TP.has(i))) return;
     const ratio = gap() / P.d0;
     const ex = ratio > 1 + PZ_DEAD ? ratio - 1 - PZ_DEAD : ratio < 1 - PZ_DEAD ? ratio - 1 + PZ_DEAD : 0;
-    if (!P.on) { if (!ex) return; P.on = true; S(P.el).sized = true; document.documentElement.classList.add('wmx-busy') }
+    if (!P.on) { if (!ex) return; P.on = true; S(P.el).sized = true; startMotion(P.el) }
     const k = Math.max(0.3, 1 + ex * PZ_GAIN), r = P.r0;
     const minW = Math.min(P.el.matches('.scsb') ? 360 : 260, vw() - 16), minH = Math.min(P.el.matches('.scsb') ? 100 : 160, vh() - 16);
     const W = Math.min(Math.max(minW, r.width * k), vw() - 8), H = Math.min(Math.max(minH, r.height * k), vh() - 8);
     const c = clampRect(r.left + (r.width - W) / 2, r.top + (r.height - H) / 2, W, H, P.el);   /* grows and shrinks around its centre */
-    place(P.el, c.L, c.T, c.W, c.H);
+    P.bounds=c; schedule(P);
     e.preventDefault();
   }, { capture: true, passive: false });
   const pend = e => {
     TP.delete(e.pointerId);
     if (!P || !P.ids.includes(e.pointerId)) return;
     const q = P; P = null;
-    document.documentElement.classList.remove('wmx-busy');
-    if (q.on) { swallow = { el: q.el, until: Date.now() + 250 }; remember(q.el) }
+    if (q.on) finish(q);
   };
+  function cancelMotion() {
+    if(A) end({pointerId:A.id});
+    if(P) pend({pointerId:P.ids[0]});
+    TP.clear();
+    lastTap=null;
+  }
+  addEventListener('blur',cancelMotion);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelMotion()});
+  document.addEventListener('close',e=>{
+    if(A?.el===e.target || P?.el===e.target)cancelMotion();
+  },true);
   addEventListener('pointerup', pend, true);
   addEventListener('pointercancel', pend, true);
   /* Only suppress native gestures after a valid window-pinch has actually engaged.

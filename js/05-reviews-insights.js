@@ -61,7 +61,7 @@ function reviewsUI(m) {
 
   const side=`<button class="sx-a" data-ai="compose">${comp? (d.id? 'Cancel':'Close'):hasDraft? 'Resume draft':'Write review'}</button>`;
 
-  return `${aiBlock(m)}<section class="sx review-feed" aria-label="Reviews">
+  return `<section class="sx review-feed" aria-label="Reviews">
     <div class="feed-head"><h3 class="sx-t static"><b>Reviews</b> <span class="ct">${n}</span></h3>${tb}${side}</div>
     <div class="sx-b">${comp?composer:''}${full}</div></section>`
 
@@ -90,42 +90,6 @@ function revBox(m) {
   if(!rc.length) return '';
   return `<div class="rvch" aria-label="Chapters you reviewed"><b>Reviewed at</b><div class="rvl" tabindex="0">${rc.map(c => `<span>Ch. ${c}</span>`).join('')}</div></div>`
 }
-
-function levelRuns(o) {
-
-  const ok=(l,p,v,s) => Math.abs(s)>=.75||Math.abs('LMH'.indexOf(l)-'LMH'.indexOf(p))>1||(l==='H'? v>=8:l==='L'? v<=5.5:p==='H'? v<=7:v>=6.5);
-
-  let p=LV(o[0]);
-  const lv=[p];
-
-  for(let i=1;i<o.length;i++) {
-    const l=LV(o[i]);
-    if(l!==p&&ok(l,p,o[i],o[i]-o[i-1])) p=l;
-    lv.push(p)
-  }
-
-  const runs=[];
-  lv.forEach((l,i) => {
-    const r=runs[runs.length-1];
-    if(r&&r.l===l) r.c++; else runs.push({ l,c: 1,s: i })
-  });
-  return runs
-}
-
-const FR=[['pacing',/pac|slow|rush|drag|fill|stall/i,'whether the pacing tightens or keeps stretching'],['repetition',/repet|same|formula|recycl|clich/i,'whether the next arc breaks the formula or reuses it'],['power creep',/power|scal|overpower|\bop\b|creep|stakes/i,'whether the stakes keep escalating or the scale gets reset'],['art',/\bart|panel|artist|draw/i,'whether the art holds its consistency as chapters pile up'],['dialogue',/dialog|writing|cring/i,'whether the writing sharpens'],['characters',/character|lead|cast|rival|protag|\bmc\b/i,'whether the cast gains depth or stays archetypal'],['worldbuilding',/world|lore|setting|magic/i,'whether the setting keeps deepening or stalls'],['plot',/plot|story|twist|predict/i,'whether the plot gets harder to predict']];
-
-const frOf=r => {
-  const s=new Set();
-  r.bad.forEach(t => {
-    const h=FR.find(x => x[1].test(t));
-    if(h) s.add(h[0])
-  });
-  return s
-};
-
-const TROPES=[[/regress|return|reincarn/i,['power-scaling once foreknowledge stops being an edge','a mid-series reset that re-tests the premise']],[/cultivat|murim|martial/i,['tournament and realm-grind repetition','sect politics slowing the pace']],[/romance/i,['misunderstanding-driven delays','the pacing of the central relationship payoff']],[/isekai|game|system|tower/i,['stat and level inflation','floor-by-floor repetition']],[/fantasy/i,['world expansion turning into exposition','mid-series arc resets']],[/action|war|historical/i,['fight escalation and power creep','rival-of-the-arc repetition']],[/comedy|slice/i,['gag fatigue','plots stalling for episodic beats']],[/drama|psych/i,['melodrama escalation','slow-burn payoffs that arrive late']],[/thriller|mystery|horror/i,['twist inflation','reveal pacing']]];
-
-const INT={ 'Front-Loaded Hook': 'The opening did the heavy lifting and every review since has been measured against it.','Slow-Burn Climb': 'It keeps earning points as it goes, which usually means the payoffs are landing for you rather than just the premise.','Season 2 Slump': 'Your early reviews were stable before the drop, so this reads as the story changing course, not your mood.','Mid-Run Fade': 'You warmed to it first and cooled afterwards, which points at the execution of the middle stretch rather than the hook.','Volatile Rollercoaster': 'Your scores follow individual arcs more than the series as a whole, so the series average hides how strongly you react chapter to chapter.','Steady Resonance': 'Holding this tightly across reviews means it keeps delivering what first drew you in.','Initial Anchor': 'Your scores have barely moved from your first impression, which suggests your opinion formed early and nothing has pushed it either way.','Rebound Arc': 'It lost you for a while and then won you back, which is a stronger signal than never dipping at all.','Gradual Cooldown': 'There was no single collapse, just a slow loss of enthusiasm, the pattern of a story that stops surprising you.','Quiet Drift': 'The scores wander without committing to a direction, so your opinion is still open.' };
 
 function archetype(o,chs) {
   const n=o.length,F=o[0],La=o[n-1],mx=Math.max(...o),mn=Math.min(...o),pk=o.indexOf(mx),tr=o.indexOf(mn),rg=mx-mn,av=o.reduce((a,b) => a+b,0)/n;
@@ -156,26 +120,6 @@ function archetype(o,chs) {
   return 'Quiet Drift'
 }
 
-function headline(o,runs) {
-  const n=o.length,F=o[0],La=o[n-1],d=La-F,k=runs.length,R=runs.map(r => r.l).join('');
-
-  if(k===1) {
-    const dr=d>=.5? 'up':d<=-.5? 'down':'flat';
-    return { H: { flat: 'Consistently great',up: 'Great, and getting greater',down: 'Still great, but cooling' },M: { flat: 'Steady and decent',up: 'Slowly warming up',down: 'Losing a little shine' },L: { flat: 'Consistently underwhelming',up: 'Still rough, but improving',down: 'Sinking further' } }[R][dr]
-  }
-
-  if(k===2) {
-    const c1=runs[0].c,c2=runs[1].c,DEF={ LM: 'Rough start, now decent',LH: 'A redemption arc',ML: 'It lost you along the way',MH: 'A slow burn that paid off',HL: 'A great start that fell apart',HM: 'Great at first, merely decent now' },LATE={ LM: 'Finally turning a corner',LH: 'Finally clicked',ML: 'A late slump',MH: 'A late bloom',HL: 'Held strong, then fell off',HM: 'Starting to cool' },EARLY={ LM: 'A rough start that settled',LH: 'Rough first impression, then it won you over',ML: 'A decent start, then it lost you',MH: 'Decent first impression, then it grew',HL: "A great first impression that didn't last",HM: 'A great first impression that mellowed' };
-
-    return c1>=2&&c2===1? LATE[R]:c1===1&&c2>=2? EARLY[R]:DEF[R]
-  }
-
-  if(k===3) return { LML: 'A rough run with one okay patch',LMH: 'A steady climb from rough to great',LHL: 'A brief high in a rough ride',LHM: 'A rough start, a high, then it cooled',MLM: 'A dip you bounced back from',MLH: 'Rock bottom, then a comeback',MHL: 'Peaked, then crashed',MHM: 'A great stretch that settled back down',HLM: 'A hard fall, partly recovered',HLH: 'A rough patch, then back to great',HML: 'A slow slide from great to rough',HMH: 'A wobble, then back on top' }[R];
-
-  const i=l => 'LMH'.indexOf(l),a=runs[0].l,z=runs[k-1].l;
-  return i(z)>i(a)? 'A bumpy ride upward':i(z)<i(a)? 'A bumpy ride downward':'A rollercoaster that came full circle'
-}
-
 function baseline(m) {
   const own=GS(m).map(g => g.toLowerCase()),rated=list.filter(x => x!==m&&avg(x)!==null),mean=a => a.reduce((s,x) => s+avg(x),0)/a.length;
   let best=null;
@@ -191,113 +135,23 @@ function baseline(m) {
 }
 
 
-/**
- * Writes a text summary of how your scores changed.
- *
- * Args:
- *   m (Object): Title record.
- */
-function overview(m) {
-
-  const P=m.reviews.filter(x => avg(x)!==null).sort((a,b) => a.t-b.t||(+a.ch||0)-(+b.ch||0)),n=P.length;
-  if(n<2) return '';
-
-  const f=f1,o=P.map(avg),chs=P.map(x => x.ch),known=chs.every(x => x!==''&&x!=null),c0=+chs[0],cL=+chs[n-1],span=known&&cL>c0? cL-c0:0;
-
-  const F=o[0],La=o[n-1],mx=Math.max(...o),mn=Math.min(...o),pk=La>=mx-1e-9? n-1:o.indexOf(mx),tr=o.indexOf(mn),net=La-F,sg=v => (v>=0? '+':'−')+f(Math.abs(v)),at=i => chs[i]!==''&&chs[i]!=null? 'ch. '+chs[i]:'review '+(i+1);
-
-  const arch=archetype(o,chs),hl=headline(o,levelRuns(o))+'.',B=baseline(m),rl=d => d>=1? 'well above':d>=.4? 'above':d>-.4? 'in line with':d>-1? 'below':'well below';
-
-  const sum=pk===n-1? `First: ${f(F)} → Peak/Current: ${f(mx)} (${sg(La-F)})`:pk===0? `Peak: ${f(mx)} → Current: ${f(La)} (${sg(La-mx)})`:`First: ${f(F)} → Peak: ${f(mx)} → Current: ${f(La)} (${sg(La-mx)} from peak)`;
-
-  const an=[];
-
-  if(n<=2) {
-    an.push(`You've logged ${n} reviews so far, opening at ${f(F)} (${at(0)}).`);
-    an.push(B? `Against your ${B.label} of ${f(B.v)}, that starts ${rl(F-B.v)}${rl(F-B.v)==='in line with'? ' it':' it ('+sg(F-B.v)+')'}, so it's too early to call a trend.`:'There are too few rated titles to compare that against yet.')
-  }
-  else {
-
-    if(mx-mn<1&&span>=50) an.push(`Across ${span} chapters your score has stayed between ${f(mn)} and ${f(mx)}, which is real resilience for a long read where most titles give you reasons to drift.`);
-    else {
-      const vel=span>=20&&Math.abs(net)>=.05? `, roughly ${f(Math.abs(net)/span*100)} points per 100 chapters`:'';
-      an.push(`From ${at(0)} to ${at(n-1)} you moved ${Math.abs(net)<.05? 'nowhere net':sg(net)+' net'}${span? ' over '+span+' chapters':''}${vel}, with a high of ${f(mx)} at ${at(pk)} and a low of ${f(mn)} at ${at(tr)}.`)
-    }
-
-    an.push(INT[arch]);
-
-    let b=0,bs=0;
-    o.forEach((v,i) => {
-      if(i&&Math.abs(v-o[i-1])>Math.abs(bs)) {
-        b=i;
-        bs=v-o[i-1]
-      }
-    });
-
-    if(Math.abs(bs)>=.75) {
-      const A=P[b-1],Z=P[b],ck=CATS.map(k => ({ k,p: A[k],q: Z[k] })).filter(c => c.p!==''&&c.q!=='').sort((x,y) => Math.abs(y.q-y.p)-Math.abs(x.q-x.p))[0],dc=known? +chs[b]-+chs[b-1]:0,
-        tg=(bs<0? Z.bad:Z.good).slice(0,2).map(t => '"'+t+'"'),tg2=tg.length? tg:(bs<0? Z.good:Z.bad).slice(0,2).map(t => '"'+t+'"');
-
-      let s=`The sharpest shift came between ${at(b-1)} and ${at(b)} (${sg(bs)}${dc>0? ' in '+dc+' chapters':''})`;
-
-      if(ck&&Math.abs(ck.q-ck.p)>=1) s+=`, led by ${CN[ck.k].toLowerCase()} (${f(ck.p)} → ${f(ck.q)})`;
-
-      if(Z.context) s+=` during "${Z.context}"`;
-
-      s+=tg2.length? `, and your notes there mention ${tg2.join(' and ')}.`:Z.text&&Z.text.trim()? `, and you wrote: "${Z.text.trim().slice(0,90)}".`:', with no notes logged to explain it.';
-      an.push(s)
-    }
-    else if(mx-mn>=1) an.push('There was no single sharp turn; the change came in small steps, so no one arc is to blame.');
-
-    const T=P.filter(x => x.bad.length),pc={};
-    T.forEach(r => frOf(r).forEach(c => pc[c]=(pc[c]||0)+1));
-    const lt=[...P].reverse().find(x => x.good.length||x.bad.length),lastF=lt? frOf(lt):new Set(),still=[...lastF].filter(c => pc[c]>=2),fresh=[...lastF].filter(c => pc[c]<2),gone=Object.keys(pc).filter(c => !lastF.has(c));
-
-    if(T.length>1) {
-      const ph=[];
-      if(still.length) ph.push(`your latest notes still raise ${still.slice(0,2).join(' and ')}`);
-      if(fresh.length) ph.push(`${fresh[0]} is a newer complaint`);
-      if(gone.length) ph.push(`complaints about ${gone[0]} have dropped off your radar`);
-      if(ph.length) an.push(ph.join(', while ').replace(/^./,c => c.toUpperCase())+'.')
-    }
-  }
-
-  if(B&&n>2) {
-    const dc=La-B.v,dp=mx-B.v;
-    an.push(`Against your ${B.label} of ${f(B.v)}, your current ${f(La)} sits ${rl(dc)}${rl(dc)==='in line with'? ' it':' it ('+sg(dc)+')'}${pk!==n-1? `, and even your peak of ${f(mx)} was ${rl(dp)} it`:''}.`)
-  }
-
-  const dn=doneAt(m),lv=P[n-1],lowW=La<6,fr=(() => {
-    const q=[...P].reverse().find(x => x.good.length||x.bad.length);
-    return q? frOf(q):new Set()
-  })(),fl=[...fr].slice(0,2);
-  let ah;
-
-  if(n<=2) {
-    const tp=TROPES.filter(t => GS(m).some(g => t[0].test(g))).flatMap(t => t[1]).slice(0,2);
-    const L=tp.length? tp:['mid-series pacing sag','arc-reset repetition'];
-    ah=`Genre habits that tend to test a first impression like this: ${L.join(' and ')}.`
-  }
-  else if(m.status==='Completed') {
-    const after=lv.mode==='Finished'||(dn&&lv.ch!==''&&+lv.ch>=dn);
-    ah=`You finished at ch. ${dn||'the end'}; ${after? 'your final verdict is already logged.':'a review at the ending would close the picture, since your last one was '+(dn&&lv.ch!==''? (dn-lv.ch)+' chapters before it':'before the finish')+'.'}`
-  }
-  else if(m.status==='Dropped') ah=`You dropped it at ch. ${m.read===''? '–':m.read} with your last score at ${f(La)}, so anything beyond that point is untested for you.`;
-  else {
-    const ds=[];
-    if(fl.length) {
-      const h=FR.filter(x => fl.includes(x[0]));
-      ds.push(`Your recurring friction (${fl.join(', ')}) is the thing to watch: the next stretch will show ${h.map(x => x[2]).join(' and ')}.`)
-    }
-    else if(net>=1) ds.push('Momentum is on your side; the real test is whether it survives the next arc transition.'); else if(net<=-1) ds.push(`The slide hasn't shown a floor yet, so the next review will say whether it levels off near ${f(La)} or keeps going.`); else ds.push('Nothing in your notes points at a specific weak spot, so the next arc change is the likeliest thing to move your score.');
-
-    if(+m.latest>+m.read&&m.rel!=='Completed') ds.push(`You're ${m.latest-m.read} chapters behind the latest release.`); else if(m.rel==='Completed'&&+m.total>+m.read) ds.push(`${m.total-m.read} chapters remain in a finished series.`);
-    ah=ds.join(' ')
-  }
-
-  return sx({ title: 'Overview',dot: '#5dc269',pv: arch+' · '+sum,open: aiOpen,act: 'toggle',body: `<div class="ak"><span class="cp">${esc(arch)}</span><span class="sm">${esc(sum)}</span></div><p class="wr-h">${esc(hl)}</p><p class="wr-s">${esc(an.join(' '))}</p><p class="wr-s">${esc(ah)}</p>` })
+// Use only categories scored in both reviews when comparing changes.
+function overview(m){
+  const logs=m.reviews.filter(r=>avg(r)!==null).sort((a,b)=>a.t-b.t||(+a.ch||0)-(+b.ch||0));
+  if(logs.length<2)return '<p>Rate another chapter to see how your opinion changes.</p>';
+  const first=logs[0],last=logs[logs.length-1],base=baseline(m);
+  const changes=CATS.filter(k=>[first,last].every(r=>r[k]!==''&&r[k]!=null))
+    .map(k=>({k,delta:last[k]-first[k]})).sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta));
+  const lines=[];
+  const top=changes[0];
+  if(top&&top.delta){
+    const k=top.k;
+    lines.push(`${CS[k]} ${top.delta>0?'rose':'fell'} from ${f1(first[k])} to ${f1(last[k])} across ${logs.length} reviews.`)
+  }else if(top)lines.push('The categories you rated at both points have the same scores.');
+  else lines.push('You rated different categories in your first and latest reviews.');
+  if(base)lines.push(`Your latest score is ${f1(avg(last))}, compared with your ${base.label} of ${f1(base.v)}.`);
+  return `<p>${esc(lines.join(' '))}</p>`
 }
-
 
 const flush=k => {
   const key=k[0]+'i',t=String(draft[key]||'').trim().slice(0,60);
