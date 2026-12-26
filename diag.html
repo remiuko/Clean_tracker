@@ -1,0 +1,56 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shelf check</title>
+<style>body{font:14px system-ui;margin:16px}pre{white-space:pre-wrap;word-break:break-word}button{font:inherit;padding:10px 16px}iframe{width:100%;height:600px;border:1px solid #888}</style>
+<button id="copy">Copy report</button><pre id="out">Checking… wait about 15 seconds.</pre><iframe id="app" title="app"></iframe>
+<script>
+const L=[],out=document.getElementById('out'),say=t=>{L.push(t);out.textContent=L.join('\n')};
+document.getElementById('copy').onclick=()=>navigator.clipboard.writeText(out.textContent);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const step=async(n,f)=>{try{await f()}catch(e){say(n+' FAILED: '+(e&&e.message||e))}};
+(async()=>{
+  say(navigator.userAgent);
+  await step('databases',async()=>say('databases: '+(await indexedDB.databases()).map(d=>d.name+' v'+d.version).join(', ')));
+  await step('service worker',async()=>{
+    say('controlled: '+!!navigator.serviceWorker.controller+'; caches: '+(await caches.keys()).join(', '))});
+  await step('files',async()=>{
+    const sw=await(await fetch('sw.js?x='+Date.now(),{cache:'no-store'})).text();
+    say('live version: '+(sw.match(/VER='([^']+)/)||[])[1]);
+    const files=[...sw.split('const LIBS')[0].matchAll(/'\.\/([^']+)'/g)].map(m=>m[1]);
+    const bad=[],stale=[];
+    for(const f of files){
+      const live=await fetch(f+'?x='+Date.now(),{cache:'no-store'});
+      if(!live.ok){bad.push(f+' '+live.status);continue}
+      const hit=await caches.match(new URL(f,location.href).href);
+      if(hit&&/\.(js|css)$/.test(f)&&await hit.text()!==await live.text())stale.push(f);
+    }
+    say('missing on server: '+(bad.join(', ')||'none'));
+    say('old saved copies: '+(stale.join(', ')||'none'));
+  });
+  await step('app',async()=>{
+    const fr=document.getElementById('app');
+    fr.src='index.html';
+    for(let i=0;i<100&&!(fr.contentWindow.location.pathname.endsWith('index.html'));i++)await wait(10);
+    const w=fr.contentWindow;
+    w.addEventListener('error',e=>say('app error: '+(e.message||'load failed')+' '+(e.filename||e.target.src||e.target.href||'')+':'+(e.lineno||'')),true);
+    w.addEventListener('unhandledrejection',e=>say('app error: '+(e.reason&&e.reason.message||e.reason)));
+    await wait(8000);
+    const d=w.document;
+    say('library loaded: '+w.eval('typeof ready==="undefined"?"script missing":ready'));
+    say('banner: '+(d.querySelector('#warn')?.textContent||'none'));
+    say('image functions: add='+typeof w.scAdd+' shrink='+typeof w.shrink);
+    say('libraries: Sortable='+typeof w.Sortable+' Fuse='+typeof w.Fuse+' XLSX='+typeof w.XLSX);
+    const g=d.getElementById('um_set');
+    if(!g)return say('settings button: not created');
+    g.click();await wait(800);
+    const m=d.getElementById('um_dlg'),r=m.getBoundingClientRect(),s=w.getComputedStyle(m);
+    say('settings: open='+m.open+' x='+Math.round(r.x)+' y='+Math.round(r.y)+' size='+Math.round(r.width)+'x'+Math.round(r.height)+' display='+s.display+' opacity='+s.opacity+' screen='+w.innerWidth+'x'+w.innerHeight);
+  });
+  await step('image test',async()=>{
+    const c=document.createElement('canvas');c.width=c.height=50;
+    const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+    (await createImageBitmap(blob)).close();
+    say('image decoding: ok');
+  });
+  say('DONE');
+})();
+</script>
