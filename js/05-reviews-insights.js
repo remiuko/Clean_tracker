@@ -19,7 +19,7 @@ function reviewStats(reviews){
     label:{yes:'Positive',mixed:'Mixed',no:'Negative'}[tone]}
 }
 function thumbIcon(tone){
-  if(tone==='mixed')return '≈';
+  if(tone==='mixed')return '<span class="mixed-symbol" aria-hidden="true">≈</span>';
   return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path transform="rotate(${tone==='no'?180:0} 12 12)" d="M3 10h4v11H3zm4 0 5-8q4 0 2 7h5q3 0 2 4l-2 8H7"/></svg>`
 }
 function ratingMark(value,suffix='/10'){
@@ -172,7 +172,7 @@ function reviewsUI(m,stats) {
   const row=x=>{
     const tone=recommendation(avg(x)),at=x.attachments||[];
     const chapter=x.ch!==''&&x.ch!=null?+x.ch:null;
-    const progress=chapter===null?'':chapter!==+m.read?`Written at ch ${chapter} · now ${esc(m.read||0)}`:`Read ${chapter}${+m.total?'/'+Number(m.total):''} ch`;
+    const progress=chapter===null?'':`Ch. ${chapter}`;
     const completed=x.mode==='Finished'||(+m.total>0&&chapter>=+m.total);
     const id=esc(x.id);
     return `<article class="review-card" data-review="${id}" data-tone="${tone}" data-completed="${completed}" tabindex="-1">
@@ -224,17 +224,9 @@ const doneAt=m => m.status==='Completed'? (+m.doneAt>0? +m.doneAt:+m.read>0? +m.
 function journey(m) {
   const hues={Reading:155,Backlog:40,Completed:265,Dropped:355,Ongoing:150,Hiatus:25,Cancelled:335};
   const badge=(key,text,label)=>`<span data-f="${key}" title="${label}" style="--h:${(key==='rel'&&text==='Completed'?174:hues[text])??218}">${esc(text||'Unknown')}</span>`;
-  const used=[];
-  const tags=GS(m).map(g=>{
-    let hue=0;
-    for(const c of g.toLowerCase())hue=(hue*31+c.charCodeAt(0))%360;
-    // Keep a genre's usual colour unless its neighbours are too similar.
-    for(let i=0;i<12&&used.some(x=>Math.abs(hue-x)<34||Math.abs(hue-x)>326);i++)hue=(hue+137)%360;
-    used.push(hue);
-    return `<span style="--h:${hue}">${esc(g)}</span>`
-  }).join('');
+  const tags=GS(m).map(g=>`<span>${esc(g)}</span>`).join('');
   return {
-    badges:`<div class="jr jctl"><b>${esc(TRK.label(m))}</b>${badge('rel',m.rel,'Release status')}${badge('status',m.status,'Reading status')}</div>`,
+    badges:`<div class="jr jctl">${badge('rel',m.rel,'Release status')}${badge('status',m.status,'Reading status')}</div>`,
     genres:tags?`<div class="gn"><h4>Genres</h4>${tags}</div>`:''
   }
 
@@ -243,7 +235,7 @@ function journey(m) {
 function revBox(m) {
   const rc=[...new Set(m.reviews.filter(x => x.ch!==''&&x.ch!=null).map(x => +x.ch))].filter(x => !isNaN(x)).sort((a,b) => a-b);
   if(!rc.length) return '';
-  return `<div class="rvch" aria-label="Chapters you reviewed"><b>Reviewed at</b><div class="rvl" tabindex="0">${rc.map(c => `<span>Ch. ${c}</span>`).join('')}</div></div>`
+  return `<div class="rvch" aria-label="Chapters you reviewed"><b>Reviewed at</b><div class="rvl">${rc.map(c => `<span>Ch. ${c}</span>`).join('')}</div></div>`
 }
 
 function archetype(o,chs) {

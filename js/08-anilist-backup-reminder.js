@@ -31,7 +31,7 @@ $('#al_f').onsubmit=async e => {
   if(!q) return;
   res.innerHTML='<p>Searching…</p>';
   try {
-    const r=await fetch('https://graphql.anilist.co',{ method: 'POST',headers: { 'Content-Type': 'application/json',Accept: 'application/json' },body: JSON.stringify({ query: 'query($s:String){Page(perPage:8){media(search:$s,type:MANGA,sort:SEARCH_MATCH){id status chapters genres description(asHtml:false) title{romaji english} coverImage{large medium}}}}',variables: { s: q } }) });
+    const r=await fetch('https://graphql.anilist.co',{ method: 'POST',headers: { 'Content-Type': 'application/json',Accept: 'application/json' },body: JSON.stringify({ query: 'query($s:String){Page(perPage:8){media(search:$s,type:MANGA,sort:SEARCH_MATCH){id status chapters format countryOfOrigin genres description(asHtml:false) title{romaji english} coverImage{large medium}}}}',variables: { s: q } }) });
     if(!r.ok) throw new Error('AniList replied '+r.status);
     found=(await r.json()).data.Page.media
   } catch(x) {
@@ -48,7 +48,7 @@ res.onclick=async e => {
   if(gm) { const f=gm; gm=null; dlg.close(); f(x); return }
   if(list.some(m => +m.al===x.id)) { $('#note').textContent=t+' is already in your library.'; dlg.close(); return }
   b.disabled=true;
-  const now=Date.now(),fin=x.status==='FINISHED'&&x.chapters>0,m=clean({ title: t,al: x.id,genre: (x.genres||[]).join(', '),status: 'Backlog',rel: M[x.status]||'',latest: fin? x.chapters:'',total: fin? x.chapters:'',read: 0,desc: plain(x.description),added: now,updated: now });
+  const now=Date.now(),fin=x.status==='FINISHED'&&x.chapters>0,m=clean({ title: t,al: x.id,mediaType:aniMediaType(x),genre: (x.genres||[]).join(', '),status: 'Backlog',rel: M[x.status]||'',latest: fin? x.chapters:'',total: fin? x.chapters:'',read: 0,desc: plain(x.description),added: now,updated: now });
   let cv=false;
   try {
     const bl=await (await fetch(x.coverImage.large)).blob(),d=await new Promise((ok,no) => { const f=new FileReader(); f.onload=() => ok(f.result); f.onerror=no; f.readAsDataURL(bl) }),k='c'+now.toString(36)+Math.random().toString(36).slice(2,6);
@@ -156,7 +156,7 @@ function dupUI() {
     const sc=m => (m.cover? 4:0)+(m.reviews||[]).length+(+m.read||0)/1e3,pi=[...a].sort((x,y) => sc(list[y])-sc(list[x]))[0],P=list[pi],o=a.filter(i => i!==pi).map(i => list[i]);
     const mx=k => Math.max(...[P,...o].map(m => +m[k]||0))||'',ids=new Set(),rv=[...P.reviews||[],...o.flatMap(m => m.reviews||[])].filter(r => { const k=r.id+'|'+r.t; return ids.has(k)? false:ids.add(k) });
     const gl=[...new Set([P,...o].flatMap(GS))].join(', '),gal=[...new Set([P,...o].flatMap(m => String(m.gallery||'').split(',')).filter(Boolean))].join(',');
-    const M=clean({ ...P,read: mx('read'),total: mx('total'),latest: mx('latest'),genre: gl,gallery: gal,cover: P.cover||o.map(m => m.cover).find(Boolean)||'',desc: P.desc||o.map(m => m.desc).find(Boolean)||'',al: P.al||o.map(m => m.al).find(Boolean)||'',bm: [P,...o].some(m => m.bm)? 1:'',added: (a => Number.isFinite(a)? a:Date.now())(Math.min(...[P,...o].map(m => +m.added||Infinity))),updated: Date.now(),reviews: rv });
+    const M=clean({ ...P,mediaType:P.mediaType||o.find(m=>m.mediaType)?.mediaType||'',typeOverride:P.typeOverride||o.find(m=>m.typeOverride)?.typeOverride||'',read: mx('read'),total: mx('total'),latest: mx('latest'),genre: gl,gallery: gal,cover: P.cover||o.map(m => m.cover).find(Boolean)||'',desc: P.desc||o.map(m => m.desc).find(Boolean)||'',al: P.al||o.map(m => m.al).find(Boolean)||'',bm: [P,...o].some(m => m.bm)? 1:'',added: (a => Number.isFinite(a)? a:Date.now())(Math.min(...[P,...o].map(m => +m.added||Infinity))),updated: Date.now(),reviews: rv });
     list[pi]=M;
     [...a].filter(i => i!==pi).sort((x,y) => y-x).forEach(i => list.splice(i,1));
     sel.clear();
@@ -170,7 +170,7 @@ dpd.addEventListener('click',e => { if(e.target===dpd||e.target.closest('[data-d
 (() => {
 const au=$('#au_dlg'),body=$('#au_body'),foot=$('#au_foot');
 const AM={ RELEASING: 'Ongoing',HIATUS: 'Hiatus',FINISHED: 'Completed',CANCELLED: 'Cancelled' },CO={ KR: 'Korea',JP: 'Japan',CN: 'China',TW: 'Taiwan' };
-const AF='id status chapters genres description(asHtml:false) format countryOfOrigin startDate{year} title{romaji english native} synonyms coverImage{large medium}';
+const AF='id status chapters format countryOfOrigin genres description(asHtml:false) startDate{year} title{romaji english native} synonyms coverImage{large medium}';
 const nrm=s => String(s||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/&/g,' and ').replace(/[^\p{L}\p{N}]+/gu,'');
 const unb=s => String(s||'').replace(/\s*[(\[][^)\]]*[)\]]\s*/g,' ').trim();
 const nm=x => x.title.english||x.title.romaji||x.title.native||'Untitled';
@@ -202,6 +202,8 @@ async function gql(query,variables) {
 /** What AniList could add to one title. Only ever fills blanks, except genres when the refresh option is on. */
 function diff(m,x,rf) {
   const d={},g=x.genres||[],have=GS(m);
+  const type=aniMediaType(x);
+  if(type&&type!==m.mediaType)d.mediaType=type;
   if(g.length) {
     if(!have.length) d.genre=g.join(', ');
     else if(rf&&gk(g)!==gk(have)) { d.genre=g.join(', '); d.gr=1 }
@@ -218,7 +220,7 @@ function diff(m,x,rf) {
   if(GONLY) return d.genre? { genre: d.genre,gr: d.gr }:{};
   return d
 }
-const needs=m => !GS(m).length||!m.cover||!String(m.desc||'').trim()||!m.rel||blank(m.latest)||(blank(m.total)&&m.rel!=='Ongoing');
+const needs=m => !m.mediaType||!GS(m).length||!m.cover||!String(m.desc||'').trim()||!m.rel||blank(m.latest)||(blank(m.total)&&m.rel!=='Ongoing');
 
 function busy(t) {
   body.innerHTML=`<p id="au_pt">${esc(t)}</p><progress id="au_pb" max="100" value="0"></progress>`;
@@ -233,7 +235,7 @@ function intro(msg) {
     return
   }
   const un=list.filter(m => !(+m.al>0)).length,ln=list.length-un;
-  body.innerHTML=`<p>Links titles that aren’t on AniList yet, then fills in whatever is blank: genres, cover, description, release status and chapter count.</p><p>You review everything before anything changes. Scores, reviews, progress, your reading status and anything you’ve typed are never overwritten, and you can undo the whole update afterwards.</p><label class="aur"><input type="checkbox" id="au_rf"><span><b>Also refresh genres on titles that already have them</b><small>Replaces the genre list with AniList’s. Off by default.</small></span></label><small>${un} not linked · ${ln} linked</small>${msg? `<p class="aur2">${esc(msg)}</p>`:''}`;
+  body.innerHTML=`<p>Links titles that aren’t on AniList yet, then fills in whatever is blank: type, genres, cover, description, release status and chapter count.</p><p>You review everything before anything changes. Scores, reviews, progress, your reading status and anything you’ve typed are never overwritten, and you can undo the whole update afterwards.</p><label class="aur"><input type="checkbox" id="au_rf"><span><b>Also refresh genres on titles that already have them</b><small>Replaces the genre list with AniList’s. Off by default.</small></span></label><small>${un} not linked · ${ln} linked</small>${msg? `<p class="aur2">${esc(msg)}</p>`:''}`;
   foot.innerHTML='<button data-au="close">Close</button><button class="main" data-au="scan">Scan library</button>'
 }
 
@@ -310,11 +312,12 @@ function plan() {
   return R
 }
 function sum() {
-  const c={ link: 0,genre: 0,gr: 0,desc: 0,rel: 0,ch: 0,cover: 0 },ti=new Set();
+  const c={ link: 0,types: 0,genre: 0,gr: 0,desc: 0,rel: 0,ch: 0,cover: 0 },ti=new Set();
   plan().forEach(r => {
     const d=diff(r.m,r.x,S.rf);
     let n=r.link? 1:0;
     if(r.link) c.link++;
+    if(d.mediaType) { c.types++; n=1 }
     if(d.genre) { d.gr? c.gr++:c.genre++; n=1 }
     if(d.desc) { c.desc++; n=1 }
     if(d.rel) { c.rel++; n=1 }
@@ -322,7 +325,7 @@ function sum() {
     if(d.cover) { c.cover++; n=1 }
     if(n) ti.add(r.m)
   });
-  const parts=[c.link&&`link ${plu(c.link,'title')}`,c.genre&&`add genres to ${c.genre}`,c.gr&&`refresh genres on ${c.gr}`,c.cover&&`add ${plu(c.cover,'cover')}`,c.desc&&`add ${plu(c.desc,'description')}`,c.rel&&`set release status on ${c.rel}`,c.ch&&`add chapter counts to ${c.ch}`].filter(Boolean);
+  const parts=[c.types&&plu(c.types,"title type"),c.link&&`link ${plu(c.link,'title')}`,c.genre&&`add genres to ${c.genre}`,c.gr&&`refresh genres on ${c.gr}`,c.cover&&`add ${plu(c.cover,'cover')}`,c.desc&&`add ${plu(c.desc,'description')}`,c.rel&&`set release status on ${c.rel}`,c.ch&&`add chapter counts to ${c.ch}`].filter(Boolean);
   $('#au_sum').innerHTML=ti.size? `<b>${plu(ti.size,'title')} will change</b><small>${esc(parts.join(' · '))}</small>`:'<b>Nothing to change yet</b><small>Everything that can be filled is already filled.</small>';
   const b=$('#au_ap');
   if(b) { b.disabled=!ti.size; b.textContent=ti.size? 'Apply to '+plu(ti.size,'title'):'Apply' }
@@ -349,10 +352,11 @@ async function apply() {
   if(!au.open) return;
   if(stop) { intro('Cancelled. Nothing was changed.'); return }
   // Everything below changes the library, so snapshot it first. Undo restores this exact snapshot.
-  const before=JSON.stringify(list),c={ link: 0,genre: 0,gr: 0,cover: 0,desc: 0,rel: 0,ch: 0 },ti=new Set(),keys=[];
+  const before=JSON.stringify(list),c={ link: 0,types: 0,genre: 0,gr: 0,cover: 0,desc: 0,rel: 0,ch: 0 },ti=new Set(),keys=[];
   for(const r of R) {
     const m=r.m,d=diff(m,r.x,S.rf);
     if(r.link&&!(+m.al>0)) { m.al=r.x.id; c.link++; ti.add(m) }
+    if(d.mediaType) { m.mediaType=d.mediaType; c.types++; ti.add(m) }
     if(d.genre) { m.genre=d.genre; d.gr? c.gr++:c.genre++; ti.add(m) }
     if(d.desc) { m.desc=d.desc; c.desc++; ti.add(m) }
     if(d.rel) { m.rel=d.rel; c.rel++; ti.add(m) }
@@ -368,7 +372,7 @@ async function apply() {
     }
   }
   if(!ti.size) { intro('Nothing needed changing.'); return }
-  const parts=[c.link&&`${c.link} linked`,c.genre&&`${plu(c.genre,'genre list')} filled`,c.gr&&`${plu(c.gr,'genre list')} refreshed`,c.cover&&plu(c.cover,'cover'),c.desc&&plu(c.desc,'description'),c.rel&&`${c.rel} status${c.rel===1? '':'es'}`,c.ch&&plu(c.ch,'chapter count')].filter(Boolean);
+  const parts=[c.types&&plu(c.types,"title type"),c.link&&`${c.link} linked`,c.genre&&`${plu(c.genre,'genre list')} filled`,c.gr&&`${plu(c.gr,'genre list')} refreshed`,c.cover&&plu(c.cover,'cover'),c.desc&&plu(c.desc,'description'),c.rel&&`${c.rel} status${c.rel===1? '':'es'}`,c.ch&&plu(c.ch,'chapter count')].filter(Boolean);
   const msg=`Updated ${plu(ti.size,'title')} from AniList: ${parts.join(', ')}.`+(bad? ` ${plu(bad,'cover')} couldn’t be downloaded.`:'');
   save();
   au.close();

@@ -59,7 +59,7 @@ async function search(q) {
   b.hidden=false;
   b.innerHTML='<p>Searching '+(nvq? 'novels':'AniList')+'…</p>';
   try {
-    const d=nvq? { Page: { media: await window.NOVEL.search(q,ac.signal) } }:await gql('query($s:String){Page(perPage:6){media(search:$s,type:MANGA,sort:SEARCH_MATCH){id status chapters genres title{romaji english} coverImage{large medium}}}}',{ s: q },ac.signal);
+    const d=nvq? { Page: { media: await window.NOVEL.search(q,ac.signal) } }:await gql('query($s:String){Page(perPage:6){media(search:$s,type:MANGA,sort:SEARCH_MATCH){id status chapters format countryOfOrigin genres title{romaji english} coverImage{large medium}}}}',{ s: q },ac.signal);
     if(my!==seq) return;
     found=d.Page.media
   } catch(x) {
@@ -104,6 +104,8 @@ F.addEventListener('click',async e => {
   FX={ id: x.id,status: RM[x.status]||'',chapters: x.chapters||0 };
   const nvx=!!(window.NOVEL&&window.TRK&&TRK.nov(editing!==null? list[editing]:null));
   if(!list.some((m,k) => (nvx? (m.mal&&String(m.mal)===String(x.id)):+m.al===x.id)&&k!==editing)) (nvx? f.mal:f.al).value=x.id;
+  f.mediaType.value=nvx?x.mediaType:aniMediaType(x);
+  f.typeOverride.options[0].textContent='Auto · '+autoType({mediaType:f.mediaType.value,kind:f.kind?.value||TRK.def()});
   const cur=String(f.genre.value).split(',').map(g => g.trim()).filter(Boolean),add=(x.genres||[]).filter(g => !cur.some(c => c.toLowerCase()===g.toLowerCase()));
   f.genre.value=[...cur,...add].join(', ');
   if(FX.status) f.rel.value=FX.status;

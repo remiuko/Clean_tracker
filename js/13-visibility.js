@@ -27,7 +27,7 @@ const ALL=[
  ['tp_stat','Reading status label',0,'#page .jctl [data-f="status"]{display:none!important}'],
  ['tp_genres','Genre tags',0,'#page .hd .gn{display:none!important}'],
  ['tp_reviewed','Reviewed-at box',0,'#page .rvch{display:none!important}'],
- ['tp_journal','Reading journal',0,'#page [data-blk="journal"]{display:none!important}'],
+ ['tp_type','Publication type',0,'#page .type-group{display:none!important}'],
  ['tp_desc','Description',0,'#page [data-blk="desc"]{display:none!important}'],
  ['tp_reviews','Reviews section',0,'#page [data-blk="reviews"]{display:none!important}'],
  ['tp_write','Write review button',0,'#page [data-ai="compose"]{display:none!important}'],
@@ -68,11 +68,11 @@ if('sc' in legacy){
 const children={
  sc:['sc_arrows','sc_count','sc_palette'],head:['al','face'],folders:['add','rated','newch'],
  filters:['filt','saved'],demo:['demos','backup'],
- tp_hd:['tp_cover','tp_share','tp_rel','tp_stat','tp_genres','tp_reviewed','tp_edit','tp_link'],
+ tp_hd:['tp_cover','tp_share','tp_rel','tp_stat','tp_genres','tp_type','tp_desc','tp_reviewed','tp_edit','tp_link'],
  tp_reviews:['tp_write','tp_pin','tp_ed','tp_del']
 };
 const defaults={
- mc:['journal','desc','reviews']
+ mc:['reviews']
 };
 const general=['nav','sel','saveView','sync','stats'];
 const pages={library:'Library',title:'Title page',general:'General'};

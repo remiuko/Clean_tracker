@@ -441,9 +441,10 @@ document.addEventListener('toggle',e => {
 const descBox=m => {
   const t=String(m.desc||'').trim();
   if(!t) return '';
+  if(t.length<=240)return `<p class="synopsis" data-blk="desc">${esc(t)}</p>`;
   const short=t.replace(/\s+/g,' ');
   const tip='<svg class="dch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
-  return `<details class="dsc" data-uio="desc"${UIO.desc===location.hash? ' open':''}><summary aria-label="Show or hide full description"><span class="dsc-c">${esc(short.slice(0,170))}${short.length>170? '…':''}</span><span class="dsc-o">${esc(m.desc)}</span>${tip}</summary></details>`
+  return `<details class="dsc" data-blk="desc" data-uio="desc"${UIO.desc===location.hash? ' open':''}><summary aria-label="Show or hide full description"><span class="dsc-c">${esc(short.slice(0,240).replace(/\s+\S*$/,''))}${short.length>240? '…':''}</span><span class="dsc-o">${esc(m.desc)}</span>${tip}</summary></details>`
 };
 
 function titleInsights(m) {
@@ -529,13 +530,14 @@ function page() {
   const count=imgs(m).length;
   const trophy='<svg viewBox="0 0 24 24" width="17" height="17" stroke="currentColor" fill="none" stroke-width="1.8" aria-hidden="true"><path d="M6 3h12v6a6 6 0 0 1-12 0zM6 5H2v2q0 5 5 5m11-7h4v2q0 5-5 5m-5 3v5m-5 1h10"/></svg>';
   const fa=document.activeElement,fk=fa&&fa.dataset&&fa.dataset.d,fp=fa&&fa.selectionStart;
-  $('#page').innerHTML=`<button class="back" data-p="back">← Library</button>
+  $('#page').innerHTML=`<button class="back" data-p="back">← Back</button>
     <div class="hd title-hero">
       <div class="cover-column">
         <button class="cv" data-p="cover" aria-label="Cover images">${src(m)?`<img src="${src(m)}" alt="" style="${look(m)}">`:'<span class="ph">Add cover</span>'}</button>
         <button class="all-covers" data-p="cover"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5-11 11"/></svg>${count?'View all covers ('+count+')':'Add images'}</button>
       </div>
       <div class="book-info">
+        <div class="book-kicker">Library &nbsp; / &nbsp; ${esc(TRK.label(m))} shelf</div>
         <h2>${esc(m.title)}</h2>
         ${badges}
         <div class="title-metrics">
@@ -544,15 +546,16 @@ function page() {
           ${stats.scored.length?`<span><b>${stats.mean.toFixed(2)}</b> average · ${stats.scored.length} rated</span>`:''}
           ${stats.total?`<button class="rec ${stats.tone}" data-jump="verdict">${thumbIcon(stats.tone)} ${stats.percent}% recommend · ${stats.label} (${stats.total})</button>`:''}
         </div>
+        ${descBox(m)}
         <div class="title-actions">
           <button data-p="edit">Title hub</button>
-          ${/^https?:\/\//i.test(m.link||'')?`<a href="${esc(m.link)}" target="_blank" rel="noopener noreferrer">Read Ch. ${esc(m.read||0)} ↗</a>`:''}
+          ${/^https?:\/\//i.test(m.link||'')?`<a href="${esc(m.link)}" target="_blank" rel="noopener noreferrer">Read now</a>`:''}
         </div>
         ${revBox(m)}
       </div>
-      <div class="title-side">${genres}${readingSummary(m)}</div>
+      <div class="title-side">${genres}<div class="type-group"><h4>Type</h4><span>${esc(m.typeOverride||autoType(m))}</span></div></div>
     </div>
-    <div class="cols"><div class="mc">${journalPreview(m)}${descBox(m)}${reviewsUI(m,stats)}</div></div>`;
+    <div class="cols"><div class="mc">${reviewsUI(m,stats)}</div></div>`;
   if(fk) {
     const e=$('#page [data-d="'+fk+'"]');
     if(e) {
@@ -767,7 +770,6 @@ $('#page').onclick=e => {
   } else if(a==='cover') {
     imgs(m).length? lightbox(i):open_(i)
   } else if(a==='edit') open_(i);
-  else if(a==='plan'||a==='journal') open_(i,a);
 };
 
 $('#sel_b').onclick=() => {
@@ -866,11 +868,11 @@ $('#selbar').onclick=e => {
   draw()
 };
 
-async function syncRun() {
+async function syncRun(scope=list) {
   if(!ready) return;
-  const ids=list.filter(m => m.al),n=$('#note');
+  const ids=scope.filter(m => m.al),n=$('#note');
   if(!ids.length) {
-    n.textContent='Import your Comix spreadsheet first, so each title is linked to AniList.';
+    n.textContent='Use Update from AniList to match your titles before syncing.';
     return
   }
 
@@ -879,7 +881,7 @@ async function syncRun() {
 
   try {
     for(let i=0;i<ids.length;i+=50) {
-      const r=await fetch('https://graphql.anilist.co',{ method: 'POST',headers: { 'Content-Type': 'application/json',Accept: 'application/json' },body: JSON.stringify({ query: 'query($ids:[Int]){Page(perPage:50){media(id_in:$ids,type:MANGA){id status chapters genres description(asHtml:false) coverImage{large}}}}',variables: { ids: ids.slice(i,i+50).map(m => +m.al) } }) });
+      const r=await fetch('https://graphql.anilist.co',{ method: 'POST',headers: { 'Content-Type': 'application/json',Accept: 'application/json' },body: JSON.stringify({ query: 'query($ids:[Int]){Page(perPage:50){media(id_in:$ids,type:MANGA){id status chapters format countryOfOrigin genres description(asHtml:false) coverImage{large}}}}',variables: { ids: ids.slice(i,i+50).map(m => +m.al) } }) });
       if(!r.ok) throw new Error('AniList replied '+r.status);
       (await r.json()).data.Page.media.forEach(x => found[x.id]=x)
     }
@@ -901,10 +903,12 @@ async function syncRun() {
     }
   });
   const plain=h => (new DOMParser().parseFromString(String(h||'').replace(/<br\s*\/?>/gi,'\n'),'text/html').body.textContent||'').replace(/\n{3,}/g,'\n\n').trim();
-  let ds=0,cv=0,bad=0,gn=0;
+  let ds=0,cv=0,bad=0,gn=0,types=0;
   for(const m of list) {
     const x=found[m.al];
     if(!x) continue;
+    const type=aniMediaType(x);
+    if(type&&m.mediaType!==type){m.mediaType=type;types++}
     if(!GS(m).length&&(x.genres||[]).length) {
       m.genre=x.genres.join(', ');
       gn++
@@ -932,9 +936,9 @@ async function syncRun() {
     }
   }
 
-  const un=list.length-ids.length,tail=un? ` ${un} title${un>1? 's have':' has'} no AniList link.`:'';
-  n.textContent=(ch? `Updated ${ch} of ${ids.length} linked titles from AniList.`:'Everything linked was already up to date.')+tail+` Added ${cv} covers, ${ds} descriptions and ${gn} genre lists.`+(bad? ` ${bad} covers couldn’t be downloaded.`:'');
-  if(ch||ds||cv||gn) {
+  const un=scope.length-ids.length,tail=un? ` ${un} title${un>1? 's have':' has'} no AniList link.`:'';
+  n.textContent=(ch||types||gn||ds||cv? `Checked ${ids.length} linked titles. Updated ${ch} release records.`:'Everything linked was already up to date.')+tail+` Added ${cv} covers, ${ds} descriptions, ${gn} genre lists and ${types} title types.`+(bad? ` ${bad} covers couldn’t be downloaded.`:'');
+  if(ch||ds||cv||gn||types) {
     save();
     draw();
     page()
@@ -997,26 +1001,6 @@ $('#fb').onclick=() => {
 };
 
 
-
-function readingSummary(m){
-  const plan=readingPlan(m.read,m.goalChapter,m.goalDate,m.total||m.latest);
-  const dates=[['Target',m.goalDate],['Started',m.startedOn],['Finished',m.finishedOn]].filter(([,v])=>v)
-    .map(([label,v])=>label+' '+new Date(v+'T12:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}));
-  return `<section class="plan-summary">
-    <div class="plan-label">${+m.goalChapter||m.goalDate?'Reading goal':'Progress'}<button data-p="plan">${+m.goalChapter||m.goalDate?'Edit goal':'Set goal'}</button></div>
-    <strong>${plan.progress}${plan.target?` <span>/ ${plan.target}</span>`:''}</strong> chapters
-    <progress max="100" value="${plan.percent}" aria-label="Reading progress"></progress>
-    <div>${esc(plan.hint)}</div>${dates.length?`<small>${dates.join(' · ')}</small>`:''}
-  </section>`
-}
-function journalPreview(m){
-  const notes=m.journal||[];
-  return `<section class="journal-preview">
-    <div class="plan-label">Reading journal<button data-p="journal">${notes.length?'View all ('+notes.length+')':'Add note'}</button></div>
-    ${notes.length?notes.slice(0,2).map(n=>`<div class="journal-line"><b>${n.ch===''?'Note':'Ch. '+n.ch}</b><span>${esc(n.text)}</span></div>`).join(''):
-      '<p>Save a thought or a reminder for your next chapter.</p>'}
-  </section>`
-}
 
 function setupShelfMotion(strip,cards,prev,next){
   let frame=0,target=null;

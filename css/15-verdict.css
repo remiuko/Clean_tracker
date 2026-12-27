@@ -1,7 +1,7 @@
 /* Title detail */
 #page{--tile:color-mix(in srgb,var(--t1) 5%,var(--guard-surface,var(--surf)));--chip:color-mix(in srgb,var(--t1) 8%,var(--surf));--violet:color-mix(in srgb,#986aff 76%,var(--t1))}
-#page .hd.title-hero{align-items:start;grid-template-columns:auto minmax(0,1fr) minmax(190px,23%);gap:clamp(16px,2vw,32px);padding:clamp(16px,2vw,30px)}
-#page .cover-column{width:min(var(--nx-page-cover-width),20vw);display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+#page .hd.title-hero{align-items:start;grid-template-columns:auto minmax(0,1fr) var(--side);gap:var(--gutter);padding:0;margin-bottom:clamp(28px,4vw,72px)}
+#page .cover-column{width:min(var(--nx-page-cover-width),16.2vw);display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
 #page .hd .cover-column .cv{margin:0;width:100%!important;max-width:none;aspect-ratio:257/362;display:grid;place-items:center}
 #page .all-covers,#page .all-reviews{display:flex;align-items:center;justify-content:center;gap:6px;background:var(--chip);color:var(--t1);font-size:13px;border:none;border-radius:6px;padding:8px}
 #page .title-hero .book-info h2{margin:2px 0 18px;white-space:normal;height:auto;overflow:visible}
@@ -27,7 +27,7 @@
 #page .no{--tone:#ff646c}
 #page .rec,#page .review-tags span{color:var(--tone);background:color-mix(in srgb,var(--tone) 11%,transparent);font-weight:600}
 /* Keep the feed and verdict together when title blocks are reordered. */
-#page .review-feed{display:grid;grid-template-columns:minmax(0,1fr) minmax(245px,var(--nx-page-aside-width,300px));gap:var(--nx-page-column-gap,16px);border:0;background:none;align-items:start;box-shadow:none}
+#page .review-feed{display:grid;grid-template-columns:minmax(0,1fr) var(--side);gap:var(--gutter);border:0;background:none;align-items:start;box-shadow:none}
 #page .review-list{min-width:0}
 #page .feed-head{padding:0 0 14px;border:none;flex-wrap:wrap}
 #page .review-filters{gap:6px;margin-bottom:16px}
@@ -92,10 +92,12 @@
 
 /* Title controls keep their own opaque palette as the artwork and theme change. */
 #page {
-  --control-bg:#303543;
+  --side:clamp(220px,23%,var(--nx-page-aside-width,404px));
+  --gutter:min(2.1vw,var(--nx-page-column-gap,32px));
+  --control-bg:#282b30;
   --control-fg:#f1f3fb;
-  --control-edge:#52596e;
-  --primary-bg:#bba6ff;
+  --control-edge:#383b40;
+  --primary-bg:#a58afa;
   --primary-fg:#21143e;
   --violet:#c6b4ff;
 }
@@ -117,13 +119,13 @@
   background:var(--control-bg);
   border-color:var(--control-edge);
   color:var(--control-fg);
-  box-shadow:inset 0 0 0 1px var(--control-edge);
+  box-shadow:none;
 }
 #page>.back {padding:7px 12px;margin-bottom:12px;border-radius:8px;text-shadow:none;color:var(--control-fg)!important}
 #page :is(.plan-label button,.top-quote button) {padding:6px 9px;border-radius:7px}
 #page .plan-label button,#page .top-quote button {background:#362d53;color:#e0d6ff;border-color:#655394;box-shadow:none}
 #page .hd .cover-column .cv {background:#222634;color:var(--control-fg);border-color:var(--control-edge)}
-#page .title-actions a {background:#164244;color:#9bf5e2;border-color:#39756e}
+#page .title-actions a {background:var(--control-bg);color:var(--control-fg);border:none}
 #page .title-actions button,#page .feed-head .sx-a,#page .reviewbox .ract button.post,
 #page .review-filters button[aria-pressed=true] {
   background:var(--primary-bg);
@@ -164,12 +166,14 @@
   color:#e7eafa!important;
   border-color:var(--control-edge);
 }
-#page .title-hero .jctl span {background:hsl(var(--h) 48% 21%)!important}
-#page .trophy,#page .review-meta .review-mode,#page .pinned {background:#362d53;color:var(--violet)}
+#page .hd .jctl span {background:var(--control-bg)!important;color:#d4d5da!important}
+#page .hd .jctl span::before {background:hsl(var(--h) 68% 57%)}
+#page .trophy,#page .review-meta .review-mode,#page .pinned {background:var(--control-bg);color:#d4d5da}
 #page .pinned {padding:4px 8px;border-radius:6px}
-#page :is(.rec,.review-tags span,.reviewbox .tags button):is(.yes,.good,[data-rv="custom:good"]) {background:#133f32;color:#79efad;box-shadow:none}
-#page .rec.mixed {background:#493712;color:#ffda77}
-#page :is(.rec,.review-tags span,.reviewbox .tags button):is(.no,.bad,[data-rv="custom:bad"]) {background:#492531;color:#ffabb6;box-shadow:none}
+#page :is(.review-tags span,.reviewbox .tags button):is(.yes,.good,[data-rv="custom:good"]) {background:#133f32;color:#79efad;box-shadow:none}
+#page :is(.title-metrics,.review-meta) .rec {background:var(--control-bg);color:#e1e2e6;font-weight:500}
+#page .rec :is(svg,.mixed-symbol),#page .trophy svg {color:var(--tone,var(--violet))}
+#page :is(.review-tags span,.reviewbox .tags button):is(.no,.bad,[data-rv="custom:bad"]) {background:#492531;color:#ffabb6;box-shadow:none}
 #page .review-tags small {color:inherit}
 body:has(#page:not([hidden])) #nx_customize {
   --nx-accent:#c6b4ff;
@@ -177,3 +181,71 @@ body:has(#page:not([hidden])) #nx_customize {
   border-color:#655394;
   color:#f1f3fb;
 }
+
+/* A continuous title page with aligned metadata and verdict columns. */
+#page .hd.title-hero:not(.lay-col),#page .reader-verdict {
+  background:transparent;border:none;box-shadow:none;padding:0;
+}
+html.pgm #page :is(.title-hero:not(.lay-plain,.lay-col),.reader-verdict) {
+  background:var(--guard-surface,var(--surf));padding:14px
+}
+#page .title-hero .book-kicker,#page .type-group h4 {
+  font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--t2);margin:3px 0 9px;
+}
+#page .type-group span {
+  display:inline-block;font-size:13px;color:#dedfe2;background:var(--control-bg);
+  border-radius:5px;padding:5px 9px
+}
+#page .title-side {padding-right:36px}
+#page .hd>[data-share],#page>.back {background:transparent;box-shadow:none;border:none}
+#page .hd>[data-share] {top:0;right:0}
+#page>.back {padding-inline:0}
+#page .synopsis,#page .dsc summary {
+  color:var(--t2);font-size:clamp(14px,1.1vw,17px);line-height:1.6;
+  overflow-wrap:anywhere;white-space:pre-line;
+}
+#page .synopsis,#page .dsc {margin:16px 0}
+#page .title-actions :is(a,button){border-radius:6px;padding:11px 19px}
+#page .review-card {border-radius:7px}
+#page .feed-head .ct {padding:2px 6px;border-radius:4px}
+#nav :is(#sel_b,#sync_b,#sv_b),#lib .head button:not(:hover) {
+  border-color:transparent;box-shadow:none
+}
+#dlg .ed-tabs button[aria-pressed=true] {color:var(--t1);border-color:var(--t2)}
+
+#page .review-filters button[aria-pressed=true],#page .feed-head .sx-a {
+  background:#41454d;color:#fff
+}
+#page .review-feed,#page .review-list,#page .reader-verdict {
+  height:auto;max-height:none;overflow:visible
+}
+#page :is(.reader-verdict,.review-card) .review-tags :is(span.yes,span.no) {
+  background:color-mix(in srgb,var(--tone) 9%,transparent);
+  color:color-mix(in srgb,var(--tone) 75%,var(--t1));font-weight:500
+}
+#page .review-card .monogram {background:#34383e;color:#eee}
+#page .hd .rvl {flex-wrap:wrap;overflow:visible}
+#page .hd .rvch {max-height:none}
+@media(max-width:950px){
+  #page .title-side{padding:0}
+  #page .book-info h2 {padding-right:36px}
+}
+@media(max-width:730px){
+  #page .hd.title-hero {grid-template-columns:auto minmax(0,1fr)}
+  #page .book-info {display:contents}
+  #page .cover-column {grid-row:1/5}
+  #page .book-info>:is(h2,.book-kicker,.jctl,.title-metrics){grid-column:2;margin:0}
+  #page .book-info>:is(.synopsis,.dsc,.title-actions,.rvch){grid-column:1/-1;margin:0}
+  #page .title-side>*{flex:1 1 115px}
+  #page .title-side .gn{flex:2 1 175px;margin:0}
+}
+
+/* Keep library controls quiet without changing the user's chosen shape or layout. */
+#lib :is(#tabs,#sorts,#views,#io) {box-shadow:none;border-color:transparent}
+#lib :is(#tabs,#sorts,#views,#io) button {box-shadow:none;text-shadow:none}
+#lib :is(#tabs,#sorts,#views) button[aria-pressed=true] {
+  background:color-mix(in srgb,var(--t1) 12%,transparent);color:var(--t1)
+}
+html:not(.pgm) #page .hd.title-hero:not(.lay-col) {background:transparent!important}
+#page .title-hero .title-side h4,#page .book-kicker {font-weight:550;color:var(--t2)}
+#page .title-hero .book-kicker {overflow-wrap:anywhere}
