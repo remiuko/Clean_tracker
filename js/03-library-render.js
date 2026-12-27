@@ -289,6 +289,14 @@ function titleInsights(m) {
 }
 
 
+function rankTitles(source){
+  if(window.ARENA?.unlocked()){
+    const byTitle=new Map(source.map(x=>[x.m,x]));
+    return ARENA.ranked([...byTitle.keys()]).map(m=>byTitle.get(m))
+  }
+  return source.filter(x=>x.a!==null).sort((x,y)=>y.a-x.a||x.m.title.localeCompare(y.m.title))
+}
+
 /**
  * Shows the page that matches the address: a title, trends, profile or library.
  */
@@ -308,13 +316,38 @@ function page() {
   if(!m) return;
 
   const a=avg(m);
-  const actions=`<div class="title-actions">
-    <button data-p="edit">Title hub</button>
-    ${/^https?:\/\//i.test(m.link||'')?`<a href="${esc(m.link)}" target="_blank" rel="noopener noreferrer">Read ↗</a>`:''}
-  </div>`;
+  const stats=reviewStats(m.reviews);
+  const {badges,genres}=journey(m);
+  const ranked=rankTitles(list.map((m,i)=>({m,i,a:avg(m)})).filter(x=>TRK.ok(x.m)));
+  const rank=ranked.findIndex(x=>x.m===m)+1;
+  const count=imgs(m).length;
+  const trophy='<svg viewBox="0 0 24 24" width="17" height="17" stroke="currentColor" fill="none" stroke-width="1.8" aria-hidden="true"><path d="M6 3h12v6a6 6 0 0 1-12 0zM6 5H2v2q0 5 5 5m11-7h4v2q0 5-5 5m-5 3v5m-5 1h10"/></svg>';
   const fa=document.activeElement,fk=fa&&fa.dataset&&fa.dataset.d,fp=fa&&fa.selectionStart;
-  $('#page').innerHTML=`<button class="back" data-p="back">← Library</button><div class="hd"><button class="cv" data-shape="${esc(m.coverShape||'')}" data-p="cover" aria-label="Cover images">${src(m)? `<img src="${src(m)}" alt="" style="${look(m)}">`:'<span class="ph">Add cover</span>'}</button><div class="book-info"><div class="book-kicker">${score(a)} <span>Overall rating</span></div><h2>${esc(m.title)}</h2>${actions}<div class="step"><span>Ch. ${chap(m)}</span></div>${journey(m)}${revBox(m)}</div>${readingSummary(m)}</div>
-<div class="cols"><div class="mc">${journalPreview(m)}${descBox(m)}${reviewsUI(m)}</div></div>`;
+  $('#page').innerHTML=`<button class="back" data-p="back">← Library</button>
+    <div class="hd title-hero">
+      <div class="cover-column">
+        <button class="cv" data-p="cover" aria-label="Cover images">${src(m)?`<img src="${src(m)}" alt="" style="${look(m)}">`:'<span class="ph">Add cover</span>'}</button>
+        <button class="all-covers" data-p="cover"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5-11 11"/></svg>${count?'View all covers ('+count+')':'Add images'}</button>
+      </div>
+      <div class="book-info">
+        <h2>${esc(m.title)}</h2>
+        ${badges}
+        <div class="title-metrics">
+          <span class="trophy" title="Tracker ranking">${trophy}${rank?'#'+rank:'Unranked'}</span>
+          ${a!==null?ratingDetails(m,'Latest rating'):'<span>Not rated</span>'}
+          ${stats.scored.length?`<span><b>${stats.mean.toFixed(2)}</b> average · ${stats.scored.length} rated</span>`:''}
+          ${stats.total?`<button class="rec ${stats.tone}" data-jump="verdict">${thumbIcon(stats.tone)} ${stats.percent}% recommend · ${stats.label} (${stats.total})</button>`:''}
+        </div>
+        ${ratingPanel(m)}
+        <div class="title-actions">
+          <button data-p="edit">Title hub</button>
+          ${/^https?:\/\//i.test(m.link||'')?`<a href="${esc(m.link)}" target="_blank" rel="noopener noreferrer">Read Ch. ${esc(m.read||0)} ↗</a>`:''}
+        </div>
+        ${revBox(m)}
+      </div>
+      <div class="title-side">${genres}${readingSummary(m)}</div>
+    </div>
+    <div class="cols"><div class="mc">${journalPreview(m)}${descBox(m)}${reviewsUI(m,stats)}</div></div>`;
   if(fk) {
     const e=$('#page [data-d="'+fk+'"]');
     if(e) {
@@ -848,13 +881,7 @@ function renderShelves(tracker,filtered,query){
     const elo=id==='ranking'&&window.ARENA?.unlocked();
     let rows,caption;
     if(id==='ranking'){
-      if(elo){
-        const byTitle=new Map(source.map(x=>[x.m,x]));
-        rows=ARENA.ranked([...byTitle.keys()]).map(m=>byTitle.get(m))
-      }else{
-        rows=source.filter(x=>x.a!==null);
-        rows.sort((x,y)=>y.a-x.a||x.m.title.localeCompare(y.m.title))
-      }
+      rows=rankTitles(source);
       caption=elo?'Face-Off':'By rating'
     }else if(id==='resume'){
       rows=source.filter(({m})=>m.status==='Reading'&&+m.read>0&&(!+m.total||+m.read<+m.total));

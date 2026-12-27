@@ -1,4 +1,125 @@
 /* Manhwa shelf - Reviews UI, journey, archetypes, overview */
+const verdictNames={yes:'Recommended',mixed:'Mixed',no:'Not recommended'};
+function recommendation(score){
+  return score===null?'':score>=7.5?'yes':score>=6?'mixed':'no'
+}
+function reviewStats(reviews){
+  const scored=reviews.filter(r=>avg(r)!==null),total=scored.length;
+  const counts={yes:0,mixed:0,no:0},bins=Array(10).fill(0);
+  let sum=0;
+  for(const r of scored){
+    const v=avg(r);
+    counts[recommendation(v)]++;
+    bins[Math.max(0,Math.min(9,Math.round(v)-1))]++;
+    sum+=v
+  }
+  const tone=counts.yes>total/2?'yes':counts.no>total/2?'no':'mixed';
+  return {scored,total,counts,bins,mean:total?sum/total:null,tone,
+    percent:total?Math.round(counts.yes*100/total):0,
+    label:{yes:'Positive',mixed:'Mixed',no:'Negative'}[tone]}
+}
+function thumbIcon(tone){
+  if(tone==='mixed')return '≈';
+  return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path transform="rotate(${tone==='no'?180:0} 12 12)" d="M3 10h4v11H3zm4 0 5-8q4 0 2 7h5q3 0 2 4l-2 8H7"/></svg>`
+}
+function ratingDetails(r,label){
+  const score=avg(r);
+  return `<button class="rating-toggle" aria-expanded="false" aria-label="${label}, ${score===null?'unrated':f1(score)+' out of 10'}. Show category scores"><span>★</span> ${score===null?'Unrated':f1(score)} <small>${label==='Latest rating'?'latest':'/10'}</small><span aria-hidden="true">⌄</span></button>`
+}
+function ratingPanel(r){
+  return `<div class="score-panel" hidden>${CATS.map(k=>`<span>${CN[k]} <b>${r[k]==null||r[k]===''?'—':f1(r[k])}</b></span>`).join('')}</div>`
+}
+function verdictUI(m,s){
+  const tags=k=>{
+    const counts=new Map();
+    for(const r of m.reviews)for(const t of new Set(r[k]))counts.set(t,(counts.get(t)||0)+1);
+    if(!counts.size)return '';
+    return `<h4>${k==='good'?'Readers praise':'Common complaints'}</h4><div class="review-tags">${[...counts].sort((a,b)=>b[1]-a[1]).slice(0,6).map(([t,n])=>`<span class="${k==='good'?'yes':'no'}">${esc(t)} <small>${n}</small></span>`).join('')}</div>`
+  };
+  const top=s.scored.filter(x=>recommendation(avg(x))==='yes'&&x.text.trim())
+    .sort((a,b)=>avg(b)-avg(a)||b.t-a.t)[0];
+  const peak=Math.max(1,...s.bins);
+  return `<aside class="reader-verdict" tabindex="-1"><h3>Reader verdict</h3>
+    ${s.total?`<div class="decision ${s.tone}"><b>${s.percent}%</b> recommend <strong>${s.label}</strong></div>
+      <div class="ratio">${Object.keys(verdictNames).map(k=>`<i class="${k}" style="flex:${s.counts[k]}"></i>`).join('')}</div>
+      <div class="legend">${Object.entries(verdictNames).map(([k,v])=>`<span class="${k}">${v} ${s.counts[k]}</span>`).join('')}</div>`:'<p>Rate a review to see your verdict.</p>'}
+    ${tags('good')}${tags('bad')}
+    ${s.total?`<h4>Reviewer scores</h4><div class="histogram">${s.bins.map((n,i)=>`<span title="${i+1}/10 · ${n} reviews" aria-label="${i+1} out of 10, ${n} reviews"><i style="height:${n*58/peak}px"></i>${i+1}</span>`).join('')}</div>`:''}
+    ${top?`<div class="top-quote"><strong class="yes">${thumbIcon('yes')} Top positive review</strong><p>“${esc(top.text.slice(0,145))}${top.text.length>145?'…':''}”</p><button data-jump="review-${esc(top.id)}">Read review ↗</button></div>`:''}
+    ${m.reviews.length?`<button class="all-reviews" data-jump="all">Read all ${m.reviews.length} review${m.reviews.length===1?'':'s'}</button>`:''}
+  </aside>`
+}
+
+function filterReviews(feed){
+  const kind=feed.querySelector('[data-filter-review][aria-pressed=true]')?.dataset.filterReview||'all';
+  const done=feed.querySelector('[data-complete-only]')?.getAttribute('aria-pressed')==='true';
+  const rows=[...feed.querySelectorAll('.review-card')];
+  for(const r of rows)r.hidden=(kind!=='all'&&r.dataset.tone!==kind)||(done&&r.dataset.completed!=='true');
+  feed.querySelector('.no-results').hidden=!rows.length||rows.some(r=>!r.hidden);
+}
+function closeReviewMenu(){
+  const menu=$('.review-menu:not([hidden])');
+  if(!menu)return;
+  menu.hidePopover?.();
+  menu.hidden=true;
+  menu.previousElementSibling.setAttribute('aria-expanded','false');
+  menu.querySelector('.dng').innerHTML='<i>×</i>Delete';
+  armR=null
+}
+document.addEventListener('pointerdown',e=>{
+  if(!e.target.closest('.review-more,.review-menu'))closeReviewMenu()
+});
+addEventListener('keydown',e=>{
+  const menu=$('.review-menu:not([hidden])');
+  if(menu&&e.key==='Escape'){
+    e.preventDefault();
+    closeReviewMenu();
+    menu.previousElementSibling.focus({preventScroll:true})
+  }
+},true);
+addEventListener('scroll',()=>{
+  if($('#page').hidden)return;
+  const menu=$('.review-menu:not([hidden])');
+  if(menu&&Math.abs(menu.previousElementSibling.getBoundingClientRect().top-menu.anchorTop)>1)closeReviewMenu()
+},true);
+addEventListener('resize',closeReviewMenu);
+$('#page').addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if(!b)return;
+  const feed=$('#page .review-feed');
+  if(!feed)return;
+  if(b.matches('.rating-toggle')){
+    const panel=b.parentElement.nextElementSibling;
+    panel.hidden=!panel.hidden;
+    b.setAttribute('aria-expanded',String(!panel.hidden))
+  }else if(b.matches('.review-more')){
+    const menu=b.nextElementSibling,open=menu.hidden;
+    closeReviewMenu();
+    if(!open)return;
+    armR=null;
+    b.setAttribute('aria-expanded','true');
+    menu.hidden=false;
+    menu.showPopover?.();
+    const r=b.getBoundingClientRect();
+    menu.anchorTop=r.top;
+    menu.style.left=Math.max(6,Math.min(innerWidth-menu.offsetWidth-6,r.right-menu.offsetWidth))+'px';
+    menu.style.top=Math.max(6,r.bottom+menu.offsetHeight+6>innerHeight?r.top-menu.offsetHeight-4:r.bottom+4)+'px';
+    [...menu.querySelectorAll('button')].find(x=>x.offsetWidth)?.focus({preventScroll:true})
+  }else if(b.matches('[data-filter-review],[data-complete-only],[data-jump]')){
+    if(b.hasAttribute('data-complete-only'))b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));
+    else if(b.dataset.jump!=='verdict'){
+      for(const f of feed.querySelectorAll('[data-filter-review]'))f.setAttribute('aria-pressed',String(f.dataset.filterReview===(b.dataset.filterReview||'all')));
+      if(b.dataset.jump)feed.querySelector('[data-complete-only]')?.setAttribute('aria-pressed','false')
+    }
+    filterReviews(feed);
+    if(b.dataset.jump){
+      const target=b.dataset.jump==='verdict'?feed.querySelector('.reader-verdict'):b.dataset.jump==='all'?feed.querySelector('.review-filters'):feed.querySelector('[data-review="'+b.dataset.jump.slice(7)+'"]');
+      target?.scrollIntoView({block:'start'});
+      target?.focus({preventScroll:true})
+    }
+  }
+});
+
 /**
  * Builds the review section of a title page.
  *
@@ -8,7 +129,7 @@
  * Returns:
  *   string: HTML.
  */
-function reviewsUI(m) {
+function reviewsUI(m,stats) {
 
   const i=cur();
   if(!draft||draft.i!==i) draft={ ...reviewDraft(m),i };
@@ -31,39 +152,58 @@ function reviewsUI(m) {
  <input type="file" id="reviewFiles" accept="image/*" multiple hidden>
  <div class="ract"><button type="button" data-rv="draft">Save draft</button><button type="button" data-rv="discard">${armD? 'Tap again':'Discard'}</button><button type="button" data-rv="attach">${clip}Attach</button>${d.id? '<button type="button" data-rv="cancel">Cancel</button>':''}<button type="button" class="post" data-rv="post">${d.id? 'Save':'Post'}</button></div></div>`;
 
-  const pinI='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.8a2 2 0 0 1-1.1 1.8l-1.8.9A2 2 0 0 0 5 15.2V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.8a2 2 0 0 0-1.1-1.8l-1.8-.9a2 2 0 0 1-1.1-1.8V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>';
-
-  const all=[...m.reviews].sort((a,b) => a.t-b.t||(+a.ch||0)-(+b.ch||0)),n=all.length,dl=new Map();
-  let pv=null;
-
-  all.forEach(x => {
-    const a=avg(x);
-    dl.set(x.id,a!==null&&pv!==null? a-pv:null);
-    if(a!==null) pv=a
-  });
-
-  const pin=all.find(x => x.pinned),rest=all.filter(x => x!==pin);
-
-  const row=(x,k) => {
-
-    const a=avg(x),c=a===null? '#6b7681':scol(a),dv=dl.get(x.id),at=x.attachments||[],ctx=x.context||'',chap=x.ch!==''&&x.ch!=null? 'Ch. '+x.ch:'',chip=ctx||chap,tx=[x.mode,ctx? chap:'',when(x.t)].filter(Boolean).map(esc).join(' · ');
-
-    const dd=dv==null? '':Math.abs(dv)<.05? '<span class="dl eq">±0</span>':`<span class="dl ${dv>0? 'up':'dn'}">${dv>0? '+':'−'}${f1(Math.abs(dv))}</span>`,sg=CATS.filter(q => x[q]!=='');
-
-    return `<div class="cm ${k}"><div class="av" style="color:${c};border-color:${c}55;background:${c}14">${a===null? '–':f1(a)}</div><div class="cb">${x.pinned? `<div class="pn">${pinI}<span>Pinned</span></div>`:''}<div class="cm-m"><strong>You</strong>${chip? `<span class="cp">${esc(chip)}</span>`:''}<span class="cm-t">${tx}</span>${dd}</div>${sg.length? `<div class="sg">${sg.map(q => `<span>${SN[q]} <b style="color:${scol(x[q])}">${f1(x[q])}</b></span>`).join('')}</div>`:''}${x.text? `<p class="cm-p">${esc(x.text)}</p>`:''}${x.good.length||x.bad.length? `<div class="tg2">${x.good.map(t => `<span class="tag good">${esc(t)}</span>`).join('')}${x.bad.map(t => `<span class="tag bad">${esc(t)}</span>`).join('')}</div>`:''}${at.length? `<div class="review-photos">${at.map(k2 => `<img src="${src({ cover: k2 })}" alt="Review attachment">`).join('')}</div>`:''}<div class="ac"><button data-rv="pin:${esc(x.id)}" aria-pressed="${!!x.pinned}">${pinI}${x.pinned? 'Unpin':'Pin'}</button><button data-rv="ed:${esc(x.id)}">Edit</button><button data-rv="del:${esc(x.id)}">${armR===x.id? 'Tap again':'Delete'}</button></div></div></div>`
+  const all=[...m.reviews].sort((a,b)=>a.t-b.t||(+a.ch||0)-(+b.ch||0)),n=all.length;
+  const pin=all.find(x=>x.pinned),rest=all.filter(x=>x!==pin);
+  let name='You';
+  try{name=localStorage.getItem('shelf.ui.name')||name}catch{}
+  const initials=$('#um_me')?.textContent||name[0];
+  const row=x=>{
+    const tone=recommendation(avg(x)),at=x.attachments||[];
+    const chapter=x.ch!==''&&x.ch!=null?+x.ch:null;
+    const progress=chapter===null?'':chapter!==+m.read?`Written at ch ${chapter} · now ${esc(m.read||0)}`:`Read ${chapter}${+m.total?'/'+Number(m.total):''} ch`;
+    const completed=x.mode==='Finished'||(+m.total>0&&chapter>=+m.total);
+    const id=esc(x.id);
+    return `<article class="review-card" data-review="${id}" data-tone="${tone}" data-completed="${completed}" tabindex="-1">
+      <div class="review-by"><span class="monogram">${esc(initials)}</span>
+        <div><strong>${esc(name)}</strong><small title="${esc(when(x.t))}">${esc(ago(x.t)||when(x.t))}</small></div>
+        ${x.pinned?'<span class="pinned">Pinned</span>':''}
+      </div>
+      <div class="review-meta">
+        ${tone?`<span class="rec ${tone}">${thumbIcon(tone)} ${verdictNames[tone]}</span>`:''}
+        ${ratingDetails(x,'Overall rating')}
+        ${progress?`<span>${progress}</span>`:''}
+        <span class="review-mode">${esc(x.mode||'Reading')}</span>
+        ${x.context?`<span>${esc(x.context)}</span>`:''}
+      </div>
+      ${ratingPanel(x)}
+      ${x.text?`<p>${esc(x.text)}</p>`:''}
+      ${at.length?`<div class="review-photos">${at.map(k=>`<img src="${src({cover:k})}" alt="Review attachment">`).join('')}</div>`:''}
+      <div class="review-bottom"><div class="review-tags">${['good','bad'].map(k=>x[k].map(t=>`<span class="${k==='good'?'yes':'no'}">${esc(t)}</span>`).join('')).join('')}</div>
+        <button class="review-more" aria-label="Review actions" aria-expanded="false">⋯</button>
+        <div class="nx-menu review-menu" popover="manual" hidden>
+          <button data-rv="pin:${id}"><i>⚐</i>${x.pinned?'Unpin':'Pin'}</button>
+          <button data-rv="ed:${id}"><i>✎</i>Edit</button>
+          <hr><button class="dng" data-rv="del:${id}"><i>×</i>Delete</button>
+        </div>
+      </div>
+    </article>`
   };
-
   const ord=rvDesc?[...rest].reverse():rest;
-  const tb=rest.length>1? `<button class="feed-sort" data-ai="order">${rvDesc?'Newest first':'Oldest first'} ⇅</button>`:'';
-  const full=n?(pin?row(pin,'pin'):'')+ord.map(x=>row(x,'entry')).join(''):'<p class="empty">No reviews yet. Write your first impressions at this chapter.</p>';
+  const tb=rest.length>1?`<button class="feed-sort" data-ai="order">${rvDesc?'Newest first':'Oldest first'} ⇅</button>`:'';
+  const full=n?(pin?row(pin):'')+ord.map(row).join(''):'<p class="empty">No reviews yet. Write your first impressions at this chapter.</p>';
+  const filters=n?`<div class="review-filters" role="group" aria-label="Filter reviews">
+    ${Object.entries({all:'All',...verdictNames}).map(([k,v])=>`<button data-filter-review="${k}" aria-pressed="${k==='all'}">${v} <span>${k==='all'?n:stats.counts[k]}</span></button>`).join('')}
+    <button data-complete-only aria-pressed="false">Completed only</button>
+  </div>`:'';
 
   const comp=cmpOpen||!!d.id,hasDraft=!!(m.reviewDraft||(!d.id&&(d.text.trim()||d.context.trim()||d.good.length||d.bad.length||CATS.some(q => d[q]!==''))));
 
   const side=`<button class="sx-a" data-ai="compose">${comp? (d.id? 'Cancel':'Close'):hasDraft? 'Resume draft':'Write review'}</button>`;
 
-  return `<section class="sx review-feed" aria-label="Reviews">
+  return `<section class="review-feed" aria-label="Reviews"><div class="review-list">
     <div class="feed-head"><h3 class="sx-t static"><b>Reviews</b> <span class="ct">${n}</span></h3>${tb}${side}</div>
-    <div class="sx-b">${comp?composer:''}${full}</div></section>`
+        ${comp?composer:''}${filters}${full}<p class="no-results" hidden>No reviews match these filters.</p>
+    </div>${verdictUI(m,stats)}</section>`
 
 }
 
@@ -72,7 +212,7 @@ const LV=v => v<6? 'L':v<7.5? 'M':'H',LW={ L: 'rough',M: 'decent',H: 'great' };
 const doneAt=m => m.status==='Completed'? (+m.doneAt>0? +m.doneAt:+m.read>0? +m.read:+m.total>0? +m.total:0):0;
 
 function journey(m) {
-  const hues={Reading:155,Backlog:40,Completed:265,Dropped:355,Ongoing:201,Hiatus:25,Cancelled:335};
+  const hues={Reading:155,Backlog:40,Completed:265,Dropped:355,Ongoing:150,Hiatus:25,Cancelled:335};
   const badge=(key,text,label)=>`<span data-f="${key}" title="${label}" style="--h:${(key==='rel'&&text==='Completed'?174:hues[text])??218}">${esc(text||'Unknown')}</span>`;
   const used=[];
   const tags=GS(m).map(g=>{
@@ -83,7 +223,11 @@ function journey(m) {
     used.push(hue);
     return `<span style="--h:${hue}">${esc(g)}</span>`
   }).join('');
-  return `<div class="jr jctl">${badge('rel',m.rel,'Release status')}${badge('status',m.status,'Reading status')}</div>${tags?`<div class="gn">${tags}</div>`:''}`
+  return {
+    badges:`<div class="jr jctl"><b>${esc(TRK.label(m))}</b>${badge('rel',m.rel,'Release status')}${badge('status',m.status,'Reading status')}</div>`,
+    genres:tags?`<div class="gn"><h4>Genres</h4>${tags}</div>`:''
+  }
+
 }
 
 function revBox(m) {
@@ -288,7 +432,7 @@ $('#page').addEventListener('click',e => {
   else if(a==='del') {
     if(armR!==x) {
       armR=x;
-      page();
+      b.textContent='Confirm delete';
       return
     }
     armR=null;
