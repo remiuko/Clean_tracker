@@ -167,6 +167,12 @@ function reviewsUI(m,stats) {
       <div class="review-by"><span class="monogram">${esc(initials)}</span>
         <div><strong>${esc(name)}</strong><small title="${esc(when(x.t))}">${esc(ago(x.t)||when(x.t))}</small></div>
         ${x.pinned?'<span class="pinned">Pinned</span>':''}
+        <button class="review-more" aria-label="Review actions" aria-expanded="false">⋯</button>
+        <div class="nx-menu review-menu" popover="manual" hidden>
+          <button data-rv="pin:${id}"><i>⚐</i>${x.pinned?'Unpin':'Pin'}</button>
+          <button data-rv="ed:${id}"><i>✎</i>Edit</button>
+          <hr><button class="dng" data-rv="del:${id}"><i>×</i>Delete</button>
+        </div>
       </div>
       <div class="review-meta">
         ${tone?`<span class="rec ${tone}">${thumbIcon(tone)} ${verdictNames[tone]}</span>`:''}
@@ -178,14 +184,7 @@ function reviewsUI(m,stats) {
       ${ratingPanel(x)}
       ${x.text?`<p>${esc(x.text)}</p>`:''}
       ${at.length?`<div class="review-photos">${at.map(k=>`<img src="${src({cover:k})}" alt="Review attachment">`).join('')}</div>`:''}
-      <div class="review-bottom"><div class="review-tags">${['good','bad'].map(k=>x[k].map(t=>`<span class="${k==='good'?'yes':'no'}">${esc(t)}</span>`).join('')).join('')}</div>
-        <button class="review-more" aria-label="Review actions" aria-expanded="false">⋯</button>
-        <div class="nx-menu review-menu" popover="manual" hidden>
-          <button data-rv="pin:${id}"><i>⚐</i>${x.pinned?'Unpin':'Pin'}</button>
-          <button data-rv="ed:${id}"><i>✎</i>Edit</button>
-          <hr><button class="dng" data-rv="del:${id}"><i>×</i>Delete</button>
-        </div>
-      </div>
+      <div class="review-tags">${['good','bad'].map(k=>x[k].map(t=>`<span class="${k==='good'?'yes':'no'}">${esc(t)}</span>`).join('')).join('')}</div>
     </article>`
   };
   const ord=rvDesc?[...rest].reverse():rest;
