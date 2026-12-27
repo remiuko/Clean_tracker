@@ -330,7 +330,7 @@ void main(){
       const t=tpl(); vals[t]=Object.assign({},DEF,vals[t]||{},{ [k]: +e.target.value }); save(); sync()
     });
   }
-  function sync() { build(); applyCss(); label(); useSky() }
+  function sync() { build(); applyCss(); useSky(); label() }
   mq?.addEventListener('change',sync);
   return { sync,animOn }
 })();
