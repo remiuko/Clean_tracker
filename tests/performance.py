@@ -126,6 +126,12 @@ def check_landscapes(page):
         scApply({primary:'#264eba',secondary:'#8736bf',accent:'#ff8855',highlight:'#ffeedd'});
         window.choose=id=>document.querySelector('[data-tp="'+id+'"]').click();
         window.preset=k=>document.querySelector('.lsc-themes [data-k="'+k+'"]').click();
+        window.paints=0;
+        const post=Worker.prototype.postMessage;
+        Worker.prototype.postMessage=function(task,...args){
+            if(task.key&&!task.frame)window.paints++;
+            return post.call(this,task,...args)
+        };
         window.sky=()=>document.querySelector('#pgbg .sky-layer');
     }""")
 
@@ -192,7 +198,36 @@ def check_landscapes(page):
     assert max(sky)-min(sky) > 20
     assert all(max(rgb)-min(rgb)<6 for rgb in clouds)
     assert min(min(rgb) for rgb in clouds) > 100  # dark swatches still produce sunlit clouds
-    ev("preset('night');choose(7)")
+    # A dark red secondary used to win over the orange accent and leave
+    # a grey rim. Check the swirl, rim, shadow and clear sky independently.
+    before = ev('sky().src')
+    ev("scApply({primary:'#e1472c',secondary:'#71232a',accent:'#f68d30',highlight:'#f9c284'});FX.sync()")
+    settled(before)
+    core, rim, edge, sky = ev("""()=>{
+        const c=document.createElement('canvas');
+        c.width=sky().naturalWidth; c.height=sky().naturalHeight;
+        const ctx=c.getContext('2d');
+        ctx.drawImage(sky(),0,0);
+        return [[1048,500],[1070,463],[144,499],[1450,122]].map(([x,y])=>
+            Array.from(ctx.getImageData(x,y,1,1).data).slice(0,3))
+    }""")
+    assert core[0] > core[1] > core[2]+40 and rim[0] > rim[2]+40
+    assert edge[0] > 110 and sky[2] > sky[0]+20
+    assert ev('flightContrast()') > 30
+    # Returning to a recent palette should decode a cached image without repainting.
+    count = ev('paints')
+    before = ev('sky().src')
+    ev("scApply({primary:'#cf9c63',secondary:'#b17a56',accent:'#c44122',highlight:'#f8cca9'});FX.sync()")
+    src = settled(before)
+    assert count > 0 and ev('paints') == count
+    assert ev('samples()')[1:] == [body,fold,highlight]
+    ev("choose(15)")
+    src = settled(src)
+    ev("preset('palette')")
+    assert settled(src).startswith('blob:') and ev('paints') == count+1
+    ev("choose(6)")
+    assert not page.locator('#pgbg .lsc').count()
+    ev("choose(16);preset('night');choose(7)")
     assert not page.locator('#pgbg .lsc').count()
 
 

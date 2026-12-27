@@ -21,8 +21,10 @@ function backdrop(w,h,c=scene){
   const lights=[css('--color-highlight','#9ecbff'),css('--color-accent','#b48cff'),'#ffd9a0'];
   for(let i=0;i<45;i++){
     const px=(i*.618%1)*w,py=(.35+(i*.377%1)*.6)*h,r=4+(i*.233%1)*Math.min(w,h)*.07;
-    x.globalAlpha=.18+(i*.517%1)*.3;x.fillStyle=lights[i%3];
-    for(const k of [1,.66,.36]){x.beginPath();x.arc(px,py,r*k,0,Math.PI*2);x.fill()}
+    const glow=x.createRadialGradient(px,py,0,px,py,r),light=lights[i%3];
+    glow.addColorStop(0,light);glow.addColorStop(.32,light);glow.addColorStop(1,'transparent');
+    x.globalAlpha=.4+(i*.517%1)*.42;x.fillStyle=glow;
+    x.fillRect(px-r,py-r,r*2,r*2);
   }
   return c;
 }
@@ -35,7 +37,9 @@ function cancelBlend(){
 }
 function transition(w,h){
   const version=blendVersion;
-  previous.width=scene.width;previous.height=scene.height;
+  if(previous.width!==scene.width||previous.height!==scene.height){
+    previous.width=scene.width;previous.height=scene.height;
+  }
   previous.getContext('2d').drawImage(scene,0,0);
   backdrop(w,h,next);
   const x=scene.getContext('2d'),start=performance.now();
@@ -73,8 +77,10 @@ function frame(now){
   frameId=0;
   if(!fx||!canPaint())return;
   if(now-last>=(renderActivity.scrolling||SC.drag||SC.goal!=null?32:16)){
+    // Keep drop speed consistent when scrolling halves the frame rate.
+    const dt=last?Math.min(.075,(now-last)*.0018):.03;
     last=now;
-    fx.update({dt:.03,total:now/1000})
+    fx.update({dt,total:now/1000})
   }
   frameId=requestAnimationFrame(frame)
 }
@@ -84,6 +90,7 @@ function play(){
   if(!motion||settings.s===0)freeze=setTimeout(()=>{frozen=true;pause()},1500)
 }
 function pause(){
+  last=0;
   clearTimeout(freeze);
   cancelAnimationFrame(frameId);
   frameId=0

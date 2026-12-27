@@ -242,7 +242,7 @@ void main(){
     if(!host||!vis||renderActivity.suspended||!cs) return;
     const v=settings,m=v.s/50,moving=animate&&m>0;
     // Leave more frame time for card transforms during gestures and spring motion.
-    if(moving&&now-last<(renderActivity.scrolling||SC.drag||SC.goal!=null?32:curT>=15?30:0)){schedule();return}
+    if(moving&&now-last<(renderActivity.scrolling||SC.drag||SC.goal!=null?32:curT>=15?30:15)){schedule();return}
     const dt=Math.max(.001,Math.min(.1,(now-last)/1000)); last=now;
     if(moving) T+=dt*m*(RATE[curT]||1)*(curT===5? gust(now):1);
     let fading=false; const k=1-Math.exp(-dt*11);
@@ -273,6 +273,7 @@ void main(){
     const tp=tpl();
     if((tp<7||tp>=15)&&window.CANVASFX) window.CANVASFX.stop();
     if(tp===6) {
+      window.SCENES.stop();
       detach();
       if(window.CODROPS_RAIN) window.CODROPS_RAIN.sync(cur(),animOn(),tokens());
       return

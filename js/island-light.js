@@ -30,29 +30,64 @@ function paintedSky(palette) {
   if(h>=72&&h<235) return 'emerald';
   return h>=235&&h<344?'magenta':'crimson';
 }
-// Compare the two swatches with the painted clouds just outside Nimbus.
-// Keep the orange core separate from the yellow rim even on neutral covers.
-function nimbusRamp(palette,cloud,white) {
-  const [,secondary,accent]=palette.map(c=>c.map(v=>v*255));
-  const behind=[0,1,2].map(j=>(cloud[135*3+j]+cloud[160*3+j])/2);
-  const contrast=c=>Math.abs(luma(c)-luma(behind))+
-    .25*Math.hypot(...c.map((v,j)=>v-behind[j]));
-  const colour=contrast(secondary)>contrast(accent)?secondary:accent;
+// Use a vivid swatch for the flying cloud. Contrast comes from the painted
+// light levels, so a dark neutral secondary cannot win on brightness alone.
+function nimbusRamp(palette,cloud) {
+  const [primary,secondary,accent,highlight]=palette.map(c=>c.map(v=>v*255));
+  const chroma=c=>Math.max(...c)-Math.min(...c);
+  const colour=[accent,secondary,primary,highlight].reduce((best,c)=>
+    chroma(c)>chroma(best)*1.25+20?c:best);
   const value=luma(colour);
-  const target=Math.max(64,Math.min(137,luma(behind)-55));
-  // Preserve saturation when darkening pale accents and keep the painted
-  // swirls visible even when both swatches are close to grey.
-  const factor=Math.min(1.25,target/Math.max(1,value-Math.min(...colour)),
-    (255-target)/Math.max(1,Math.max(...colour)-value));
-  const core=colour.map(c=>target+(c-value)*factor);
-  const rim=mix(core,white,.68);
-  return ramp([[0,core],[142,core],[175,mix(core,white,.27)],
-    [199,mix(core,white,.41)],[230,rim],[255,white]]);
+  const brightnessAt=i=>luma(cloud.subarray(i*3,i*3+3));
+  const behind=(brightnessAt(135)+brightnessAt(160))/2;
+  function tone(target) {
+    const factor=Math.min(1.45,target/Math.max(1,value-Math.min(...colour)),
+      (255-target)/Math.max(1,Math.max(...colour)-value));
+    return colour.map(c=>target+(c-value)*factor);
+  }
+  const core=Math.max(72,Math.min(145,behind-46));
+  return ramp([[0,tone(core)],[142,tone(core)],[175,tone(core+38)],
+    [199,tone(core+65)],[230,tone(216)],[255,tone(239)]]);
 }
-function grade(pixels,w,h,palette,matte,sky) {
+// Feather only the sky side of the silhouette. Two sliding box passes
+// spread a little reflected light without blurring the painted texture.
+function cloudFringe(pixels,w,h) {
+  const rows=new Float32Array(w*h),fringe=new Float32Array(w*h);
+  const radius=12;
+  // Exclude the narrow yellow trail so it casts no shadow in open sky.
+  const density=i=>smooth(-90,60,pixels[4*i]-pixels[4*i+2])*
+    (1-smooth(60,128,pixels[4*i+1]-pixels[4*i+2]));
+  for(let y=0;y<h;y++) {
+    let sum=0;
+    for(let x=0;x<w+radius;x++) {
+      const i=y*w+x,old=i-2*radius-1;
+      if(x<w) sum+=density(i);
+      if(x>2*radius) sum-=density(old);
+      if(x>=radius) rows[i-radius]=sum/(2*radius+1);
+    }
+  }
+  for(let x=0;x<w;x++) {
+    let sum=0;
+    for(let y=0;y<h+radius;y++) {
+      const i=y*w+x;
+      if(y<h) sum+=rows[i];
+      if(y>2*radius) sum-=rows[i-(2*radius+1)*w];
+      if(y>=radius) fringe[i-radius*w]=sum/(2*radius+1);
+    }
+  }
+  return fringe;
+}
+// Keep just the cutout alpha between palette changes.
+function alphaChannel(rgba){
+  const alpha=new Uint8Array(rgba.length/4);
+  for(let i=0;i<alpha.length;i++)alpha[i]=rgba[i*4+3];
+  return alpha;
+}
+function grade(pixels,w,h,palette,matte,sky,fringe) {
   let reflection,cloud,glow,nimbus;
   let white=[255,251,249];
   if(palette) {
+    fringe??=cloudFringe(pixels,w,h);
     const [primary,secondary,accent,highlight,base]=palette.map(c=>c.map(v=>v*255));
     white=mix(highlight,[255,255,255],.83);
     reflection=ramp([[0,base],[65,mix(base,secondary,.68)],[135,primary],[210,highlight],[255,white]]);
@@ -73,7 +108,7 @@ function grade(pixels,w,h,palette,matte,sky) {
         (255-target)/Math.max(1,Math.max(...tint)-value));
       cloud.set(tint.map(c=>target+(c-value)*scale),l*3);
     }
-    nimbus=nimbusRamp(palette,cloud,white);
+    nimbus=nimbusRamp(palette,cloud);
     glow=ramp([[0,base],[140,accent],[224,mix(accent,highlight,.76)],[240,white],[255,white]]);
   }
   for(let y=0;y<h;y++) {
@@ -89,25 +124,28 @@ function grade(pixels,w,h,palette,matte,sky) {
       }
       // The cutout is registered to island.webp. Use only its alpha so the
       // original foliage, house and shoreline never shift between palettes.
-      const alpha=matte[i+3]/255;
+      const alpha=matte[i>>2]/255;
       const sign=u>.39&&u<.45&&v>.565&&v<.645?smooth(20,95,Math.min(b,g+40)-r):0;
       const water=smooth(.768,.79,v)*smooth(0,85,b-r);
       const amount=1-alpha*(1-Math.max(sign,.38*water));
       if(amount===0) continue;
       const l=Math.round(.299*r+.587*g+.114*b)*3;
       // Continuous weights preserve the painter's feathered cloud silhouettes.
-      const bank=smooth(-109,44,r-b);
+      const bank=smooth(-168,36,r-b);
       const trail=Math.max(sign,smooth(40,93,g-b)*smooth(175,239,r)*smooth(140,228,g));
       // Yellow and orange paint includes the darker swirls missed by the
       // general trail detector. Fade the rim back into the trail at the tail.
       const flying=u>.60&&u<.72&&v>.48&&v<.56
         ? smooth(72,124,g-b)*smooth(180,235,r)*(1-smooth(.666,.716,u)) : 0;
-      // Let skylight through the translucent, darker folds.
-      const coverage=bank*(.65+.35*smooth(65,132,l/3));
+      // The source contains blue shadow paint along the underside of the
+      // clouds. Lift those folds while leaving clear blue sky untouched.
+      const under=smooth(.44,.56,v)*(1-smooth(.65,.75,v))*smooth(7,46,r);
+      const coverage=bank+(1-bank)*Math.max(.74*under,.63*fringe[i/4]);
       for(let j=0;j<3;j++) {
         const index=l+j;
         const backdrop=sky[i+j];
-        let light=backdrop+(cloud[index]-backdrop)*coverage;
+        // Blend light rather than encoded channel values to avoid dark seams.
+        let light=Math.sqrt(backdrop*backdrop*(1-coverage)+cloud[index]*cloud[index]*coverage);
         if(water) light+=(reflection[index]-light)*water;
         light+=(glow[index]-light)*trail;
         if(flying) light+=(nimbus[g*3+j]-light)*flying;
@@ -122,15 +160,31 @@ async function bitmap(file) {
   if(!response.ok) throw Error('Missing painting');
   return createImageBitmap(await response.blob());
 }
+// Keep luminance detail through the pastel highlights and dark sky.
+// Build the colour table once per settled cover, outside the UI thread.
+function snowSky(data,palette) {
+  const [dark,mid,lit,sun]=palette.map(c=>c.map(v=>v*255));
+  const table=ramp([[0,dark],[87,mid],[158,lit],[255,sun]]);
+  for(let i=0;i<256;i++){
+    const k=i*3;
+    const shift=(i-(.2126*table[k]+.7152*table[k+1]+.0722*table[k+2]))*.8;
+    for(let j=k;j<k+3;j++)table[j]=(table[j]+shift)*.92;
+  }
+  for(let i=0;i<data.length;i+=4){
+    const k=3*Math.round(.2126*data[i]+.7152*data[i+1]+.0722*data[i+2]);
+    for(let j=0;j<3;j++)data[i+j]=table[k+j]+data[i+j]*.08;
+  }
+}
 let cached;
-self.onmessage=async ({data:{id,preset,palette,frame,mask,sky}})=>{
-  const study=palette?paintedSky(palette):preset;
+self.onmessage=async ({data:{id,snow,preset,palette,frame,mask,sky}})=>{
+  const study=snow?'snow-sunrise':palette?paintedSky(palette):preset;
   if(frame) {
-    grade(frame.data,frame.width,frame.height,palette,mask,sky);
+    if(snow)snowSky(frame.data,palette);
+    else grade(frame.data,frame.width,frame.height,palette,alphaChannel(mask),sky);
     self.postMessage({id,frame},[frame.data.buffer]); return;
   }
   try {
-    const base=palette?'island':'kame-'+preset;
+    const base=snow?study:palette?'island':'kame-'+preset;
     if(typeof OffscreenCanvas==='undefined'||typeof createImageBitmap==='undefined') {
       self.postMessage({id,needsCanvas:true,study}); return;
     }
@@ -142,17 +196,17 @@ self.onmessage=async ({data:{id,preset,palette,frame,mask,sky}})=>{
       art.close();
       const original=ctx.getImageData(0,0,canvas.width,canvas.height);
       let matte;
-      if(palette) {
+      if(!snow&&palette) {
         const mask=await bitmap('island-matte');
         ctx.clearRect(0,0,canvas.width,canvas.height);
         ctx.drawImage(mask,0,0,canvas.width,canvas.height);
         mask.close();
-        matte=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+        matte=alphaChannel(ctx.getImageData(0,0,canvas.width,canvas.height).data);
       }
       cached={base,canvas,ctx,original,matte};
     }
     const {canvas,ctx,original}=cached;
-    if(palette&&cached.study!==study) {
+    if(!snow&&palette&&cached.study!==study) {
       const background=await bitmap('kame-'+study);
       ctx.drawImage(background,0,0,canvas.width,canvas.height);
       background.close();
@@ -160,7 +214,11 @@ self.onmessage=async ({data:{id,preset,palette,frame,mask,sky}})=>{
       cached.study=study;
     }
     const img=new ImageData(original.data.slice(),canvas.width,canvas.height);
-    grade(img.data,img.width,img.height,palette,cached.matte,cached.sky);
+    if(snow)snowSky(img.data,palette);
+    else {
+      if(palette) cached.fringe??=cloudFringe(original.data,img.width,img.height);
+      grade(img.data,img.width,img.height,palette,cached.matte,cached.sky,cached.fringe);
+    }
     ctx.putImageData(img,0,0);
     const blob=await canvas.convertToBlob({type:'image/jpeg',quality:.97});
     self.postMessage({id,blob});
