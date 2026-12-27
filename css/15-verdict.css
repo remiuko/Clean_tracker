@@ -3,7 +3,7 @@
 #page .hd.title-hero{align-items:start;grid-template-columns:auto minmax(0,1fr) minmax(190px,23%);gap:clamp(16px,2vw,32px);padding:clamp(16px,2vw,30px)}
 #page .cover-column{width:min(var(--nx-page-cover-width),20vw);display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
 #page .hd .cover-column .cv{margin:0;width:100%!important;max-width:none;aspect-ratio:257/362;display:grid;place-items:center}
-#page .all-covers,#page .review-more,#page .all-reviews{display:flex;align-items:center;justify-content:center;gap:6px;background:var(--chip);color:var(--t1);font-size:13px;border:none;border-radius:6px;padding:8px}
+#page .all-covers,#page .all-reviews{display:flex;align-items:center;justify-content:center;gap:6px;background:var(--chip);color:var(--t1);font-size:13px;border:none;border-radius:6px;padding:8px}
 #page .title-hero .book-info h2{margin:2px 0 18px;white-space:normal;height:auto;overflow:visible}
 #page .title-hero .jctl{max-width:none;align-items:center}
 #page .title-hero .jctl :is(b,span){border:0!important;border-radius:5px;text-transform:uppercase;font-size:11px;letter-spacing:.06em;padding:6px 9px}
@@ -36,17 +36,23 @@
 #page .review-filters button,#page .feed-sort{background:var(--chip);border:0;border-radius:30px;font-size:13px;color:var(--t2);padding:8px 12px;white-space:normal}
 #page .review-card,#page .reader-verdict{border-radius:11px;padding:20px;background:var(--tile);overflow-wrap:anywhere;min-width:0}
 #page :is(.review-card,.reader-verdict,.review-filters){scroll-margin-top:90px}
-#page .review-card{margin-bottom:14px}
-#page .review-by,#page .review-bottom{display:flex;align-items:center;gap:12px}
+#page .review-card{position:relative;margin-bottom:14px}
+#page .review-by{padding-right:calc(16px + 2 * var(--nx-control-pad-x,8px));display:flex;align-items:center;gap:12px}
 #page .monogram{border-radius:50%;width:42px;height:42px;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 22%,var(--well));color:var(--acc);font-weight:700}
 #page .review-by small{display:block;color:var(--t2);margin-top:4px}
 #page .pinned{margin-left:auto;font-size:13px;color:var(--acc)}
 #page .review-meta{margin-top:14px;color:var(--t2)}
 #page .review-card p,#page .top-quote p{line-height:1.6;white-space:pre-wrap;margin:14px 0;font-size:16px}
-#page .review-bottom{margin-top:12px}
+#page .review-card .review-tags:not(:empty){margin-top:12px}
 #page .review-tags span{padding:5px 10px;font-weight:500;font-size:13px;border-radius:18px}
 #page .review-tags small{color:var(--t2);margin-left:4px}
-#page .review-more{margin-left:auto;font-size:20px;width:40px;height:34px;flex-shrink:0}
+#page .review-more{
+  position:absolute;top:6px;right:6px;display:grid;place-items:center;
+  min-width:30px;height:30px;padding:0 calc(var(--nx-control-pad-x,8px) + 1px);margin:0;
+  border:0;background:transparent;box-shadow:none;
+  font-family:inherit;font-size:var(--nx-control-font,12px);font-weight:600;line-height:1;color:#f4f1f2;
+  text-shadow:0 1px 4px #000,0 0 8px #000;
+}
 #page .review-menu{position:fixed;margin:0;inset:auto}
 #page .review-feed [hidden],#page .score-panel[hidden]{display:none!important}
 #page .review-feed .reviewbox{margin:0 0 14px}
@@ -106,7 +112,7 @@
   --line:var(--control-edge);
   color-scheme:dark;
 }
-#page :is(.all-covers,.hd [data-share],.review-more,.all-reviews,.feed-sort,.review-filters button,
+#page :is(.all-covers,.hd [data-share],.all-reviews,.feed-sort,.review-filters button,
           .plan-label button,.top-quote button,.reviewbox .ract button,.reviewbox .tags button,
           .reviewbox .tag-select,.reviewbox .rmeta select,.review-menu button,.rating-toggle),
 #page>.back {
