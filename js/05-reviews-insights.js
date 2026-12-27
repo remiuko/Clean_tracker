@@ -22,12 +22,19 @@ function thumbIcon(tone){
   if(tone==='mixed')return '≈';
   return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path transform="rotate(${tone==='no'?180:0} 12 12)" d="M3 10h4v11H3zm4 0 5-8q4 0 2 7h5q3 0 2 4l-2 8H7"/></svg>`
 }
+function ratingMark(value,suffix='/10'){
+  const empty=value==null||value==='';
+  return `<span class="rating-mark"><span aria-hidden="true">★</span> <b>${empty?'—':f1(value)}</b><span>${suffix}</span></span>`
+}
 function ratingDetails(r,label){
   const score=avg(r);
-  return `<button class="rating-toggle" aria-expanded="false" aria-label="${label}, ${score===null?'unrated':f1(score)+' out of 10'}. Show category scores"><span>★</span> ${score===null?'Unrated':f1(score)} <small>${label==='Latest rating'?'latest':'/10'}</small><span aria-hidden="true">⌄</span></button>`
-}
-function ratingPanel(r){
-  return `<div class="score-panel" hidden>${CATS.map(k=>`<span>${CN[k]} <b>${r[k]==null||r[k]===''?'—':f1(r[k])}</b></span>`).join('')}</div>`
+  const suffix=label==='Latest rating'?' latest':'/10';
+  return `<button class="rating-toggle" aria-expanded="false" aria-label="${label}, ${score===null?'unrated':f1(score)+' out of 10'}. Show category scores">
+    ${score===null?'Unrated':ratingMark(score,suffix)}
+  </button>
+  <div class="nx-menu review-popup score-panel" role="group" aria-label="Category ratings" popover="manual" hidden>
+    ${CATS.map(k=>`<div class="score-row">${ratingMark(r[k])} ${CN[k]}</div>`).join('')}
+  </div>`
 }
 function verdictUI(m,s){
   const tags=k=>{
@@ -58,19 +65,20 @@ function filterReviews(feed){
   feed.querySelector('.no-results').hidden=!rows.length||rows.some(r=>!r.hidden);
 }
 function closeReviewMenu(){
-  const menu=$('.review-menu:not([hidden])');
+  const menu=$('.review-popup:not([hidden])');
   if(!menu)return;
   menu.hidePopover?.();
   menu.hidden=true;
   menu.previousElementSibling.setAttribute('aria-expanded','false');
-  menu.querySelector('.dng').innerHTML='<i>×</i>Delete';
+  const del=menu.querySelector('.dng');
+  if(del)del.innerHTML='<i>×</i>Delete';
   armR=null
 }
 document.addEventListener('pointerdown',e=>{
-  if(!e.target.closest('.review-more,.review-menu'))closeReviewMenu()
+  if(!e.target.closest('.review-more,.rating-toggle,.review-popup'))closeReviewMenu()
 });
 addEventListener('keydown',e=>{
-  const menu=$('.review-menu:not([hidden])');
+  const menu=$('.review-popup:not([hidden])');
   if(menu&&e.key==='Escape'){
     e.preventDefault();
     closeReviewMenu();
@@ -79,20 +87,21 @@ addEventListener('keydown',e=>{
 },true);
 addEventListener('scroll',()=>{
   if($('#page').hidden)return;
-  const menu=$('.review-menu:not([hidden])');
+  const menu=$('.review-popup:not([hidden])');
   if(menu&&Math.abs(menu.previousElementSibling.getBoundingClientRect().top-menu.anchorTop)>1)closeReviewMenu()
 },true);
 addEventListener('resize',closeReviewMenu);
+addEventListener('hashchange',closeReviewMenu);
+document.addEventListener('focusin',e=>{
+  const menu=$('.review-popup:not([hidden])');
+  if(menu&&!menu.contains(e.target)&&e.target!==menu.previousElementSibling)closeReviewMenu()
+});
 $('#page').addEventListener('click',e=>{
   const b=e.target.closest('button');
   if(!b)return;
   const feed=$('#page .review-feed');
   if(!feed)return;
-  if(b.matches('.rating-toggle')){
-    const panel=b.parentElement.nextElementSibling;
-    panel.hidden=!panel.hidden;
-    b.setAttribute('aria-expanded',String(!panel.hidden))
-  }else if(b.matches('.review-more')){
+  if(b.matches('.rating-toggle,.review-more')){
     const menu=b.nextElementSibling,open=menu.hidden;
     closeReviewMenu();
     if(!open)return;
@@ -102,8 +111,10 @@ $('#page').addEventListener('click',e=>{
     menu.showPopover?.();
     const r=b.getBoundingClientRect();
     menu.anchorTop=r.top;
-    menu.style.left=Math.max(6,Math.min(innerWidth-menu.offsetWidth-6,r.right-menu.offsetWidth))+'px';
-    menu.style.top=Math.max(6,r.bottom+menu.offsetHeight+6>innerHeight?r.top-menu.offsetHeight-4:r.bottom+4)+'px';
+    menu.style.left=Math.max(8,Math.min(innerWidth-menu.offsetWidth-8,r.left))+'px';
+    const below=r.bottom+4,above=r.top-menu.offsetHeight-4;
+    const top=below+menu.offsetHeight>innerHeight-8&&above>=8?above:below;
+    menu.style.top=Math.max(8,Math.min(top,innerHeight-menu.offsetHeight-8))+'px';
     [...menu.querySelectorAll('button')].find(x=>x.offsetWidth)?.focus({preventScroll:true})
   }else if(b.matches('[data-filter-review],[data-complete-only],[data-jump]')){
     if(b.hasAttribute('data-complete-only'))b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));
@@ -168,7 +179,7 @@ function reviewsUI(m,stats) {
         <div><strong>${esc(name)}</strong><small title="${esc(when(x.t))}">${esc(ago(x.t)||when(x.t))}</small></div>
         ${x.pinned?'<span class="pinned">Pinned</span>':''}
         <button class="review-more" aria-label="Review actions" aria-expanded="false">⋯</button>
-        <div class="nx-menu review-menu" popover="manual" hidden>
+        <div class="nx-menu review-popup review-menu" popover="manual" hidden>
           <button data-rv="pin:${id}"><i>⚐</i>${x.pinned?'Unpin':'Pin'}</button>
           <button data-rv="ed:${id}"><i>✎</i>Edit</button>
           <hr><button class="dng" data-rv="del:${id}"><i>×</i>Delete</button>
@@ -181,7 +192,6 @@ function reviewsUI(m,stats) {
         <span class="review-mode">${esc(x.mode||'Reading')}</span>
         ${x.context?`<span>${esc(x.context)}</span>`:''}
       </div>
-      ${ratingPanel(x)}
       ${x.text?`<p>${esc(x.text)}</p>`:''}
       ${at.length?`<div class="review-photos">${at.map(k=>`<img src="${src({cover:k})}" alt="Review attachment">`).join('')}</div>`:''}
       <div class="review-tags">${['good','bad'].map(k=>x[k].map(t=>`<span class="${k==='good'?'yes':'no'}">${esc(t)}</span>`).join('')).join('')}</div>
