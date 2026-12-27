@@ -821,25 +821,25 @@ function renderShelves(tracker,filtered,query){
     if(!rows.length){root.hidden=true;continue}
     root.hidden=false;
     const title=HOME.sections[id][0],items=rows.slice(0,10);
-    const key=JSON.stringify([caption,items.map(({m,i,a})=>[i,m.title,m.cover,m.read,m.total,m.latest,m.readAt,m.bm,m.pos,m.zoom,m.fit,a,elo?ARENA.eloOf(m):0])]);
+    const key=JSON.stringify([caption,items.map(({m,i,a})=>[i,m.title,m.cover,m.read,m.total,m.latest,m.readAt,m.bm,m.pos,m.zoom,m.fit,m.coverShape,a,elo?ARENA.eloOf(m):0])]);
     if(root.shelfKey===key&&items.every(({m},j)=>root.images[j]===covers[m.cover]))continue;
     root.shelfKey=key;
     root.images=items.map(({m})=>covers[m.cover]);
     root.setAttribute('aria-label',title);
     root.innerHTML=`<div class="shelf-heading"><h2><button class="fold-shelf" aria-controls="strip-${id}">${title}<svg aria-hidden="true" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></button></h2><small>${caption}</small>
       <button aria-label="Previous titles in ${title}" disabled>‹</button><button aria-label="More titles in ${title}">›</button></div>
-      <div class="shelf-strip" id="strip-${id}">${items.map(({m,i,a},j)=>{
+      <div class="shelf-strip" id="strip-${id}"><div class="shelf-track">${items.map(({m,i,a},j)=>{
         const total=+m.total||+m.latest,percent=total?Math.min(100,Math.round((+m.read||0)*100/total)):0;
         const metric=id==='ranking'?(elo?Math.round(ARENA.eloOf(m))+' Elo':'★ '+a.toFixed(2)):
           id==='resume'?ago(m.readAt):m.bm?'Saved':'Backlog';
-        return `<a href="#t-${i}" class="shelf-item">
+        return `<a href="#t-${i}" class="shelf-item" data-shape="${esc(m.coverShape||'')}">
           <div class="shelf-art">${covers[m.cover]?`<img alt="" draggable="false" loading="lazy" decoding="async" data-th="${esc(m.cover)}" style="${look(m)}">`:`<span>${esc(m.title.slice(0,1))}</span>`}
             ${id==='ranking'?`<b>#${j+1}</b>`:''}
             ${id==='resume'&&total?`<i style="--progress:${percent}%">${percent}%</i>`:''}
           </div>
           <div class="shelf-meta"><span>Ch. ${esc(prog(m))}</span><strong>${esc(metric)}</strong></div>
           <h3>${esc(m.title)}</h3></a>`
-      }).join('')}</div>`;
+      }).join('')}</div></div>`;
     const strip=root.querySelector('.shelf-strip'),[fold,prev,next]=root.querySelectorAll('button');
     const foldedKey='shelf.ui.fold.'+id;
     const setFolded=folded=>{
@@ -854,7 +854,8 @@ function renderShelves(tracker,filtered,query){
       setFolded(!strip.hidden);
       try{localStorage.setItem(foldedKey,strip.hidden?'1':'0')}catch(_){}
     };
-    [...strip.children].forEach((card,j)=>{
+    const cards=strip.querySelectorAll('.shelf-item');
+    cards.forEach((card,j)=>{
       const img=card.querySelector('img');
       if(img)img.src=thumb(items[j].m);
     });
@@ -870,6 +871,6 @@ function renderShelves(tracker,filtered,query){
     root.observer?.disconnect();
     root.observer=new ResizeObserver(sync);
     root.observer.observe(strip);
-    root.observer.observe(strip.firstElementChild);
+    cards.forEach(card=>root.observer.observe(card));
   }
 }
