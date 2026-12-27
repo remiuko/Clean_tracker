@@ -3,19 +3,21 @@
   const TYPES=[7,8,11,13,14],TAU=Math.PI*2,root=document.documentElement;
   let host=null,cv=null,x=null,type=0,raf=0,last=0,time=0,W=0,H=0,S=null,vals={s:50,i:50,d:0},moving=true,visible=true,ro=null,io=null,pal=[];
   // Use the target colours directly. Sampling CSS during its transition adds a second delay.
-  let cur=null,goal=null,seen='';
+  let cur=null,goal=null,seen='',blending=false;
   const paint4=()=>{pal=cur.map(c=>'rgb('+c.map(Math.round).join(',')+')')};
   function readPal(tokens){
     const raw=['primary','secondary','accent','highlight'].map((key,i)=>
       tokens?.['--color-'+key]||['#3448c5','#3b1d7a','#8b3dff','#7fd4ff'][i]);
     if(raw.join()===seen)return;
     seen=raw.join();goal=raw.map(c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)));
+    blending=!!cur;
     if(!cur){cur=goal.map(c=>c.slice());paint4()}
   }
   function ease(sec){
+    if(!blending)return false;
     let moved=false;const k=1-Math.exp(-sec*11);
     cur.forEach((c,i)=>c.forEach((v,j)=>{const d=goal[i][j]-v;if(Math.abs(d)>.6){c[j]=v+d*k;moved=true}else c[j]=goal[i][j]}));
-    paint4();return moved;
+    blending=moved;paint4();return true;
   }
   const rnd=Math.random,dens=()=>.4+vals.i/100*1.2;
 
@@ -164,7 +166,7 @@
 
   const DRAW={7:topology,8:halo,13:flow,14:warp,11:lava};
   const animated=()=>moving&&vals.s>0;
-  const running=()=>host&&visible&&!document.hidden;
+  const running=()=>host&&visible&&!renderActivity.paused;
   const paint=dt=>{if(W>1&&H>1)DRAW[type](dt)};
   function fit(){
     if(!host)return false;
@@ -182,7 +184,12 @@
     if(sp||fading||(S&&S.warm))paint(sec*30*sp);
     if(sp||fading)raf=requestAnimationFrame(frame);
   }
-  function play(){if(!raf&&running()){last=0;raf=requestAnimationFrame(frame)}}
+  function play(){
+    if(raf||!running())return;
+    last=0;
+    if(!animated()&&!blending){paint(0);return}
+    raf=requestAnimationFrame(frame)
+  }
   function stop(){
     if(raf)cancelAnimationFrame(raf);raf=0;
     if(ro)ro.disconnect();if(io)io.disconnect();
@@ -197,13 +204,13 @@
     if(host!==el||type!==+t){
       const keep=cur,was=goal,raw=seen;stop();cur=keep;goal=was;seen=raw;host=el;type=+t;visible=true;
       cv=document.createElement('canvas');cv.className='cfx';cv.setAttribute('aria-hidden','true');x=cv.getContext('2d');el.appendChild(cv);
-      ro=new ResizeObserver(()=>{if(fit()){paint(0);play()}});ro.observe(el);
+      ro=new ResizeObserver(()=>{if(fit()&&running()){if(raf)paint(0);else play()}});ro.observe(el);
       io=new IntersectionObserver(e=>{visible=e[e.length-1].isIntersecting;play()});io.observe(el);
     }else if(density!==vals.i)S=null;
     cv.style.opacity=(1-vals.d/100*.75).toFixed(2);
     readPal(tokens);
-    fit();paint(0);play();
+    fit();play();
   }
-  document.addEventListener('visibilitychange',play);
+  addEventListener('shelf-render-activity',play);
   window.CANVASFX={sync,stop};
 })();

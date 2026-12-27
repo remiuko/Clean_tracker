@@ -177,10 +177,58 @@ function renderLibraryCards(rows){
     old.remove()
   }
   if(!cards.length){grid.innerHTML='<p>No titles match. Clear the filters or add one.</p>';return}
-  let next=grid.firstElementChild;
-  for(const card of cards){
-    if(card!==next)grid.insertBefore(card,next);
-    else next=next.nextElementSibling
+  // On browsers with grid reading order, a sort can keep every connected
+  // image in place. Keyboard and screen reader traversal follow the grid.
+  // Manual sorting always uses real DOM order for Sortable.
+  const visual=cards.length>=80&&!sortOn()&&CSS.supports('reading-flow','grid-rows');
+  if(visual){
+    grid.style.readingFlow='grid-rows';
+    const added=document.createDocumentFragment();
+    // Filtering often just removes cards. Keep gaps in the order so clearing
+    // a filter can restore the old positions without restyling every survivor.
+    let last=-1;
+    const sorted=cards.every(card=>{
+      const order=card.style.order;
+      if(!order||+order<=last)return false;
+      last=+order;
+      return true
+    });
+    cards.forEach((card,index)=>{
+      if(!sorted&&card.style.order!==String(index))card.style.order=index;
+      if(card.parentNode!==grid)added.append(card)
+    });
+    if(added.childElementCount)grid.append(added);
+    return
+  }
+  grid.style.removeProperty('reading-flow');
+  for(const card of cards)if(card.style.order)card.style.removeProperty('order');
+  reconcileCards(grid,cards)
+}
+
+// On older Safari, retain the longest already ordered run (not necessarily
+// contiguous). Moving a single title must not detach all the cards it passed.
+function reconcileCards(grid,cards){
+  const order=Array.from(grid.children);
+  if(order.length===cards.length&&cards.every((card,i)=>card===order[i]))return;
+  const positions=new Map(order.map((card,i)=>[card,i]));
+  const tails=[],previous=[];
+  cards.forEach((card,i)=>{
+    const at=positions.get(card);
+    if(at===undefined)return;
+    let lo=0,hi=tails.length;
+    while(lo<hi){
+      const mid=(lo+hi)>>1;
+      if(positions.get(cards[tails[mid]])<at)lo=mid+1;
+      else hi=mid
+    }
+    previous[i]=tails[lo-1];
+    tails[lo]=i
+  });
+  let stable=tails[tails.length-1],next=null;
+  for(let i=cards.length-1;i>=0;i--){
+    if(i===stable)stable=previous[i];
+    else grid.insertBefore(cards[i],next);
+    next=cards[i]
   }
 }
 

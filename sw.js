@@ -2,7 +2,7 @@
    Bump VER whenever you change SHELL or LIBS, or ANY file other than index.html
    (that now includes everything in css/ and js/). Add every new css/js file to SHELL. */
 
-const VER='clean-shelf-v104';
+const VER='clean-shelf-v105';
 
 const SHELL=[
   './','./index.html','./manifest.json','./IMG_0708.png','./IMG_0709.png','./IMG_0710.png',
@@ -20,17 +20,17 @@ const SHELL=[
   './css/11-ui-fixes.css?v=91',
   './css/12-customizer.css?v=93',
   './css/13-reading.css?v=90',
-  './css/14-shelves.css?v=93',
+  './css/14-shelves.css?v=105',
   './css/15-verdict.css?v=101',
   // scripts (load order)
   './js/00-isolate.js?v=86',
   './js/01-core.js?v=92',
-  './js/02-storage-sync.js?v=102',
-  './js/03-library-render.js?v=104',
+  './js/02-storage-sync.js?v=105',
+  './js/03-library-render.js?v=105',
   './js/04-import-export.js?v=89',
   './js/05-reviews-insights.js?v=104',
   './js/06-showcase-color-engine.js?v=86',
-  './js/06-showcase.js?v=86',
+  './js/06-showcase.js?v=105',
   './js/07-settings-theme-data.js?v=92',
   './js/08-anilist-backup-reminder.js?v=104',
   './js/09-edit-form.js?v=86',
@@ -44,16 +44,16 @@ const SHELL=[
   './js/17-match-showcase.js?v=86',
   './js/18-webgl-sky.js?v=86',
   './js/19-glass-header.js?v=86',
-  './js/20-fx-controls.js?v=91',
+  './js/20-fx-controls.js?v=105',
   './js/21-ui-pass.js?v=91',
   './js/22-window-manager.js?v=104',
   './js/23-notion-editor.js?v=104',
-  './js/24-scroll-flag.js?v=86',
+  './js/24-scroll-flag.js?v=105',
   './js/25-showcase-add-tap.js?v=86',
   './js/26-cloud-sync.js?v=102',
   './js/27-customizer.js?v=95',
-  './js/28-codrops-rain.js?v=86',
-  './js/29-canvas-fx.js?v=86',
+  './js/28-codrops-rain.js?v=105',
+  './js/29-canvas-fx.js?v=105',
   './js/30-full-backup.js?v=102',
   './js/vendor/codrops-rain/raindrops.js',
   './js/vendor/codrops-rain/random.js',

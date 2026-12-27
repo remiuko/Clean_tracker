@@ -211,7 +211,7 @@ void main(){
       cv.addEventListener('webglcontextlost',e => { e.preventDefault(); gone=true; detach(); if(origSync&&window.GLSKY) { GLSKY.sync=origSync; origSync() } });
       ro=new ResizeObserver(() => { fit(); schedule() });
       io=new IntersectionObserver(es => { vis=es[es.length-1].isIntersecting; if(vis) schedule() });
-      document.addEventListener('visibilitychange',() => { if(!document.hidden) schedule() });
+      addEventListener('shelf-render-activity',()=>{if(!renderActivity.paused){last=performance.now();schedule()}});
       if(window.GLSKY&&GLSKY.sync) { origSync=GLSKY.sync; GLSKY.sync=function() { } }
       ok=true
     } catch(e) { ok=false }
@@ -234,20 +234,17 @@ void main(){
     gl.drawArrays(gl.TRIANGLE_STRIP,0,4)
   }
   const gust=n => { const q=n/1000; return 1+.2*Math.sin(q*.13)+.1*Math.sin(q*.31+1.7)+.05*Math.sin(q*.77+.4) };  /* wind is never perfectly steady */
-  let blending=false;
+  let settings=DEF,animate=false;
   function frame(now) {
     raf=0;
-    if(!host||!vis||document.hidden||!cs) return;
-    const v=cur(),m=v.s/50,moving=animOn()&&m>0;
+    if(!host||!vis||renderActivity.paused||!cs) return;
+    const v=settings,m=v.s/50,moving=animate&&m>0;
     // Leave more frame time for card transforms during gestures and spring motion.
     if(moving&&(SC.drag||SC.goal!=null)&&now-last<32){schedule();return}
-    const scrolling=root.classList.contains('is-scrolling')||root.classList.contains('wmx-busy');
-    if(scrolling&&moving&&!blending) { schedule(); return }
     const dt=Math.max(.001,Math.min(.1,(now-last)/1000)); last=now;
-    if(moving&&!scrolling) T+=dt*m*(RATE[curT]||1)*(curT===5? gust(now):1);
+    if(moving) T+=dt*m*(RATE[curT]||1)*(curT===5? gust(now):1);
     let fading=false; const k=1-Math.exp(-dt*11);
     for(let i=0;i<5;i++) for(let j=0;j<3;j++) { const d=tgt[i][j]-cs[i][j]; if(Math.abs(d)>.002) { cs[i][j]+=d*k; fading=true } else cs[i][j]=tgt[i][j] }
-    blending=fading;
     draw(v);
     if(moving||fading) raf=requestAnimationFrame(frame)
   }
@@ -291,7 +288,7 @@ void main(){
     if(host!==h) { detach(); host=h; h.prepend(cv); h.setAttribute('data-live','1'); ro.observe(h); io.observe(h); vis=true }
     if(curT!==tp) { gl.useProgram(progs[tp].pr); U=progs[tp].u; curT=tp }
     tgt=palette(t); if(!cs) cs=tgt.map(a => a.slice());
-    blending=true;
+    settings=cur();animate=animOn();
     if(!raf) last=performance.now();
     fit(); schedule()
   }
@@ -327,6 +324,7 @@ void main(){
     });
   }
   function sync() { build(); applyCss(); label(); useSky() }
+  mq?.addEventListener('change',sync);
   return { sync,animOn }
 })();
 window.FX=FX;

@@ -2,7 +2,7 @@
  * https://github.com/SardineFish/raindrop-fx
  * Keeps the window.CODROPS_RAIN name so 20-fx-controls.js needs no changes. */
 const LIB='https://cdn.jsdelivr.net/npm/raindrop-fx@1.0.8/bundle/index.js';
-let loading=null,fx=null,canvas=null,host=null,key='',settings={s:50,i:50,d:0},motion=true,running=false,freeze=0,timer=0;
+let loading=null,fx=null,canvas=null,host=null,key='',settings={s:50,i:50,d:0},motion=true,frameId=0,freeze=0,timer=0;
 const load=()=>loading||(loading=new Promise((ok,no)=>{const s=document.createElement('script');s.src=LIB;s.crossOrigin='anonymous';s.onload=()=>ok(window.RaindropFX);s.onerror=()=>{s.remove();loading=null;no(new Error('raindrop-fx did not download'))};document.head.appendChild(s)}));
 const target=()=>document.getElementById(document.documentElement.classList.contains('pgm')?'pgbg':'sc_bg');
 let palette=null;
@@ -27,16 +27,22 @@ function backdrop(w,h,c=scene){
   return c;
 }
 // Blend only the small refracted texture. Keep the same drops, canvas and simulation.
-let blendFrame=0;
-function transition(w,h){
+let blendFrame=0,blendVersion=0;
+function cancelBlend(){
+  blendVersion++;
   cancelAnimationFrame(blendFrame);
+  blendFrame=0
+}
+function transition(w,h){
+  const version=blendVersion;
   previous.width=scene.width;previous.height=scene.height;
   previous.getContext('2d').drawImage(scene,0,0);
   backdrop(w,h,next);
   const x=scene.getContext('2d'),start=performance.now();
   let last=0;
   async function step(now){
-    if(!fx||!enabled)return;
+    if(!fx||!enabled||version!==blendVersion)return;
+    if(!canPaint()){key='';blendFrame=0;return}
     const t=Math.max(0,Math.min(1,(now-start)/340));
     if(t===1||now-last>=30){
       last=now;
@@ -45,7 +51,8 @@ function transition(w,h){
       x.globalAlpha=1;
       try{await fx.setBackground(scene)}catch(e){console.warn('Rain colour update failed:',e);return}
     }
-    if(t<1)blendFrame=requestAnimationFrame(step);
+    // An upload can finish after a newer palette has taken over.
+    if(version===blendVersion)blendFrame=t<1?requestAnimationFrame(step):0;
   }
   blendFrame=requestAnimationFrame(step);
 }
@@ -58,26 +65,52 @@ function tune(){
   o.gravity=2400*s;
   canvas.style.filter='brightness('+(1-settings.d/100*.6).toFixed(2)+')';
 }
-function play(){
-  clearTimeout(freeze);
-  if(!fx||document.hidden)return;
-  if(!running){fx.start();running=true}
-  /* with animation off, let some drops land and then hold that frame */
-  if(!motion||settings.s===0)freeze=setTimeout(pause,1500);
+// raindrop-fx 1.0.8 loads assets every time start() runs. Initialise
+// once, then drive its update() with the same fixed step as its own loop.
+let visible=false,last=0,frozen=false;
+const canPaint=()=>enabled&&visible&&!renderActivity.paused;
+function frame(now){
+  frameId=0;
+  if(!fx||!canPaint())return;
+  if(now-last>=(SC.drag||SC.goal!=null?32:16)){
+    last=now;
+    fx.update({dt:.03,total:now/1000})
+  }
+  frameId=requestAnimationFrame(frame)
 }
-function pause(){if(fx&&running){fx.stop();running=false}}
+function play(){
+  if(!fx||!canPaint()||frameId||frozen)return;
+  frameId=requestAnimationFrame(frame);
+  if(!motion||settings.s===0)freeze=setTimeout(()=>{frozen=true;pause()},1500)
+}
+function pause(){
+  clearTimeout(freeze);
+  cancelAnimationFrame(frameId);
+  frameId=0
+}
+const io=new IntersectionObserver(entries=>{
+  for(const entry of entries)if(entry.target===host)visible=entry.isIntersecting;
+  if(visible)later();else pause()
+});
 /* The library is created once and then updated: rebuilding it on every colour change left a black screen */
 let size='',busy=false,again=false;
-function dispose(){cancelAnimationFrame(blendFrame);clearTimeout(freeze);pause();if(canvas)canvas.remove();host=null;key=''}
+function dispose(){
+  cancelBlend();pause();io.disconnect();visible=false;
+  canvas?.remove();host=null;key='';frozen=false
+}
 function scrap(){dispose();if(canvas)canvas.remove();fx=canvas=null;size=''}
 async function setup(){
   if(busy){again=true;return}
   busy=true;
   try{
-    const RaindropFX=await load();
     const el=target();if(!enabled||!el)return;
+    if(host!==el){
+      pause();io.disconnect();host=el;visible=false;io.observe(el);return
+    }
+    if(!canPaint())return;
+    const RaindropFX=await load();
+    if(!canPaint()||el!==host)return;
     const w=el.clientWidth,h=el.clientHeight;if(w<2||h<2)return;
-    host=el;
     const k=Math.min(1,1200/w,900/h),cw=Math.round(w*k),ch=Math.round(h*k);
     const colours=['--bg-base','--color-primary','--color-secondary','--color-accent','--color-highlight'].map(n=>css(n,'')).join('|');
     const nextSize=cw+'x'+ch,nextKey=nextSize+'|'+colours;
@@ -87,14 +120,20 @@ async function setup(){
       canvas.addEventListener('webglcontextlost',()=>{scrap();later()});
       el.appendChild(canvas);
       fx=new RaindropFX({canvas,background:backdrop(cw,ch),spawnSize:[35,85],backgroundBlurSteps:2,mist:true,mistColor:[.01,.01,.01,.5]});
-      tune();await fx.start();running=true;size=nextSize;key=nextKey;
+      tune();
+      const engine=fx;
+      await engine.start();
+      engine.stop();
+      if(engine!==fx)return;
+      size=nextSize;key=nextKey;
       if(!enabled){dispose();return}
     }else{
       if(canvas.parentElement!==el)el.appendChild(canvas);
       if(size!==nextSize){canvas.width=cw;canvas.height=ch;fx.resize(cw,ch);size=nextSize}
       if(key!==nextKey){
-        cancelAnimationFrame(blendFrame);
-        if(key&&scene.width===Math.ceil(cw/2)&&scene.height===Math.ceil(ch/2))transition(cw,ch);
+        frozen=false;
+        cancelBlend();
+        if(scene.width===Math.ceil(cw/2)&&scene.height===Math.ceil(ch/2))transition(cw,ch);
         else await fx.setBackground(backdrop(cw,ch));
         key=nextKey;
       }
@@ -112,10 +151,11 @@ function watch(){
   for(const id of ['sc_bg','pgbg']){const e=document.getElementById(id);if(e)r.observe(e)}
 }
 function sync(v,animate=true,tokens){
+  if(motion!==!!animate||settings.s!==v?.s||settings.i!==v?.i){frozen=false;pause()}
   settings=Object.assign({},settings,v||{});
   palette=tokens;motion=!!animate;enabled=true;watch();later()
 }
 function stop(){enabled=false;cancelAnimationFrame(timer);timer=0;dispose()}
-document.addEventListener('visibilitychange',()=>{if(!enabled)return;document.hidden?pause():play()});
+addEventListener('shelf-render-activity',()=>{if(renderActivity.paused)pause();else later()});
 window.CODROPS_RAIN={sync,stop};
 if(window.FX)window.FX.sync();

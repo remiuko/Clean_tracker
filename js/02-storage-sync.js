@@ -330,10 +330,12 @@ function thumb(m) {
  * Builds one queued thumbnail at a time so scrolling stays responsive.
  */
 function nextThumb() {
-  if(thBusy||!thQueue.size) return;
+  if(thBusy||!thQueue.size||renderActivity.paused) return;
   thBusy=true;
   const k=thQueue.values().next().value,size=thSize();
   setTimeout(async () => {
+    // A scroll may have started during the delay. Keep the queued key.
+    if(renderActivity.paused){thBusy=false;return}
     try {
       attemptedThumbs.add(k+'_th'+size);
       const original=covers[k],im=await decodeCover(original);
@@ -363,6 +365,8 @@ function nextThumb() {
     }
   },60)
 }
+
+addEventListener('shelf-render-activity',nextThumb);
 
 async function putCover(k,d) {
   covers[k]=d;
