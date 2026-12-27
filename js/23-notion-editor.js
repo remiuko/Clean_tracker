@@ -251,7 +251,7 @@
     el.onclick = ev => {
       const b = ev.target.closest('[data-a]'); if (!b) return;
       const a = b.dataset.a; menu.close();
-      if (a === 'open') { location.hash = 't-' + i; scrollTo(0, 0); return }
+      if (a === 'open') { location.hash = 't-' + i; return }
       if (a === 'edit') { open_(i); return }
       if (a === 'link') { window.open(m.link, '_blank', 'noopener'); return }
       if (a === 'dup') { const c = clean({ ...JSON.parse(JSON.stringify(m)), title: m.title + ' (copy)', added: Date.now(), updated: Date.now() }); list.splice(i + 1, 0, c); save(); toast('Duplicated'); return }
@@ -301,7 +301,7 @@
   }
   function runK(j) {
     const it = items[j]; if (!it) return; closeK();
-    if (it.t === 'title') { location.hash = 't-' + it.i; scrollTo(0, 0) } else { const el = $(it.a[2]); el && el.click() }
+    if (it.t === 'title') { location.hash = 't-' + it.i } else { const el = $(it.a[2]); el && el.click() }
   }
   function openK() {
     if (document.querySelector('dialog[open]')) return;

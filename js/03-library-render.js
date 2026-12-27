@@ -199,7 +199,73 @@ function renderLibraryStats(FL,tracker){
   $('#stats').innerHTML=`<div class="nums">${num(FL.length,'Titles',spark(MS(FL.map(m => ({ t: +m.added })),'cum'),{ c: 'var(--t2)',label: 'Titles added over the last 12 months' }))}${num(Math.round(FL.reduce((t,m) => t+(+m.read||0),0)).toLocaleString(),'Chapters read')}${num(all.length? (all.reduce((a,b) => a+b,0)/all.length).toFixed(2):'–','Average score',spark(av12,{ c: avC,label: 'Average review score by month' }))}${num(all.length+' / '+FL.length,'Rated',spark(MS(rr,'count'),{ c: 'var(--g)',label: 'Reviews logged per month' }))}</div>`;
 }
 
+// Capture before renderShelves hides the strips. A title can appear several
+// times, so remember the exact shelf as well as the title.
+const titleNavigation=(()=>{
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+  let origin=null,source=null;
+  document.addEventListener('click',e=>{
+    source=e.target.closest('.shelf-item')
+  },true);
+
+  function begin(){
+    const route=/^#t-(\d+)$/.exec(location.hash);
+    if(!route||!list[+route[1]]||$('#lib').hidden)return;
+    const index=+route[1];
+    const shelf=source?.matches('[href="#t-'+index+'"]')?source.closest('.book-shelf'):null;
+    source=null;
+    const art=shelf?shelf.querySelector('[href="#t-'+index+'"] .shelf-art'):
+      $('#list [data-open="'+index+'"] .cv');
+    origin={index,shelf,y:scrollY,x:shelf?.querySelector('.shelf-strip').scrollLeft,
+      rect:art?.getBoundingClientRect(),entering:true}
+  }
+
+  function finish(){
+    if(!origin)return;
+    if(!$('#page').hidden){
+      if(!origin.entering)return;
+      origin.entering=false;
+      scrollTo(0,0);
+      const hero=$('#page .title-hero');
+      if(!hero||reduce.matches||!hero.animate)return;
+      const cover=hero.querySelector('.cv'),from=origin.rect,to=cover.getBoundingClientRect();
+      const timing={duration:270,easing:'cubic-bezier(.2,.8,.25,1)'};
+      // Preserve the artwork's proportions, including landscape and row views.
+      if(from?.width&&from.bottom>0&&from.top<innerHeight&&to.width){
+        const x=from.left+from.width/2-to.left-to.width/2;
+        const y=from.top+from.height/2-to.top-to.height/2;
+        const scale=Math.min(from.width/to.width,from.height/to.height);
+        cover.animate([{translate:x+'px '+y+'px',scale:String(scale)},{translate:'0px 0px',scale:'1'}],timing)
+      }
+      for(const el of hero.querySelectorAll('.book-info,.title-side,.all-covers')){
+        el.animate([{opacity:0,translate:'0 9px'},{opacity:1,translate:'0 0'}],timing)
+      }
+      return
+    }
+    const {index,shelf,x,y,rect}=origin;
+    origin=null;
+    if(location.hash||document.activeElement===$('#q'))return;
+    const strip=shelf?.querySelector('.shelf-strip');
+    if(strip)strip.scrollLeft=x;
+    const item=shelf?shelf.querySelector('[href="#t-'+index+'"]'):$('#list [data-open="'+index+'"]');
+    const art=item?.querySelector('.cv,.shelf-art');
+    const target=art?.getBoundingClientRect();
+    // Follow the cover if a chapter edit changed its rank or the device rotated.
+    const anchor=rect?.width&&rect.bottom>0&&rect.top<innerHeight&&target?.width;
+    const adjusted=anchor?scrollY+target.top-rect.top:y;
+    // Ignore tiny differences from press or hover transforms.
+    scrollTo(0,Math.abs(adjusted-y)>6?adjusted:y);
+    if(anchor){
+      (shelf?item:item.querySelector('a'))?.focus({preventScroll:true});
+      if(!reduce.matches)art.animate?.([{opacity:.75,scale:'.97'},{opacity:1,scale:'1'}],
+        {duration:190,easing:'ease-out'})
+    }
+  }
+  return {begin,finish}
+})();
+
 function draw() {
+  titleNavigation.begin();
   const FL=scopedList();
   const q=$('#q').value.toLowerCase(),min=$('#min').value,nc=$('#nc').checked;
 
@@ -240,6 +306,7 @@ function draw() {
   insights();
   page();
   selbar();
+  titleNavigation.finish();
   window.ARENA?.topPanel(so==='elo'?v.map(x=>x.m):[]);
 }
 
@@ -629,8 +696,7 @@ $('#list').onclick=e => {
         selbar()
       }
     } else {
-      location.hash='t-'+c.dataset.open;
-      scrollTo(0,0)
+      location.hash='t-'+c.dataset.open
     }
   }
 };
@@ -640,10 +706,7 @@ const cur=() => +location.hash.slice(3),leave=() => {
   history.replaceState(null,'',location.pathname+location.search)
 };
 
-addEventListener('hashchange',()=>{
-  draw();
-  if(/^#t-\d+$/.test(location.hash))scrollTo(0,0)
-});
+// The settings/navigation module handles hash changes and draws once.
 
 $('#page').onclick=e => {
   const b=e.target.closest('[data-p]');
