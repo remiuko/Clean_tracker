@@ -9,7 +9,7 @@
     t.textContent=msg;t.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('on'),1500);
   };
   const NX_KEY='shelf.customizer.v1';
-  const NX_DEFAULT={width:1180,card:160,gap:14,rowGap:24,density:'comfortable',columns:'auto',accent:'',buttonShape:'rounded',buttonSize:'comfortable',buttonStyle:'balanced',insightColumns:'auto',insightDensity:'comfortable',radius:8,font:100,pageGap:18,coverZoom:100,coverBrightness:100,coverSaturation:100,coverContrast:100,coverPosition:50,border:35,shadow:55,navScale:100,titleScale:100,titleLines:2,titleWeight:600,titleSpacing:0,titleLineHeight:125,hoverLift:4,coverFit:'cover',coverRatio:'portrait',showPlus:true,clearMenu:false,showBadges:true,showChapters:true,showTitle:true,pageWidth:1180,pageAside:300,pageColumnGap:16,pageCoverWidth:112,pageSectionGap:12,pageLayout:'columns'};
+  const NX_DEFAULT={width:1180,card:160,gap:14,rowGap:24,density:'comfortable',columns:'auto',accent:'',buttonShape:'rounded',buttonSize:'comfortable',buttonStyle:'balanced',insightColumns:'auto',insightDensity:'comfortable',radius:8,font:100,pageGap:18,coverZoom:100,coverBrightness:100,coverSaturation:100,coverContrast:100,coverPosition:50,border:35,shadow:55,navScale:100,titleScale:100,titleLines:2,titleWeight:600,titleSpacing:0,titleLineHeight:125,hoverLift:4,coverFit:'cover',coverRatio:'portrait',showPlus:true,clearMenu:false,showBadges:true,showChapters:true,showTitle:true,pageWidth:1180,pageAside:300,pageColumnGap:16,pageCoverWidth:196,pageSectionGap:12,pageLayout:'columns'};
   const NX_LIBRARY_KEYS=['width','card','gap','rowGap','density','columns','accent','buttonShape','buttonSize','buttonStyle','insightColumns','insightDensity','radius','font','pageGap','coverZoom','coverBrightness','coverSaturation','coverContrast','coverPosition','border','shadow','navScale','titleScale','titleLines','titleWeight','titleSpacing','titleLineHeight','hoverLift','coverFit','coverRatio','showPlus','clearMenu','showBadges','showChapters','showTitle'];
   const NX_PAGE_KEYS=['pageWidth','pageAside','pageColumnGap','pageCoverWidth','pageSectionGap','pageLayout'];
   const nxClamp=(v,min,max,fallback)=>Math.max(min,Math.min(max,Number.isFinite(Number(v))?Number(v):fallback));
@@ -23,7 +23,10 @@
       const legacy=localStorage.getItem(NX_KEY);
       if(legacy!==null){raw=legacy;localStorage.setItem(scopedKey,legacy);localStorage.setItem(NX_MIGRATION_KEY,'1')}
     }
-    const v=JSON.parse(raw||'{}');return {...NX_DEFAULT,...v,
+    const v=JSON.parse(raw||'{}');
+    // Older settings included the previous default even on library-only edits.
+    if(!v.verdictLayout&&v.pageCoverWidth===112)delete v.pageCoverWidth;
+    return {...NX_DEFAULT,...v,verdictLayout:true,
     width:nxClamp(v.width,760,1800,NX_DEFAULT.width),card:nxClamp(v.card,100,280,NX_DEFAULT.card),gap:nxClamp(v.gap,4,36,NX_DEFAULT.gap),rowGap:nxClamp(v.rowGap,8,48,NX_DEFAULT.rowGap),pageGap:nxClamp(v.pageGap,0,48,NX_DEFAULT.pageGap),radius:nxClamp(v.radius,0,24,NX_DEFAULT.radius),
     font:nxClamp(v.font,85,125,NX_DEFAULT.font),coverZoom:nxClamp(v.coverZoom,85,140,NX_DEFAULT.coverZoom),coverBrightness:nxClamp(v.coverBrightness,60,140,NX_DEFAULT.coverBrightness),coverSaturation:nxClamp(v.coverSaturation,0,160,NX_DEFAULT.coverSaturation),coverContrast:nxClamp(v.coverContrast,70,140,NX_DEFAULT.coverContrast),coverPosition:nxClamp(v.coverPosition,0,100,NX_DEFAULT.coverPosition),
     border:nxClamp(v.border,0,100,NX_DEFAULT.border),shadow:nxClamp(v.shadow,0,100,NX_DEFAULT.shadow),navScale:nxClamp(v.navScale,85,125,NX_DEFAULT.navScale),titleScale:nxClamp(v.titleScale,85,130,NX_DEFAULT.titleScale),titleLines:[1,2,3,4].includes(Number(v.titleLines))?Number(v.titleLines):2,

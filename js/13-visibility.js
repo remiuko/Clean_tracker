@@ -21,7 +21,7 @@ const ALL=[
  ['s_man','My order',1,'#sorts [data-s="manual"]{display:none!important}'],
  ['tp_back','Back to library button',0,'#page>.back{display:none!important}'],
  ['tp_hd','Cover, title & status',0,'#page [data-blk="hd"]{display:none!important}'],
- ['tp_cover','Cover button (opens images)',0,'#page .hd .cv{display:none!important}'],
+ ['tp_cover','Cover button (opens images)',0,'#page .hd .cover-column{display:none!important}'],
  ['tp_share','Share icon',0,'#page [data-share]{display:none!important}'],
  ['tp_rel','Release status label',0,'#page .jctl [data-f="rel"]{display:none!important}'],
  ['tp_stat','Reading status label',0,'#page .jctl [data-f="status"]{display:none!important}'],
