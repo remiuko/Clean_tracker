@@ -269,9 +269,12 @@ function ensureSoft(x) {
 }
 
 
-/**
- * Draws the image showcase.
- */
+// A matched page background has its own visibility, independent of the strip.
+let scInView=true;
+new IntersectionObserver(entries=>{
+  scInView=entries[entries.length-1].isIntersecting
+}).observe($('#sc_stage'));
+
 function renderShowcase() {
 
   const el=$('#sc');
@@ -315,7 +318,7 @@ function renderShowcase() {
     SC.cx=[];
     clearInterval(SC.t);
     if(SC.n>1&&!matchMedia('(prefers-reduced-motion:reduce)').matches) SC.t=setInterval(() => {
-      if(document.hidden||Date.now()<SC.hold||SC.manage||!$('#sc_stage').offsetParent) return;
+      if(!scInView||renderActivity.paused||Date.now()<SC.hold||SC.manage||!$('#sc_stage').offsetParent) return;
       scGo(1)
     },4500)
   }
@@ -530,11 +533,14 @@ function scSettle() {
     if(SC.drag||SC.goal!=null||SC.items[SC.i]!==current) return;
     for(const d of [-1,1]) scPalette(SC.items[scMod(SC.i+d,SC.n)]).catch(()=>{})
   });
-  const K=SC.K+1,w=[];
+  const K=SC.K+1,w=[],urls=new Set();
 
   for(let o=-K;o<=K;o++) {
     const u=scUrl(scKey(scMod(SC.i+o,SC.n)));
-    if(!u) continue;
+    if(!u||urls.has(u)) continue;
+    urls.add(u);
+    const cached=SC.warm?.find(im=>im.src===u);
+    if(cached){w.push(cached);continue}
     const im=new Image();
     im.src=u;
     if(im.decode) im.decode().catch(() => { });

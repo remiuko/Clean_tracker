@@ -1,8 +1,30 @@
-/* Manhwa shelf - Flags the page while scrolling so animated backgrounds pause */
+/* Suspend expensive work while scrolling, moving a window or in a hidden
+   tab. Renderers resume on a state change instead of polling every frame. */
+const renderActivity=(()=>{
+  const root=document.documentElement;
+  const blocked=()=>document.hidden||root.classList.contains('is-scrolling')||root.classList.contains('wmx-busy');
+  let paused=blocked();
+  function refresh(){
+    const next=blocked();
+    if(next===paused)return;
+    paused=next;
+    dispatchEvent(new Event('shelf-render-activity'))
+  }
+  new MutationObserver(refresh).observe(root,{attributes:true,attributeFilter:['class']});
+  document.addEventListener('visibilitychange',refresh);
+  return {get paused(){return paused}}
+})();
+
+// A touchmove on a slider or the Showcase isn't necessarily a scroll.
 (() => {
-  /* flag the page while it scrolls so animated backgrounds hold still and stop competing with the scroll */
-  const root=document.documentElement;let t=0;
-  const on=() => { root.classList.add('is-scrolling'); clearTimeout(t); t=setTimeout(() => root.classList.remove('is-scrolling'),140) };
-  addEventListener('scroll',on,{ passive: true,capture: true });
-  addEventListener('touchmove',on,{ passive: true });
+  const root=document.documentElement;
+  let timer=0;
+  addEventListener('scroll',()=>{
+    if(!timer)root.classList.add('is-scrolling');
+    clearTimeout(timer);
+    timer=setTimeout(()=>{
+      timer=0;
+      root.classList.remove('is-scrolling')
+    },140)
+  },{passive:true,capture:true})
 })();

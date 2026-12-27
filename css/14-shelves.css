@@ -90,3 +90,7 @@ body.selecting #list{padding-bottom:95px}
 @media(max-width:650px){
  html[data-nx-columns=auto][data-nx-cover-ratio=landscape] :is(#list:not(.rows),.shelf-strip){grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr))!important}
 }
+
+/* The cover has an explicit aspect ratio, so skipping its offscreen contents
+   leaves grid heights, title wrapping and scroll anchoring unchanged. */
+#list:not(.sortable-on) article>.cv{content-visibility:auto}
