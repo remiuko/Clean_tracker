@@ -19,8 +19,9 @@
 #page .trophy,#page .review-meta>span,#page .rec,#page .rating-toggle{display:inline-flex;align-items:center;gap:5px;border:0;border-radius:5px;padding:5px 8px;font-size:13px;background:var(--chip)}
 #page .trophy,#page .review-meta .review-mode{color:var(--violet);background:color-mix(in srgb,#9466ff 12%,transparent)}
 #page .rating-toggle{padding:0 2px;min-height:30px;background:none;box-shadow:none;font-weight:600;color:#e9eaf0;font-size:14px}
-#page .rating-toggle span{color:#f5bb30}
-#page .rating-toggle small{color:#a2a7b3;font-size:inherit;font-weight:400}
+#page .rating-mark{white-space:pre;font-size:14px;font-weight:400;color:#aeb3bf;font-variant-numeric:tabular-nums}
+#page .rating-mark span:first-child{color:#f5bb30}
+#page .rating-mark b{font-size:inherit;font-weight:700;color:#e9eaf0}
 #page .yes{--tone:#32cd78}
 #page .mixed{--tone:#f2ba32}
 #page .no{--tone:#ff646c}
@@ -142,8 +143,7 @@
 #page .review-popup button:is(:hover,:focus-visible){background:#ffffff14}
 #page .review-popup button.dng{color:#ff9fa9}
 #page .review-popup i{width:18px;text-align:center;font-style:normal;color:#adb3c4}
-#page .score-row i{color:#f5bb30}
-#page .score-row b{margin-left:auto;font-variant-numeric:tabular-nums}
+#page .score-row{gap:6px;font-size:14px}
 #page .review-popup hr{background:#434959}
 #page .reviewbox .ract [data-rv=discard],#page .reviewbox .atts button {
   background:#492531;color:#ffb8c4;border-color:#834455;box-shadow:none;

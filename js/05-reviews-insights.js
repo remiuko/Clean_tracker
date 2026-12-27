@@ -22,14 +22,18 @@ function thumbIcon(tone){
   if(tone==='mixed')return '≈';
   return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path transform="rotate(${tone==='no'?180:0} 12 12)" d="M3 10h4v11H3zm4 0 5-8q4 0 2 7h5q3 0 2 4l-2 8H7"/></svg>`
 }
+function ratingMark(value,suffix='/10'){
+  const empty=value==null||value==='';
+  return `<span class="rating-mark"><span aria-hidden="true">★</span> <b>${empty?'—':f1(value)}</b><span>${suffix}</span></span>`
+}
 function ratingDetails(r,label){
   const score=avg(r);
-  const suffix=label==='Latest rating'?'latest':'/10';
+  const suffix=label==='Latest rating'?' latest':'/10';
   return `<button class="rating-toggle" aria-expanded="false" aria-label="${label}, ${score===null?'unrated':f1(score)+' out of 10'}. Show category scores">
-    <span aria-hidden="true">★</span> ${score===null?'Unrated':f1(score)}${score===null?'':`<small>${suffix}</small>`}
+    ${score===null?'Unrated':ratingMark(score,suffix)}
   </button>
   <div class="nx-menu review-popup score-panel" role="group" aria-label="Category ratings" popover="manual" hidden>
-    ${CATS.map(k=>`<div class="score-row"><i aria-hidden="true">★</i>${CN[k]}<b>${r[k]==null||r[k]===''?'—':f1(r[k])}</b></div>`).join('')}
+    ${CATS.map(k=>`<div class="score-row">${ratingMark(r[k])} ${CN[k]}</div>`).join('')}
   </div>`
 }
 function verdictUI(m,s){
