@@ -60,9 +60,11 @@ body.selecting #list{padding-bottom:95px}
 #lib .shelf-heading>button{width:35px;height:35px;padding:0;border:1px solid var(--line);border-radius:9px;background:var(--surf);color:var(--t1);font-size:22px;line-height:1}
 .shelf-heading button:first-of-type{margin-left:auto}
 .shelf-heading button:disabled{opacity:.4;cursor:default}
-.shelf-strip{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 80px)/5);gap:20px;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;scrollbar-width:none}
+.shelf-strip{display:grid;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;scrollbar-width:none}
 .shelf-strip::-webkit-scrollbar{display:none}
-.shelf-item{display:block;min-width:0;scroll-snap-align:start;color:var(--t1);text-decoration:none}
+/* The track occupies one library column. Its cards overflow into the scrolling strip. */
+.shelf-track{grid-column:1;min-width:0;display:flex;column-gap:inherit}
+.shelf-item{flex:0 0 100%;display:block;min-width:0;scroll-snap-align:start;color:var(--t1);text-decoration:none}
 .shelf-item:focus-visible{outline-offset:-2px}
 .shelf-art{display:grid;place-items:center;position:relative;overflow:hidden;border-radius:var(--nx-radius,8px);aspect-ratio:257/362;background:linear-gradient(155deg,color-mix(in srgb,var(--acc) 16%,var(--surf)),var(--well))}
 .shelf-art>span{font-size:48px;color:var(--t2);font-weight:700}
@@ -74,9 +76,11 @@ body.selecting #list{padding-bottom:95px}
 .shelf-meta strong{font-weight:500}
 #shelf-ranking strong{color:#ffcb69}
 .shelf-item h3{margin:0;text-align:center;font-size:clamp(14px,1.5cqw,17px);font-weight:600;line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
-@container(max-width:850px){.shelf-strip{gap:14px;grid-auto-columns:calc((100% - 42px)/4)}}
-@container(max-width:630px){.shelf-strip{gap:12px;grid-auto-columns:calc((100% - 24px)/3)}}
-@container(max-width:475px){.shelf-strip{grid-auto-columns:44%}.shelf-heading small{display:none}}
+:is(html[data-nx-cover-ratio=landscape] .shelf-item:not([data-shape=portrait]),.shelf-item[data-shape=landscape]) .shelf-art{aspect-ratio:5/4}
+@container(min-width:640px){
+ :is(html[data-nx-cover-ratio=landscape] .shelf-item:not([data-shape=portrait]),.shelf-item[data-shape=landscape]){flex-basis:calc(200% + var(--library-column-gap))}
+}
+@container(max-width:475px){.shelf-heading small{display:none}}
 #lib .shelf-heading .fold-shelf{display:flex;align-items:center;gap:7px;height:auto;width:auto;margin:0;line-height:1.35;background:transparent;border:0;color:inherit;font:inherit;letter-spacing:inherit}
 .fold-shelf svg{width:17px;height:17px;stroke:var(--t2);stroke-width:1.7;fill:none}
 .fold-shelf[aria-expanded=false] svg{transform:rotate(-90deg)}
@@ -84,5 +88,5 @@ body.selecting #list{padding-bottom:95px}
 .book-shelf.folded .shelf-heading>button,.shelf-strip[hidden]{display:none}
 #list:not(.rows) article:is([data-shape=landscape],html[data-nx-cover-ratio=landscape] article:not([data-shape=portrait]))>.cv .ck{inset:9px 9px auto auto}
 @media(max-width:650px){
- html[data-nx-columns=auto][data-nx-cover-ratio=landscape] #list:not(.rows){grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr))!important}
+ html[data-nx-columns=auto][data-nx-cover-ratio=landscape] :is(#list:not(.rows),.shelf-strip){grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr))!important}
 }

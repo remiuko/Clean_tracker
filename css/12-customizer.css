@@ -190,11 +190,12 @@ html[data-nx-density="spacious"] #list h2 {
 }
 /* Workspace customiser v2: every control is bound to a visible library property. */
 
-#list:not(.rows) {
+:is(#list:not(.rows),.shelf-strip) {
   grid-template-columns:var(--nx-grid-template,repeat(auto-fill,minmax(var(--nx-card-min,160px),1fr)))!important;
-  column-gap:var(--nx-card-gap,14px)!important;
+  --library-column-gap:var(--nx-card-gap,14px);
   row-gap:var(--nx-row-gap,24px)!important;
 }
+html :is(#list:not(.rows),.shelf-strip) {column-gap:var(--library-column-gap)!important;}
 #list.rows {
   row-gap:var(--nx-row-gap,24px)!important;
 }
@@ -252,7 +253,7 @@ html[data-nx-show-badges="false"] #list .cv .bd {
 html[data-nx-show-chapters="false"] #list article>.meta {
   display:none!important;
 }
-html[data-nx-density="compact"] #list:not(.rows) {
+html[data-nx-density="compact"] :is(#list:not(.rows),.shelf-strip) {
   grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(var(--nx-card-min,160px)*.88)),1fr))!important;
   row-gap:12px!important;
 }
@@ -262,12 +263,12 @@ html[data-nx-density="comfortable"] #list:not(.rows) {
 html[data-nx-density="spacious"] #list:not(.rows) {
   row-gap:max(30px,var(--nx-row-gap,24px))!important;
 }
-html[data-nx-density="compact"] #list:not(.rows) {
-  column-gap:max(4px,calc(var(--nx-card-gap,14px) - 4px))!important;
+html[data-nx-density="compact"] :is(#list:not(.rows),.shelf-strip) {
+  --library-column-gap:max(4px,calc(var(--nx-card-gap,14px) - 4px));
 }
-html[data-nx-density="spacious"] #list:not(.rows) {
+html[data-nx-density="spacious"] :is(#list:not(.rows),.shelf-strip) {
   grid-template-columns:repeat(auto-fill,minmax(calc(var(--nx-card-min,160px) + 18px),1fr))!important;
-  column-gap:calc(var(--nx-card-gap,14px) + 4px)!important;
+  --library-column-gap:calc(var(--nx-card-gap,14px) + 4px);
 }
 
 #page {
@@ -587,14 +588,14 @@ html[data-nx-density="spacious"] #list:not(.rows) {
   }
 }
 
-html[data-nx-columns="auto"] #list:not(.rows) {
+html[data-nx-columns="auto"] :is(#list:not(.rows),.shelf-strip) {
   grid-template-columns:repeat(auto-fill,minmax(var(--nx-card-min,160px),1fr))!important;
 }
-html[data-nx-columns="2"] #list:not(.rows) {grid-template-columns:repeat(2,minmax(0,1fr))!important;}
-html[data-nx-columns="3"] #list:not(.rows) {grid-template-columns:repeat(3,minmax(0,1fr))!important;}
-html[data-nx-columns="4"] #list:not(.rows) {grid-template-columns:repeat(4,minmax(0,1fr))!important;}
-html[data-nx-columns="5"] #list:not(.rows) {grid-template-columns:repeat(5,minmax(0,1fr))!important;}
-html[data-nx-columns="6"] #list:not(.rows) {grid-template-columns:repeat(6,minmax(0,1fr))!important;}
+html[data-nx-columns="2"] :is(#list:not(.rows),.shelf-strip) {grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+html[data-nx-columns="3"] :is(#list:not(.rows),.shelf-strip) {grid-template-columns:repeat(3,minmax(0,1fr))!important;}
+html[data-nx-columns="4"] :is(#list:not(.rows),.shelf-strip) {grid-template-columns:repeat(4,minmax(0,1fr))!important;}
+html[data-nx-columns="5"] :is(#list:not(.rows),.shelf-strip) {grid-template-columns:repeat(5,minmax(0,1fr))!important;}
+html[data-nx-columns="6"] :is(#list:not(.rows),.shelf-strip) {grid-template-columns:repeat(6,minmax(0,1fr))!important;}
 body[data-nx-insight-density="comfortable"] .vw .vg {gap:14px;}
 body[data-nx-insight-density="comfortable"] .vw .jd {padding:14px;margin-bottom:12px;}
 body[data-nx-insight-density="spacious"] .vw .vg {gap:22px;}
