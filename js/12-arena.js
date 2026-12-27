@@ -52,7 +52,7 @@ function undo(){const e=db.log.pop();if(!e)return;if(e.outcome!=='SKIP'){const m
  persist();cur=null;next();render();if(window.draw)draw()}
 function next(){cur=pickPair()}
 /* ranking */
-function ranks(){const R=pool().map(m=>({m,r:rec(m),P:P(m)}));
+function ranks(titles=pool()){const R=titles.map(m=>({m,r:rec(m),P:P(m)}));
  const wr=x=>x.r.wins/Math.max(x.r.matches,1);
  const byE=[...R].sort((x,y)=>y.r.elo-x.r.elo||wr(y)-wr(x)||y.P-x.P),byP=[...R].sort((x,y)=>y.P-x.P);
  byE.forEach((x,i)=>x.eloRank=i+1);byP.forEach((x,i)=>x.pRank=i+1);
@@ -64,12 +64,12 @@ function drift(){const o={};PIL.forEach(p=>{let c=0;valid().filter(l=>l.pillar==
 function gaps(){const R=pool(),out=[];PIL.forEach(p=>{if(pdu(p)<MIN_P)return;const a=[...R].sort((x,y)=>rec(y).pillarElo[p].elo-rec(x).pillarElo[p].elo),b=[...R].sort((x,y)=>y[p]-x[p]);a.forEach((m,i)=>{const d=b.indexOf(m)-i;if(Math.abs(d)>=3)out.push(`${m.title}: ${LBL[p]} ${d>0?'outperforms':'underperforms'} its score by ${Math.abs(d)} spots`)})});return out}
 /* UI */
 const E=t=>esc(String(t));
-function topPanel(){const el=$('#ar_top');if(!el)return;
- document.body.classList.toggle('ar_rk',so==='elo');
- if(so!=='elo'){el.hidden=true;return}
+function topPanel(filtered){const el=$('#ar_top');if(!el)return;
+ document.body.classList.toggle('ar_rk',so==='elo'&&!selOn);
+ if(so!=='elo'||selOn){el.hidden=true;return}
  el.hidden=false;
  if(!unlocked()){const V=valid().length;el.innerHTML=`<div class="ar_box"><h3>Rankings</h3><div class="ar_bar"><i style="width:${Math.min(100,V/MIN_G*100)}%"></i></div><div class="mut">${V} / ${MIN_G} duels to unlock. Rated titles will be placed here.</div><div class="ar_row"><button class="main" data-open="1">Start a Face-Off</button></div></div>`;return}
- const R=ranks();
+ const R=ranks(filtered.filter(isRated));
  el.innerHTML=R.length?'<div class="ar_grid">'+R.map(x=>{const d=x.div,mv=d>0?`<span class="ar_dv up">+${d}</span>`:d<0?`<span class="ar_dv dn">−${-d}</span>`:`<span class="ar_dv">＝</span>`;
   return `<article class="ar_gc"><div class="ar_cov">${src(x.m)?`<img alt="" src="${E(src(x.m))}">`:''}<span class="ar_num">${x.eloRank}</span></div><h2>${E(x.m.title)}</h2><div class="ar_meta"><span>${Math.round(x.r.elo)} Elo${x.r.matches<MIN_S?'*':''}</span>${mv}</div></article>`}).join('')+'</div><div class="mut" style="margin-top:8px">Rated titles only. +/− = places moved vs your rating order. * = provisional.</div>':'<p class="mut">No rated titles yet.</p>'}
 function card(m,p,k){return `<div class="ar_c"><button class="ar_cv" data-pick="${k}">${src(m)?`<img alt="" src="${E(src(m))}">`:''}<b>${E(m.title)}</b><small>${LBL[p]}: ${(+m[p]).toFixed(1)} · Overall ${P(m).toFixed(1)}</small></button><div class="ar_st"><button data-s="${k}:slight">Slightly</button><button data-s="${k}:strong">Strongly</button></div></div>`}
@@ -93,7 +93,5 @@ function mount(){
  const d=document.createElement('dialog');d.id='ar_dlg';document.body.append(d);
  d.onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.pick)duel(t.dataset.pick,'win');else if(t.dataset.s){const q=t.dataset.s.split(':');duel(q[0],q[1])}else if(t.dataset.o==='CLOSE')d.close();else if(t.dataset.o==='UNDO')undo();else if(t.dataset.o)duel(t.dataset.o)};
  const tp=document.createElement('div');tp.id='ar_top';tp.hidden=true;$('#list').before(tp);tp.onclick=e=>{if(e.target.closest('[data-open]'))open()}}
-/* keep Top Rankings panel in sync after every redraw, without touching an in-progress duel */
-const od=window.draw;if(typeof draw==='function'){const o=draw;draw=function(){const r=o.apply(this,arguments);try{mount();topPanel()}catch(e){}return r}}
 mount();
-return{eloOf,unlocked,export:()=>db,import:o=>{if(o&&o.eloVersion===2){db=o;persist()}}}})();
+return{eloOf,unlocked,topPanel,ranked:items=>ranks(items.filter(isRated)).map(x=>x.m),export:()=>db,import:o=>{if(o&&o.eloVersion===2){db=o;persist()}}}})();

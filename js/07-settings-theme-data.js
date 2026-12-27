@@ -14,11 +14,19 @@ const pal=(n,m)=>{const p=(THEMES[n]||THEMES[DEF])[m];return p.length>6?p:build(
 const theme=()=>{const n=get('theme',DEF);if(n==='Custom'){const c=get('custom','#0F131A,#161B24,#66e3f5').split(',');return[c[0],c[1],c[0],c[1],c[2]]}return pal(n,mode_())};
 // Keep each logical section together, including nodes added after startup.
 const SECS={
- sc:['Showcase','#sc'],head:['Library heading & insights','.head,#ins'],
- folders:['Folders','#tabrow'],filters:['Advanced filters','.find'],
+ sc:['Showcase','#sc'],
+ ranking:['Rankings','#shelf-ranking'],resume:['Continue reading','#shelf-resume'],nextUp:['Up next','#shelf-nextUp'],
+ head:['Library heading & insights','.head,#ins'],folders:['Folders','#tabrow'],filters:['Advanced filters','.find'],
  sort:['Sort & view','.bar'],list:['Title list','#note,#ar_top,#list'],demo:['Demo & backup','#io']
 };
-const order=()=>[...new Set([...get('order','').split(','),...Object.keys(SECS)])].filter(k=>Object.hasOwn(SECS,k));
+const order=()=>{
+ const keys=[...new Set(get('order','').split(','))].filter(k=>Object.hasOwn(SECS,k));
+ if(!keys.length)return Object.keys(SECS);
+ const missing=['ranking','resume','nextUp'].filter(k=>!keys.includes(k));
+ const before=keys.filter(k=>k==='head'||k==='folders')[0];
+ keys.splice(before?keys.indexOf(before):keys.length,0,...missing);
+ return [...new Set([...keys,...Object.keys(SECS)])]
+};
 const hidden=()=>get('hide','').split(',').filter(k=>Object.hasOwn(SECS,k));
 function arrangeHome(){
  const lib=$('#lib'),h=hidden();
@@ -35,8 +43,8 @@ function arrangeHome(){
 }
 window.HOME={
  sections:SECS,order,hidden,arrangeHome,
- setOrder(keys){put('order',keys.join(','));arrangeHome()},
- setHidden(keys){put('hide',keys.join(','));arrangeHome()},
+ setOrder(keys){put('order',keys.join(','));arrangeHome();draw()},
+ setHidden(keys){put('hide',keys.join(','));arrangeHome();draw()},
  reset(){put('order','');put('hide','');arrangeHome()}
 };
 const GEAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.48 4.86 L10.75 2.48 L13.25 2.48 L13.52 4.86 A7.3 7.3 0 0 1 15.98 5.88 L17.84 4.38 L19.62 6.16 L18.12 8.02 A7.3 7.3 0 0 1 19.14 10.48 L21.52 10.75 L21.52 13.25 L19.14 13.52 A7.3 7.3 0 0 1 18.12 15.98 L19.62 17.84 L17.84 19.62 L15.98 18.12 A7.3 7.3 0 0 1 13.52 19.14 L13.25 21.52 L10.75 21.52 L10.48 19.14 A7.3 7.3 0 0 1 8.02 18.12 L6.16 19.62 L4.38 17.84 L5.88 15.98 A7.3 7.3 0 0 1 4.86 13.52 L2.48 13.25 L2.48 10.75 L4.86 10.48 A7.3 7.3 0 0 1 5.88 8.02 L4.38 6.16 L6.16 4.38 L8.02 5.88 A7.3 7.3 0 0 1 10.48 4.86 Z"/><circle cx="12" cy="12" r="3.1"/></svg>';

@@ -72,17 +72,18 @@ const LV=v => v<6? 'L':v<7.5? 'M':'H',LW={ L: 'rough',M: 'decent',H: 'great' };
 const doneAt=m => m.status==='Completed'? (+m.doneAt>0? +m.doneAt:+m.read>0? +m.read:+m.total>0? +m.total:0):0;
 
 function journey(m) {
-
-  const dn=doneAt(m),rd=m.read===''? '–':m.read;
-
-  const b=m.status==='Completed'? 'Finished at ch. '+(dn||'–'):m.status==='Dropped'? 'Dropped at ch. '+rd:m.status==='Backlog'? 'In backlog at ch. '+rd:'';
-
-  const hue=g => { let h=0; for(const c of g.toLowerCase()) h=(h*31+c.charCodeAt(0))%360; return h };
-  const gn=GS(m).map(g => `<span style="--h:${hue(g)}">${esc(g)}</span>`).join('');
-
-  const rs=`<select class="jsel" data-f="rel" aria-label="Release status"><option value="">–</option>${RELS.map(x => `<option ${x===m.rel? 'selected':''}>${x}</option>`).join('')}</select>`,ss=`<select class="jsel" data-f="status" aria-label="Reading status">${TABS.map(x => `<option value="${x}" ${x===m.status? 'selected':''}>${L(x)}</option>`).join('')}</select>`;
-
-  return `<div class="jr jctl">${rs}${ss}</div>${b? `<div class="jr"><span>${esc(b)}</span></div>`:''}${gn? `<div class="gn">${gn}</div>`:''}`
+  const hues={Reading:155,Backlog:40,Completed:265,Dropped:355,Ongoing:201,Hiatus:25,Cancelled:335};
+  const badge=(key,text,label)=>`<span data-f="${key}" title="${label}" style="--h:${(key==='rel'&&text==='Completed'?174:hues[text])??218}">${esc(text||'Unknown')}</span>`;
+  const used=[];
+  const tags=GS(m).map(g=>{
+    let hue=0;
+    for(const c of g.toLowerCase())hue=(hue*31+c.charCodeAt(0))%360;
+    // Keep a genre's usual colour unless its neighbours are too similar.
+    for(let i=0;i<12&&used.some(x=>Math.abs(hue-x)<34||Math.abs(hue-x)>326);i++)hue=(hue+137)%360;
+    used.push(hue);
+    return `<span style="--h:${hue}">${esc(g)}</span>`
+  }).join('');
+  return `<div class="jr jctl">${badge('rel',m.rel,'Release status')}${badge('status',m.status,'Reading status')}</div>${tags?`<div class="gn">${tags}</div>`:''}`
 }
 
 function revBox(m) {

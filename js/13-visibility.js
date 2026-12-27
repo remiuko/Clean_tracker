@@ -23,9 +23,8 @@ const ALL=[
  ['tp_hd','Cover, title & status',0,'#page [data-blk="hd"]{display:none!important}'],
  ['tp_cover','Cover button (opens images)',0,'#page .hd .cv{display:none!important}'],
  ['tp_share','Share icon',0,'#page [data-share]{display:none!important}'],
- ['tp_stepbtn','Chapter − / + buttons',1,'#page .step button[data-p]{display:none!important}','#page .step button[data-p]{display:inline-flex!important}'],
- ['tp_rel','Release status dropdown',0,'#page .jctl [data-f="rel"]{display:none!important}'],
- ['tp_stat','Reading status dropdown',0,'#page .jctl [data-f="status"]{display:none!important}'],
+ ['tp_rel','Release status label',0,'#page .jctl [data-f="rel"]{display:none!important}'],
+ ['tp_stat','Reading status label',0,'#page .jctl [data-f="status"]{display:none!important}'],
  ['tp_genres','Genre tags',0,'#page .hd .gn{display:none!important}'],
  ['tp_reviewed','Reviewed-at box',0,'#page .rvch{display:none!important}'],
  ['tp_journal','Reading journal',0,'#page [data-blk="journal"]{display:none!important}'],
@@ -69,7 +68,7 @@ if('sc' in legacy){
 const children={
  sc:['sc_arrows','sc_count','sc_palette'],head:['al','face'],folders:['add','rated','newch'],
  filters:['filt','saved'],demo:['demos','backup'],
- tp_hd:['tp_cover','tp_share','tp_stepbtn','tp_rel','tp_stat','tp_genres','tp_reviewed','tp_edit','tp_link'],
+ tp_hd:['tp_cover','tp_share','tp_rel','tp_stat','tp_genres','tp_reviewed','tp_edit','tp_link'],
  tp_reviews:['tp_write','tp_pin','tp_ed','tp_del']
 };
 const defaults={
@@ -120,7 +119,7 @@ function content(){
   }
   const tools=(act,label,button)=>`<div class="vl-tool"><span>${label}</span><button data-stu="${act}">${button}</button></div>`;
   let body;
-  if(page==='library') body=list('home');
+  if(page==='library') body='<p class="vl-tip">Shelves above Folders include the whole tracker. Below Folders they follow the active filters.</p>'+list('home');
   if(page==='title') body=fixed(['tp_back','tp_hd'])+'<div class="vl-caption">Main column</div>'+list('mc')+
     tools('layout','Title page editor','Open')+tools('resetlay','Reset layout and styling','Reset');
   if(page==='general') body='<div class="vl-caption">Top bar</div>'+fixed(general.slice(0,-1))+
