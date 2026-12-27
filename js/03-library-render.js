@@ -338,7 +338,6 @@ function page() {
           ${stats.scored.length?`<span><b>${stats.mean.toFixed(2)}</b> average · ${stats.scored.length} rated</span>`:''}
           ${stats.total?`<button class="rec ${stats.tone}" data-jump="verdict">${thumbIcon(stats.tone)} ${stats.percent}% recommend · ${stats.label} (${stats.total})</button>`:''}
         </div>
-        ${ratingPanel(m)}
         <div class="title-actions">
           <button data-p="edit">Title hub</button>
           ${/^https?:\/\//i.test(m.link||'')?`<a href="${esc(m.link)}" target="_blank" rel="noopener noreferrer">Read Ch. ${esc(m.read||0)} ↗</a>`:''}

@@ -13,17 +13,14 @@
 #page .title-side .gn h4,#page .reader-verdict h4{width:100%;font-weight:650;line-height:1.5;letter-spacing:.11em;text-transform:uppercase;color:var(--t2);font-size:11px;margin:4px 0}
 #page .title-side .gn span{border:none!important;background:var(--chip)!important;color:var(--t1)!important}
 #page .title-side .plan-summary{margin:0}
-#page .title-metrics,#page .review-meta,#page .review-tags,#page .review-filters,#page .score-panel,#page .legend{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#page .title-metrics,#page .review-meta,#page .review-tags,#page .review-filters,#page .legend{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 #page .title-metrics{margin:14px 0;color:var(--t2);font-size:14px;gap:10px}
 #page .title-metrics b{color:var(--t1)}
-#page .trophy,#page .review-meta>span,#page .rec,#page .rating-toggle,#page .score-panel span{display:inline-flex;align-items:center;gap:5px;border:0;border-radius:5px;padding:5px 8px;font-size:13px;background:var(--chip)}
+#page .trophy,#page .review-meta>span,#page .rec,#page .rating-toggle{display:inline-flex;align-items:center;gap:5px;border:0;border-radius:5px;padding:5px 8px;font-size:13px;background:var(--chip)}
 #page .trophy,#page .review-meta .review-mode{color:var(--violet);background:color-mix(in srgb,#9466ff 12%,transparent)}
-#page .rating-toggle{padding-inline:3px;background:none;font-weight:650;color:var(--t1);font-size:15px}
-#page .rating-toggle span:first-child{color:#f5bb30}
-#page .rating-toggle small,#page .rating-toggle span:last-child{color:var(--t2);font-weight:400}
-#page .rating-toggle[aria-expanded=true] span:last-child{transform:rotate(180deg)}
-#page .score-panel{margin:12px 0;color:var(--t2)}
-#page .score-panel b{color:var(--t1)}
+#page .rating-toggle{padding:0 2px;min-height:30px;background:none;box-shadow:none;font-weight:600;color:#e9eaf0;font-size:14px}
+#page .rating-toggle span{color:#f5bb30}
+#page .rating-toggle small{color:#a2a7b3;font-size:inherit;font-weight:400}
 #page .yes{--tone:#32cd78}
 #page .mixed{--tone:#f2ba32}
 #page .no{--tone:#ff646c}
@@ -53,8 +50,8 @@
   font-family:inherit;font-size:var(--nx-control-font,12px);font-weight:600;line-height:1;color:#f4f1f2;
   text-shadow:0 1px 4px #000,0 0 8px #000;
 }
-#page .review-menu{position:fixed;margin:0;inset:auto}
-#page .review-feed [hidden],#page .score-panel[hidden]{display:none!important}
+
+#page .review-feed [hidden],#page .review-popup[hidden]{display:none!important}
 #page .review-feed .reviewbox{margin:0 0 14px}
 #page .reader-verdict h3{font-size:21px;margin:0 0 18px}
 #page .reader-verdict h4{margin:22px 0 10px}
@@ -101,7 +98,7 @@
   --primary-fg:#21143e;
   --violet:#c6b4ff;
 }
-#page :is(button,.title-actions a,.reviewbox select,.reviewbox .rs,.review-menu) {
+#page :is(button,.title-actions a,.reviewbox select,.reviewbox .rs,.review-popup) {
   --acc:var(--primary-bg);
   --nx-accent:var(--primary-bg);
   --t1:var(--control-fg);
@@ -114,7 +111,7 @@
 }
 #page :is(.all-covers,.hd [data-share],.all-reviews,.feed-sort,.review-filters button,
           .plan-label button,.top-quote button,.reviewbox .ract button,.reviewbox .tags button,
-          .reviewbox .tag-select,.reviewbox .rmeta select,.review-menu button,.rating-toggle),
+          .reviewbox .tag-select,.reviewbox .rmeta select),
 #page>.back {
   background:var(--control-bg);
   border-color:var(--control-edge);
@@ -122,7 +119,7 @@
   box-shadow:inset 0 0 0 1px var(--control-edge);
 }
 #page>.back {padding:7px 12px;margin-bottom:12px;border-radius:8px;text-shadow:none;color:var(--control-fg)!important}
-#page :is(.plan-label button,.top-quote button,.rating-toggle) {padding:6px 9px;border-radius:7px}
+#page :is(.plan-label button,.top-quote button) {padding:6px 9px;border-radius:7px}
 #page .plan-label button,#page .top-quote button {background:#362d53;color:#e0d6ff;border-color:#655394;box-shadow:none}
 #page .hd .cover-column .cv {background:#222634;color:var(--control-fg);border-color:var(--control-edge)}
 #page .title-actions a {background:#164244;color:#9bf5e2;border-color:#39756e}
@@ -133,11 +130,22 @@
   box-shadow:none;
   border-color:transparent;
 }
-#page .review-menu {background:#222634;border-color:var(--control-edge)}
-#page .review-menu button {background:#222634;box-shadow:none}
-#page .review-menu button i {color:inherit}
-#page .review-menu hr {background:var(--control-edge)}
-#page .review-menu button.dng,#page .reviewbox .ract [data-rv=discard],#page .reviewbox .atts button {
+/* Match the library's nx-menu geometry with a fixed surface on title pages. */
+#page .review-popup {
+  margin:0;inset:auto;background:#222634;border-color:#434959;color:#f1f3fb;
+  min-width:min(210px,92vw);line-height:1.4;
+}
+#page .review-popup button,#page .score-row {
+  display:flex;align-items:center;gap:10px;padding:var(--nx-control-pad-y,8px) var(--nx-control-pad-x,10px);
+  font:inherit;font-size:var(--nx-control-font,13.5px);background:none;box-shadow:none;color:inherit;
+}
+#page .review-popup button:is(:hover,:focus-visible){background:#ffffff14}
+#page .review-popup button.dng{color:#ff9fa9}
+#page .review-popup i{width:18px;text-align:center;font-style:normal;color:#adb3c4}
+#page .score-row i{color:#f5bb30}
+#page .score-row b{margin-left:auto;font-variant-numeric:tabular-nums}
+#page .review-popup hr{background:#434959}
+#page .reviewbox .ract [data-rv=discard],#page .reviewbox .atts button {
   background:#492531;color:#ffb8c4;border-color:#834455;box-shadow:none;
 }
 #page .reviewbox .rs label {background:var(--control-bg);border-color:var(--control-edge)}
@@ -149,7 +157,7 @@
 
 /* Solid fills also keep pressed scores, status pills and verdicts readable. */
 #page .title-hero .jctl b,#page .title-side .gn span,#page .rvl span,
-#page .review-meta>span:not(.rec,.review-mode),#page .score-panel span,#page .feed-head .ct {
+#page .review-meta>span:not(.rec,.review-mode),#page .feed-head .ct {
   background:var(--control-bg)!important;
   color:#e7eafa!important;
   border-color:var(--control-edge);
@@ -157,7 +165,6 @@
 #page .title-hero .jctl span {background:hsl(var(--h) 48% 21%)!important}
 #page .trophy,#page .review-meta .review-mode,#page .pinned {background:#362d53;color:var(--violet)}
 #page .pinned {padding:4px 8px;border-radius:6px}
-#page .score-panel b {color:#fff}
 #page :is(.rec,.review-tags span,.reviewbox .tags button):is(.yes,.good,[data-rv="custom:good"]) {background:#133f32;color:#79efad;box-shadow:none}
 #page .rec.mixed {background:#493712;color:#ffda77}
 #page :is(.rec,.review-tags span,.reviewbox .tags button):is(.no,.bad,[data-rv="custom:bad"]) {background:#492531;color:#ffabb6;box-shadow:none}
