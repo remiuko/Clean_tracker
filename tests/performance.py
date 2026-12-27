@@ -177,6 +177,7 @@ def check_landscapes(page):
     sky, *clouds = ev('samples()')
     assert max(sky)-min(sky) > 20
     assert all(max(rgb)-min(rgb)<6 for rgb in clouds)
+    assert min(min(rgb) for rgb in clouds) > 100  # dark swatches still produce sunlit clouds
     ev("preset('night');choose(7)")
     assert not page.locator('#pgbg .lsc').count()
 

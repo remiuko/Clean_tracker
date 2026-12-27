@@ -36,8 +36,24 @@ function grade(pixels,w,h,palette,matte,sky) {
     const [primary,secondary,accent,highlight,base]=palette.map(c=>c.map(v=>v*255));
     white=mix(highlight,[255,255,255],.83);
     reflection=ramp([[0,base],[65,mix(base,secondary,.68)],[135,primary],[210,highlight],[255,white]]);
-    cloud=ramp([[0,base],[80,mix(base,secondary,.54)],[118,secondary],
-      [145,mix(accent,primary,.35)],[185,primary],[222,highlight],[255,white]]);
+    // Swatches are not ordered by brightness. Use them for hue, then
+    // follow the painted light continuously so dark primaries cannot
+    // form bands around brighter accents.
+    cloud=new Float32Array(256*3);
+    const shade=mix(secondary,accent,.28);
+    const body=mix(primary,accent,.20);
+    const luma=c=>.299*c[0]+.587*c[1]+.114*c[2];
+    const exposure=(luma(body)-128)*.19;
+    for(let l=0;l<256;l++) {
+      const tint=mix(mix(shade,body,smooth(76,190,l)),highlight,smooth(165,245,l));
+      const target=72+.61*l+exposure;
+      const value=luma(tint);
+      // Lift shadows without washing out the palette. Reduce chroma only
+      // when keeping the full colour would clip a channel.
+      const scale=Math.min(1,target/Math.max(1,value-Math.min(...tint)),
+        (255-target)/Math.max(1,Math.max(...tint)-value));
+      cloud.set(tint.map(c=>target+(c-value)*scale),l*3);
+    }
     glow=ramp([[0,base],[140,accent],[224,mix(accent,highlight,.76)],[240,white],[255,white]]);
   }
   for(let y=0;y<h;y++) {
