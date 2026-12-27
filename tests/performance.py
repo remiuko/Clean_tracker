@@ -155,8 +155,43 @@ def check_landscapes(page):
     src = settled(src)
     assert src.startswith('blob:')
     assert ev("document.body.dataset.theme") == 'palette'
-    ev("scApply({primary:'#ee8811',secondary:'#dd3377',accent:'#55aa33',highlight:'#fffecc'});FX.sync()")
+    # Open sky keeps its own colour. Sample cloud body, folds and the pale billow separately.
+    ev("""()=>{
+        window.flightContrast=()=>{
+            const c=document.createElement('canvas');
+            c.width=sky().naturalWidth; c.height=sky().naturalHeight;
+            const ctx=c.getContext('2d');
+            ctx.drawImage(sky(),0,0);
+            const light=(x,y)=>{
+                const [r,g,b]=ctx.getImageData(x,y,1,1).data;
+                return .299*r+.587*g+.114*b;
+            };
+            const core=light(1048,500);
+            return Math.min(light(1070,463),light(1010,506))-core;
+        };
+        window.samples=()=>{
+            const c=document.createElement('canvas');
+            c.width=100; c.height=100;
+            const ctx=c.getContext('2d');
+            ctx.drawImage(sky(),0,0,100,100);
+            return [[84,7],[24,19],[15,22],[65,28]].map(([x,y])=>Array.from(ctx.getImageData(x,y,1,1).data).slice(0,3))
+        };
+        scApply({primary:'#cf9c63',secondary:'#b17a56',accent:'#c44122',highlight:'#f8cca9'});
+        FX.sync();
+    }""")
+    src = settled(src)
+    assert ev('flightContrast()') > 30
+    sky, body, fold, highlight = ev('samples()')
+    assert sky[2] > sky[0] + 20
+    assert all(r > g > b for r,g,b in [body,fold,highlight])
+    assert highlight[1] > body[1] + 25 and body[1] > fold[1] + 15
+    ev("scApply({primary:'#242424',secondary:'#545454',accent:'#888888',highlight:'#eeeeee'});FX.sync()")
     assert settled(src).startswith('blob:')
+    assert ev('flightContrast()') > 30
+    sky, *clouds = ev('samples()')
+    assert max(sky)-min(sky) > 20
+    assert all(max(rgb)-min(rgb)<6 for rgb in clouds)
+    assert min(min(rgb) for rgb in clouds) > 100  # dark swatches still produce sunlit clouds
     ev("preset('night');choose(7)")
     assert not page.locator('#pgbg .lsc').count()
 

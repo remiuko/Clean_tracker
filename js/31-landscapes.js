@@ -96,18 +96,33 @@ const SCENES=(() => {
     const task=pending; pending=null;
     try {
       if(!worker) {
-        worker=new Worker('js/island-light.js?v=119');
+        worker=new Worker('js/island-light.js?v=123');
         worker.onerror=()=>{
           worker.terminate(); worker=null; busy=false;
           if(scene===16&&el) show(job,'assets/'+SET[16].presets[theme()][1]+'.webp');
           pending=null;
         };
       }
-      worker.onmessage=({data:{id,blob,base}})=>{
-        busy=false;
-        const fallback=base?'assets/kame-'+base+'.webp':task.src;
-        if(id===job) show(id,blob?URL.createObjectURL(blob):fallback);
-        dispatch();
+      // Older Safari can still run the same colour pass in a worker if the
+      // page handles decoding and encoding with an ordinary canvas.
+      const current=worker;
+      let canvas;
+      worker.onmessage=async ({data:{id,blob,needsCanvas,study,frame}})=>{
+        try {
+          if(needsCanvas&&id===job&&task.palette) {
+            const [art,mask,sky]=await Promise.all(['island','island-matte','kame-'+study].map(name=>canvasOf('assets/'+name+'.webp')));
+            if(current!==worker) return;
+            canvas=art;
+            current.postMessage({...task,frame:art.img,mask:mask.img.data,sky:sky.img.data},
+              [art.img.data.buffer,mask.img.data.buffer,sky.img.data.buffer]);
+            return;
+          }
+          if(frame&&id===job) {
+            canvas.x.putImageData(frame,0,0);
+            await show(id,await url(canvas.c,'image/jpeg'));
+          } else if(id===job) show(id,blob?URL.createObjectURL(blob):task.src);
+        } catch(_) { if(id===job) show(id,task.src) }
+        if(current===worker) { busy=false; dispatch() }
       };
       busy=true;
       worker.postMessage(task);
