@@ -282,7 +282,11 @@ void main(){
     if(tp>=15) {
       detach();
       const h=root.classList.contains('pgm')? document.getElementById('pgbg'):document.getElementById('sc_bg');
-      if(h) window.SCENES.sync(h,tp,cur().d,t&&[...palette(t),rgb(t['--color-secondary'])]); else window.SCENES.stop();
+      // Island uses the displayed swatches directly. Snow has its own lighting ramp.
+      const colours=t&&(tp===16
+        ? ['--color-primary','--color-secondary','--color-accent','--color-highlight','--bg-base'].map(key=>rgb(t[key]))
+        : palette(t));
+      if(h) window.SCENES.sync(h,tp,cur().d,colours); else window.SCENES.stop();
       return
     }
     window.SCENES.stop();

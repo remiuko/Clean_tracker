@@ -1,94 +1,103 @@
-/* Render once per settled palette, off the main thread. Start from an entire
-   painted lighting study so translucent brush strokes keep their original edges. */
+/* The fixed paintings retain their own colours. Follow Palette uses the original
+   brushwork for light and depth, with no preset hue left in the sky. */
 const clamp=x=>Math.max(0,Math.min(1,x));
 function smooth(a,b,x) {
   const t=clamp((x-a)/(b-a));
   return t*t*(3-2*t);
 }
-function tone([r,g,b]) {
-  const max=Math.max(r,g,b),min=Math.min(r,g,b),c=max-min;
-  const h=!c?0:max===r?(g-b)/c:max===g?2+(b-r)/c:4+(r-g)/c;
-  return { hue:(h*60+360)%360, chroma:c, value:(max+min)*.5 };
+
+const mix=(a,b,t)=>a.map((v,j)=>v+(b[j]-v)*t);
+function ramp(stops) {
+  const table=new Float32Array(256*3);
+  let k=1;
+  for(let l=0;l<256;l++) {
+    while(l>stops[k][0]) k++;
+    const [a,lo]=stops[k-1],[b,hi]=stops[k];
+    table.set(mix(lo,hi,(l-a)/(b-a)),l*3);
+  }
+  return table;
 }
-const distance=(a,b)=>(a-b+540)%360-180;
-function lighting(palette) {
-  if(!palette) return null;
-  const [primary,,accent,,,secondary]=palette.map(tone);
-  const main=primary.chroma>.09?primary:accent;
-  const h=main.hue;
-  const night=primary.value<.21 && (h>=225||h<30||main.chroma<.1);
-  const pastel=primary.value>.54 && main.chroma<.58;
-  // Reference hue of the sunlit cloud bank in each painting.
-  const [base,reference]=night?['night',305]:pastel?['pastel',12]:
-    h>=72&&h<235?['emerald',143]:h>=235&&h<344?['magenta',329]:['crimson',13];
-  const angle=distance(h,reference)*(night ? .53 : 1)*Math.PI/180;
-  const sat=.24+.76*smooth(.015,.35,main.chroma);
-  const side=secondary.chroma>.12?5:2;
-  return {base,cos:Math.cos(angle)*sat,sin:Math.sin(angle)*sat/Math.sqrt(3),
-    bounce:palette[side].map(c=>c*44),
-    white:palette[3].map((c,i)=>213+c*20+palette[0][i]*22),
-    exposure:(primary.value-.4)*.16};
-}
-function grade(pixels,w,h,light) {
-  const white=light?.white||[255,251,249];
+function grade(pixels,w,h,palette,matte) {
+  let sky,cloud,glow;
+  let white=[255,251,249];
+  if(palette) {
+    const [primary,secondary,accent,highlight,base]=palette.map(c=>c.map(v=>v*255));
+    white=mix(highlight,[255,255,255],.83);
+    sky=ramp([[0,base],[65,mix(base,secondary,.68)],[135,primary],[210,highlight],[255,white]]);
+    cloud=ramp([[0,base],[94,secondary],[134,mix(mix(secondary,primary,.42),accent,.29)],
+      [180,primary],[224,highlight],[255,white]]);
+    glow=ramp([[0,base],[140,accent],[224,mix(accent,highlight,.76)],[240,white],[255,white]]);
+  }
   for(let y=0;y<h;y++) {
     const v=y/h;
-    const sea=smooth(.765,.795,v);
     for(let x=0;x<w;x++) {
       const u=x/w,i=(y*w+x)*4;
-      let r=pixels[i],g=pixels[i+1],b=pixels[i+2];
-      const mean=(r+g+b)/3;
-      // A broad pool of diffuse light on the same high billow in every sky.
-      // Follow the paint's highlights, with no contour stroke at the sky edge.
+      const r=pixels[i],g=pixels[i+1],b=pixels[i+2];
       const d=((u-.644)/.112)**2+((v-.285)/.213)**2;
-      const mist=(1-smooth(.06,1,d))*smooth(39,154,mean);
-      if(light) {
-        // Feather the lighting away from the cottage and foliage. The sign
-        // picks up the trail colour, while water receives a softer reflection.
-        const land=smooth(.13,.17,u)*(1-smooth(.54,.61,u))*smooth(.29,.36,v)*(1-smooth(.85,.92,v));
-        const sign=u>.39&&u<.45&&v>.565&&v<.645?smooth(60,120,Math.max(r,g,b)-Math.min(r,g,b)):0;
-        const weight=(1-land*(1-sign))*(1-.76*sea);
-        // Keep blue skylight in the gaps and in the shadows. Apply the
-        // strongest colour shift to the lit paint, including the trail.
-        const sky=smooth(0,75,b-r)*smooth(-25,45,b-g);
-        const rotation=weight*(1-.9*sky*(1-sign));
-        const a=rotation*(light.cos-1),s=rotation*light.sin;
-        const fill=weight*(.25+.75*smooth(.2,.78,v))*(1-mist);
-        const lift=light.exposure*mean*(1-mean/255)*weight;
-        const dr=(r-mean)*a+(b-g)*s, dg=(g-mean)*a+(r-b)*s, db=(b-mean)*a+(g-r)*s;
-        r+=dr+lift+fill*(light.bounce[0]-12);
-        g+=dg+lift+fill*(light.bounce[1]-12);
-        b+=db+lift+fill*(light.bounce[2]-12);
+      const veil=(1-smooth(.06,1,d))*(palette ? .68*smooth(90,210,(r+g+b)/3):.71*smooth(39,154,(r+g+b)/3));
+      if(!palette) {
+        if(veil) for(let j=0;j<3;j++) pixels[i+j]+=(white[j]-pixels[i+j])*veil;
+        continue;
       }
-      const veil=mist*.71;
-      pixels[i]=r+(white[0]-r)*veil;
-      pixels[i+1]=g+(white[1]-g)*veil;
-      pixels[i+2]=b+(white[2]-b)*veil;
+      // The cutout is registered to island.webp. Use only its alpha so the
+      // original foliage, house and shoreline never shift between palettes.
+      const alpha=matte[i+3]/255;
+      const sign=u>.39&&u<.45&&v>.565&&v<.645?smooth(20,95,Math.min(b,g+40)-r):0;
+      const water=smooth(.768,.79,v)*smooth(0,85,b-r);
+      const amount=1-alpha*(1-Math.max(sign,.38*water));
+      if(amount===0) continue;
+      const l=Math.round(.299*r+.587*g+.114*b)*3;
+      // Continuous weights preserve the painter's feathered cloud silhouettes.
+      const bank=smooth(-95,75,r-b);
+      const trail=Math.max(sign,smooth(40,93,g-b)*smooth(175,239,r)*smooth(140,228,g));
+      for(let j=0;j<3;j++) {
+        const index=l+j;
+        let light=sky[index]+(cloud[index]-sky[index])*bank;
+        light+=(glow[index]-light)*trail;
+        light+=(white[j]-light)*veil;
+        pixels[i+j]+=(light-pixels[i+j])*amount;
+      }
     }
   }
 }
+async function bitmap(file) {
+  const response=await fetch('../assets/'+file+'.webp');
+  if(!response.ok) throw Error('Missing painting');
+  return createImageBitmap(await response.blob());
+}
 let cached;
-self.onmessage=async ({data:{id,preset,palette}})=>{
+self.onmessage=async ({data:{id,preset,palette,frame,mask}})=>{
+  if(frame) {
+    grade(frame.data,frame.width,frame.height,palette,mask);
+    self.postMessage({id,frame},[frame.data.buffer]); return;
+  }
   try {
-    const light=lighting(palette),base=light?.base||preset;
-    if(typeof OffscreenCanvas==='undefined') {
-      self.postMessage({id,base}); return;
+    const base=palette?'island':'kame-'+preset;
+    if(typeof OffscreenCanvas==='undefined'||typeof createImageBitmap==='undefined') {
+      self.postMessage({id,needsCanvas:true}); return;
     }
     if(cached?.base!==base) {
-      const response=await fetch('../assets/kame-'+base+'.webp');
-      if(!response.ok) throw Error('Missing painting');
-      const art=await createImageBitmap(await response.blob());
+      const art=await bitmap(base);
       const canvas=new OffscreenCanvas(art.width,art.height);
       const ctx=canvas.getContext('2d',{willReadFrequently:true});
       ctx.drawImage(art,0,0);
       art.close();
-      cached={base,canvas,ctx,original:ctx.getImageData(0,0,canvas.width,canvas.height)};
+      const original=ctx.getImageData(0,0,canvas.width,canvas.height);
+      let matte;
+      if(palette) {
+        const mask=await bitmap('island-matte');
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        ctx.drawImage(mask,0,0,canvas.width,canvas.height);
+        mask.close();
+        matte=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+      }
+      cached={base,canvas,ctx,original,matte};
     }
     const {canvas,ctx,original}=cached;
     const img=new ImageData(original.data.slice(),canvas.width,canvas.height);
-    grade(img.data,img.width,img.height,light);
+    grade(img.data,img.width,img.height,palette,cached.matte);
     ctx.putImageData(img,0,0);
     const blob=await canvas.convertToBlob({type:'image/jpeg',quality:.97});
     self.postMessage({id,blob});
-  } catch(_) { self.postMessage({id}); }
+  } catch(_) { self.postMessage({id,needsCanvas:true}); }
 };

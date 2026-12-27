@@ -155,8 +155,24 @@ def check_landscapes(page):
     src = settled(src)
     assert src.startswith('blob:')
     assert ev("document.body.dataset.theme") == 'palette'
-    ev("scApply({primary:'#ee8811',secondary:'#dd3377',accent:'#55aa33',highlight:'#fffecc'});FX.sync()")
+    # Sample open sky as well as painted cloud. Preset hue rotation used
+    # to leave purple behind gold clouds and blue in neutral palettes.
+    ev("""()=>{
+        window.samples=()=>{
+            const c=document.createElement('canvas');
+            c.width=100; c.height=100;
+            const ctx=c.getContext('2d');
+            ctx.drawImage(sky(),0,0,100,100);
+            return [[84,7],[24,19],[79,51]].map(([x,y])=>Array.from(ctx.getImageData(x,y,1,1).data).slice(0,3))
+        };
+        scApply({primary:'#cf9c63',secondary:'#b17a56',accent:'#c44122',highlight:'#f8cca9'});
+        FX.sync();
+    }""")
+    src = settled(src)
+    assert all(r > g > b for r,g,b in ev('samples()'))
+    ev("scApply({primary:'#242424',secondary:'#545454',accent:'#888888',highlight:'#eeeeee'});FX.sync()")
     assert settled(src).startswith('blob:')
+    assert all(max(rgb)-min(rgb)<6 for rgb in ev('samples()'))
     ev("preset('night');choose(7)")
     assert not page.locator('#pgbg .lsc').count()
 
