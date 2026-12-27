@@ -2,7 +2,7 @@
    Bump VER whenever you change SHELL or LIBS, or ANY file other than index.html
    (that now includes everything in css/ and js/). Add every new css/js file to SHELL. */
 
-const VER='clean-shelf-v107';
+const VER='clean-shelf-v108';
 
 const SHELL=[
   './','./index.html','./manifest.json','./IMG_0708.png','./IMG_0709.png','./IMG_0710.png',
@@ -21,12 +21,12 @@ const SHELL=[
   './css/12-customizer.css?v=107',
   './css/13-reading.css?v=90',
   './css/14-shelves.css?v=105',
-  './css/15-verdict.css?v=106',
+  './css/15-verdict.css?v=108',
   // scripts (load order)
   './js/00-isolate.js?v=86',
   './js/01-core.js?v=106',
   './js/02-storage-sync.js?v=105',
-  './js/03-library-render.js?v=106',
+  './js/03-library-render.js?v=108',
   './js/04-import-export.js?v=89',
   './js/05-reviews-insights.js?v=106',
   './js/06-showcase-color-engine.js?v=86',
@@ -37,7 +37,7 @@ const SHELL=[
   './js/10-popup-behaviour.js?v=91',
   './js/11-announce-undo-titlepage.js?v=92',
   './js/12-arena.js?v=92',
-  './js/13-visibility.js?v=106',
+  './js/13-visibility.js?v=108',
   './js/14-studio-trackers.js?v=106',
   './js/15-covers-find-dialog.js?v=106',
   './js/16-number-boxes.js?v=86',
