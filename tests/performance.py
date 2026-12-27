@@ -139,6 +139,11 @@ def check_landscapes(page):
         assert ev("document.querySelectorAll('.sctabs [aria-pressed=true]').length===1")
         assert ev("sc_backgrounds.previousElementSibling===sc_tabs")
         assert ev("scLs('sc.tpl')") == str(scene)
+        # With dimming off, neither layer should veil the original artwork.
+        assert ev("""[pgbg,sc_bg].every(el=>{
+            const style=getComputedStyle(el,'::after');
+            return style.backgroundImage==='none' && style.backgroundColor==='rgba(0, 0, 0, 0)'
+        })""")
         # Keep firing vertical scroll events for longer than the idle timeout.
         assert ev("""async()=>{
             const first=draws;

@@ -373,3 +373,13 @@ html.wx-interacting .wx-ready{
     --guard-text-muted:#e2e8f0;
   }
 }
+
+/* Let the landscape dim control set exposure. Add contrast at labels only. */
+html.pgm #pgbg:is([data-t="15"],[data-t="16"])::after,
+html #sc_bg:is([data-t="15"],[data-t="16"])::after{
+  background:none!important;
+}
+html.pgm:has(#pgbg:is([data-t="15"],[data-t="16"])) :is(.shelf-heading h2,.shelf-heading small,.shelf-item h3,.shelf-meta, #list h2 a, #list .ch, #sc .sct .ml, #scc){
+  color:#fff;
+  text-shadow:0 1px 2px #000,0 0 4px #000,0 0 8px #0009;
+}

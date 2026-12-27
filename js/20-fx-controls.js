@@ -220,7 +220,10 @@ void main(){
   function fit() {
     if(!host||!cv) return;
     const w=host.clientWidth,h=host.clientHeight; if(!w||!h) return;
-    const quality=rd('shelf.ui.effectQuality','standard')==='high'?2:1,dpr=Math.min(window.devicePixelRatio||1,quality),sc=quality===1&&curT===5 ? .72 : 1;
+    const quality=rd('shelf.ui.effectQuality','standard')==='high'?2:1;
+    // Resolve fine paint textures on Retina displays within a fixed pixel budget.
+    const limit=curT===15||curT===16 ? Math.max(1,Math.min(2,Math.sqrt(1800000*quality/(w*h)))) : quality;
+    const dpr=Math.min(window.devicePixelRatio||1,limit),sc=quality===1&&curT===5 ? .72 : 1;
     let cw=Math.round(w*dpr*sc),ch=Math.round(h*dpr*sc);
     if(cw>2000) { ch=Math.round(ch*2000/cw); cw=2000 }
     if(ch>2000) { cw=Math.round(cw*2000/ch); ch=2000 }

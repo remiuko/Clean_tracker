@@ -141,7 +141,7 @@ html:not(.g1):not(.g2):not(.g3) #sc .scsb,#sc .scsb{position:absolute;left:0;top
   mix-blend-mode:soft-light;opacity:.5;
 }
 html.fx-anim .sctb:is([data-t="15"],[data-t="16"]):not([data-live])::before{
-  animation:landscape-light calc(var(--fx-dur,33s) / 9) ease-in-out infinite alternate;
+  animation:landscape-light calc(var(--fx-dur,33s) / 10.8) ease-in-out infinite alternate;
   animation-play-state:var(--fx-play,running)
 }
 @keyframes landscape-light{from{opacity:.32}to{opacity:.65}}
