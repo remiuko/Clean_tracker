@@ -1,5 +1,5 @@
-/* The fixed paintings retain their own colours. Follow Palette uses the original
-   brushwork for light and depth, with no preset hue left in the sky. */
+/* Keep the open sky from the painted lighting study. Use the original Island
+   brushwork to identify cloud density, light and shadow across every preset. */
 const clamp=x=>Math.max(0,Math.min(1,x));
 function smooth(a,b,x) {
   const t=clamp((x-a)/(b-a));
@@ -17,15 +17,27 @@ function ramp(stops) {
   }
   return table;
 }
-function grade(pixels,w,h,palette,matte) {
-  let sky,cloud,glow;
+// Select the same underlying skies as the original Follow Palette mode.
+function paintedSky(palette) {
+  const primary=palette[0].map(c=>c*.85);
+  const value=(Math.max(...primary)+Math.min(...primary))/2;
+  const [r,g,b]=Math.max(...primary)-Math.min(...primary)>.09?primary:palette[2];
+  const hi=Math.max(r,g,b),c=hi-Math.min(r,g,b);
+  const h=c?((hi===r?(g-b)/c:hi===g?2+(b-r)/c:4+(r-g)/c)*60+360)%360:0;
+  if(value<.21&&(h>=225||h<30||c<.1)) return 'night';
+  if(value>.54&&c<.58) return 'pastel';
+  if(h>=72&&h<235) return 'emerald';
+  return h>=235&&h<344?'magenta':'crimson';
+}
+function grade(pixels,w,h,palette,matte,sky) {
+  let reflection,cloud,glow;
   let white=[255,251,249];
   if(palette) {
     const [primary,secondary,accent,highlight,base]=palette.map(c=>c.map(v=>v*255));
     white=mix(highlight,[255,255,255],.83);
-    sky=ramp([[0,base],[65,mix(base,secondary,.68)],[135,primary],[210,highlight],[255,white]]);
-    cloud=ramp([[0,base],[94,secondary],[134,mix(mix(secondary,primary,.42),accent,.29)],
-      [180,primary],[224,highlight],[255,white]]);
+    reflection=ramp([[0,base],[65,mix(base,secondary,.68)],[135,primary],[210,highlight],[255,white]]);
+    cloud=ramp([[0,base],[80,mix(base,secondary,.54)],[118,secondary],
+      [145,mix(accent,primary,.35)],[185,primary],[222,highlight],[255,white]]);
     glow=ramp([[0,base],[140,accent],[224,mix(accent,highlight,.76)],[240,white],[255,white]]);
   }
   for(let y=0;y<h;y++) {
@@ -48,13 +60,17 @@ function grade(pixels,w,h,palette,matte) {
       if(amount===0) continue;
       const l=Math.round(.299*r+.587*g+.114*b)*3;
       // Continuous weights preserve the painter's feathered cloud silhouettes.
-      const bank=smooth(-95,75,r-b);
+      const bank=smooth(-109,44,r-b);
       const trail=Math.max(sign,smooth(40,93,g-b)*smooth(175,239,r)*smooth(140,228,g));
+      // Let skylight through the translucent, darker folds.
+      const coverage=bank*(.65+.35*smooth(65,132,l/3));
       for(let j=0;j<3;j++) {
         const index=l+j;
-        let light=sky[index]+(cloud[index]-sky[index])*bank;
+        const backdrop=sky[i+j];
+        let light=backdrop+(cloud[index]-backdrop)*coverage;
+        if(water) light+=(reflection[index]-light)*water;
         light+=(glow[index]-light)*trail;
-        light+=(white[j]-light)*veil;
+        light+=(white[j]-light)*veil*bank;
         pixels[i+j]+=(light-pixels[i+j])*amount;
       }
     }
@@ -66,15 +82,16 @@ async function bitmap(file) {
   return createImageBitmap(await response.blob());
 }
 let cached;
-self.onmessage=async ({data:{id,preset,palette,frame,mask}})=>{
+self.onmessage=async ({data:{id,preset,palette,frame,mask,sky}})=>{
+  const study=palette?paintedSky(palette):preset;
   if(frame) {
-    grade(frame.data,frame.width,frame.height,palette,mask);
+    grade(frame.data,frame.width,frame.height,palette,mask,sky);
     self.postMessage({id,frame},[frame.data.buffer]); return;
   }
   try {
     const base=palette?'island':'kame-'+preset;
     if(typeof OffscreenCanvas==='undefined'||typeof createImageBitmap==='undefined') {
-      self.postMessage({id,needsCanvas:true}); return;
+      self.postMessage({id,needsCanvas:true,study}); return;
     }
     if(cached?.base!==base) {
       const art=await bitmap(base);
@@ -94,10 +111,17 @@ self.onmessage=async ({data:{id,preset,palette,frame,mask}})=>{
       cached={base,canvas,ctx,original,matte};
     }
     const {canvas,ctx,original}=cached;
+    if(palette&&cached.study!==study) {
+      const background=await bitmap('kame-'+study);
+      ctx.drawImage(background,0,0,canvas.width,canvas.height);
+      background.close();
+      cached.sky=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+      cached.study=study;
+    }
     const img=new ImageData(original.data.slice(),canvas.width,canvas.height);
-    grade(img.data,img.width,img.height,palette,cached.matte);
+    grade(img.data,img.width,img.height,palette,cached.matte,cached.sky);
     ctx.putImageData(img,0,0);
     const blob=await canvas.convertToBlob({type:'image/jpeg',quality:.97});
     self.postMessage({id,blob});
-  } catch(_) { self.postMessage({id,needsCanvas:true}); }
+  } catch(_) { self.postMessage({id,needsCanvas:true,study}); }
 };

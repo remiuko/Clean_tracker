@@ -155,24 +155,28 @@ def check_landscapes(page):
     src = settled(src)
     assert src.startswith('blob:')
     assert ev("document.body.dataset.theme") == 'palette'
-    # Sample open sky as well as painted cloud. Preset hue rotation used
-    # to leave purple behind gold clouds and blue in neutral palettes.
+    # Open sky keeps its own colour. Sample cloud body, folds and the pale billow separately.
     ev("""()=>{
         window.samples=()=>{
             const c=document.createElement('canvas');
             c.width=100; c.height=100;
             const ctx=c.getContext('2d');
             ctx.drawImage(sky(),0,0,100,100);
-            return [[84,7],[24,19],[79,51]].map(([x,y])=>Array.from(ctx.getImageData(x,y,1,1).data).slice(0,3))
+            return [[84,7],[24,19],[15,22],[65,28]].map(([x,y])=>Array.from(ctx.getImageData(x,y,1,1).data).slice(0,3))
         };
         scApply({primary:'#cf9c63',secondary:'#b17a56',accent:'#c44122',highlight:'#f8cca9'});
         FX.sync();
     }""")
     src = settled(src)
-    assert all(r > g > b for r,g,b in ev('samples()'))
+    sky, body, fold, highlight = ev('samples()')
+    assert sky[2] > sky[0] + 20
+    assert all(r > g > b for r,g,b in [body,fold,highlight])
+    assert highlight[1] > body[1] + 25 and body[1] > fold[1] + 15
     ev("scApply({primary:'#242424',secondary:'#545454',accent:'#888888',highlight:'#eeeeee'});FX.sync()")
     assert settled(src).startswith('blob:')
-    assert all(max(rgb)-min(rgb)<6 for rgb in ev('samples()'))
+    sky, *clouds = ev('samples()')
+    assert max(sky)-min(sky) > 20
+    assert all(max(rgb)-min(rgb)<6 for rgb in clouds)
     ev("preset('night');choose(7)")
     assert not page.locator('#pgbg .lsc').count()
 

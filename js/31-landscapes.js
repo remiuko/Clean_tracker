@@ -96,7 +96,7 @@ const SCENES=(() => {
     const task=pending; pending=null;
     try {
       if(!worker) {
-        worker=new Worker('js/island-light.js?v=120');
+        worker=new Worker('js/island-light.js?v=121');
         worker.onerror=()=>{
           worker.terminate(); worker=null; busy=false;
           if(scene===16&&el) show(job,'assets/'+SET[16].presets[theme()][1]+'.webp');
@@ -107,14 +107,14 @@ const SCENES=(() => {
       // page handles decoding and encoding with an ordinary canvas.
       const current=worker;
       let canvas;
-      worker.onmessage=async ({data:{id,blob,needsCanvas,frame}})=>{
+      worker.onmessage=async ({data:{id,blob,needsCanvas,study,frame}})=>{
         try {
           if(needsCanvas&&id===job&&task.palette) {
-            const [art,mask]=await Promise.all(['island','island-matte'].map(name=>canvasOf('assets/'+name+'.webp')));
+            const [art,mask,sky]=await Promise.all(['island','island-matte','kame-'+study].map(name=>canvasOf('assets/'+name+'.webp')));
             if(current!==worker) return;
             canvas=art;
-            current.postMessage({...task,frame:art.img,mask:mask.img.data},
-              [art.img.data.buffer,mask.img.data.buffer]);
+            current.postMessage({...task,frame:art.img,mask:mask.img.data,sky:sky.img.data},
+              [art.img.data.buffer,mask.img.data.buffer,sky.img.data.buffer]);
             return;
           }
           if(frame&&id===job) {
