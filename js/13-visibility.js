@@ -35,7 +35,7 @@ const ALL=[
  ['tp_ed','Edit',0,'#page [data-rv^="ed:"]{display:none!important}'],
  ['tp_del','Delete',0,'#page [data-rv^="del:"]{display:none!important}'],
  ['tp_edit','Title hub button',0,'#page [data-p="edit"]{display:none!important}'],
- ['tp_link','Reading link',0,'#page .title-actions a{display:none!important}'],
+ ['tp_link','Reading link',0,'#page .reading-site{display:none!important}'],
  ['saveView','Save view',0,'#sv_b{display:none!important}'],
  ['sc_arrows','Previous and next arrows',0,'#sc .scarr{display:none!important}'],
  ['sc_count','Image counter',0,'#sc_pill{display:none!important}'],

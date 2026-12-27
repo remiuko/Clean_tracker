@@ -504,6 +504,31 @@ function rankTitles(source){
   return source.filter(x=>x.a!==null).sort((x,y)=>y.a-x.a||x.m.title.localeCompare(y.m.title))
 }
 
+function readingSite(link){
+  let url;
+  try { url=new URL(link) } catch { return '' }
+  if(!['https:','http:'].includes(url.protocol))return '';
+  const host=url.hostname.replace(/^www\./,'');
+  const labels={'anilist.co':'al','myanimelist.net':'mal','mangaupdates.com':'mu',
+    'mangadex.org':'md','mangabaka.org':'mb'};
+  const label=labels[host]||host.split('.')[0];
+  return `<div class="reading-site"><h4>Read on</h4>
+    <a href="${esc(url.href)}" target="_blank" rel="noopener noreferrer" title="${esc(url.hostname)}" aria-label="Read on ${esc(url.hostname)}">
+      <span aria-hidden="true">${esc(label[0].toUpperCase())}</span>${esc(label)}
+    </a></div>`
+}
+
+// Request only the site's public icon, without the chapter URL or a third-party lookup.
+function loadReadingIcon(){
+  const anchor=$('#page .reading-site a');
+  if(!anchor)return;
+  const icon=new Image(18,18);
+  icon.alt='';
+  icon.referrerPolicy='no-referrer';
+  icon.onload=()=>anchor.querySelector('span').replaceWith(icon);
+  icon.src='https://'+anchor.hostname+'/favicon.ico?size=32'
+}
+
 /**
  * Shows the page that matches the address: a title, trends, profile or library.
  */
@@ -549,13 +574,13 @@ function page() {
         ${descBox(m)}
         <div class="title-actions">
           <button data-p="edit">Title hub</button>
-          ${/^https?:\/\//i.test(m.link||'')?`<a href="${esc(m.link)}" target="_blank" rel="noopener noreferrer">Read now</a>`:''}
         </div>
         ${revBox(m)}
       </div>
-      <div class="title-side">${genres}<div class="type-group"><h4>Type</h4><span>${esc(m.typeOverride||autoType(m))}</span></div></div>
+      <div class="title-side">${genres}<div class="type-group"><h4>Type</h4><span>${esc(m.typeOverride||autoType(m))}</span></div>${readingSite(m.link)}</div>
     </div>
     <div class="cols"><div class="mc">${reviewsUI(m,stats)}</div></div>`;
+  loadReadingIcon();
   if(fk) {
     const e=$('#page [data-d="'+fk+'"]');
     if(e) {
