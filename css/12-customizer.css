@@ -33,10 +33,12 @@ button,input,select,textarea {
   right:max(18px,env(safe-area-inset-right));
   bottom:max(18px,env(safe-area-inset-bottom));
   z-index:2147483000;
-  display:flex;
-  align-items:center;
-  gap:8px;
-  padding:10px 15px;
+  display:grid;
+  place-items:center;
+  box-sizing:border-box;
+  width:44px;
+  height:44px;
+  padding:0;
   border:1px solid color-mix(in srgb,var(--nx-accent) 55%,var(--line));
   border-radius:999px;
   background:color-mix(in srgb,var(--surf) 92%,transparent);
@@ -46,8 +48,7 @@ button,input,select,textarea {
   backdrop-filter:blur(12px);
   -webkit-backdrop-filter:blur(12px);
 }
-#nx_customize span:first-child {
-  font-size:17px;
+#nx_customize svg {
   color:var(--nx-accent);
 }
 #nx_customize:hover {
@@ -65,9 +66,8 @@ html[data-nx-density=spacious] #list {
 }
 @media(max-width:620px) {
   #nx_customize {
-    right:12px;
+    right:max(12px,env(safe-area-inset-right));
     bottom:max(12px,env(safe-area-inset-bottom));
-    padding:10px 12px;
   }
 }
 

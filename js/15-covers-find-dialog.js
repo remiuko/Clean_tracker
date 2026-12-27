@@ -24,7 +24,7 @@
   const kf=(path,sig) => get(K+path,sig,'application/vnd.api+json');
   const nid=id => /^[km]/.test(String(id))? String(id):'m'+id;
   const shape=x => ({
-    id: 'm'+x.mal_id,status: ST[x.status]||'',chapters: x.chapters||0,
+    id: 'm'+x.mal_id,mediaType:x.type==='Light Novel'?'Light novel':'Novel',status: ST[x.status]||'',chapters: x.chapters||0,
     genres: [...(x.genres||[]),...(x.themes||[])].map(g => g.name).slice(0,8),
     title: { english: x.title_english||x.title,romaji: x.title },
     coverImage: { medium: x.images&&x.images.jpg&&(x.images.jpg.image_url||''),large: x.images&&x.images.jpg&&(x.images.jpg.large_image_url||x.images.jpg.image_url||'') },
@@ -33,14 +33,14 @@
   const shapeK=(x,inc) => {
     const a=x.attributes||{},cat=new Map((inc||[]).filter(i => i.type==='categories').map(i => [i.id,(i.attributes||{}).title])),
       ids=((x.relationships&&x.relationships.categories&&x.relationships.categories.data)||[]).map(r => cat.get(r.id)).filter(Boolean),pi=a.posterImage||{};
-    return { id: 'k'+x.id,status: KS[a.status]||'',chapters: a.chapterCount||0,genres: ids.slice(0,8),
+    return { id: 'k'+x.id,mediaType:'Novel',status: KS[a.status]||'',chapters: a.chapterCount||0,genres: ids.slice(0,8),
       title: { english: (a.titles&&a.titles.en)||a.canonicalTitle,romaji: a.canonicalTitle },
       coverImage: { medium: pi.small||pi.medium||'',large: pi.large||pi.original||pi.medium||'' },desc: a.synopsis||'' }
   };
   const detail=async id => {
     id=nid(id);
     if(id[0]==='k') { const a=((await kf('/manga/'+id.slice(1))).data||{}).attributes||{},pi=a.posterImage||{}; return { status: KS[a.status]||'',chapters: a.chapterCount||0,covers: [pi.large,pi.original,pi.medium,pi.small].filter(Boolean) } }
-    const d=(await jf('/manga/'+id.slice(1))).data||{},ij=(d.images&&d.images.jpg)||{}; return { status: ST[d.status]||'',chapters: d.chapters||0,covers: [ij.large_image_url,ij.image_url].filter(Boolean) }
+    const d=(await jf('/manga/'+id.slice(1))).data||{},ij=(d.images&&d.images.jpg)||{}; return { mediaType:d.type==='Light Novel'?'Light novel':'Novel',status: ST[d.status]||'',chapters: d.chapters||0,covers: [ij.large_image_url,ij.image_url].filter(Boolean) }
   };
   /* Cover images: try the site directly, then through an image proxy that allows browser requests (MyAnimeList's image host does not) */
   const fetchCover=async urls => {
@@ -116,7 +116,7 @@
       if(list.some(m => m.mal&&nid(m.mal)===x.id)) { $2('#note').textContent=t+' is already in your library.'; dlg.close(); return }
       b.disabled=true;
       const now=Date.now(),fin=x.status==='FINISHED'&&x.chapters>0;
-      const m=clean({ title: t,mal: x.id,genre: x.genres.join(', '),status: 'Backlog',rel: REL[x.status]||'',latest: x.chapters||'',total: fin? x.chapters:'',read: 0,desc: x.desc,added: now,updated: now,kind: TRK.cur()||TRK.def() });
+      const m=clean({ title: t,mal: x.id,mediaType:x.mediaType,genre: x.genres.join(', '),status: 'Backlog',rel: REL[x.status]||'',latest: x.chapters||'',total: fin? x.chapters:'',read: 0,desc: x.desc,added: now,updated: now,kind: TRK.cur()||TRK.def() });
       let cv=false;
       try {
         const d=await shrink(await fetchCover([x.coverImage.large,x.coverImage.medium])),k='c'+now.toString(36)+Math.random().toString(36).slice(2,6);
@@ -135,7 +135,8 @@
     e.stopImmediatePropagation(); e.preventDefault();
     if(busy||SYNC.al||!ready) return;
     const items=list.filter(m => m.mal&&TRK.ok(m)),note=$2('#note');
-    if(!items.length) { note.textContent='No linked novels yet. Use the search button to add novels first.'; return }
+    const linked=list.filter(m=>m.al&&!m.mal&&TRK.ok(m));
+    if(!items.length&&!linked.length) { note.textContent='No linked novels yet. Use the search button to add novels first.'; return }
     busy=SYNC.al=1; SYNC.ae=false; syncUI();
     let ch=0,done=0,cv=0,miss=0;
     try {
@@ -143,6 +144,8 @@
         note.textContent='Checking for updates… '+(++done)+' of '+items.length;
         const d=await detail(m.mal),rel=REL[d.status]||m.rel,n=d.chapters||0;
         let c=false;
+        const type=d.mediaType||'Novel';
+        if(type!==m.mediaType){m.mediaType=type;c=true}
         if(rel&&rel!==m.rel) { m.rel=rel; c=true }
         if(n>(+m.latest||0)) { m.latest=n; c=true }
         if(!hasCover(m)&&d.covers&&d.covers.length) {
@@ -156,7 +159,8 @@
         await sleep(420)
       }
       if(ch) save();
-      note.textContent=(ch? 'Updated '+ch+' novel'+(ch>1? 's':'')+(cv? ' ('+cv+' cover'+(cv>1? 's':'')+' added)':'')+'.':'Checked '+items.length+' novel'+(items.length>1? 's':'')+'. Nothing new.')+(miss? ' '+miss+' cover'+(miss>1? 's':'')+' couldn’t be downloaded.':'')
+      if(linked.length)await syncRun(linked);
+      else note.textContent=(ch? 'Updated '+ch+' novel'+(ch>1? 's':'')+(cv? ' ('+cv+' cover'+(cv>1? 's':'')+' added)':'')+'.':'Checked '+items.length+' novel'+(items.length>1? 's':'')+'. Nothing new.')+(miss? ' '+miss+' cover'+(miss>1? 's':'')+' couldn’t be downloaded.':'')
     } catch(x) {
       SYNC.ae=true;
       note.textContent='Couldn’t finish checking for updates ('+((x&&x.message)||'network error')+'). '+(ch? 'Earlier updates were kept.':'');

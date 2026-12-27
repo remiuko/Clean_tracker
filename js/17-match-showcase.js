@@ -154,7 +154,7 @@ window.PGM=PGM;
     if (!page) return;
 
     page.querySelectorAll('details').forEach((d) => {
-      if (d.closest('.rv, .reviewbox, .sx, .cmt') || d.matches('.rv-dd, .dsc')) {
+      if (d.closest('.rv, .reviewbox, .sx, .cmt') || d.matches('.rv-dd')) {
         if (d.hasAttribute('data-user-closed')) return;
         d.open = true;
       }

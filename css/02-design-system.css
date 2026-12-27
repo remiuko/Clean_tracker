@@ -3,12 +3,12 @@
 /* ---- block 3 ---- */
 /* ===== Design system: dark editorial utility ===== */
 :root {
---bg:#0F131A;
---surf:#161B24;
---well:#11151C;
---line:#242C3A;
---t1:#F1F5F9;
---t2:#94A3B8;
+--bg:#191A1C;
+--surf:#202225;
+--well:#151618;
+--line:#34363A;
+--t1:#F2F2F3;
+--t2:#B0B2B8;
 --t3:#64748B;
 --g:#22C55E;
 --gd:#16A34A;

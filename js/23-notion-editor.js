@@ -52,21 +52,12 @@
     })).filter(n=>n.text);
     field('journal').value=JSON.stringify(notes);
     $('#ed-count').textContent=notes.length||'';
-    const goal=field('goalChapter'),date=field('goalDate');
-    goal.placeholder=field('total').value||field('latest').value||'Enter a chapter';
-    const plan=readingPlan(field('read').value,goal.value,date.value,field('total').value||field('latest').value);
-    $('#ed-progress').value=plan.percent;
-    $('#ed-progress').hidden=!plan.target;
-    $('#ed-pct').textContent=plan.target?Math.round(plan.percent)+'%':'';
-    $('#ed-pace').textContent=plan.hint;
-    $('#ed-numbers').textContent=plan.progress+(plan.target?' / '+plan.target:'')+' chapters';
     field('finishedOn').min=field('startedOn').value;
-    goal.required=!!date.value&&!+field('total').value&&!+field('latest').value;
     $('#ed-state').textContent=snapshot()===initial?'':'Unsaved changes';
   }
   window.setupTitleEditor=(m,section)=>{
     const fresh=editing===null;
-    const opening=section||(fresh?'details':'plan');
+    const opening=section==='journal'||section==='insights'?section:'details';
     $('.ed-close',header).title=fresh?'Cancel':'Save and close';
     $('#ed-heading').textContent=fresh?'Add title':'Title hub';
     const body=document.createElement('div');
@@ -74,24 +65,10 @@
     body.innerHTML=`<div class="ed-grid"><div class="ed-art"></div>
       <div class="ed-main"><div class="ed-title"></div>
       <div class="ed-tabs" role="group" aria-label="Title settings">
-        <button type="button" data-editor="plan">Reading plan</button>
+        <button type="button" data-editor="details">Details</button>
         <button type="button" data-editor="journal">Journal <span id="ed-count"></span></button>
         ${fresh?'':'<button type="button" data-editor="insights">Insights</button>'}
-        <button type="button" data-editor="details">Details</button>
       </div>
-      <section data-pane="plan">
-        <div class="ed-meter"><div><b id="ed-numbers"></b><strong id="ed-pct"></strong></div>
-        <progress id="ed-progress" max="100" aria-label="Reading progress"></progress><span id="ed-pace"></span></div>
-        <h4>Chapter goal</h4>
-        <div class="ed-fields">
-          <label>Goal chapter<input name="goalChapter" type="number" min="0.01" step="any" placeholder="Enter a chapter" value="${esc_(m.goalChapter)}"></label>
-          <label>Deadline<input type="date" name="goalDate" value="${esc_(m.goalDate)}"></label>
-        </div>
-        <div class="ed-quick"><button type="button" data-goal="7">+7 days</button><button type="button" data-goal="30">+30 days</button><button type="button" data-goal="clear">Clear goal</button></div>
-        <h4>Reading history</h4>
-        <div class="ed-fields"><label>Started<input type="date" name="startedOn" value="${esc_(m.startedOn)}"></label>
-        <label>Finished<input type="date" name="finishedOn" value="${esc_(m.finishedOn)}"></label></div>
-      </section>
       <section data-pane="journal">
         <input type="hidden" name="journal">
         <div class="ed-note-tools">Chapter notes<button type="button" data-insert>+ Add note</button></div>
@@ -100,6 +77,9 @@
       <section data-pane="insights"></section>
       <section data-pane="details"><div class="ed-fields ed-meta"></div>
         <label>Synopsis<textarea name="desc" rows="4" placeholder="Add a short description">${esc_(m.desc)}</textarea></label>
+        <h4>Reading history</h4>
+        <div class="ed-fields"><label>Started<input type="date" name="startedOn" value="${esc_(m.startedOn)}"></label>
+        <label>Finished<input type="date" name="finishedOn" value="${esc_(m.finishedOn)}"></label></div>
       </section></div></div>`;
     const art=$('.ed-art',body),meta=$('.ed-meta',body),details=$('[data-pane=details]',body);
     if(!fresh){
@@ -109,6 +89,9 @@
       dates.textContent=[m.added&&'Added '+stamp(m.added),m.updated&&'Updated '+stamp(m.updated)].filter(Boolean).join(' · ');
       details.append(dates)
     }
+    meta.insertAdjacentHTML('beforeend',`<input type="hidden" name="mediaType" value="${esc_(m.mediaType)}">
+      <label>Type<select name="typeOverride"><option value="">Auto · ${esc_(autoType(m))}</option>
+      ${publicationTypes.map(t=>`<option ${t===m.typeOverride?'selected':''}>${t}</option>`).join('')}</select></label>`);
     const latest=field('latest'),label=document.createElement('label');
     latest.type='number';latest.min='0';latest.step='any';
     label.append('Latest chapter',latest);meta.append(label);
@@ -128,6 +111,12 @@
     details.insertBefore(genreLabel,meta.nextSibling);
     details.insertBefore(field('link').closest('label'),genreLabel.nextSibling);
     meta.after($('#f_rn'));
+    if(!fresh){
+      meta.nextElementSibling.hidden=true;
+      const read=meta.querySelector('[name=read]');
+      read.type='hidden';
+      read.closest('label').replaceWith(read)
+    }
     const notes=$('.ed-notes',body);
     for(const note of m.journal||[])notes.append(journalRow(note));
     if(!m.journal?.length)notes.append(journalRow({ch:m.read,text:''}));
@@ -151,20 +140,19 @@
     if(e.target.name==='title')sizeTitle();
     update()
   });
-  form.addEventListener('change',update);
+  form.addEventListener('change',e=>{
+    if(e.target.name==='kind'){
+      const m={kind:e.target.value,mediaType:field('mediaType').value,mal:field('mal')?.value};
+      field('typeOverride').options[0].textContent='Auto · '+autoType(m)
+    }
+    update()
+  });
   form.addEventListener('click',e=>{
     const b=e.target.closest('button');
     if(!b)return;
     const d=b.dataset;
     if(d.editor==='insights')$('[data-pane=insights]',form).innerHTML=titleInsights(list[editing]);
     if(d.editor)switchTab(d.editor);
-    if(d.goal){
-      if(d.goal==='clear')field('goalChapter').value=field('goalDate').value='';
-      else{
-        const day=new Date();
-        field('goalDate').valueAsNumber=Date.UTC(day.getFullYear(),day.getMonth(),day.getDate()+Number(d.goal))
-      }
-    }
     if('insert' in d){
       const row=journalRow({ch:field('read').value,text:''});
       $('.ed-notes',form).prepend(row);$('[data-note]',row).focus()

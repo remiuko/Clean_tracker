@@ -9,7 +9,7 @@ const EYE='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="c
 const EYEOFF='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 5.1A10 10 0 0112 5c6.5 0 10.5 7 10.5 7a17 17 0 01-3.2 3.9M6.6 6.6A17 17 0 001.5 12S5.5 19 12 19a10 10 0 004.2-.9"/></svg>';
 const COG='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>';
 const PEN='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>';
-const LBL={ hd: 'Header card',journal: 'Reading journal',desc: 'Description',reviews: 'Reviews' };
+const LBL={ hd: 'Header card',desc: 'Description',reviews: 'Reviews' };
 const SW=['#1f2937','#14332a','#1d2a4a','#3b1f3f','#46301a','#4a1f26','#2b2f36','#0f4c5c'];
 
 /* ---------- trackers ---------- */
@@ -70,13 +70,7 @@ function tag(p) {
   const mc=p.querySelector('.mc');
   if(mc) {
     mc.dataset.lay='mc';
-    [...mc.children].forEach(c => {
-      let id='';
-      if(c.matches('.journal-preview')) id='journal';
-      else if(c.matches('details.dsc')) id='desc';
-      else if(c.matches('.review-feed')) id='reviews';
-      if(id) c.dataset.blk=id
-    })
+    mc.querySelector('.review-feed').dataset.blk='reviews';
   }
   arrangeBlocks(p);
   $$('[data-blk]',p).forEach(applyBlock);
@@ -88,7 +82,8 @@ function applyBlock(el) {
   el.classList.toggle('lay-plain',b.style==='plain');
   el.classList.toggle('lay-col',b.style==='colour');
   if(b.style==='colour'&&b.color) el.style.setProperty('--lc',b.color); else el.style.removeProperty('--lc');
-  el.style.maxHeight=b.h? b.h+'px':''; el.style.overflowY=b.h? 'auto':'';
+  const height=el.dataset.blk==='reviews'?0:b.h;
+  el.style.maxHeight=height? height+'px':''; el.style.overflowY=height?'auto':'';
   el.style.width=b.w&&b.w<100? b.w+'%':'';
   const stat=el.dataset.blk!=='reviews'&&b.open==='always';
   el.classList.toggle('lay-static',stat);
@@ -164,9 +159,9 @@ function cfgHtml(id) {
   return `<h3>${esc(LBL[id]||id)}</h3><p class="mut">Changes apply instantly.</p>
 <div class="g">Box style</div><div class="seg2">${seg('style','default','Default',st==='default')}${seg('style','plain','No box',st==='plain')}${seg('style','colour','Coloured',st==='colour')}</div>
 ${st==='colour'? `<div class="sw">${SW.map(c => `<button data-lc="color:${c}" style="background:${c}" aria-pressed="${b.color===c}" aria-label="${c}"></button>`).join('')}<input type="color" data-lcc value="${b.color||'#1f2937'}" aria-label="Custom colour"></div>`:''}
-${['reviews','journal'].includes(id)?'':`<div class="g">Opens as</div><div class="seg2">${seg('open','drop','Dropdown',op==='drop')}${seg('open','always','Always open',op==='always')}</div>`}
-<div class="g">Height</div><div class="seg2">${[[0,'Auto'],[120,'Short'],[220,'Medium'],[360,'Tall']].map(([v,l]) => seg('h',v,l,h===v)).join('')}</div>
-<input type="range" min="60" max="600" step="10" value="${h||220}" data-lcr="h" aria-label="Custom height">
+${id!=='desc'?'':`<div class="g">Opens as</div><div class="seg2">${seg('open','drop','Dropdown',op==='drop')}${seg('open','always','Always open',op==='always')}</div>`}
+${id==='reviews'?'':`<div class="g">Height</div><div class="seg2">${[[0,'Auto'],[120,'Short'],[220,'Medium'],[360,'Tall']].map(([v,l]) => seg('h',v,l,h===v)).join('')}</div>
+<input type="range" min="60" max="600" step="10" value="${h||220}" data-lcr="h" aria-label="Custom height">`}
 <div class="g">Width</div><div class="seg2">${[[100,'Full'],[75,'¾'],[50,'½']].map(([v,l]) => seg('w',v,l,w===v)).join('')}</div>
 <div class="row2"><button data-lc="reset:1">Reset this block</button><button data-lc="close:1" class="main">Done</button></div>`
 }

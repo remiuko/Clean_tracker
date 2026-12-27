@@ -1,5 +1,5 @@
 /* Manhwa shelf - Seed data, helpers, fuzzy search, sorting, drag-to-reorder, sparklines */
-const SEED=[],KEY='manhwaShelf.v1',FIELDS=['zoom','fit','pos','gallery','added','updated','readAt','cover','title','genre','status','rel','read','total','latest','al','characters','art','story','world','notes','reviews','reviewDraft','doneAt','desc','unfollow','bm','kind','mal','link','goalChapter','goalDate','startedOn','finishedOn','journal','coverShape'],
+const SEED=[],KEY='manhwaShelf.v1',FIELDS=['zoom','fit','pos','gallery','added','updated','readAt','cover','title','genre','mediaType','typeOverride','status','rel','read','total','latest','al','characters','art','story','world','notes','reviews','reviewDraft','doneAt','desc','unfollow','bm','kind','mal','link','goalChapter','goalDate','startedOn','finishedOn','journal','coverShape'],
   ST=['Reading','Backlog','Completed','Dropped'],CATS=['characters','art','story','world'],RELS=['Ongoing','Hiatus','Completed','Cancelled'],RC={ Ongoing: '#22C55E',Hiatus: '#64748B',Completed: '#94A3B8',Cancelled: '#EF4444' },TABS=['Reading','Backlog','Completed','Dropped'],L=s => s,GS=m => String(m.genre||'').split(',').map(t => t.trim()).filter(Boolean),$=s => document.querySelector(s);
 
 let covers={},covRef=null,pic=null,list=SEED,canSave=true,editing=null;
@@ -312,20 +312,20 @@ document.addEventListener('click',async e => {
 
 
 
-// Reading plans use local calendar days. Counting both endpoints gives today one day.
-function readingPlan(read,goal,date,total){
-  const progress=+read||0,target=+goal||+total||0;
-  const remaining=Math.max(0,+(target-progress).toFixed(3));
-  const now=new Date(),today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
-  const days=date?1+(Date.parse(date)-today)/86400000:null;
-  let hint=target?remaining+' chapters left':'Set a target chapter to track your pace.';
-  if(target&&!remaining) hint=+goal?'Goal reached':'Caught up';
-  else if(target&&days!==null){
-    const pace=Math.ceil(remaining/Math.max(1,days));
-    hint=days<1?'Target date passed · '+remaining+' left':days===1?remaining+' left today':
-      pace+(pace===1?' chapter':' chapters')+' a day · '+days+' days left';
+const publicationTypes=['Manga','Manhwa','Manhua','Webnovel','Light novel','Novel','Comic','Webcomic'];
+function aniMediaType(x){
+  if(x.format==='NOVEL')return 'Novel';
+  if(!['MANGA','ONE_SHOT'].includes(x.format))return '';
+  return ({JP:'Manga',KR:'Manhwa',CN:'Manhua',TW:'Manhua',HK:'Manhua'})[x.countryOfOrigin]||''
+}
+function autoType(m){
+  // The default Manhwa tracker also holds imported manga. It isn't proof of origin.
+  const shelf=TRK.label(m).toLowerCase().replace(/\s/g,'');
+  if(!m.mediaType||m.mediaType==='Novel'){
+    if(shelf==='webnovel')return 'Webnovel';
+    if(shelf==='lightnovel')return 'Light novel'
   }
-  return {target,progress,hint,percent:target?Math.min(100,progress/target*100):0}
+  return m.mediaType||(m.mal?'Novel':'Unknown')
 }
 function readingNotes(value){
   if(typeof value==='string')try{value=JSON.parse(value)}catch(_){return []}

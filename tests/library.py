@@ -216,6 +216,65 @@ def gestures(page):
     assert page.locator('.cover-preview').count()==0
 
 
+def title_page(page):
+    ev = page.evaluate
+    page.set_viewport_size({"width": 1366, "height": 820})
+    ev("""() => {
+        selOn=false;
+        list=['JP','KR','CN','novel','unknown'].map((title,i)=>clean({
+            title,al:i+1,kind:TRK.def(),genre:'Drama',read:47,goalChapter:80,
+            journal:[{ch:21,text:'Remember this',t:1000}],
+            reviews:[9,6,4].map((v,j)=>({id:'r'+j,ch:21,t:1000+j,story:v,
+                art:v,world:v,characters:v,text:'Review '+j,good:[],bad:[],attachments:[]}))
+        }));
+        localStorage.setItem('shelf.ui.layout', JSON.stringify({blocks:{reviews:{h:120}}}));
+        save()
+    }""")
+    page.wait_for_function("!writing")
+    page.reload()
+    page.wait_for_function("ready && list.length===5")
+
+    def catalogue(route):
+        query = route.request.post_data_json['query']
+        if 'Media(id:' in query:
+            return route.fulfill(json={'data':{'Media':{'id':1}}})
+        assert 'countryOfOrigin' in query and 'format' in query
+        media = [dict(id=i+1, format='NOVEL' if i==3 else 'MANGA', countryOfOrigin=c)
+                 for i,c in enumerate(['JP','KR','CN','JP',None])]
+        route.fulfill(json={'data':{'Page':{'media':media}}})
+
+    page.route('https://graphql.anilist.co/**', catalogue)
+    page.locator('#sync_b').click()
+    page.wait_for_function("!SYNC.al && !writing && list[0].mediaType==='Manga'")
+    assert ev('list.map(autoType)') == ['Manga','Manhwa','Manhua','Novel','Unknown']
+    ev("location.hash='t-0'")
+    page.wait_for_selector('.reader-verdict')
+    assert page.locator('#page .type-group span').inner_text() == 'Manga'
+    assert not page.locator('.plan-summary,.journal-preview').count()
+    for width in [1366,820,390]:
+        page.set_viewport_size({'width':width,'height':820})
+        assert ev("""() => document.body.scrollWidth<=innerWidth &&
+            [...document.querySelectorAll('.review-feed,.reader-verdict,.review-list')]
+            .every(n=>n.clientHeight>=n.scrollHeight-1)""")
+    page.locator('#page [data-p=edit]').click()
+    page.locator('#dlg [name=typeOverride]').select_option('Webnovel')
+    assert not page.locator('#dlg [name=read]').is_visible()
+    page.locator('[data-editor=journal]').click()
+    assert page.locator('[data-note]').input_value() == 'Remember this'
+    page.locator('#dlg [value=save]').click()
+    page.wait_for_function("!writing && list[0].typeOverride==='Webnovel'")
+    ev("syncRun()")
+    page.wait_for_function("!writing")
+    assert ev("!SYNC.pe")
+    page.goto(page.url.split('#')[0] + '?reopen')
+    page.wait_for_function("ready && list.length===5", timeout=15000)
+    ev("location.hash='t-0'")
+    page.wait_for_selector('#page .type-group')
+    assert page.locator('#page .type-group span').inner_text() == 'Webnovel'
+    assert ev('list[1].mediaType') == 'Manhwa'
+    assert ev('[list[0].read,list[0].goalChapter,list[0].journal[0].text]') == [47,80,'Remember this']
+
+
 if __name__ == "__main__":
     handler = partial(Handler, directory=str(Path(__file__).resolve().parents[1]))
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright() as pw:
@@ -232,6 +291,7 @@ if __name__ == "__main__":
         exercise(page)
         interactions(page)
         gestures(page)
+        title_page(page)
         assert not errors, errors
         browser.close()
         server.shutdown()
