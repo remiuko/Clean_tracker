@@ -31,8 +31,8 @@
     b.forEach(m=>{const o=map.get(keyOf(m));if(!o||(+m.updated||0)>(+o.updated||0))map.set(keyOf(m),m)});
     return [...map.values()];
   }
-  const readLib=async()=>(await run('readonly',o=>o.get(LIB)))?.items||null;
-  const writeLib=items=>run('readwrite',o=>o.put({items},LIB));
+  const readLib=async()=>(await libraryStore.read()).items||null;
+  const writeLib=items=>run('readwrite',o=>libraryStore.replace(o,items));
 
   /* Covers live in Supabase Storage as covers/<user id>/<hex of key>. Picture-only covers are stored as real image files. */
   const enc=k=>Array.from(new TextEncoder().encode(k),x=>x.toString(16).padStart(2,'0')).join('');

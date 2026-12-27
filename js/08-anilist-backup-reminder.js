@@ -124,7 +124,7 @@ const iv=setInterval(() => { if(ready) { pT=tot(); pN=list.length; snap=JSON.str
 const ud=document.createElement('div');ud.id='ud';ud.hidden=true;bk.after(ud);let udT=0;
 window.shelfUndo=showUndo;
 function showUndo(n,msg,s,cb) {
-  undoSnap=s||snap;
+  undoSnap=s||(Array.isArray(snap)?'['+snap.join(',')+']':snap);
   undoCb=cb||null;
   ud.innerHTML=`<span>${msg? esc(msg):`Removed ${n} title${n>1? 's':''}.`}</span><button class="main" data-ud="1">Undo</button><button data-ud="0">Dismiss</button>`;
   ud.hidden=false;
@@ -416,14 +416,15 @@ window.shelfAlu=() => {
 
 const sv2=save;
 save=function() {
+  const rows=list.map(m=>JSON.stringify(m));
   if(ready&&pT!==null) {
     const t=tot(),d=t-pT;
     // Imports, deletes and bulk edits change the title count, so they are not logged as reading.
     if(d>0&&list.length===pN&&d<=200) { const L=ll(),k=day(Date.now()); L[k]=(L[k]||0)+d; try { localStorage.setItem(lk,JSON.stringify(L)) } catch(_) { } }
     if(list.length<pN) showUndo(pN-list.length);
-    pT=t; pN=list.length; snap=JSON.stringify(list)
+    pT=t; pN=list.length; snap=rows
   }
-  return sv2.apply(this,arguments)
+  return sv2.call(this,rows)
 };
 const ins0=insights;
 insights=function() {
