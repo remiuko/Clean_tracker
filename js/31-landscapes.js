@@ -96,7 +96,7 @@ const SCENES=(() => {
     const task=pending; pending=null;
     try {
       if(!worker) {
-        worker=new Worker('js/island-light.js?v=122');
+        worker=new Worker('js/island-light.js?v=123');
         worker.onerror=()=>{
           worker.terminate(); worker=null; busy=false;
           if(scene===16&&el) show(job,'assets/'+SET[16].presets[theme()][1]+'.webp');

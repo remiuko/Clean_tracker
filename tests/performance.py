@@ -157,6 +157,18 @@ def check_landscapes(page):
     assert ev("document.body.dataset.theme") == 'palette'
     # Open sky keeps its own colour. Sample cloud body, folds and the pale billow separately.
     ev("""()=>{
+        window.flightContrast=()=>{
+            const c=document.createElement('canvas');
+            c.width=sky().naturalWidth; c.height=sky().naturalHeight;
+            const ctx=c.getContext('2d');
+            ctx.drawImage(sky(),0,0);
+            const light=(x,y)=>{
+                const [r,g,b]=ctx.getImageData(x,y,1,1).data;
+                return .299*r+.587*g+.114*b;
+            };
+            const core=light(1048,500);
+            return Math.min(light(1070,463),light(1010,506))-core;
+        };
         window.samples=()=>{
             const c=document.createElement('canvas');
             c.width=100; c.height=100;
@@ -168,12 +180,14 @@ def check_landscapes(page):
         FX.sync();
     }""")
     src = settled(src)
+    assert ev('flightContrast()') > 30
     sky, body, fold, highlight = ev('samples()')
     assert sky[2] > sky[0] + 20
     assert all(r > g > b for r,g,b in [body,fold,highlight])
     assert highlight[1] > body[1] + 25 and body[1] > fold[1] + 15
     ev("scApply({primary:'#242424',secondary:'#545454',accent:'#888888',highlight:'#eeeeee'});FX.sync()")
     assert settled(src).startswith('blob:')
+    assert ev('flightContrast()') > 30
     sky, *clouds = ev('samples()')
     assert max(sky)-min(sky) > 20
     assert all(max(rgb)-min(rgb)<6 for rgb in clouds)

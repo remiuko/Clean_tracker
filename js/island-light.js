@@ -6,6 +6,7 @@ function smooth(a,b,x) {
   return t*t*(3-2*t);
 }
 
+const luma=c=>.299*c[0]+.587*c[1]+.114*c[2];
 const mix=(a,b,t)=>a.map((v,j)=>v+(b[j]-v)*t);
 function ramp(stops) {
   const table=new Float32Array(256*3);
@@ -29,8 +30,27 @@ function paintedSky(palette) {
   if(h>=72&&h<235) return 'emerald';
   return h>=235&&h<344?'magenta':'crimson';
 }
+// Compare the two swatches with the painted clouds just outside Nimbus.
+// Keep the orange core separate from the yellow rim even on neutral covers.
+function nimbusRamp(palette,cloud,white) {
+  const [,secondary,accent]=palette.map(c=>c.map(v=>v*255));
+  const behind=[0,1,2].map(j=>(cloud[135*3+j]+cloud[160*3+j])/2);
+  const contrast=c=>Math.abs(luma(c)-luma(behind))+
+    .25*Math.hypot(...c.map((v,j)=>v-behind[j]));
+  const colour=contrast(secondary)>contrast(accent)?secondary:accent;
+  const value=luma(colour);
+  const target=Math.max(64,Math.min(137,luma(behind)-55));
+  // Preserve saturation when darkening pale accents and keep the painted
+  // swirls visible even when both swatches are close to grey.
+  const factor=Math.min(1.25,target/Math.max(1,value-Math.min(...colour)),
+    (255-target)/Math.max(1,Math.max(...colour)-value));
+  const core=colour.map(c=>target+(c-value)*factor);
+  const rim=mix(core,white,.68);
+  return ramp([[0,core],[142,core],[175,mix(core,white,.27)],
+    [199,mix(core,white,.41)],[230,rim],[255,white]]);
+}
 function grade(pixels,w,h,palette,matte,sky) {
-  let reflection,cloud,glow;
+  let reflection,cloud,glow,nimbus;
   let white=[255,251,249];
   if(palette) {
     const [primary,secondary,accent,highlight,base]=palette.map(c=>c.map(v=>v*255));
@@ -42,7 +62,6 @@ function grade(pixels,w,h,palette,matte,sky) {
     cloud=new Float32Array(256*3);
     const shade=mix(secondary,accent,.28);
     const body=mix(primary,accent,.20);
-    const luma=c=>.299*c[0]+.587*c[1]+.114*c[2];
     const exposure=(luma(body)-128)*.19;
     for(let l=0;l<256;l++) {
       const tint=mix(mix(shade,body,smooth(76,190,l)),highlight,smooth(165,245,l));
@@ -54,6 +73,7 @@ function grade(pixels,w,h,palette,matte,sky) {
         (255-target)/Math.max(1,Math.max(...tint)-value));
       cloud.set(tint.map(c=>target+(c-value)*scale),l*3);
     }
+    nimbus=nimbusRamp(palette,cloud,white);
     glow=ramp([[0,base],[140,accent],[224,mix(accent,highlight,.76)],[240,white],[255,white]]);
   }
   for(let y=0;y<h;y++) {
@@ -78,6 +98,10 @@ function grade(pixels,w,h,palette,matte,sky) {
       // Continuous weights preserve the painter's feathered cloud silhouettes.
       const bank=smooth(-109,44,r-b);
       const trail=Math.max(sign,smooth(40,93,g-b)*smooth(175,239,r)*smooth(140,228,g));
+      // Yellow and orange paint includes the darker swirls missed by the
+      // general trail detector. Fade the rim back into the trail at the tail.
+      const flying=u>.60&&u<.72&&v>.48&&v<.56
+        ? smooth(72,124,g-b)*smooth(180,235,r)*(1-smooth(.666,.716,u)) : 0;
       // Let skylight through the translucent, darker folds.
       const coverage=bank*(.65+.35*smooth(65,132,l/3));
       for(let j=0;j<3;j++) {
@@ -86,6 +110,7 @@ function grade(pixels,w,h,palette,matte,sky) {
         let light=backdrop+(cloud[index]-backdrop)*coverage;
         if(water) light+=(reflection[index]-light)*water;
         light+=(glow[index]-light)*trail;
+        if(flying) light+=(nimbus[g*3+j]-light)*flying;
         light+=(white[j]-light)*veil*bank;
         pixels[i+j]+=(light-pixels[i+j])*amount;
       }
