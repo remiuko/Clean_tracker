@@ -23,6 +23,7 @@ const saveTR=() => { jset(TKK,TR); try { localStorage.setItem(TKC,curT) } catch(
 const srcOf=t => (t&&t.src)||(/novel/i.test((t&&t.name)||'')? 'mal':'anilist');
 const kOf=x => TR.some(t => t.id===(x&&x.k))? x.k:TR[0].id;
 window.TRK={
+  label: m => trOf(m).name,
   options: m => TR.map(t=>`<option value="${esc(t.id)}" ${t.id===trOf(m).id?"selected":""}>${esc(t.icon)} ${esc(t.name)}</option>`).join(""),
   ok: m => !curT||trOf(m).id===curT,
   cur: () => curT,
