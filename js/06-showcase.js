@@ -782,8 +782,8 @@ const SCT={
   13: { css: 'linear-gradient(#020204,color-mix(in srgb,var(--color-primary) 42%,#000))' },
   14: { css: 'color-mix(in srgb,var(--bg-base) 20%,#000)' },
   11: { css: 'var(--bg-base)' },
-  15: { css: 'url("assets/snowrise.webp") center/cover no-repeat' },
-  16: { css: 'url("assets/island.webp") center/cover no-repeat' }
+  15: { css: 'url("assets/snow-sunrise.webp") center/cover no-repeat' },
+  16: { css: 'url("assets/kame-pastel.webp") center/cover no-repeat' }
 };
 
 (() => {

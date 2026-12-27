@@ -185,7 +185,7 @@ void main(){
  }
  gl_FragColor=vec4(fin(col,gl_FragCoord.xy),1.0);}`;
 
-  const SH={ 1: SH_G,2: SH_S,5: FS,12: SH_H,15: landscapeShader(15),16: landscapeShader(16) };
+  const SH={ 1: SH_G,2: SH_S,5: FS,12: SH_H };
   const RATE={ 5: 1.47 };
   const UN=['uRes','uTime','uIntensity','uDim','uZenith','uMid','uCloudLit','uSun','uHorizon'];
   let cv,gl,U,vsh,ok=null,curT=0,progs={},bad={},gone=false,ro,io,host=null,raf=0,last=0,T=0,vis=true,cs=null,tgt=null,origSync=null;
@@ -221,8 +221,7 @@ void main(){
     if(!host||!cv) return;
     const w=host.clientWidth,h=host.clientHeight; if(!w||!h) return;
     const quality=rd('shelf.ui.effectQuality','standard')==='high'?2:1;
-    // Resolve fine paint textures on Retina displays within a fixed pixel budget.
-    const limit=curT===15||curT===16 ? Math.max(1,Math.min(2,Math.sqrt(1800000*quality/(w*h)))) : quality;
+    const limit=quality;
     const dpr=Math.min(window.devicePixelRatio||1,limit),sc=quality===1&&curT===5 ? .72 : 1;
     let cw=Math.round(w*dpr*sc),ch=Math.round(h*dpr*sc);
     if(cw>2000) { ch=Math.round(ch*2000/cw); cw=2000 }
@@ -270,31 +269,6 @@ void main(){
     if(host) { host.removeAttribute('data-live'); try { ro.unobserve(host); io.unobserve(host) } catch(_) { } if(cv) cv.remove(); host=null }
   }
 
-  // Use one texture unit in the existing WebGL context. Decode on first selection.
-  const scenes=new Map();
-  function bindScene(id){
-    if(!scenes.has(id)){
-      scenes.set(id,null);
-      const image=new Image();
-      image.onload=()=>{
-        if(gone)return;
-        const texture=gl.createTexture();
-        gl.bindTexture(gl.TEXTURE_2D,texture);
-        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
-        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
-        scenes.set(id,texture);
-        if(tpl()>=15)useSky()
-      };
-      image.onerror=()=>scenes.delete(id);
-      image.src=id===15?'assets/snowrise.webp':'assets/island.webp'
-    }
-    const texture=scenes.get(id);
-    if(texture)gl.bindTexture(gl.TEXTURE_2D,texture);
-    return !!texture
-  }
-
   function useSky() {
     const tp=tpl();
     if((tp<7||tp>=15)&&window.CANVASFX) window.CANVASFX.stop();
@@ -305,13 +279,19 @@ void main(){
     }
     if(window.CODROPS_RAIN) window.CODROPS_RAIN.stop();
     const t=tokens();
+    if(tp>=15) {
+      detach();
+      const h=root.classList.contains('pgm')? document.getElementById('pgbg'):document.getElementById('sc_bg');
+      if(h) window.SCENES.sync(h,tp,cur().d,t&&t['--color-primary']); else window.SCENES.stop();
+      return
+    }
+    window.SCENES.stop();
     if(!SH[tp]||!t||gone||!init()||!prog(tp)) {
       detach();
       if(tp>=7&&tp<15&&window.CANVASFX) window.CANVASFX.sync(tp===12?8:tp,cur(),animOn(),t);
       return
     }
     if(window.CANVASFX) window.CANVASFX.stop();
-    if(tp>=15&&!bindScene(tp))return detach();
     const h=root.classList.contains('pgm')? document.getElementById('pgbg'):document.getElementById('sc_bg');
     if(!h) return detach();
     if(host!==h) { detach(); host=h; h.prepend(cv); h.setAttribute('data-live','1'); ro.observe(h); io.observe(h); vis=true }
@@ -330,8 +310,10 @@ void main(){
     $('fx_s_l').textContent=SPD[t]; $('fx_i_l').textContent=INT[t]||'Intensity'; $('fx_d_l').textContent='Backdrop dim';
     $('fx_s').value=v.s; $('fx_i').value=v.i; $('fx_d').value=v.d;
     $('fx_s_v').textContent=(v.s/50).toFixed(1)+'×'; $('fx_i_v').textContent=v.i+'%'; $('fx_d_v').textContent=v.d+'%';
+    for(const id of ['fx_s','fx_i']) $(id).closest('label').style.display=t>=15?'none':'';
+    window.SCENES.panel(t>=15);
     const on=animOn();
-    $('fx_n').textContent=on? '':(reduced()&&rd('shelf.ui.anim',null)===null? 'Reduce Motion is on for this device, so effects stay still. Change this in Settings.':'Speed shows once animation is enabled in Settings.')
+    $('fx_n').textContent=on||t>=15? '':(reduced()&&rd('shelf.ui.anim',null)===null? 'Reduce Motion is on for this device, so effects stay still. Change this in Settings.':'Speed shows once animation is enabled in Settings.')
   }
   function build() {
     const sw=document.getElementById('sc_sw'); if(!sw||document.getElementById('fx_panel')) return;
