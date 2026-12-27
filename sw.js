@@ -2,7 +2,7 @@
    Bump VER whenever you change SHELL or LIBS, or ANY file other than index.html
    (that now includes everything in css/ and js/). Add every new css/js file to SHELL. */
 
-const VER='clean-shelf-v108';
+const VER='clean-shelf-v109';
 
 const SHELL=[
   './','./index.html','./manifest.json','./IMG_0708.png','./IMG_0709.png','./IMG_0710.png',
@@ -14,10 +14,10 @@ const SHELL=[
   './css/05-dialogs-anilist-auth.css?v=86',
   './css/06-studio-trackers.css?v=86',
   './css/07-glass.css?v=86',
-  './css/08-fx-layout-polish.css?v=86',
+  './css/08-fx-layout-polish.css?v=109',
   './css/09-windows.css?v=104',
   './css/10-notion-editor.css?v=89',
-  './css/11-ui-fixes.css?v=91',
+  './css/11-ui-fixes.css?v=109',
   './css/12-customizer.css?v=107',
   './css/13-reading.css?v=90',
   './css/14-shelves.css?v=105',
@@ -30,7 +30,7 @@ const SHELL=[
   './js/04-import-export.js?v=89',
   './js/05-reviews-insights.js?v=106',
   './js/06-showcase-color-engine.js?v=86',
-  './js/06-showcase.js?v=105',
+  './js/06-showcase.js?v=109',
   './js/07-settings-theme-data.js?v=106',
   './js/08-anilist-backup-reminder.js?v=106',
   './js/09-edit-form.js?v=106',
@@ -44,16 +44,19 @@ const SHELL=[
   './js/17-match-showcase.js?v=106',
   './js/18-webgl-sky.js?v=86',
   './js/19-glass-header.js?v=86',
-  './js/20-fx-controls.js?v=105',
+  './assets/snowrise.webp',
+  './assets/island.webp',
+  './js/31-landscapes.js?v=109',
+  './js/20-fx-controls.js?v=109',
   './js/21-ui-pass.js?v=91',
   './js/22-window-manager.js?v=104',
   './js/23-notion-editor.js?v=106',
-  './js/24-scroll-flag.js?v=105',
+  './js/24-scroll-flag.js?v=109',
   './js/25-showcase-add-tap.js?v=86',
   './js/26-cloud-sync.js?v=102',
   './js/27-customizer.js?v=107',
-  './js/28-codrops-rain.js?v=105',
-  './js/29-canvas-fx.js?v=105',
+  './js/28-codrops-rain.js?v=109',
+  './js/29-canvas-fx.js?v=109',
   './js/30-full-backup.js?v=102',
   './js/vendor/codrops-rain/raindrops.js',
   './js/vendor/codrops-rain/random.js',

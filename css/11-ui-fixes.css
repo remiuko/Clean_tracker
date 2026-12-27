@@ -36,7 +36,6 @@ html.pgm #pgbg[data-gl][data-t="5"] {
   background-position:50% 50%!important;
 }
 #pgbg .fxcv{-webkit-transform:translateZ(0);transform:translateZ(0)}
-html.is-scrolling #pgbg,html.is-scrolling .sctb,html.is-scrolling .sctb>.wisp{animation-play-state:paused!important}
 /* 3. Top bar: folder tabs, search, then the buttons, all on one row; dropdowns sit above everything */
 @media(min-width:701px){
   html:root:not(.g1):not(.g2):not(.g3) #nav{flex-wrap:nowrap!important;gap:0 10px!important}

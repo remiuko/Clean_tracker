@@ -68,11 +68,11 @@ function tune(){
 // raindrop-fx 1.0.8 loads assets every time start() runs. Initialise
 // once, then drive its update() with the same fixed step as its own loop.
 let visible=false,last=0,frozen=false;
-const canPaint=()=>enabled&&visible&&!renderActivity.paused;
+const canPaint=()=>enabled&&visible&&!renderActivity.suspended;
 function frame(now){
   frameId=0;
   if(!fx||!canPaint())return;
-  if(now-last>=(SC.drag||SC.goal!=null?32:16)){
+  if(now-last>=(renderActivity.scrolling||SC.drag||SC.goal!=null?32:16)){
     last=now;
     fx.update({dt:.03,total:now/1000})
   }
@@ -156,6 +156,6 @@ function sync(v,animate=true,tokens){
   palette=tokens;motion=!!animate;enabled=true;watch();later()
 }
 function stop(){enabled=false;cancelAnimationFrame(timer);timer=0;dispose()}
-addEventListener('shelf-render-activity',()=>{if(renderActivity.paused)pause();else later()});
+addEventListener('shelf-motion-activity',()=>{if(renderActivity.suspended)pause();else later()});
 window.CODROPS_RAIN={sync,stop};
 if(window.FX)window.FX.sync();

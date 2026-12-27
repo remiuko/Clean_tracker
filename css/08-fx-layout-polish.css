@@ -119,6 +119,8 @@ html:not(.g1):not(.g2):not(.g3) #sc .scsb,#sc .scsb{position:absolute;left:0;top
   margin:2px 0 5px;padding:4px;overflow:visible;
   background:var(--well);border:1px solid var(--line);border-radius:10px;
 }
+.scsb>.sctabs strong{grid-column:1/-1;padding:4px 6px;color:var(--t2);font-size:11px;font-weight:600}
+.scsb>#sc_backgrounds{grid-template-columns:repeat(2,minmax(0,1fr))}
 .scsb>.sctabs button{min-width:0;padding:7px 4px;white-space:nowrap;font-size:11px;line-height:1.2}
 .scsb>.sctabs button[aria-pressed="true"]{background:var(--surf);color:var(--t1);box-shadow:inset 0 0 0 1px var(--line)}
 .scsb>.fxp{margin:0 0 2px}
@@ -132,3 +134,14 @@ html:not(.g1):not(.g2):not(.g3) #sc .scsb,#sc .scsb{position:absolute;left:0;top
 /* Canvas effects (js/29-canvas-fx.js) sit inside #sc_bg or #pgbg. */
 .cfx{position:absolute;inset:0;z-index:0;width:100%;height:100%;pointer-events:none}
 
+
+/* Preserve the painted fallback and palette when WebGL is unavailable. */
+.sctb:is([data-t="15"],[data-t="16"]):not([data-live])::before{
+  background:linear-gradient(135deg,var(--color-primary),var(--color-accent))!important;
+  mix-blend-mode:soft-light;opacity:.5;
+}
+html.fx-anim .sctb:is([data-t="15"],[data-t="16"]):not([data-live])::before{
+  animation:landscape-light calc(var(--fx-dur,33s) / 9) ease-in-out infinite alternate;
+  animation-play-state:var(--fx-play,running)
+}
+@keyframes landscape-light{from{opacity:.32}to{opacity:.65}}

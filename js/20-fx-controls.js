@@ -1,9 +1,9 @@
 /* Manhwa shelf - Effect sliders, Animate setting, live WebGL sky */
 /* FX: per-effect sliders (speed, intensity, backdrop dim), the Animate setting, and a live WebGL sky */
 const FX=(() => {
-  const KEY='shelf.fx.v1',DEF={ s: 50,i: 50,d: 0 },NAMES={ 1: 'Gradient',2: 'Silk',12: 'Halo',13: 'Signature Flow',5: 'Sky',6: 'Rain',7: 'Topology',8: 'Halo Ring',14: 'Warp',11: 'Lava flow' },
-    INT={ 1: 'Colour spread',2: 'Fold depth',12: 'Glow strength',13: 'Ribbon count',5: 'Cloud cover & shear',6: 'Rain density',7: 'Line density',8: 'Glow strength',14: 'Star density',11: 'Cell density' },
-    SPD={ 1: 'Flow speed',2: 'Flow speed',12: 'Swirl speed',13: 'Flow speed',5: 'Wind speed',6: 'Rain speed',7: 'Flow speed',8: 'Swirl speed',14: 'Warp speed',11: 'Wave speed' },
+  const KEY='shelf.fx.v1',DEF={ s: 50,i: 50,d: 0 },NAMES={ 1: 'Gradient',2: 'Silk',12: 'Halo',13: 'Signature Flow',5: 'Sky',6: 'Rain',7: 'Topology',8: 'Halo Ring',14: 'Warp',11: 'Lava flow',15:'Snowrise',16:'Island' },
+    INT={ 1: 'Colour spread',2: 'Fold depth',12: 'Glow strength',13: 'Ribbon count',5: 'Cloud cover & shear',6: 'Rain density',7: 'Line density',8: 'Glow strength',14: 'Star density',11: 'Cell density',15:'Palette tint',16:'Palette tint' },
+    SPD={ 1: 'Flow speed',2: 'Flow speed',12: 'Swirl speed',13: 'Flow speed',5: 'Wind speed',6: 'Rain speed',7: 'Flow speed',8: 'Swirl speed',14: 'Warp speed',11: 'Wave speed',15:'Breeze speed',16:'Breeze speed' },
     root=document.documentElement,mq=window.matchMedia? matchMedia('(prefers-reduced-motion:reduce)'):null;
   const rd=(k,d) => { try { const v=localStorage.getItem(k); return v==null? d:v } catch(_) { return d } };
   let vals={}; try { vals=JSON.parse(rd(KEY,'{}'))||{} } catch(_) { vals={} }
@@ -185,7 +185,7 @@ void main(){
  }
  gl_FragColor=vec4(fin(col,gl_FragCoord.xy),1.0);}`;
 
-  const SH={ 1: SH_G,2: SH_S,5: FS,12: SH_H };
+  const SH={ 1: SH_G,2: SH_S,5: FS,12: SH_H,15: landscapeShader(15),16: landscapeShader(16) };
   const RATE={ 5: 1.47 };
   const UN=['uRes','uTime','uIntensity','uDim','uZenith','uMid','uCloudLit','uSun','uHorizon'];
   let cv,gl,U,vsh,ok=null,curT=0,progs={},bad={},gone=false,ro,io,host=null,raf=0,last=0,T=0,vis=true,cs=null,tgt=null,origSync=null;
@@ -211,7 +211,7 @@ void main(){
       cv.addEventListener('webglcontextlost',e => { e.preventDefault(); gone=true; detach(); if(origSync&&window.GLSKY) { GLSKY.sync=origSync; origSync() } });
       ro=new ResizeObserver(() => { fit(); schedule() });
       io=new IntersectionObserver(es => { vis=es[es.length-1].isIntersecting; if(vis) schedule() });
-      addEventListener('shelf-render-activity',()=>{if(!renderActivity.paused){last=performance.now();schedule()}});
+      addEventListener('shelf-motion-activity',()=>{if(!renderActivity.suspended){last=performance.now();schedule()}});
       if(window.GLSKY&&GLSKY.sync) { origSync=GLSKY.sync; GLSKY.sync=function() { } }
       ok=true
     } catch(e) { ok=false }
@@ -237,10 +237,10 @@ void main(){
   let settings=DEF,animate=false;
   function frame(now) {
     raf=0;
-    if(!host||!vis||renderActivity.paused||!cs) return;
+    if(!host||!vis||renderActivity.suspended||!cs) return;
     const v=settings,m=v.s/50,moving=animate&&m>0;
     // Leave more frame time for card transforms during gestures and spring motion.
-    if(moving&&(SC.drag||SC.goal!=null)&&now-last<32){schedule();return}
+    if(moving&&now-last<(renderActivity.scrolling||SC.drag||SC.goal!=null?32:curT>=15?30:0)){schedule();return}
     const dt=Math.max(.001,Math.min(.1,(now-last)/1000)); last=now;
     if(moving) T+=dt*m*(RATE[curT]||1)*(curT===5? gust(now):1);
     let fading=false; const k=1-Math.exp(-dt*11);
@@ -267,9 +267,34 @@ void main(){
     if(host) { host.removeAttribute('data-live'); try { ro.unobserve(host); io.unobserve(host) } catch(_) { } if(cv) cv.remove(); host=null }
   }
 
+  // Use one texture unit in the existing WebGL context. Decode on first selection.
+  const scenes=new Map();
+  function bindScene(id){
+    if(!scenes.has(id)){
+      scenes.set(id,null);
+      const image=new Image();
+      image.onload=()=>{
+        if(gone)return;
+        const texture=gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D,texture);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
+        scenes.set(id,texture);
+        if(tpl()>=15)useSky()
+      };
+      image.onerror=()=>scenes.delete(id);
+      image.src=id===15?'assets/snowrise.webp':'assets/island.webp'
+    }
+    const texture=scenes.get(id);
+    if(texture)gl.bindTexture(gl.TEXTURE_2D,texture);
+    return !!texture
+  }
+
   function useSky() {
     const tp=tpl();
-    if(tp<7&&window.CANVASFX) window.CANVASFX.stop();
+    if((tp<7||tp>=15)&&window.CANVASFX) window.CANVASFX.stop();
     if(tp===6) {
       detach();
       if(window.CODROPS_RAIN) window.CODROPS_RAIN.sync(cur(),animOn(),tokens());
@@ -279,10 +304,11 @@ void main(){
     const t=tokens();
     if(!SH[tp]||!t||gone||!init()||!prog(tp)) {
       detach();
-      if(tp>=7&&window.CANVASFX) window.CANVASFX.sync(tp===12?8:tp,cur(),animOn(),t);
+      if(tp>=7&&tp<15&&window.CANVASFX) window.CANVASFX.sync(tp===12?8:tp,cur(),animOn(),t);
       return
     }
     if(window.CANVASFX) window.CANVASFX.stop();
+    if(tp>=15&&!bindScene(tp))return detach();
     const h=root.classList.contains('pgm')? document.getElementById('pgbg'):document.getElementById('sc_bg');
     if(!h) return detach();
     if(host!==h) { detach(); host=h; h.prepend(cv); h.setAttribute('data-live','1'); ro.observe(h); io.observe(h); vis=true }
@@ -297,7 +323,7 @@ void main(){
   function label() {
     const t=tpl(),v=cur(),$=id => document.getElementById(id);
     if(!$('fx_panel')) return;
-    $('fx_t').textContent=NAMES[t]+' effect';
+    $('fx_t').textContent=NAMES[t]+(t>=15?' background':' effect');
     $('fx_s_l').textContent=SPD[t]; $('fx_i_l').textContent=INT[t]||'Intensity'; $('fx_d_l').textContent='Backdrop dim';
     $('fx_s').value=v.s; $('fx_i').value=v.i; $('fx_d').value=v.d;
     $('fx_s_v').textContent=(v.s/50).toFixed(1)+'×'; $('fx_i_v').textContent=v.i+'%'; $('fx_d_v').textContent=v.d+'%';
@@ -312,11 +338,7 @@ void main(){
       '</div><small class="fxn" id="fx_n"></small>';
     const palettePanel=sw.closest('.scsb');
     if(palettePanel) {
-      const effectTabs=palettePanel.querySelector('#sc_tabs');
-      palettePanel.prepend(d);
-      /* Keep the effect choices inside the palette window as its header,
-         rather than attaching them to the external open/close button. */
-      if(effectTabs) palettePanel.prepend(effectTabs);
+      palettePanel.querySelector('#sc_backgrounds').after(d);
     } else sw.after(d);
     d.addEventListener('input',e => {
       const k=e.target.dataset&&e.target.dataset.k; if(!k) return;
