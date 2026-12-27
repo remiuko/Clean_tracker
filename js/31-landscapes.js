@@ -30,8 +30,7 @@ const SCENES=(() => {
 .lsc-themes button[aria-pressed=true]{background:#ffffff26;border-color:#fff}`;
   document.head.append(s);
 
-  /* Follow palette: one palette hue for the sky, so each cloud keeps its own light and shade
-     (dark blue beside light blue). The small cloud, trail and house sign get a contrasting colour. */
+  /* Follow palette: repaint the sky with the extracted colours. The house sign gets a contrasting one. */
   let colours=null,made={ key:'',sky:'',fg:'' },job=0;
   const load=src => { const i=new Image(); i.src=src; return i.decode().then(() => i) };
   const lum=(r,g,b) => .2126*r+.7152*g+.0722*b;
@@ -74,18 +73,19 @@ const SCENES=(() => {
   async function repaint(src) {
     const key=src+JSON.stringify(colours);
     if(made.key===key) return made;
-    const { sky,pop }=pick(),kame=scene===16;
+    const { pop }=pick(),kame=scene===16;
     const a=await canvasOf(src),d=a.img.data;
-    const mask=kame? (await canvasOf('assets/kame-glow-mask.png')).img.data:null;
+    /* dark to light: zenith, mid, lit cloud, sun */
+    const stops=[0,1,2,3].map(i => colours[i].map(v => v*255)),at=[0,.34,.62,1],lut=[];
+    for(let l=0;l<256;l++) {
+      const v=l/255; let i=0; while(i<2&&v>at[i+1]) i++;
+      const k=Math.min(1,Math.max(0,(v-at[i])/(at[i+1]-at[i])));
+      const col=stops[i].map((c,j) => c+(stops[i+1][j]-c)*k),shift=(l-lum(...col))*.8;
+      lut.push(col.map(c => c+shift));
+    }
     for(let p=0;p<d.length;p+=4) {
-      const m=mask? mask[p]/255:0;
-      if(m>0) {
-        /* lift the trail so it reads as a glow */
-        const l=lum(d[p],d[p+1],d[p+2]),lift=Math.min(1,165/(l||1));
-        const o=[d[p],d[p+1],d[p+2]];
-        shade(d,p,sky,.95);
-        for(let j=0;j<3;j++) { const v=Math.min(255,pop[j]*(l*lift/lum(...pop)*.35+.75)); d[p+j]+=(v-d[p+j])*m }
-      } else shade(d,p,sky,.92);
+      const m=lut[Math.round(lum(d[p],d[p+1],d[p+2]))];
+      for(let j=0;j<3;j++) d[p+j]=m[j]*.92+d[p+j]*.08;
     }
     a.x.putImageData(a.img,0,0);
     const next={ key,sky: await url(a.c,'image/jpeg'),fg: '' };
