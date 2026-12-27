@@ -39,6 +39,69 @@ function clean(o) {
   return r
 }
 
+// Keep the original library document as a checkpoint. Small edits overwrite only
+// the changed slots. A revision check prevents applying indices to a reordered
+// library from another tab. All reads and replacements use one transaction.
+const libraryStore=(()=>{
+  const base='data/users/me/shelf',meta=base+'/revision',prefix=base+'/edits/';
+  const range=()=>IDBKeyRange.bound(prefix,prefix+'\uffff');
+  let previous=null,revision=0,edits=0;
+  async function read(){
+    let changes,version;
+    const data=await run('readonly',store=>{
+      changes=store.getAll(range());
+      version=store.get(meta);
+      return store.get(base)
+    });
+    // Older clients replace the entire document. Never replay leftover edits
+    // against a legacy document whose title ordering may be different.
+    if(!data?.incremental)return {items:data?.items,version:version.result||0};
+    for(const {index,item} of changes.result){
+      if(!data?.items?.[index])throw Error('Invalid title edit');
+      data.items[index]=item
+    }
+    return {items:data.items,version:version.result||0,incremental:true}
+  }
+  const newVersion=()=>crypto.getRandomValues(new Uint32Array(4)).join('-');
+  function replace(store,items,version=newVersion()){
+    store.delete(range());
+    store.put(version,meta);
+    return store.put({items,incremental:true},base)
+  }
+  async function load(){
+    const data=await read();
+    revision=data.version;
+    previous=data.incremental?data.items.map(item=>JSON.stringify(item)):null;
+    return data.items
+  }
+  async function write(rows){
+    const changed=[];
+    let full=!previous||rows.length!==previous.length;
+    if(!full){
+      rows.forEach((s,i)=>{if(s!==previous[i])changed.push(i)});
+      if(!changed.length)return;
+      full=edits+changed.length>64||changed.length>=rows.length/2
+    }
+    const next=newVersion();
+    await run('readwrite',store=>{
+      const check=store.get(meta);
+      check.onsuccess=()=>{
+        if((check.result||0)!==revision){store.transaction.abort();return}
+        if(full)replace(store,rows.map(s=>JSON.parse(s)),next);
+        else{
+          for(const index of changed)store.put({index,item:JSON.parse(rows[index])},prefix+index);
+          store.put(next,meta)
+        }
+      };
+      return check
+    });
+    previous=rows;
+    revision=next;
+    edits=full?0:edits+changed.length
+  }
+  return {read,replace,load,write}
+})();
+
 let ready=false,ref=null,dl_=null,pending=false,writing=false;
 /* sync status: p = saving to the cloud, pe = a save/load failed, al = checking AniList, ae = AniList failed */
 const SYNC={ p: 0,pe: false,al: 0,ae: false };
@@ -98,7 +161,7 @@ async function start() {
 
     const id=db&&user? await user.id():null;
     if(!id) return local();
-    ref=db.doc('data/users/'+id+'/shelf');
+    ref=libraryStore;
 
     covRef=db.collection('data/users/'+id+'/shelf/covers');
     covRef.onSnapshot(sn => {
@@ -106,17 +169,15 @@ async function start() {
       draw()
     },() => warn('Couldn’t load covers. Reload to try again.'));
 
-    ref.onSnapshot(sn => {
+    ref.load().then(items => {
       if(writing||pending||$('#dlg').open) return;
-      if(sn.exists) list=sn.data().items.map(m => clean({ ...m }));
-      if(!sn.metadata.fromCache) {
-        ready=true;
-        SYNC.pe=false;
-        warn('');
-        syncUI()
-      }
+      if(items)list=items.map(clean);
+      ready=true;
+      SYNC.pe=false;
+      warn('');
+      syncUI()
       draw()
-    },() => {
+    }).catch(() => {
       ready=false;
       SYNC.pe=true;
       warn('Couldn’t load your saved list. Reload to try again.');
@@ -131,16 +192,17 @@ async function start() {
 /**
  * Writes the list to the database, repeating if it changed mid-write.
  */
-async function push() {
-  pending=true;
+async function push(rows) {
+  pending=rows;
   if(writing) return;
   writing=true;
   SYNC.p=1;
   syncUI();
   while(pending) {
+    const snapshot=pending;
     pending=false;
     try {
-      await ref.set({ items: list });
+      await ref.write(snapshot);
       warn('');
       SYNC.pe=false
     } catch(e) {
@@ -157,13 +219,14 @@ async function push() {
 /**
  * Saves the library once it has loaded.
  */
-function save() {
+function save(rows=list.map(m=>JSON.stringify(m))) {
   if(!ready) {
     warn('Still loading, so that change wasn’t saved.');
     return
   }
-  if(ref) push(); else if(canSave) try {
-    localStorage.setItem(KEY,JSON.stringify(list))
+  statsCache=null;
+  if(ref) push(rows); else if(canSave) try {
+    localStorage.setItem(KEY,'['+rows.join(',')+']')
   } catch(e) {
     warn('Couldn’t save. Export a backup now.')
   }
@@ -253,7 +316,8 @@ let thBusy=false;
 function thumb(m) {
   const t=covers[m.cover+'_th'+thSize()];
   if(t) return t;
-  const d=src(m);
+  const d=covers[m.cover];
+  if(!/^data:image\//.test(d))return "";
   // Small images are already light, and GIFs must stay animated.
   if(d.length>120000&&!d.startsWith('data:image/gif')&&!attemptedThumbs.has(m.cover+'_th'+thSize())) {
     thQueue.add(m.cover);

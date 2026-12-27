@@ -277,16 +277,7 @@
       if (b.dataset.k === 'more') { const r = b.getBoundingClientRect(); openMenu(i, r.left, r.bottom + 4); return }
       if (m) { act.plus(m, 1); save(); toast('Ch. ' + m.read) }
     }, true);
-    const decorate = () => {
-      $$('#list article[data-open]').forEach(a => {
-        if (a.querySelector('.nx-q') || a.classList.contains('pick')) return;
-        const q = document.createElement('div'); q.className = 'nx-q';
-        q.innerHTML = '<button type="button" data-k="plus" title="Add a chapter" aria-label="Add a chapter">+1</button><button type="button" data-k="more" title="More actions" aria-label="More actions">⋯</button>';
-        a.append(q);
-      });
-    };
-    new MutationObserver(decorate).observe(list_, { childList: true });
-    decorate();
+
   }
 
   /* ---------------- 4. Command palette: Ctrl/⌘ + K ---------------- */

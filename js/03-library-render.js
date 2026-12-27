@@ -55,10 +55,6 @@ const avg=m => {
   return a.length? a.reduce((x,y) => x+y,0)/a.length:null
 };
 
-function tone() {
-  return ''
-}
-
 let onlyNew=false,trR=12,selMenu='',tab='',rated=false,so='score',view='grid',insOn=false,selOn=false,onlySel=false,askDel=false,sel=new Set();
 try {
   view=localStorage.getItem(KEY+'.v')||view
@@ -91,6 +87,118 @@ const behind=m => +m.latest>(+m.read||0)&&m.status!=='Completed';
 
 function scopedList() { return window.TRK? list.filter(TRK.ok):list }
 
+// A title keeps its DOM node through filters, sorting and chapter updates.
+// Weak keys release the card when the underlying title is removed.
+const libraryCards=new WeakMap();
+const coverLoader=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
+  for(const {target:img,isIntersecting} of entries){
+    if(!isIntersecting||!img.isConnected)continue;
+    coverLoader.unobserve(img);
+    img.src=thumb({cover:img.dataset.th})
+  }
+},{rootMargin:'600px 0px'}):null;
+
+function renderLibraryCards(rows){
+  const grid=$('#list'),quality=thSize(),layout=view==='rows';
+  const className=(layout?'rows':'')+(sortOn()&&window.Sortable?' sortable-on':'');
+  if(grid.className!==className)grid.className=className;
+  const cards=rows.map(({m,i,a})=>{
+    let entry=libraryCards.get(m);
+    if(!entry||entry.layout!==layout){
+      const card=document.createElement('article');
+      const info='<div class="meta"><span class="ch"></span><span class="tile" title="Score"></span></div><h2><a></a></h2>';
+      card.innerHTML='<div class="cv"><span class="ph"></span><div class="bd"></div></div>'+
+        (layout?'<div>'+info+'</div>':info)+
+        '<div class="nx-q"><button type="button" data-k="plus" title="Add a chapter" aria-label="Add a chapter">+1</button><button type="button" data-k="more" title="More actions" aria-label="More actions">⋯</button></div>';
+      entry={card,layout,cv:card.firstElementChild};
+      libraryCards.set(m,entry)
+    }
+    const {card,cv}=entry;
+    const classes=(layout?'row':'')+(selOn?' pick':'')+(sel.has(i)?' on':'');
+    if(card.className!==classes){
+      card.className=classes;
+      const quick=card.querySelector('.nx-q');
+      quick.style.display=selOn?'none':'';
+      let check=cv.querySelector('.ck');
+      if(selOn){
+        if(!check){check=document.createElement('i');check.className='ck';cv.append(check)}
+        check.textContent=sel.has(i)?'✓':''
+      }else check?.remove()
+    }
+    if(entry.index!==i||entry.title!==m.title){
+      card.dataset.open=i;
+      const link=card.querySelector('a');
+      link.href='#t-'+i;
+      link.textContent=m.title;
+      entry.index=i;entry.title=m.title
+    }
+    if(entry.shape!==m.coverShape){card.dataset.shape=m.coverShape||'';entry.shape=m.coverShape}
+    if(entry.score!==a){
+      card.querySelector('.tile').textContent=a===null?'–':a.toFixed(2);
+      entry.score=a
+    }
+    if(entry.read!==m.read||entry.total!==m.total||entry.latest!==m.latest||entry.rel!==m.rel){
+      const latest=+m.latest,left=latest-(+m.read||0);
+      card.querySelector('.ch').textContent='Ch. '+prog(m);
+      cv.querySelector('.bd').innerHTML=(m.rel?`<span class="rl" style="--d:${RC[m.rel]}">${esc(m.rel)}</span>`:'')+
+        (latest>0?(left<=0?'<span class="ok">Up to date</span>':`<span>${left} new</span>`):'');
+      entry.read=m.read;entry.total=m.total;entry.latest=m.latest;entry.rel=m.rel
+    }
+    const art=covers[m.cover];
+    if(entry.cover!==m.cover||entry.art!==art||entry.quality!==quality){
+      const old=cv.firstElementChild;
+      coverLoader?.unobserve(old);
+      if(/^data:image\//.test(art)){
+        const img=new Image();
+        img.alt='';img.draggable=false;img.decoding='async';img.dataset.th=m.cover;
+        old.replaceWith(img);
+        if(!coverLoader)img.src=thumb(m);
+        entry.img=img;entry.styled=false
+      }else{
+        const placeholder=document.createElement('span');
+        placeholder.className='ph';old.replaceWith(placeholder);entry.img=null
+      }
+      entry.cover=m.cover;entry.art=art;entry.quality=quality
+    }
+    if(entry.img){
+      if(entry.pos!==m.pos||entry.zoom!==m.zoom||entry.fit!==m.fit||!entry.styled){
+        entry.img.style.cssText=look(m);
+        entry.pos=m.pos;entry.zoom=m.zoom;entry.fit=m.fit;entry.styled=true
+      }
+      if(!entry.img.hasAttribute('src'))coverLoader?.observe(entry.img)
+    }
+    return card
+  });
+  const keep=new Set(cards);
+  for(const old of Array.from(grid.children)){
+    if(keep.has(old))continue;
+    const img=old.querySelector('img');
+    if(img)coverLoader?.unobserve(img);
+    old.remove()
+  }
+  if(!cards.length){grid.innerHTML='<p>No titles match. Clear the filters or add one.</p>';return}
+  let next=grid.firstElementChild;
+  for(const card of cards){
+    if(card!==next)grid.insertBefore(card,next);
+    else next=next.nextElementSibling
+  }
+}
+
+// Navigation and sorting do not change the monthly review history.
+let statsCache=null;
+function renderLibraryStats(FL,tracker){
+  const now=new Date(),month=now.getFullYear()*12+now.getMonth();
+  if(statsCache?.month===month&&statsCache.items.length===FL.length&&FL.every((m,i)=>m===statsCache.items[i]))return;
+  statsCache={month,items:FL.slice()};
+  const all=tracker.map(x=>x.a).filter(a => a!==null);
+
+  const rr=FL.flatMap(m => m.reviews.map(x => ({ t: +x.t,v: avg(x) }))).filter(r => r.v!==null),av12=MS(rr,'avg'),avC=av12.length>1&&av12[av12.length-1]<av12[0]? 'var(--rd)':'var(--g)';
+
+  const num=(n,l,sp='') => `<div><b>${n}</b><span>${l}</span>${sp}</div>`;
+
+  $('#stats').innerHTML=`<div class="nums">${num(FL.length,'Titles',spark(MS(FL.map(m => ({ t: +m.added })),'cum'),{ c: 'var(--t2)',label: 'Titles added over the last 12 months' }))}${num(Math.round(FL.reduce((t,m) => t+(+m.read||0),0)).toLocaleString(),'Chapters read')}${num(all.length? (all.reduce((a,b) => a+b,0)/all.length).toFixed(2):'–','Average score',spark(av12,{ c: avC,label: 'Average review score by month' }))}${num(all.length+' / '+FL.length,'Rated',spark(MS(rr,'count'),{ c: 'var(--g)',label: 'Reviews logged per month' }))}</div>`;
+}
+
 function draw() {
   const FL=scopedList();
   const q=$('#q').value.toLowerCase(),min=$('#min').value,nc=$('#nc').checked;
@@ -105,7 +213,7 @@ function draw() {
 
   const hits=fuzzy(q,() => list.map(m => m.title));
   const tracker=list.map((m,i)=>({m,i,a:avg(m)})).filter(x=>!window.TRK||TRK.ok(x.m));
-  let v=tracker.filter(x => selOn&&onlySel?sel.has(x.i):(!tab||x.m.status===tab)&&(!onlyNew||behind(x.m))&&(!rated||x.a!==null)&&(!hits||hits.has(x.i))&&(!g||GS(x.m).includes(g))&&(!nc||!src(x.m))&&(!min||(min==='none'? x.a===null:x.a!==null&&x.a>=+min)));
+  let v=tracker.filter(x => selOn&&onlySel?sel.has(x.i):(!tab||x.m.status===tab)&&(!onlyNew||behind(x.m))&&(!rated||x.a!==null)&&(!hits||hits.has(x.i))&&(!g||GS(x.m).includes(g))&&(!nc||!/^data:image\//.test(covers[x.m.cover]))&&(!min||(min==='none'? x.a===null:x.a!==null&&x.a>=+min)));
 
   renderShelves(tracker,v,q);
   const useElo=so==='elo'&&window.ARENA&&ARENA.unlocked();
@@ -117,13 +225,7 @@ function draw() {
 
   if(hits&&od!=='manual') v.sort((x,y) => hits.get(x.i)-hits.get(y.i));
 
-  const all=tracker.map(x=>x.a).filter(a => a!==null),count=s => FL.filter(m => m.status===s).length;
-
-  const rr=FL.flatMap(m => m.reviews.map(x => ({ t: +x.t,v: avg(x) }))).filter(r => r.v!==null),av12=MS(rr,'avg'),avC=av12.length>1&&av12[av12.length-1]<av12[0]? 'var(--rd)':'var(--g)';
-
-  const num=(n,l,sp='') => `<div><b>${n}</b><span>${l}</span>${sp}</div>`;
-
-  $('#stats').innerHTML=`<div class="nums">${num(FL.length,'Titles',spark(MS(FL.map(m => ({ t: +m.added })),'cum'),{ c: 'var(--t2)',label: 'Titles added over the last 12 months' }))}${num(Math.round(FL.reduce((t,m) => t+(+m.read||0),0)).toLocaleString(),'Chapters read')}${num(all.length? (all.reduce((a,b) => a+b,0)/all.length).toFixed(2):'–','Average score',spark(av12,{ c: avC,label: 'Average review score by month' }))}${num(all.length+' / '+FL.length,'Rated',spark(MS(rr,'count'),{ c: 'var(--g)',label: 'Reviews logged per month' }))}</div>`;
+  renderLibraryStats(FL,tracker);
 
   $('#tabs').innerHTML=btn('t','',!tab,'All')+TABS.map(s => btn('t',s,tab===s,L(s))).join('')+`<button data-r="1" class="rt" aria-pressed="${rated}">★ Rated</button><button data-n="1" class="rt" aria-pressed="${onlyNew}" title="Titles with chapters you haven’t read">● New chapters${FL.some(behind)? ' ('+FL.filter(behind).length+')':''}</button>`;
 
@@ -133,18 +235,7 @@ function draw() {
 
   [...$('#views').children].forEach(b => b.setAttribute('aria-pressed',b.dataset.v===view));
 
-  const pic_=(m,i) => {
-    const L2=+m.latest,bh=L2-(+m.read||0);
-    return `<div class="cv">${src(m)? `<img loading="lazy" decoding="async" draggable="false" data-th="${esc(m.cover)}" src="${thumb(m)}" alt="" style="${look(m)}">`:'<span class="ph"></span>'}<div class="bd">${m.rel? `<span class="rl" style="--d:${RC[m.rel]}">${m.rel}</span>`:''}${L2>0? (bh<=0? '<span class="ok">Up to date</span>':`<span>${bh} new</span>`):''}</div>${selOn? `<i class="ck">${sel.has(i)? '✓':''}</i>`:''}</div>`
-  };
-
-  $('#list').className=(view==='rows'? 'rows':'')+(sortOn()&&window.Sortable? ' sortable-on':'');
-
-  $('#list').innerHTML=v.map(({ m,i,a }) => {
-    const info=`<div class="meta"><span class="ch">Ch. ${prog(m)}</span>${score(a)}</div><h2><a href="#t-${i}">${esc(m.title)}</a></h2>`;
-    return `<article class="${view==='rows'? 'row':''}${selOn? ' pick':''}${sel.has(i)? ' on':''}" data-shape="${esc(m.coverShape||'')}" data-open="${i}">${pic_(m,i)}${view==='rows'? `<div>${info}</div>`:info}</article>`
-  }).join('')||'<p>No titles match. Clear the filters or add one.</p>';
-
+  renderLibraryCards(v);
   setupSort();
   insights();
   page();
@@ -222,7 +313,7 @@ function insights() {
 const prog=m => {
   const x=m.read===''? '–':m.read;
   return +m.total>0? `${x} / ${m.total}`:`${x}`
-},chap=m => +m.total>0? `${m.read===''? '–':m.read} / ${m.total}`:`${m.read===''? '–':m.read}`,score=a => `<span class="tile" ${tone(a)} title="Score">${a===null? '–':a.toFixed(2)}</span>`;
+},chap=m => +m.total>0? `${m.read===''? '–':m.read} / ${m.total}`:`${m.read===''? '–':m.read}`;
 
 const CS={ characters: 'Chars',art: 'Art',story: 'Story',world: 'World' };
 
