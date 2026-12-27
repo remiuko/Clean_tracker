@@ -23,8 +23,7 @@
 
 /* centred pop-up shared by Settings, Theme, Home sections and Upload / Import */
 #um_dlg{width:min(440px,94vw);max-height:min(88vh,780px);padding:0;border:1px solid var(--line);border-radius:18px;background:var(--surf);color:var(--t1);box-shadow:0 28px 70px #000b;overflow:hidden}
-#um_dlg[open]{display:flex;flex-direction:column;animation:umin .2s ease-out}
-@keyframes umin{from{opacity:0;transform:translateY(10px) scale(.98)}}
+#um_dlg[open]{display:flex;flex-direction:column}
 #um_dlg::backdrop{background:transparent}
 #um_dlg header,#um_dlg footer{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line)}
 #um_dlg header{padding-bottom:14px}

@@ -126,7 +126,42 @@
     const c = clampRect(g.l, g.t, Math.min(g.w, vw() - 16), g.h > 0 ? Math.min(g.h, vh() - 16) : el.getBoundingClientRect().height, el);
     place(el, c.L, c.T, c.W, c.H);
   }
+  // Animate only the visual change. Saved geometry, hit testing during a
+  // drag, and keyboard/viewport adjustments always use the final bounds.
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const motions = new Map();
+  function settle(el) {
+    motions.get(el)?.cancel();
+    motions.delete(el);
+  }
+  function reveal(el, before) {
+    settle(el);
+    if (reduced.matches || !el.animate) return;
+    const start = { opacity: 0, scale: '.975' };
+    const end = { opacity: 1, scale: '1' };
+    if (before) {
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height || !before.width || !before.height) return;
+      const dx = before.left - r.left + (before.width - r.width) / 2;
+      const dy = before.top - r.top + (before.height - r.height) / 2;
+      start.opacity = 1;
+      start.scale = before.width / r.width + ' ' + before.height / r.height;
+      start.translate = dx + 'px ' + dy + 'px';
+      end.translate = '0px 0px';
+    }
+    const motion = el.animate([start,end], {
+      duration: before ? 245 : 165, easing: 'cubic-bezier(.2,.8,.22,1)'
+    });
+    motions.set(el,motion);
+    motion.onfinish = motion.oncancel = () => {
+      if (motions.get(el) === motion) motions.delete(el)
+    };
+  }
+  reduced.addEventListener('change', () => { for (const el of motions.keys()) settle(el) });
+
   function reset(el) {
+    const before = el.getBoundingClientRect();
+    settle(el);
     const s = S(el);
     s.restore=null;
     sizeIcon(el);
@@ -135,6 +170,7 @@
     const key = windowKey(el);
     if (key && saved[key]) { delete saved[key]; persist() }
     if (el === palette && palettePortaled) { restorePalette(); mountPalette() }
+    if (isDlg(el)) reveal(el,before);
   }
 
   /* ---- chrome: grip strip + resize corner, re-added if the app redraws the window ---- */
@@ -204,6 +240,7 @@
   }
   function prepare(d) {
     if (SKIP.has(d.id)) return;
+    settle(d);
     if (!d.classList.contains('wmx-on')) { d.classList.add('wmx-on'); watch(d) }
     bringToFront(d);
     const s = S(d), g = d.id && saved[d.id];
@@ -229,8 +266,15 @@
         place(d, c.L, c.T, c.W, c.H);
       }
     }
+    reveal(d);
   }
-  new MutationObserver(ms => { for (const m of ms) { const d = m.target; if (d.tagName === 'DIALOG') { if (d.open) prepare(d); else removeFromStack(d); } } })
+  new MutationObserver(ms => {
+    for (const {target:d} of ms) {
+      if (d.tagName !== 'DIALOG') continue;
+      if (d.open) prepare(d);
+      else { settle(d); removeFromStack(d) }
+    }
+  })
     .observe(document.documentElement, { attributes: true, attributeFilter: ['open'], subtree: true });
   const studio = document.getElementById('sc_studio');
   const showcase = document.getElementById('sc');
@@ -273,6 +317,7 @@
       palette.style.setProperty('top', top + 'px', 'important');
     }
     restorePanel(palette);
+    reveal(palette);
     bringToFront(palette);
   }
   function restorePalette() {
@@ -297,7 +342,7 @@
   }))).observe(document.documentElement, { childList: true, subtree: true });
   if (studio) studio.addEventListener('toggle', () => { if (studio.open) mountPalette(); else restorePalette(); });
   if (moreOwner) {
-    const syncMoreStack = () => { if (moreOwner.hidden) { removeFromStack(moreOwner); S(moreOwner).panelRestored=false; } else { restorePanel(moreOwner); bringToFront(moreOwner); } };
+    const syncMoreStack = () => { if (moreOwner.hidden) { removeFromStack(moreOwner); S(moreOwner).panelRestored=false; } else { restorePanel(moreOwner); bringToFront(moreOwner); reveal(moreOwner); } };
     new MutationObserver(syncMoreStack).observe(moreOwner, { attributes: true, attributeFilter: ['hidden'] });
     if (!moreOwner.hidden) bringToFront(moreOwner);
   }
@@ -409,6 +454,7 @@
     if (A || P || !e.isPrimary || e.button !== 0) return;
     const p = pick(e); if (!p) return;
     const el = p.el;
+    settle(el);
     A = { ...p,id:e.pointerId,x0:e.clientX,y0:e.clientY,r0:el.getBoundingClientRect(),
       original:el.style.translate,priority:el.style.getPropertyPriority('translate'),
       tx:S(el).dx,ty:S(el).dy };
@@ -483,6 +529,8 @@
     const button=e.target.closest('[data-window-size]');
     if(!button)return;
     const el=button.closest('dialog'),s=S(el);
+    const before=el.getBoundingClientRect();
+    settle(el);
     if(s.restore){
       const {r,sized}=s.restore;
       s.restore=null;
@@ -495,6 +543,7 @@
       fitWindow(el);
     }
     sizeIcon(el,button);
+    reveal(el,before);
   });
 
   /* double-click the title or grip to put a window back where it started */
@@ -519,6 +568,7 @@
      windows to what is actually visible, without overwriting their preferred
      geometry. When the keyboard closes or the device rotates back, restore it. */
   function reflowVisibleWindows() {
+    for (const el of motions.keys()) settle(el);
     document.querySelectorAll('dialog.wmx-on[open]').forEach(d => {
       if(A?.el===d || P?.el===d)return;
       if(S(d).restore){fitWindow(d);return}
@@ -599,6 +649,7 @@
     if (!a.el || a.el !== b.el || !a.eligible || !b.eligible) return;
     const d0 = gap(); if (d0 < 40) return;
     if (A) end({pointerId:A.id});
+    settle(a.el);
     P = { mode: 'pinch', el: a.el, d0, r0: a.el.getBoundingClientRect(), on: false, ids: [...TP.keys()] };
   }, true);
   addEventListener('pointermove', e => {
@@ -638,4 +689,39 @@
      Ordinary two-finger scrolling/zooming elsewhere remains under browser control. */
   addEventListener('touchmove', e => { if (P && P.on) e.preventDefault() }, { capture: true, passive: false });
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(n => addEventListener(n, e => { if (P && P.on) e.preventDefault() }, { capture: true, passive: false }));
+})();
+
+/* Shared press feedback. Never capture a pointer or delay native clicks,
+   scrolling, long presses or the showcase swipe gesture. */
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const control = 'button:not(:disabled),.title-actions a,.shelf-item,#list article[data-open]';
+  let press;
+  function release(e) {
+    if (!press || (e?.pointerId != null && press.id !== e.pointerId)) return;
+    const {motion} = press;
+    press = null;
+    if (e?.type === 'pointerup') motion.reverse();
+    else motion.cancel();
+  }
+  document.addEventListener('pointerdown', e => {
+    release();
+    if (!e.isPrimary || e.button !== 0 || reduced.matches) return;
+    const el = e.target.closest(control);
+    if (!el?.animate || el.closest('[aria-disabled="true"],.showcase-track,.wmx-moving')) return;
+    const card = el.matches('article,.shelf-item');
+    const motion = el.animate([{scale:'1'},{scale:card?'.982':'.956'}], {
+      duration:95, easing:'ease-out', fill:'forwards'
+    });
+    press = {id:e.pointerId,x:e.clientX,y:e.clientY,motion};
+  }, {capture:true, passive:true});
+  document.addEventListener('pointermove', e => {
+    if (press?.id === e.pointerId && Math.hypot(e.clientX-press.x,e.clientY-press.y)>8) release();
+  }, {capture:true, passive:true});
+  for (const type of ['pointerup','pointercancel','lostpointercapture']) {
+    addEventListener(type,release,true);
+  }
+  addEventListener('blur',release);
+  document.addEventListener('visibilitychange',release);
+  reduced.addEventListener('change',release);
 })();

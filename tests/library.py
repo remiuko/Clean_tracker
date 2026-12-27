@@ -81,13 +81,76 @@ def exercise(page):
     assert ev("list[1].read==42 && !!covers.sample")
 
 
+
+def interactions(page):
+    ev = page.evaluate
+    page.set_viewport_size({"width": 390, "height": 820})
+    ev("""() => {
+        view='grid'; so='title';
+        list.forEach((m,i)=>m.story=10-i/10);
+        draw()
+    }""")
+    for reduced, selector in [
+        (False, '#list [data-open="52"] .cv'),
+        (True, '#shelf-ranking a:nth-child(8) .shelf-art'),
+    ]:
+        page.emulate_media(reduced_motion='reduce' if reduced else 'no-preference')
+        card = page.locator(selector)
+        card.evaluate("n=>n.scrollIntoView({block:'center',inline:'center'})")
+        page.wait_for_timeout(400)
+        before = card.bounding_box()
+        card.tap()
+        page.wait_for_selector('#page .title-hero')
+        assert ev("scrollY===0")
+        assert ev("document.querySelector('.book-info').getAnimations().length") == int(not reduced)
+        if reduced:
+            page.go_back()
+        else:
+            page.locator('#page .back').tap()
+        page.wait_for_selector('#lib')
+        page.wait_for_timeout(350)
+        after = card.bounding_box()
+        assert all(abs(before[k]-after[k]) < 3 for k in ('x','y')), (before,after)
+
+    page.set_viewport_size({"width": 1100, "height": 880})
+    page.locator('#um_set').tap()
+    dialog = page.locator('#um_dlg')
+    assert dialog.evaluate("el=>!el.getAnimations().length")
+    page.emulate_media(reduced_motion='no-preference')
+    # A hold gives feedback. Moving away must release it without a click.
+    size_button = dialog.locator('[data-window-size]')
+    bounds = size_button.bounding_box()
+    page.mouse.move(bounds['x']+15,bounds['y']+15)
+    page.mouse.down()
+    page.wait_for_timeout(130)
+    assert size_button.evaluate("el=>parseFloat(getComputedStyle(el).scale)<1")
+    page.mouse.move(bounds['x']-70,bounds['y']+15)
+    page.mouse.up()
+    assert size_button.evaluate("el=>!el.getAnimations().some(a=>a.effect.getKeyframes()[0].scale)")
+    original = dialog.bounding_box()
+    size_button.tap()
+    page.wait_for_timeout(300)
+    assert abs(dialog.bounding_box()['width']-1084)<2
+    size_button.tap()
+    page.wait_for_timeout(300)
+    assert abs(dialog.bounding_box()['width']-original['width'])<2
+    header = dialog.locator(':scope > header').bounding_box()
+    x, y = header['x']+100, header['y']+header['height']/2
+    page.mouse.move(x,y)
+    page.mouse.down()
+    page.mouse.move(x-60,y,steps=5)
+    page.mouse.up()
+    assert abs(dialog.bounding_box()['x']-original['x']+60)<2
+    assert ev("!document.documentElement.classList.contains('wmx-busy')")
+
+
 if __name__ == "__main__":
     handler = partial(Handler, directory=str(Path(__file__).resolve().parents[1]))
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright() as pw:
         Thread(target=server.serve_forever, daemon=True).start()
         url = f"http://127.0.0.1:{server.server_port}/"
         browser = pw.chromium.launch(executable_path=which("chromium"))
-        page = browser.new_page(service_workers="block")
+        page = browser.new_page(service_workers="block", has_touch=True)
         page.set_default_timeout(6000)
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
@@ -95,6 +158,7 @@ if __name__ == "__main__":
         page.goto(url)
         page.wait_for_function("ready")
         exercise(page)
+        interactions(page)
         assert not errors, errors
         browser.close()
         server.shutdown()
