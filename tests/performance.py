@@ -116,6 +116,52 @@ def check_effects(page):
     page.wait_for_function(f"framesDrawn>{idle}")
 
 
+def check_landscapes(page):
+    ev = page.evaluate
+    page.reload()
+    page.wait_for_function("ready")
+    ev("""()=>{
+        const proto=WebGLRenderingContext.prototype,draw=proto.drawArrays;
+        window.draws=0;
+        proto.drawArrays=function(...args){
+            if(this.canvas.closest('#pgbg'))draws++;
+            return draw.apply(this,args)
+        };
+        localStorage.setItem('shelf.ui.match','on');
+        document.body.style.minHeight='3400px';
+        scApply({primary:'#264eba',secondary:'#8736bf',accent:'#ff8855',highlight:'#ffeedd'});
+        window.choose=id=>document.querySelector('[data-tp="'+id+'"]').click()
+    }""")
+    for scene in [15,16]:
+        count = ev("draws")
+        ev("id=>choose(id)",scene)
+        page.wait_for_function(f"draws>{count+2}")
+        assert ev("document.querySelectorAll('.sctabs [aria-pressed=true]').length===1")
+        assert ev("sc_backgrounds.previousElementSibling===sc_tabs")
+        assert ev("scLs('sc.tpl')") == str(scene)
+        # Keep firing vertical scroll events for longer than the idle timeout.
+        assert ev("""async()=>{
+            const first=draws;
+            for(let i=0;i<10;i++){
+                scrollBy(0,20);
+                await new Promise(r=>setTimeout(r,48))
+            }
+            return renderActivity.scrolling && draws>first+1
+        }""")
+    ev("""()=>{
+        localStorage.setItem('shelf.ui.anim','off');
+        FX.sync()
+    }""")
+    page.wait_for_timeout(500)
+    idle = ev('draws')
+    page.wait_for_timeout(200)
+    assert ev('draws') == idle
+    ev("scApply({primary:'#ee8811',secondary:'#dd3377',accent:'#55aa33',highlight:'#fffecc'})")
+    page.wait_for_function(f"draws>{idle+2}")
+    ev("choose(7)")
+    assert not page.locator('#pgbg .fxcv').count()
+
+
 if __name__ == '__main__':
     handler = partial(Handler, directory=str(Path(__file__).resolve().parents[1]))
     with ThreadingHTTPServer(('127.0.0.1', 0), handler) as server, sync_playwright() as pw:
@@ -131,6 +177,7 @@ if __name__ == '__main__':
         page.wait_for_function('ready')
         check_sort(page)
         check_effects(page)
+        check_landscapes(page)
         assert not errors, errors
         browser.close()
         server.shutdown()

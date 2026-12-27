@@ -1,18 +1,25 @@
-/* Suspend expensive work while scrolling, moving a window or in a hidden
-   tab. Renderers resume on a state change instead of polling every frame. */
+/* Keep visible effects moving while scrolling. Thumbnail work and
+   carousel autoplay can wait until the gesture has ended. */
 const renderActivity=(()=>{
   const root=document.documentElement;
-  const blocked=()=>document.hidden||root.classList.contains('is-scrolling')||root.classList.contains('wmx-busy');
-  let paused=blocked();
+  const blocked=()=>document.hidden||root.classList.contains('wmx-busy');
+  let suspended=blocked(),scrolling=false;
   function refresh(){
-    const next=blocked();
-    if(next===paused)return;
-    paused=next;
+    const next=blocked(),scroll=root.classList.contains('is-scrolling');
+    if(next===suspended&&scroll===scrolling)return;
+    const changed=next!==suspended;
+    suspended=next;
+    scrolling=scroll;
+    if(changed)dispatchEvent(new Event('shelf-motion-activity'));
     dispatchEvent(new Event('shelf-render-activity'))
   }
   new MutationObserver(refresh).observe(root,{attributes:true,attributeFilter:['class']});
   document.addEventListener('visibilitychange',refresh);
-  return {get paused(){return paused}}
+  return {
+    get paused(){return suspended||scrolling},
+    get suspended(){return suspended},
+    get scrolling(){return scrolling}
+  }
 })();
 
 // A touchmove on a slider or the Showcase isn't necessarily a scroll.

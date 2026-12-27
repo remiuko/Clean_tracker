@@ -55,10 +55,10 @@ if(/[?&]debug/.test(location.search)) (() => {
 <link rel="stylesheet" href="css/05-dialogs-anilist-auth.css?v=86">
 <link rel="stylesheet" href="css/06-studio-trackers.css?v=86">
 <link rel="stylesheet" href="css/07-glass.css?v=86">
-<link rel="stylesheet" href="css/08-fx-layout-polish.css?v=86">
+<link rel="stylesheet" href="css/08-fx-layout-polish.css?v=109">
 <link rel="stylesheet" href="css/09-windows.css?v=104">
 <link rel="stylesheet" href="css/10-notion-editor.css?v=89">
-<link rel="stylesheet" href="css/11-ui-fixes.css?v=91">
+<link rel="stylesheet" href="css/11-ui-fixes.css?v=109">
 <link rel="stylesheet" href="css/12-customizer.css?v=107">
 <link rel="stylesheet" href="css/13-reading.css?v=90">
 <link rel="stylesheet" href="css/14-shelves.css?v=105">
@@ -106,7 +106,7 @@ if(/[?&]debug/.test(location.search)) (() => {
     class="pd" style="--i:2;fill:#22c55e" cx="14.3" cy="7.3" r="1.6"/><circle
     class="pd" style="--i:3;fill:#3b82f6" cx="16.9" cy="11" r="1.6"/></svg></summary><div
     class="scsb"><div
-    class="sctabs" id="sc_tabs"><button
+    class="sctabs" id="sc_tabs" role="group" aria-label="Effects"><strong>Effects</strong><button
     data-tp="1">Gradient</button><button
     data-tp="2">Silk</button><button
     data-tp="12">Halo</button><button
@@ -116,7 +116,12 @@ if(/[?&]debug/.test(location.search)) (() => {
     data-tp="7">Topology</button><button
     data-tp="8">Halo Ring</button><button
     data-tp="14">Warp</button><button
-    data-tp="11">Lava</button></div><div
+    data-tp="11">Lava</button></div>
+    <div class="sctabs" id="sc_backgrounds" role="group" aria-label="Backgrounds">
+      <strong>Backgrounds</strong>
+      <button data-tp="15">Snowrise</button>
+      <button data-tp="16">Island</button>
+    </div><div
     class="scsw" id="sc_sw"></div><div
     class="scpair"><details
     class="scrg" id="sc_rg"><summary>Pick colours from image</summary><div
@@ -330,12 +335,12 @@ if('serviceWorker' in navigator) addEventListener('load',() => {
 <script src="https://cdnjs.cloudflare.com/ajax/libs/fuse.js/7.0.0/fuse.min.js" crossorigin="anonymous" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js" crossorigin="anonymous" defer></script>
 <script defer src="js/01-core.js?v=106"></script>
-<script defer src="js/24-scroll-flag.js?v=105"></script>
+<script defer src="js/24-scroll-flag.js?v=109"></script>
 <script defer src="js/02-storage-sync.js?v=105"></script>
 <script defer src="js/03-library-render.js?v=108"></script>
 <script defer src="js/04-import-export.js?v=89"></script>
 <script defer src="js/05-reviews-insights.js?v=106"></script><script defer src="js/06-showcase-color-engine.js?v=86"></script>
-<script defer src="js/06-showcase.js?v=105"></script>
+<script defer src="js/06-showcase.js?v=109"></script>
 
 <script defer src="js/07-settings-theme-data.js?v=106"></script>
 <script defer src="js/26-cloud-sync.js?v=102"></script>
@@ -374,10 +379,11 @@ if('serviceWorker' in navigator) addEventListener('load',() => {
 
 <script defer src="js/19-glass-header.js?v=86"></script>
 
-<script defer src="js/29-canvas-fx.js?v=105"></script>
+<script defer src="js/29-canvas-fx.js?v=109"></script>
 <script defer src="js/30-full-backup.js?v=102"></script>
-<script defer src="js/20-fx-controls.js?v=105"></script>
-<script type="module" src="js/28-codrops-rain.js?v=105"></script>
+<script defer src="js/31-landscapes.js?v=109"></script>
+<script defer src="js/20-fx-controls.js?v=109"></script>
+<script type="module" src="js/28-codrops-rain.js?v=109"></script>
 
 <script defer src="js/21-ui-pass.js?v=91"></script>
 

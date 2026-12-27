@@ -684,7 +684,7 @@ const scJ=(k,d) => {
   }
 };
 
-const SCP={ tpl: [1,2,5,6,7,8,11,12,13,14].includes(+scLs('sc.tpl'))? +scLs('sc.tpl'):1,pal: scJ('sc.pal2',{}),tok: null };
+const SCP={ tpl: [1,2,5,6,7,8,11,12,13,14,15,16].includes(+scLs('sc.tpl'))? +scLs('sc.tpl'):1,pal: scJ('sc.pal2',{}),tok: null };
 SCP.rg=scJ('sc.rg',{});
 SCP.ov=scJ('sc.ov',{});
 
@@ -781,7 +781,9 @@ const SCT={
   12: { css: 'radial-gradient(circle,var(--bg-base) 18%,var(--color-highlight) 25%,var(--color-accent) 32%,var(--bg-base) 50%)' },
   13: { css: 'linear-gradient(#020204,color-mix(in srgb,var(--color-primary) 42%,#000))' },
   14: { css: 'color-mix(in srgb,var(--bg-base) 20%,#000)' },
-  11: { css: 'var(--bg-base)' }
+  11: { css: 'var(--bg-base)' },
+  15: { css: 'url("assets/snowrise.webp") center/cover no-repeat' },
+  16: { css: 'url("assets/island.webp") center/cover no-repeat' }
 };
 
 (() => {
@@ -1147,7 +1149,7 @@ function scSetTpl(n,fade) {
     if(fade&&e.animate) e.animate([{ opacity: .15 },{ opacity: 1 }],{ duration: 800,easing: 'ease' })
   }
 
-  document.querySelectorAll('#sc_tabs button').forEach(b => b.setAttribute('aria-pressed',+b.dataset.tp===n));
+  document.querySelectorAll('#sc_tabs button,#sc_backgrounds button').forEach(b => b.setAttribute('aria-pressed',+b.dataset.tp===n));
   scNotify()
 }
 
@@ -1369,7 +1371,7 @@ async function scCopy(txt,done) {
   const last=scJ('sc.last',null);
   if(last&&last.primary) scApply(last);
 
-  $('#sc_tabs').onclick=e => {
+  $('#sc_backgrounds').onclick=$('#sc_tabs').onclick=e => {
     const b=e.target.closest('[data-tp]');
     if(b&&+b.dataset.tp!==SCP.tpl) scSetTpl(+b.dataset.tp,true)
   };

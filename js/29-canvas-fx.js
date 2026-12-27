@@ -166,7 +166,7 @@
 
   const DRAW={7:topology,8:halo,13:flow,14:warp,11:lava};
   const animated=()=>moving&&vals.s>0;
-  const running=()=>host&&visible&&!renderActivity.paused;
+  const running=()=>host&&visible&&!renderActivity.suspended;
   const paint=dt=>{if(W>1&&H>1)DRAW[type](dt)};
   function fit(){
     if(!host)return false;
@@ -177,7 +177,7 @@
   }
   function frame(now){
     raf=0;if(!running())return;
-    if(now-last<32){raf=requestAnimationFrame(frame);return}
+    if(now-last<(renderActivity.scrolling?48:32)){raf=requestAnimationFrame(frame);return}
     const sec=Math.min(.1,(now-(last||now-33))/1000),sp=animated()?vals.s/50:0;last=now;
     const fading=ease(sec);
     time+=sec*sp;
@@ -211,6 +211,6 @@
     readPal(tokens);
     fit();play();
   }
-  addEventListener('shelf-render-activity',play);
+  addEventListener('shelf-motion-activity',play);
   window.CANVASFX={sync,stop};
 })();
