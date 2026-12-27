@@ -401,7 +401,7 @@
   function startMotion(el) {
     document.documentElement.classList.add('wmx-busy');
     el.classList.add('wmx-moving');
-    if (S(el).restore) { S(el).restore = null; sizeIcon(el) }
+    if (A?.mode!=='pull' && S(el).restore) { S(el).restore = null; sizeIcon(el) }
   }
   function stopMotion(el) {
     el.classList.remove('wmx-moving');
@@ -412,6 +412,11 @@
     if (a.frame) return;
     a.frame = requestAnimationFrame(() => {
       a.frame = 0;
+      if (a.mode==='pull') {
+        const distance=Math.max(0,a.y-a.y0);
+        a.el.style.translate='0 '+(distance/(1+distance/320))+'px';
+        return
+      }
       if (a.mode !== 'pinch') a.bounds=dragBounds(a,a.x,a.y);
       if (a.mode === 'mv') {
         const {L,T} = a.bounds;
@@ -437,7 +442,19 @@
   }
   function dragBounds(a,x,y) {
     const r = a.r0, dx = x-a.x0, dy = y-a.y0;
-    if (a.mode === 'mv') return clampRect(r.left+dx,r.top+dy,r.width,r.height,a.el);
+    if (a.mode === 'mv') {
+      const b=view(),c=clampRect(r.left+dx,r.top+dy,r.width,r.height,a.el);
+      const magnet=(pos,origin,space,travel)=>{
+        if(space<32 || Math.abs(travel)<5)return pos;
+        for(const stop of [origin+8,origin+space/2,origin+space-8]){
+          if(Math.abs(stop-pos)<9)return stop
+        }
+        return pos
+      };
+      c.L=magnet(c.L,b.L,b.W-r.width,dx);
+      c.T=magnet(c.T,b.T,b.H-r.height,dy);
+      return c
+    }
     // Keep the opposite edge fixed, even when the pointer leaves the viewport.
     const b = view();
     const w = a.W ? Math.min(r.width-dx,r.right-b.L-8) :
@@ -458,6 +475,12 @@
     A = { ...p,id:e.pointerId,x0:e.clientX,y0:e.clientY,r0:el.getBoundingClientRect(),
       original:el.style.translate,priority:el.style.getPropertyPriority('translate'),
       tx:S(el).dx,ty:S(el).dy };
+    // Reserve only the centre grip of auto-saving windows for pull-down.
+    // A header drag anywhere else still moves the window.
+    if (p.mode==='mv' && e.pointerType==='touch' && el.matches('#um_dlg,#nx_customizer') &&
+        Math.abs(e.clientX-A.r0.left-A.r0.width/2)<44 && e.clientY-A.r0.top<28) {
+      A.close=el.querySelector('[data-x],[data-nx-close]');
+    }
     if (e.pointerType === 'mouse') e.preventDefault();
   }, true);
   addEventListener('pointermove', e => {
@@ -476,6 +499,7 @@
     if (!A.moved) {
       if (Math.hypot(e.clientX-A.x0,e.clientY-A.y0) < (e.pointerType==='touch'?5:3)) return;
       A.moved = true;
+      if(A.close && e.clientY-A.y0>Math.abs(e.clientX-A.x0)*1.5)A.mode='pull';
       try { A.el.setPointerCapture(A.id) } catch (_) {}
       startMotion(A.el);
       if (A.mode === 'rz') S(A.el).sized = true;
@@ -488,6 +512,24 @@
     const a = A; A = null;
     if (a.moved) {
       lastTap=null;
+      if(a.mode==='pull'){
+        cancelAnimationFrame(a.frame);
+        const from=a.el.style.translate||'0px 0px';
+        a.el.style.translate=a.original;
+        stopMotion(a.el);
+        swallow={el:a.el,id:a.id};
+        if(e.type==='pointerup' && e.clientY-a.y0>Math.min(115,a.r0.height*.25) &&
+            Math.abs(e.clientX-a.x0)<(e.clientY-a.y0)*.7){
+          a.close.click()
+        }else if(!reduced.matches && a.el.open){
+          settle(a.el);
+          const motion=a.el.animate([{translate:from},{translate:'0px 0px'}],
+            {duration:185,easing:'cubic-bezier(.2,.8,.25,1)'});
+          motions.set(a.el,motion);
+          motion.onfinish=()=>{if(motions.get(a.el)===motion)motions.delete(a.el)}
+        }
+        return
+      }
       a.bounds = e.type === 'pointerup' ? dragBounds(a,e.clientX,e.clientY) : dragBounds(a,a.x,a.y);
       finish(a);
     } else if (e.type === 'pointerup' && e.pointerType==='touch' && a.mode==='mv') {

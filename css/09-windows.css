@@ -41,13 +41,37 @@ dialog>.wmx-heading{display:flex;align-items:center;justify-content:space-betwee
 :is(.scsb,#more)>.wmx-bar::before{top:13px}
 :is(.scsb,#more)>.wmx-bar button{font-size:21px;line-height:1;width:30px;height:30px;padding:0;margin:0;background:transparent;color:var(--t2);border:0}
 
-/* Keep menu dimensions stable while the popup is positioned. */
-@media (prefers-reduced-motion:no-preference){
-  .nx-menu:not([hidden]){
-    animation:menu-reveal 145ms cubic-bezier(.2,.8,.22,1);
-  }
-  @keyframes menu-reveal{
-    from{opacity:0;translate:0 4px}
-    to{opacity:1;translate:0 0}
-  }
+/* Keep the highlight behind the label, even as it crosses a neighbour. */
+#lib :is(#tabs,#sorts).seg button.segment-moving[aria-pressed=true]{
+  position:relative;isolation:isolate;overflow:visible!important;
+  background:transparent!important;transition:none!important
 }
+.segment-indicator{
+  position:absolute;inset:0;z-index:-1;transform-origin:left center;
+  border-radius:inherit;pointer-events:none
+}
+#list:not(.sortable-on) article:not(.pick) .cv{
+  -webkit-touch-callout:none;-webkit-user-select:none;user-select:none
+}
+.nx-menu .cover-preview{
+  display:flex;align-items:center;gap:12px;max-width:268px;padding:8px 10px 12px;
+  border-bottom:1px solid var(--line);margin-bottom:4px
+}
+.cover-preview img{width:58px;height:82px;object-fit:cover;border-radius:6px;flex:none;transform:none!important}
+.cover-preview strong{
+  font-size:14px;line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;
+  -webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere
+}
+.cover-preview small{display:block;margin-top:5px;color:var(--t2);font-size:12px}
+#lib #ud:not([hidden]){
+  width:fit-content;max-width:min(520px,calc(100vw - 24px));box-sizing:border-box;
+  border-radius:16px;gap:8px;padding:10px 12px;align-items:center
+}
+#lib #ud span{min-width:min(135px,100%);overflow-wrap:anywhere}
+#lib #ud button{min-height:38px;border-radius:10px}
+@media(prefers-reduced-motion:reduce){.nx-toast{transition:none!important}}
+
+/* An open composer owns its draft. Block horizontal overscroll navigation
+   while keeping vertical scrolling and pinch zoom available. */
+html:has(#page:not([hidden]) .reviewbox){overscroll-behavior-x:contain}
+#page:has(.reviewbox) .title-hero{touch-action:pan-y pinch-zoom}

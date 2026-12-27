@@ -235,7 +235,7 @@
     status: (m, s) => { m.status = s; m.doneAt = s === 'Completed' ? (m.read !== '' ? m.read : m.total) : ''; touch(m) }
   };
   const menu = { el: null, close() { if (this.el) { this.el.remove(); this.el = null } } };
-  function openMenu(i, x, y) {
+  function openMenu(i, x, y, preview=false) {
     const m = list[i]; if (!m) return; menu.close();
     const el = document.createElement('div'); el.className = 'nx-menu'; el.setAttribute('role', 'menu');
     const it = (ic, t, a, extra = '', cls = '') => `<button type="button" role="menuitem" data-a="${a}" class="${cls}"><i>${ic}</i>${t}${extra ? `<span>${extra}</span>` : ''}</button>`;
@@ -244,10 +244,23 @@
       it('⏭️', 'Mark caught up', 'up') + '<hr><h6>Status</h6>' +
       TABS.map(s => it(s === m.status ? '●' : '○', esc_(s), 's:' + s)).join('') + '<hr>' +
       it('⧉', 'Duplicate', 'dup') + (m.link ? it('🔗', 'Open reading link', 'link') : '');
+    if(preview){
+      const header=document.createElement('div');
+      header.className='cover-preview';
+      const image=$('#list [data-open="'+i+'"] .cv img');
+      if(image)header.append(image.cloneNode());
+      const text=document.createElement('div'),name=document.createElement('strong'),info=document.createElement('small');
+      name.textContent=m.title;
+      info.textContent=m.status+' · Ch. '+prog(m);
+      text.append(name,info);
+      header.append(text);
+      el.prepend(header)
+    }
     document.body.append(el); menu.el = el;
     const r = el.getBoundingClientRect();
     el.style.left = Math.max(8, Math.min(x, innerWidth - r.width - 8)) + 'px';
     el.style.top = Math.max(8, Math.min(y, innerHeight - r.height - 8)) + 'px';
+    revealMenu(el,x,y);
     el.onclick = ev => {
       const b = ev.target.closest('[data-a]'); if (!b) return;
       const a = b.dataset.a; menu.close();
@@ -259,16 +272,58 @@
       else if (a.startsWith('s:')) act.status(m, a.slice(2));
       save(); toast('Updated');
     };
-    (el.querySelector('button') || el).focus && el.querySelector('button').focus();
+    (el.querySelector('button') || el).focus && el.querySelector('button').focus({preventScroll:true});
   }
   addEventListener('pointerdown', e => { if (menu.el && !menu.el.contains(e.target)) menu.close() }, true);
   addEventListener('keydown', e => { if (e.key === 'Escape') menu.close() }, true);
-  addEventListener('scroll', () => menu.close(), true);
+  addEventListener('scroll', e => { if(!menu.el?.contains(e.target))menu.close() }, true);
+  addEventListener('hashchange',()=>menu.close());
   const list_ = $('#list');
   if (list_) {
+    // Only the artwork owns a hold. Sortable owns long presses in My order.
+    let hold,opened;
+    function stopHold(){
+      clearTimeout(hold?.timer);
+      hold=null
+    }
+    function preview(card,x,y){
+      const i=+card.dataset.open;
+      if(!card.isConnected||selOn||sortOn()||!list[i])return;
+      opened=card;
+      openMenu(i,x,y,true);
+      stopHold()
+    }
+    addEventListener('pointerdown',e=>{
+      stopHold();
+      opened=null;
+      if(!e.isPrimary||e.pointerType!=='touch'||selOn||sortOn())return;
+      const card=e.target.closest('#list article[data-open]');
+      if(!card||!e.target.closest('.cv'))return;
+      const {pointerId:id,clientX:x,clientY:y}=e;
+      hold={id,x,y,timer:setTimeout(()=>preview(card,x,y),470)}
+    },{capture:true,passive:true});
+    addEventListener('pointermove',e=>{
+      if(hold?.id===e.pointerId&&Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>9)stopHold()
+    },{capture:true,passive:true});
+    for(const name of ['pointerup','pointercancel','scroll','blur','hashchange']){
+      addEventListener(name,stopHold,true)
+    }
+    // The release click can land on the newly placed menu near a screen edge.
+    // A fresh pointerdown clears opened, so the next intentional tap works.
+    addEventListener('click',e=>{
+      if(opened&&e.detail&&(opened.contains(e.target)||menu.el?.contains(e.target))){
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        opened=null
+      }
+    },true);
     list_.addEventListener('contextmenu', e => {
-      const c = e.target.closest('[data-open]'); if (!c || c.classList.contains('pick')) return;
-      e.preventDefault(); openMenu(+c.dataset.open, e.clientX, e.clientY);
+      const c=e.target.closest('[data-open]');
+      if(!c||selOn)return;
+      if(sortOn()&&e.pointerType!=='mouse')return;
+      e.preventDefault();
+      if(e.pointerType==='mouse')return openMenu(+c.dataset.open,e.clientX,e.clientY,true);
+      if(opened!==c)preview(c,e.clientX,e.clientY)
     });
     list_.addEventListener('click', e => {
       const b = e.target.closest('.nx-q button'); if (!b) return;
