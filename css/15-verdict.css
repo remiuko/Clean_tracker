@@ -152,8 +152,10 @@
 #page .reviewbox .rs select {color:var(--control-fg)}
 #page .reviewbox .rs option {background:var(--control-bg)}
 #page .review-filters button span {opacity:.86}
-#page :is(button:not(.cv),.title-actions a):hover {filter:brightness(1.13)}
+#page :is(button:not(.cv,.rating-toggle),.title-actions a):hover {filter:brightness(1.13)}
 #page :is(button,.title-actions a,select):focus-visible {outline:2px solid white;outline-offset:2px;box-shadow:0 0 0 5px #281c48}
+#page .rating-toggle{-webkit-tap-highlight-color:transparent}
+#page .rating-toggle:is([aria-expanded=true],:focus:not(:focus-visible)){outline:none;box-shadow:none}
 
 /* Solid fills also keep pressed scores, status pills and verdicts readable. */
 #page .title-hero .jctl b,#page .title-side .gn span,#page .rvl span,
