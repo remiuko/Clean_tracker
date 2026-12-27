@@ -59,7 +59,7 @@ function tone() {
   return ''
 }
 
-let onlyNew=false,trR=12,stOpen=false,tab='',rated=false,so='score',view='grid',insOn=false,selOn=false,onlySel=false,askDel=false,sel=new Set();
+let onlyNew=false,trR=12,selMenu='',tab='',rated=false,so='score',view='grid',insOn=false,selOn=false,onlySel=false,askDel=false,sel=new Set();
 try {
   view=localStorage.getItem(KEY+'.v')||view
 } catch(e) { }
@@ -104,17 +104,20 @@ function draw() {
   $('#fs').value=tab;
 
   const hits=fuzzy(q,() => list.map(m => m.title));
-  let v=list.map((m,i) => ({ m,i,a: avg(m) })).filter(x => (!tab||x.m.status===tab)&&(!window.TRK||TRK.ok(x.m))&&(!onlyNew||behind(x.m))&&(!rated||x.a!==null)&&(!hits||hits.has(x.i))&&(!g||GS(x.m).includes(g))&&(!(selOn&&onlySel)||sel.has(x.i))&&(!nc||!src(x.m))&&(!min||(min==='none'? x.a===null:x.a!==null&&x.a>=+min)));
+  const tracker=list.map((m,i)=>({m,i,a:avg(m)})).filter(x=>!window.TRK||TRK.ok(x.m));
+  let v=tracker.filter(x => selOn&&onlySel?sel.has(x.i):(!tab||x.m.status===tab)&&(!onlyNew||behind(x.m))&&(!rated||x.a!==null)&&(!hits||hits.has(x.i))&&(!g||GS(x.m).includes(g))&&(!nc||!src(x.m))&&(!min||(min==='none'? x.a===null:x.a!==null&&x.a>=+min)));
 
+  renderShelves(tracker,v,q);
+  const useElo=so==='elo'&&window.ARENA&&ARENA.unlocked();
   const od=so,rem=m => {
     const t=+m.latest>0? +m.latest:+m.total;
     return m.status==='Completed'||!(t>0)? 1e9:Math.max(0,t-(+m.read||0))
   };
-  v.sort((x,y) => od==='manual'? x.i-y.i:od==='title'? x.m.title.localeCompare(y.m.title):od==='score'? (y.a??-1)-(x.a??-1):od==='elo'? (window.ARENA&&ARENA.unlocked()?ARENA.eloOf(y.m)-ARENA.eloOf(x.m):(y.a??-1)-(x.a??-1)):od==='left'? rem(x.m)-rem(y.m):od==='read'? (+y.m.read||0)-(+x.m.read||0):(+y.m[od]||0)-(+x.m[od]||0)||(od==='added'? y.i-x.i:0));
+  v.sort((x,y) => od==='manual'? x.i-y.i:od==='title'? x.m.title.localeCompare(y.m.title):od==='score'? (y.a??-1)-(x.a??-1):od==='elo'? (useElo?ARENA.eloOf(y.m)-ARENA.eloOf(x.m):(y.a??-1)-(x.a??-1)):od==='left'? rem(x.m)-rem(y.m):od==='read'? (+y.m.read||0)-(+x.m.read||0):(+y.m[od]||0)-(+x.m[od]||0)||(od==='added'? y.i-x.i:0));
 
   if(hits&&od!=='manual') v.sort((x,y) => hits.get(x.i)-hits.get(y.i));
 
-  const all=FL.map(avg).filter(a => a!==null),count=s => FL.filter(m => m.status===s).length;
+  const all=tracker.map(x=>x.a).filter(a => a!==null),count=s => FL.filter(m => m.status===s).length;
 
   const rr=FL.flatMap(m => m.reviews.map(x => ({ t: +x.t,v: avg(x) }))).filter(r => r.v!==null),av12=MS(rr,'avg'),avC=av12.length>1&&av12[av12.length-1]<av12[0]? 'var(--rd)':'var(--g)';
 
@@ -139,24 +142,50 @@ function draw() {
 
   $('#list').innerHTML=v.map(({ m,i,a }) => {
     const info=`<div class="meta"><span class="ch">Ch. ${prog(m)}</span>${score(a)}</div><h2><a href="#t-${i}">${esc(m.title)}</a></h2>`;
-    return `<article class="${view==='rows'? 'row':''}${selOn? ' pick':''}${sel.has(i)? ' on':''}" data-open="${i}">${pic_(m,i)}${view==='rows'? `<div>${info}</div>`:info}</article>`
+    return `<article class="${view==='rows'? 'row':''}${selOn? ' pick':''}${sel.has(i)? ' on':''}" data-shape="${esc(m.coverShape||'')}" data-open="${i}">${pic_(m,i)}${view==='rows'? `<div>${info}</div>`:info}</article>`
   }).join('')||'<p>No titles match. Clear the filters or add one.</p>';
 
   setupSort();
   insights();
   page();
-  selbar()
+  selbar();
+  window.ARENA?.topPanel(so==='elo'?v.map(x=>x.m):[]);
 }
 
 function selbar() {
   $('#sel_b').textContent=selOn? 'Cancel':'Select';
-  $('#all_b').hidden=!selOn;
-  const b=$('#selbar'),n=sel.size,allBm=n>0&&[...sel].every(i => list[i]&&list[i].bm);
+  const b=$('#selbar'),n=sel.size;
   b.hidden=!selOn||!$('#page').hidden||/^#(trends|profile)$/.test(location.hash);
-
-  b.innerHTML=askDel? `<span class="q">Delete ${n} title${n>1? 's':''}?</span><button data-sa="yes" class="dng">Delete</button><button data-sa="no">Keep</button>`:`<span class="stw"><button data-sa="status" aria-expanded="${stOpen&&n>0}" ${n? '':'disabled'}>Status</button>${stOpen&&n? `<div class="stmenu">${TABS.map(x => `<button data-sa="set:${x}">${x}</button>`).join('')}</div>`:''}</span><button data-sa="show">${onlySel? 'Show all':`Show Selected (${n})`}</button><button data-sa="genre" ${n? '':'disabled'}>Genres</button><button data-sa="alg" ${n? '':'disabled'}>AniList genres</button><button data-sa="bm" class="rnd" aria-label="${allBm? 'Remove bookmark':'Bookmark selected'}" title="Bookmark" ${n? '':'disabled'}><svg width="22" height="22" viewBox="0 0 24 24" fill="${allBm? 'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button><button data-sa="trash" class="rnd" aria-label="Delete selected" ${n? '':'disabled'}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>`
+  document.body.classList.toggle('selecting',!b.hidden);
+  if(b.hidden){selMenu='';return}
+  const allBm=n>0&&[...sel].every(i=>list[i]?.bm);
+  const button=(id,label,attrs='')=>`<button type="button" data-sa="${id}" ${attrs}>${label}</button>`;
+  const groups={
+    actions:[['shape','Cover shape ›'],['status','Status ›'],['genre','Edit genres'],['alg','AniList genres'],['all','Select all visible'],['bm',allBm?'Remove bookmarks':'Bookmark'],['trash','Delete…']],
+    status:TABS.map(x=>['set:'+x,L(x)]),
+    shape:[['shape:portrait','Portrait'],['shape:landscape','Landscape'],['shape:','Use library default']]
+  };
+  if(!n){selMenu='';askDel=false;onlySel=false}
+  const submenu=selMenu&&selMenu!=='actions';
+  const menu=askDel?`<span>Delete ${n} ${n===1?'title':'titles'}?</span>${button('yes','Delete')}${button('no','Keep')}`:
+    selMenu?(submenu?button('back','‹ Actions'):'')+groups[selMenu].map(([k,l])=>button(k,l)).join(''):'';
+  b.innerHTML=button(n?'clear':'all',n?'Clear':'Select all')+
+    button('show',`${onlySel?'Show all':'Show selected'} (${n})`,n?'':'disabled')+
+    button('actions','Actions ⌃',`aria-expanded="${!!menu}" ${n?'':'disabled'}`)+
+    (menu?`<div class="bulk-menu" role="group" aria-label="Selected titles">${menu}</div>`:'')
 }
-
+function closeSelectionMenu(){
+  if(!selOn||(!selMenu&&!askDel))return;
+  selMenu='';askDel=false;selbar()
+}
+document.addEventListener('pointerdown',e=>{
+  if(!e.target.closest('#selbar'))closeSelectionMenu()
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&(selMenu||askDel)){
+    closeSelectionMenu();$('#selbar [data-sa=actions]')?.focus()
+  }
+});
 
 /**
  * Renders the statistics panel.
@@ -284,7 +313,7 @@ function page() {
     ${/^https?:\/\//i.test(m.link||'')?`<a href="${esc(m.link)}" target="_blank" rel="noopener noreferrer">Read ↗</a>`:''}
   </div>`;
   const fa=document.activeElement,fk=fa&&fa.dataset&&fa.dataset.d,fp=fa&&fa.selectionStart;
-  $('#page').innerHTML=`<button class="back" data-p="back">← Library</button><div class="hd"><button class="cv" data-p="cover" aria-label="Cover images">${src(m)? `<img src="${src(m)}" alt="" style="${look(m)}">`:'<span class="ph">Add cover</span>'}</button><div class="book-info"><div class="book-kicker">${score(a)} <span>Overall rating</span></div><h2>${esc(m.title)}</h2>${actions}<div class="step"><button data-p="-1" aria-label="One chapter back">−</button><span>Ch. ${chap(m)}</span><button data-p="1" aria-label="One chapter forward">+</button></div>${journey(m)}${revBox(m)}</div>${readingSummary(m)}</div>
+  $('#page').innerHTML=`<button class="back" data-p="back">← Library</button><div class="hd"><button class="cv" data-shape="${esc(m.coverShape||'')}" data-p="cover" aria-label="Cover images">${src(m)? `<img src="${src(m)}" alt="" style="${look(m)}">`:'<span class="ph">Add cover</span>'}</button><div class="book-info"><div class="book-kicker">${score(a)} <span>Overall rating</span></div><h2>${esc(m.title)}</h2>${actions}<div class="step"><span>Ch. ${chap(m)}</span></div>${journey(m)}${revBox(m)}</div>${readingSummary(m)}</div>
 <div class="cols"><div class="mc">${journalPreview(m)}${descBox(m)}${reviewsUI(m)}</div></div>`;
   if(fk) {
     const e=$('#page [data-d="'+fk+'"]');
@@ -469,7 +498,7 @@ $('#list').onclick=e => {
     if(selOn) {
       const k=+c.dataset.open,on=!sel.has(k);
       on? sel.add(k):sel.delete(k);
-      if(onlySel) draw();
+      if(onlySel){if(!sel.size)onlySel=false;draw()}
       else {
         c.classList.toggle('on',on);
         const ck=c.querySelector('.ck');
@@ -488,7 +517,10 @@ const cur=() => +location.hash.slice(3),leave=() => {
   history.replaceState(null,'',location.pathname+location.search)
 };
 
-addEventListener('hashchange',draw);
+addEventListener('hashchange',()=>{
+  draw();
+  if(/^#t-\d+$/.test(location.hash))scrollTo(0,0)
+});
 
 $('#page').onclick=e => {
   const b=e.target.closest('[data-p]');
@@ -502,48 +534,41 @@ $('#page').onclick=e => {
     imgs(m).length? lightbox(i):open_(i)
   } else if(a==='edit') open_(i);
   else if(a==='plan'||a==='journal') open_(i,a);
-  else {
-    if(!ready) return;
-    const was=+m.read||0,n=Math.max(0,+m.total>0&&+a>0? Math.min(was+ +a,Math.max(+m.total,was)):was+ +a);
-    if(n!==was) {
-      m.read=n;
-      m.updated=m.readAt=Date.now();
-      save()
-    }
-  }
-};
-
-$('#page').onchange=e => {
-  const k=e.target.dataset.f;
-  if(!k||!ready) return;
-  const m=list[cur()],n=clean({ ...m,[k]: e.target.value });
-  if(n[k]!==m[k]) {
-    m[k]=n[k];
-    m.updated=Date.now();
-    if(k==='read') m.readAt=m.updated;
-    if(k==='status') m.doneAt=n.status==='Completed'? (m.read!==''? m.read:m.total):'';
-    save()
-  } else draw()
 };
 
 $('#sel_b').onclick=() => {
+  const grid=$('#list'),top=grid.getBoundingClientRect().top;
   selOn=!selOn;
   sel.clear();
   onlySel=askDel=false;
-  draw()
-};
-
-$('#all_b').onclick=() => {
-  document.querySelectorAll('#list [data-open]').forEach(c => sel.add(+c.dataset.open));
-  draw()
+  draw();
+  // Removing or returning the shelves must not displace a reader mid-grid.
+  if(top<innerHeight&&top<$('#nav').offsetHeight+20)scrollBy(0,grid.getBoundingClientRect().top-top)
 };
 
 $('#selbar').onclick=e => {
   const a=e.target.closest('[data-sa]')?.dataset.sa;
-  if(!a) return;
-  if(a!=='status') stOpen=false;
-  if(a==='status') {
-    stOpen=!stOpen&&sel.size>0
+  if(!a)return;
+  if(['actions','status','shape','back'].includes(a)){
+    selMenu=a==='actions'&&(selMenu||askDel)?'':a==='back'?'actions':a;
+    askDel=false;
+    selbar();
+    $('#selbar .bulk-menu button')?.focus({preventScroll:true});
+    return
+  }
+  selMenu='';
+  if(a!=='yes')askDel=false;
+  if(a==='all'){
+    document.querySelectorAll('#list [data-open]').forEach(c=>sel.add(+c.dataset.open))
+  }else if(a==='clear'){
+    sel.clear();onlySel=false
+  }else if(a.startsWith('shape:')){
+    if(!ready||!sel.size)return;
+    const shape=a.slice(6);
+    if(!['','portrait','landscape'].includes(shape))return;
+    sel.forEach(i=>{if(list[i])list[i].coverShape=shape});
+    $('#note').textContent='Cover shape updated for '+sel.size+' selected.';
+    sel.clear();onlySel=false;save();return
   } else if(a.startsWith('set:')) {
     if(!ready||!sel.size) return;
     const t=a.slice(4),now=Date.now(),c=sel.size;
@@ -562,6 +587,7 @@ $('#selbar').onclick=e => {
     return
   } else if(a==='genre') {
     if(!ready||!sel.size) return;
+    selbar();
     const t=(prompt('Genres for '+sel.size+' title'+(sel.size>1? 's':'')+'. Comma separated; start one with - to remove it (for example: Action, Romance, -Comedy)')||'').trim();
     if(!t) return;
     const add=[],rm=[],now=Date.now();
@@ -581,6 +607,7 @@ $('#selbar').onclick=e => {
     return
   } else if(a==='alg') {
     if(!ready||!sel.size) return;
+    selbar();
     window.shelfAlg([...sel].map(i => list[i]).filter(Boolean));
     return
   } else if(a==='bm') {
@@ -757,4 +784,92 @@ function journalPreview(m){
     ${notes.length?notes.slice(0,2).map(n=>`<div class="journal-line"><b>${n.ch===''?'Note':'Ch. '+n.ch}</b><span>${esc(n.text)}</span></div>`).join(''):
       '<p>Save a thought or a reminder for your next chapter.</p>'}
   </section>`
+}
+
+// Shelves above Folders belong to the tracker. Those below it share the list filters.
+function renderShelves(tracker,filtered,query){
+  if(!window.HOME)return;
+  const order=HOME.order(),hidden=HOME.hidden(),folders=order.indexOf('folders');
+  for(const id of ['ranking','resume','nextUp']){
+    const root=$('#shelf-'+id);
+    if(hidden.includes(id)||selOn||query.trim()||so==='elo'||location.hash){
+      root.hidden=true;
+      continue
+    }
+    const scoped=order.indexOf(id)>folders;
+    const source=scoped?filtered:tracker;
+    const elo=id==='ranking'&&window.ARENA?.unlocked();
+    let rows,caption;
+    if(id==='ranking'){
+      if(elo){
+        const byTitle=new Map(source.map(x=>[x.m,x]));
+        rows=ARENA.ranked([...byTitle.keys()]).map(m=>byTitle.get(m))
+      }else{
+        rows=source.filter(x=>x.a!==null);
+        rows.sort((x,y)=>y.a-x.a||x.m.title.localeCompare(y.m.title))
+      }
+      caption=elo?'Face-Off':'By rating'
+    }else if(id==='resume'){
+      rows=source.filter(({m})=>m.status==='Reading'&&+m.read>0&&(!+m.total||+m.read<+m.total));
+      rows.sort((x,y)=>+y.m.readAt- +x.m.readAt||+y.m.updated- +x.m.updated);
+      caption='Recently read'
+    }else{
+      rows=source.filter(({m})=>m.status==='Backlog');
+      rows.sort((x,y)=>Number(!!y.m.bm)-Number(!!x.m.bm)||+y.m.added- +x.m.added||y.i-x.i);
+      caption='From your backlog'
+    }
+    if(!rows.length){root.hidden=true;continue}
+    root.hidden=false;
+    const title=HOME.sections[id][0],items=rows.slice(0,10);
+    const key=JSON.stringify([caption,items.map(({m,i,a})=>[i,m.title,m.cover,m.read,m.total,m.latest,m.readAt,m.bm,m.pos,m.zoom,m.fit,a,elo?ARENA.eloOf(m):0])]);
+    if(root.shelfKey===key&&items.every(({m},j)=>root.images[j]===covers[m.cover]))continue;
+    root.shelfKey=key;
+    root.images=items.map(({m})=>covers[m.cover]);
+    root.setAttribute('aria-label',title);
+    root.innerHTML=`<div class="shelf-heading"><h2><button class="fold-shelf" aria-controls="strip-${id}">${title}<svg aria-hidden="true" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></button></h2><small>${caption}</small>
+      <button aria-label="Previous titles in ${title}" disabled>‹</button><button aria-label="More titles in ${title}">›</button></div>
+      <div class="shelf-strip" id="strip-${id}">${items.map(({m,i,a},j)=>{
+        const total=+m.total||+m.latest,percent=total?Math.min(100,Math.round((+m.read||0)*100/total)):0;
+        const metric=id==='ranking'?(elo?Math.round(ARENA.eloOf(m))+' Elo':'★ '+a.toFixed(2)):
+          id==='resume'?ago(m.readAt):m.bm?'Saved':'Backlog';
+        return `<a href="#t-${i}" class="shelf-item">
+          <div class="shelf-art">${covers[m.cover]?`<img alt="" draggable="false" loading="lazy" decoding="async" data-th="${esc(m.cover)}" style="${look(m)}">`:`<span>${esc(m.title.slice(0,1))}</span>`}
+            ${id==='ranking'?`<b>#${j+1}</b>`:''}
+            ${id==='resume'&&total?`<i style="--progress:${percent}%">${percent}%</i>`:''}
+          </div>
+          <div class="shelf-meta"><span>Ch. ${esc(prog(m))}</span><strong>${esc(metric)}</strong></div>
+          <h3>${esc(m.title)}</h3></a>`
+      }).join('')}</div>`;
+    const strip=root.querySelector('.shelf-strip'),[fold,prev,next]=root.querySelectorAll('button');
+    const foldedKey='shelf.ui.fold.'+id;
+    const setFolded=folded=>{
+      fold.setAttribute('aria-expanded',String(!folded));
+      root.classList.toggle('folded',folded);
+      strip.hidden=folded
+    };
+    let folded=false;
+    try{folded=localStorage.getItem(foldedKey)==='1'}catch(_){}
+    setFolded(folded);
+    fold.onclick=()=>{
+      setFolded(!strip.hidden);
+      try{localStorage.setItem(foldedKey,strip.hidden?'1':'0')}catch(_){}
+    };
+    [...strip.children].forEach((card,j)=>{
+      const img=card.querySelector('img');
+      if(img)img.src=thumb(items[j].m);
+    });
+    const sync=()=>{
+      const max=strip.scrollWidth-strip.clientWidth;
+      prev.hidden=next.hidden=max<2;
+      prev.disabled=strip.scrollLeft<2;
+      next.disabled=strip.scrollLeft>=max-2
+    };
+    const slide=dir=>strip.scrollBy({left:dir*strip.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+    prev.onclick=()=>slide(-1);next.onclick=()=>slide(1);
+    strip.onscroll=sync;
+    root.observer?.disconnect();
+    root.observer=new ResizeObserver(sync);
+    root.observer.observe(strip);
+    root.observer.observe(strip.firstElementChild);
+  }
 }

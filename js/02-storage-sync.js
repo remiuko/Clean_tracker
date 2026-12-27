@@ -12,6 +12,7 @@ function clean(o) {
   const r={};
   FIELDS.forEach(k => r[k]=o[k]??'');
   r.title=String(r.title).trim();
+  if(!['portrait','landscape'].includes(r.coverShape))r.coverShape='';
   r.journal=readingNotes(r.journal);
   for(const k of ['goalDate','startedOn','finishedOn']) {
     if(!/^\d{4}-\d{2}-\d{2}$/.test(r[k])||!Number.isFinite(Date.parse(r[k]))) r[k]=''
@@ -231,10 +232,11 @@ function checkLibraryThumb(event) {
     } catch(_) { /* Use the original if the thumbnail can't be read. */ }
   }
   delete covers[key];
-  img.src=thumb({cover:k});
+  const original=thumb({cover:k});
+  document.querySelectorAll(`#lib img[data-th="${CSS.escape(k)}"]`).forEach(copy=>copy.src=original);
   if(covRef) covRef.doc(key).delete().catch(()=>{});
 }
-for(const event of ['load','error']) $('#list').addEventListener(event,checkLibraryThumb,true);
+for(const event of ['load','error']) $('#lib').addEventListener(event,checkLibraryThumb,true);
 
 /**
  * Returns a small copy of a cover for the library, making it in the background.

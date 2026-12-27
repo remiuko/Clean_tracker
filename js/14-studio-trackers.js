@@ -201,7 +201,14 @@ document.addEventListener('click',e => {
   const sum=t.closest&&t.closest('.lay-static>summary,.lay-static .sx-t[data-ai]');
   if(sum) { e.preventDefault(); e.stopPropagation(); return }
   const tb=t.closest&&t.closest('[data-trk]');
-  if(tb) { curT=tb.dataset.trk; saveTR(); trkBar(); draw(); return }
+  if(tb) {
+    if(selOn&&curT!==tb.dataset.trk){
+      sel.clear();
+      onlySel=askDel=false;
+      selMenu='';
+    }
+    curT=tb.dataset.trk; saveTR(); trkBar(); draw(); return
+  }
   const lc=t.closest&&t.closest('[data-lc]');
   if(lc) {
     const [k,v]=lc.dataset.lc.split(':');
@@ -248,7 +255,7 @@ addEventListener('hashchange',() => { if(!/^#t-\d+$/.test(location.hash)) { edit
 /* ---------- layout: pages in the top bar, Select/Sync beside settings, Add beside the folder tabs ---------- */
 {
   const um=$1('#nav .um'),gear=$1('#um_set');
-  if(um&&gear) ['all_b','sel_b','sv_b','sync_b'].forEach(id => { const b=document.getElementById(id); if(b) um.insertBefore(b,gear) });
+  if(um&&gear) ['sel_b','sv_b','sync_b'].forEach(id => { const b=document.getElementById(id); if(b) um.insertBefore(b,gear) });
   const tabs=$1('#tabs'),add=$1('#add');
   if(tabs&&add&&!$1('#tabrow')) { const row=document.createElement('div'); row.id='tabrow'; tabs.before(row); row.append(tabs,add) }
   const st=document.createElement('style');

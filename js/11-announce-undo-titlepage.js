@@ -20,7 +20,7 @@
     let pre='',act='';
     sb.addEventListener('click',e => {
       act=e.target.closest('[data-sa]')?.dataset.sa||'';
-      pre=/^(set:|genre$|bm$)/.test(act)&&typeof list!=='undefined'? JSON.stringify(list):''
+      pre=/^(set:|shape:|genre$|bm$)/.test(act)&&typeof list!=='undefined'? JSON.stringify(list):''
     },true);
     sb.addEventListener('click',() => {
       if(!pre||typeof window.shelfUndo!=='function') return;
@@ -31,10 +31,10 @@
     });
   }
 
-  /* ---- title page: share icon on the chapter row ---- */
+  /* ---- title page: share icon in the header ---- */
   const page=$1('#page');
   const addQuick=() => {
-    const row=page&&page.querySelector('.hd .step');
+    const row=page&&page.querySelector('.hd');
     if(!row||row.querySelector('[data-share]')) return;
     const sh=document.createElement('button');
     sh.type='button'; sh.dataset.share='1'; sh.setAttribute('aria-label','Share');
@@ -100,8 +100,6 @@
     const onTitle=/^#t-\d+/.test(location.hash);
     if(k==='/') { const q=$1('#q'); if(q) { e.preventDefault(); q.focus(); q.select&&q.select() } }
     else if(onTitle&&(k==='Escape'||k==='Backspace')) { const b=$1('#page [data-p="back"]'); if(b) { e.preventDefault(); b.click() } }
-    else if(onTitle&&(k==='ArrowRight'||k==='+'||k==='=')) { const b=$1('#page [data-p="1"]'); if(b) { e.preventDefault(); b.click() } }
-    else if(onTitle&&(k==='ArrowLeft'||k==='-')) { const b=$1('#page [data-p="-1"]'); if(b) { e.preventDefault(); b.click() } }
   });
 
   /* ---- storage: ask the browser to keep our data, and warn before the 5 MB limit ---- */
