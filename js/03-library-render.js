@@ -786,6 +786,53 @@ function journalPreview(m){
   </section>`
 }
 
+function setupShelfMotion(strip,cards,prev,next){
+  let frame=0,target=null;
+  function stop(){
+    cancelAnimationFrame(frame);
+    target=null;
+    strip.style.removeProperty('scroll-snap-type');
+  }
+  function slide(dir){
+    const start=strip.scrollLeft,width=strip.clientWidth;
+    const max=strip.scrollWidth-width;
+    // Measure once per tap so mixed portrait and landscape cards land flush.
+    const left=cards[0].getBoundingClientRect().left;
+    const stops=Array.from(cards,card=>card.getBoundingClientRect().left-left)
+      .filter(x=>x<max-1);
+    stops.push(max);
+    const from=target??start;
+    const ahead=stops.filter(x=>dir*(x-from)>1);
+    if(dir<0)ahead.reverse();
+    if(!ahead.length)return;
+    const gap=parseFloat(getComputedStyle(strip).columnGap)||0;
+    // Advance two titles unless that would skip past the visible row.
+    target=ahead.length>1&&Math.abs(ahead[1]-from)<=width+gap+1?ahead[1]:ahead[0];
+    cancelAnimationFrame(frame);
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+      strip.scrollLeft=target;
+      stop();
+      return;
+    }
+    strip.style.scrollSnapType='none';
+    const began=performance.now();
+    function tick(now){
+      if(!strip.isConnected||strip.clientWidth!==width)return stop();
+      const t=Math.max(0,Math.min(1,(now-began)/290));
+      const ease=1-(1-t)**3*(1+t);
+      strip.scrollLeft=start+(target-start)*ease;
+      if(t<1)frame=requestAnimationFrame(tick);
+      else stop();
+    }
+    frame=requestAnimationFrame(tick);
+  }
+  prev.onclick=()=>slide(-1);
+  next.onclick=()=>slide(1);
+  for(const event of ['pointerdown','wheel','keydown']){
+    strip.addEventListener(event,stop,{passive:true});
+  }
+}
+
 // Shelves above Folders belong to the tracker. Those below it share the list filters.
 function renderShelves(tracker,filtered,query){
   if(!window.HOME)return;
@@ -865,8 +912,7 @@ function renderShelves(tracker,filtered,query){
       prev.disabled=strip.scrollLeft<2;
       next.disabled=strip.scrollLeft>=max-2
     };
-    const slide=dir=>strip.scrollBy({left:dir*strip.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
-    prev.onclick=()=>slide(-1);next.onclick=()=>slide(1);
+    setupShelfMotion(strip,cards,prev,next);
     strip.onscroll=sync;
     root.observer?.disconnect();
     root.observer=new ResizeObserver(sync);
