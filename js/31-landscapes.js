@@ -4,7 +4,7 @@ const SCENES=(() => {
   const SET={
     15:{fg:'snow-fg-v2',presets:{sunrise:['Rose sunrise','snow-sunrise'],aurora:['Aurora','snow-aurora'],palette:['Follow palette','snow-sunrise']}},
     16:{fg:'kame-foreground',presets:{pastel:['Pastel','kame-pastel'],magenta:['Magenta','kame-magenta'],crimson:['Crimson','kame-crimson'],
-      emerald:['Emerald aurora','kame-emerald'],night:['Night aurora','kame-night'],palette:['Follow palette','kame-pastel']}}
+      emerald:['Emerald aurora','kame-emerald'],night:['Night aurora','kame-night'],palette:['Follow palette','island']}}
   };
   const KEY='shelf.scene.v2';
   let el=null,host=null,scene=15,saved={};
@@ -63,6 +63,28 @@ const SCENES=(() => {
       pop: rgb(other&&far(other[0])>40? other[0]:(base[0]+150)%360,.95,.6)
     };
   }
+  /* Kame clouds: tone follows each pixel's own light, warm areas and shadows take different palette hues,
+     and the whitest, faintest wisps stay white. mask is the cloud cut-out. */
+  function kameSky(d,mask,sky,warm) {
+    const hist=new Array(256).fill(0); let n=0;
+    for(let p=0;p<d.length;p+=4) if(mask[p]>127) { hist[Math.round(lum(d[p],d[p+1],d[p+2]))]++; n++ }
+    const at=q => { let i=0,c=0; while(i<255&&(c+=hist[i])<n*q) i++; return i };
+    const lo=at(.02),span=Math.max(1,at(.985)-lo);
+    const clamp=v => Math.min(1,Math.max(0,v)),ease=v => v*v*(3-2*v);
+    const toned=(tint,l) => { const t=lum(...tint); return tint.map(c => l<t? c*l/t : c+(255-c)*(l-t)/(255-t||1)) };
+    for(let y=0,p=0;y<941;y++) for(let x=0;x<1672;x++,p+=4) {
+      const r=d[p],g=d[p+1],b=d[p+2],l=lum(r,g,b),m=mask[p]/255;
+      /* the yellow trail, cloud and rider keep their own colours */
+      if(!m&&y<560&&((r>190&&g>140&&b<170&&r-b>60)||(x>1015&&x<1145&&y>425&&y<520&&r>b))) continue;
+      const open=toned(sky,l*.92),t=clamp((l-lo)/span);
+      const w=clamp((r-b)/150+.45)*ease(clamp(t*1.5-.2));                       /* sunlit (warm) or shaded (cool) */
+      const mix=sky.map((c,j) => c+(warm[j]-c)*w);
+      let cloud=toned(mix,34+Math.pow(t,1.35)*190);       /* stretched range: deep shadow to bright crest */
+      const white=ease(clamp((Math.min(r,g,b)-150)/75));  /* pale crests and faint wisps */
+      cloud=cloud.map((c,j) => c+([r,g,b][j]*.35+255*.65-c)*white);
+      for(let j=0;j<3;j++) d[p+j]=open[j]+(cloud[j]-open[j])*m;
+    }
+  }
   async function canvasOf(src) {
     const art=await load(src),c=document.createElement('canvas');
     c.width=1672; c.height=941;
@@ -83,7 +105,13 @@ const SCENES=(() => {
       const col=stops[i].map((c,j) => c+(stops[i+1][j]-c)*k),shift=(l-lum(...col))*.8;
       lut.push(col.map(c => c+shift));
     }
-    for(let p=0;p<d.length;p+=4) {
+    if(kame) {
+      const all=colours.map(c => hsl(...c)),base=all[0][1]>.2? all[0]:all[2],acc=all[2];
+      const hue=acc[1]>.2&&Math.abs(acc[0]-base[0])>15? acc[0]:(base[0]+35)%360;
+      const sat=c => c[1]<.12? c[1]:Math.min(.85,Math.max(.55,c[1]));
+      const mask=(await canvasOf('assets/kame-cloud-mask.png')).img.data;
+      kameSky(d,mask,rgb(base[0],sat(base),.42),rgb(hue,sat(acc),.56));
+    } else for(let p=0;p<d.length;p+=4) {
       const m=lut[Math.round(lum(d[p],d[p+1],d[p+2]))];
       for(let j=0;j<3;j++) d[p+j]=m[j]*.92+d[p+j]*.08;
     }
