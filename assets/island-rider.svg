@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1672" height="941" viewBox="0 0 1672 941">
+  <!-- Trace of the rider in island.webp. Keep the original frame for object-fit alignment. -->
+  <defs>
+    <linearGradient id="hair" x1=".4" y1=".8" x2=".75" y2="0">
+      <stop stop-color="#100809"/><stop offset=".6" stop-color="#1c121e"/><stop offset="1" stop-color="#392837"/>
+    </linearGradient>
+    <linearGradient id="shirt" x2=".8" y2=".6">
+      <stop stop-color="#b42a07"/><stop offset=".62" stop-color="#f54805"/><stop offset="1" stop-color="#ff7615"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(1000 416) scale(.2)">
+    <path fill="#ffb17a" d="M229 145Q234 185 246 202L264 189 293 178 296 154Z"/>
+    <path fill="#fff0cc" d="M225 147Q232 181 244 193L249 190Q236 178 232 150Z"/>
+    <path fill="url(#shirt)" d="M239 245Q235 204 253 189L292 171Q337 174 358 219Q328 213 286 224L270 222Q254 224 239 245Z"/>
+    <path fill="#9b2307" d="M239 244Q241 214 260 204L249 226 278 207 283 192Q300 211 349 212L356 220Q306 213 285 225L266 221Q249 228 239 244"/>
+    <path fill="#ffb453" d="M295 175Q339 174 358 217Q333 187 295 181Z"/>
+    <path fill="#252039" d="M253 187L297 165 302 179 262 194Z"/>
+    <path fill="url(#hair)" stroke="#130a10" stroke-width="2" d="M252 186L236 157Q222 153 214 139L238 146Q221 132 224 113L232 122Q229 96 249 70L252 98Q273 62 309 50Q295 71 289 92Q315 72 346 75L316 104 349 102 312 135 334 131Q328 146 311 156L309 173 291 175Q275 189 252 186Z"/>
+    <path fill="#483245" d="M255 112Q267 82 299 60Q279 83 276 100L274 93ZM284 113Q307 81 335 80L305 98 311 90ZM299 132L335 107 313 115Z"/>
+    <path fill="#0d070b" d="M245 153L269 166 264 150 285 160 311 144 299 165 267 182Z"/>
+  </g>
+</svg>

@@ -154,6 +154,29 @@ function grade(pixels,w,h,palette,matte,sky,fringe) {
       }
     }
   }
+  cloudDetail(pixels,w,h);
+}
+// Restore fine relief in the flying cloud before encoding. Restrict the
+// contrast pass to its painted curls and taper it out along the trail.
+function cloudDetail(data,w,h){
+  const sx=w/1672,sy=h/941;
+  const left=Math.floor(1008*sx),top=Math.floor(450*sy);
+  const width=Math.ceil(145*sx),height=Math.ceil(78*sy);
+  const light=new Uint8ClampedArray(width*height);
+  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+    const i=((top+y)*w+left+x)*4;
+    light[y*width+x]=.299*data[i]+.587*data[i+1]+.114*data[i+2];
+  }
+  const r=Math.round(2*sx),row=r*width;
+  for(let y=r;y<height-r;y++)for(let x=r;x<width-r;x++){
+    const u=x/sx,v=y/sy+.38*u;
+    const mask=smooth(10,28,v)*(1-smooth(74,85,v))*(1-smooth(98,140,u));
+    if(!mask)continue;
+    const k=y*width+x,i=((top+y)*w+left+x)*4;
+    const surrounding=(light[k-r]+light[k+r]+light[k-row]+light[k+row])*.25;
+    const detail=mask*Math.max(-12,Math.min(14,(light[k]-surrounding)*.55));
+    for(let j=0;j<3;j++)data[i+j]+=detail;
+  }
 }
 async function bitmap(file) {
   const response=await fetch('../assets/'+file+'.webp');

@@ -27,7 +27,7 @@ const SCENES=(() => {
 .lsc{--f:brightness(var(--lb,1))}
 .lsc img,.lsc-fill{transition:filter .6s ease,opacity .46s cubic-bezier(.25,.1,.25,1)}
 .lsc img{filter:var(--f)}
-.lsc .foreground-layer{opacity:0}
+.lsc .foreground-layer,.lsc .island-rider{opacity:0}
 .lsc-fill{filter:blur(24px) var(--f)}
 @media (prefers-reduced-motion:reduce){.lsc img,.lsc-fill{transition:none}}
 .lsc-themes{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -67,6 +67,8 @@ const SCENES=(() => {
     try { await img.decode() } catch(_) { release(img); return }
     if(id!==job||!el) { release(img); return }
     const stage=el.querySelector('.lsc-stage'),fg=stage.querySelector('.foreground-layer');
+    // The rider stays above both skies throughout palette crossfades.
+    const rider=stage.querySelector('.island-rider');
     stage.insertBefore(img,fg);
     const fill=document.createElement('div');
     fill.className='lsc-fill'; fill.style.opacity=0;
@@ -77,6 +79,7 @@ const SCENES=(() => {
       if(!img.isConnected) return;
       img.style.opacity=fill.style.opacity=1;
       fg.style.opacity=snow?'1':'0';
+      rider.style.opacity=snow?'0':'1';
       setTimeout(()=>{
         while(img.previousElementSibling) release(img.previousElementSibling);
         while(fill.previousElementSibling) fill.previousElementSibling.remove();
@@ -89,7 +92,7 @@ const SCENES=(() => {
     const task=pending; pending=null;
     try {
       if(!worker) {
-        worker=new Worker('js/island-light.js?v=125');
+        worker=new Worker('js/island-light.js?v=126');
         worker.onerror=()=>{
           worker.terminate(); worker=null; busy=false;
           if(el) show(job,'assets/'+SET[scene].presets[theme()][1]+'.webp');
@@ -139,6 +142,10 @@ const SCENES=(() => {
     active=key;
     const id=++job,snow=scene===15;
     pending=null;
+    if(!snow) {
+      const rider=el.querySelector('.island-rider');
+      if(!rider.src)rider.src='assets/island-rider.svg';
+    }
     if(snow) {
       const fg=el.querySelector('.foreground-layer');
       if(!fg.src) fg.src='assets/'+SET[15].fg+'.webp';
@@ -180,7 +187,7 @@ const SCENES=(() => {
     scene=id; colours=palette;
     if(!el) {
       el=document.createElement('div'); el.className='lsc'; el.setAttribute('aria-hidden','true');
-      el.innerHTML='<div class="lsc-stage"><img class="foreground-layer" alt=""></div>';
+      el.innerHTML='<div class="lsc-stage"><img class="foreground-layer" alt=""><img class="island-rider" alt=""></div>';
       host=h; h.prepend(el);
     }
     host.setAttribute('data-live','1');

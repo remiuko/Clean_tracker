@@ -157,6 +157,21 @@ def check_landscapes(page):
         page.wait_for_timeout(250)
         assert ev('sky().src') == src
     assert src.startswith('blob:')
+    # The same untinted vector sits above the preset and all palette fades.
+    ev("""()=>{
+        window.rider=pgbg.querySelector('.island-rider');
+        window.riderColours=()=>{
+            const c=document.createElement('canvas');
+            c.width=40; c.height=46;
+            const ctx=c.getContext('2d');
+            ctx.drawImage(rider,-1038,-424);
+            return [[15,20],[25,32]].map(([x,y])=>Array.from(ctx.getImageData(x,y,1,1).data))
+        };
+    }""")
+    page.wait_for_function("rider.naturalWidth && getComputedStyle(rider).opacity==='1'")
+    hair, shirt = ev('riderColours()')
+    assert max(hair[:3]) < 55 and hair[3] == 255
+    assert shirt[0] > 185 and shirt[0] > shirt[1] > shirt[2] and shirt[3] == 255
     ev("preset('emerald');preset('crimson');preset('palette')")
     src = settled(src)
     assert src.startswith('blob:')
@@ -221,8 +236,11 @@ def check_landscapes(page):
     src = settled(before)
     assert count > 0 and ev('paints') == count
     assert ev('samples()')[1:] == [body,fold,highlight]
+    assert ev("rider.isConnected && getComputedStyle(rider).opacity==='1'")
+    assert ev('riderColours()') == [hair, shirt]
     ev("choose(15)")
     src = settled(src)
+    page.wait_for_function("getComputedStyle(rider).opacity==='0'")
     ev("preset('palette')")
     assert settled(src).startswith('blob:') and ev('paints') == count+1
     ev("choose(6)")
