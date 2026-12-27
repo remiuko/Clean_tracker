@@ -921,16 +921,14 @@ $('#tabs').onclick=e => {
   }
   const b=e.target.closest('[data-t]');
   if(b) {
-    tab=b.dataset.t;
-    draw()
+    changeSegment(b,'data-t',()=>{tab=b.dataset.t})
   }
 };
 
 $('#sorts').onclick=e => {
   const b=e.target.closest('[data-s]');
   if(b) {
-    so=b.dataset.s;
-    draw()
+    changeSegment(b,'data-s',()=>{so=b.dataset.s})
   }
 };
 
@@ -1098,5 +1096,98 @@ function renderShelves(tracker,filtered,query){
     root.observer=new ResizeObserver(sync);
     root.observer.observe(strip);
     cards.forEach(card=>root.observer.observe(card));
+  }
+}
+
+
+// Leave the browser edge, vertical scrolling, zoom and interactive controls alone.
+(() => {
+  const page=$('#page'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
+  let swipe,frame,returning;
+  function clear(){
+    cancelAnimationFrame(frame);
+    frame=0;
+    swipe=null;
+    page.style.removeProperty('translate');
+    page.style.removeProperty('opacity')
+  }
+  function cancel(){
+    returning?.cancel();
+    clear()
+  }
+  page.addEventListener('touchstart',e=>{
+    cancel();
+    const t=e.touches[0];
+    if(e.touches.length!==1||t.clientX<24||t.clientX>Math.min(innerWidth*.4,160)||
+       cmpOpen||draft?.id||window.visualViewport?.scale>1||document.querySelector('dialog[open],.review-popup:not([hidden])')||
+       e.target.closest('button:not(.cv),input,a,textarea,select,label,[contenteditable],.rvl,.review-filters')||
+       !document.getSelection().isCollapsed)return;
+    swipe={x:t.clientX,y:t.clientY,dx:0,active:false}
+  },{passive:true});
+  page.addEventListener('touchmove',e=>{
+    if(!swipe)return;
+    if(!e.cancelable||e.touches.length!==1)return cancel();
+    const dx=e.touches[0].clientX-swipe.x,dy=e.touches[0].clientY-swipe.y;
+    if(!swipe.active){
+      if(Math.hypot(dx,dy)<9)return;
+      if(dx<Math.abs(dy)*1.6)return cancel();
+      swipe.active=true
+    }
+    e.preventDefault();
+    swipe.dx=Math.max(0,dx);
+    if(!frame&&!reduce.matches)frame=requestAnimationFrame(()=>{
+      frame=0;
+      page.style.translate=swipe.dx+'px 0';
+      page.style.opacity=1-.4*swipe.dx/innerWidth
+    })
+  },{passive:false});
+  page.addEventListener('touchend',e=>{
+    if(!swipe?.active)return clear();
+    if(e.cancelable)e.preventDefault();
+    const commit=swipe.dx>=Math.min(innerWidth*.32,190);
+    const start={translate:page.style.translate||'0px 0px',opacity:page.style.opacity||'1'};
+    clear();
+    const back=page.querySelector('[data-p="back"]');
+    if(!back)return;
+    if(reduce.matches||!page.animate){if(commit)back.click();return}
+    returning=page.animate([start,{translate:commit?'100% 0':'0px 0px',opacity:commit?0:1}],
+      {duration:commit?165:195,easing:'cubic-bezier(.2,.8,.25,1)'});
+    returning.onfinish=()=>{
+      if(commit&&back.isConnected&&!page.hidden&&!cmpOpen)back.click()
+    }
+  },{passive:false});
+  page.addEventListener('touchcancel',cancel);
+  addEventListener('blur',cancel);
+  addEventListener('hashchange',cancel)
+})();
+
+// Draw the selection pill inside the new button. The old button is replaced
+// during draw, so capture its position before updating the library.
+function changeSegment(button,attribute,apply){
+  const group=button.parentElement,keyboard=button.matches(':focus-visible');
+  const old=group.querySelector('['+attribute+'][aria-pressed=true]');
+  const animate=old&&old!==button&&old.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const before=animate&&old.getBoundingClientRect();
+  apply();
+  draw();
+  const next=group.querySelector('['+attribute+'][aria-pressed=true]');
+  if(!next)return;
+  if(keyboard)next.focus({preventScroll:true});
+  if(!before?.width)return;
+  const r=next.getBoundingClientRect();
+  if(!r.width)return;
+  const pill=document.createElement('span');
+  pill.className='segment-indicator';
+  pill.setAttribute('aria-hidden','true');
+  pill.style.background=getComputedStyle(next).background;
+  next.classList.add('segment-moving');
+  next.append(pill);
+  const motion=pill.animate([
+    {transform:'translateX('+(before.left-r.left)+'px) scaleX('+before.width/r.width+')'},
+    {transform:'none'}
+  ],{duration:215,easing:'cubic-bezier(.2,.8,.22,1)'});
+  motion.oncancel=motion.onfinish=()=>{
+    next.classList.remove('segment-moving');
+    pill.remove()
   }
 }

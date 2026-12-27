@@ -115,6 +115,7 @@ $('#page').addEventListener('click',e=>{
     const below=r.bottom+4,above=r.top-menu.offsetHeight-4;
     const top=below+menu.offsetHeight>innerHeight-8&&above>=8?above:below;
     menu.style.top=Math.max(8,Math.min(top,innerHeight-menu.offsetHeight-8))+'px';
+    revealMenu(menu,r.left+r.width/2,top===above?r.top:r.bottom);
     [...menu.querySelectorAll('button')].find(x=>x.offsetWidth)?.focus({preventScroll:true})
   }else if(b.matches('[data-filter-review],[data-complete-only],[data-jump]')){
     if(b.hasAttribute('data-complete-only'))b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));
@@ -512,3 +513,15 @@ $('#page').addEventListener('change',async e => {
 
 draw();
 start();
+
+
+// Measure only after placement so menus near an edge grow from their trigger.
+function revealMenu(menu,x,y){
+  if(!menu.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const left=parseFloat(menu.style.left),top=parseFloat(menu.style.top);
+  const dx=Math.max(0,Math.min(x-left,menu.offsetWidth));
+  const dy=Math.max(0,Math.min(y-top,menu.offsetHeight));
+  menu.style.transformOrigin=dx+'px '+dy+'px';
+  menu.animate([{opacity:0,scale:'.9'},{opacity:1,scale:'1'}],
+    {duration:165,easing:'cubic-bezier(.18,.8,.25,1)'})
+}

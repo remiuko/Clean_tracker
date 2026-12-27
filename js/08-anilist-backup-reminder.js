@@ -128,6 +128,11 @@ function showUndo(n,msg,s,cb) {
   undoCb=cb||null;
   ud.innerHTML=`<span>${msg? esc(msg):`Removed ${n} title${n>1? 's':''}.`}</span><button class="main" data-ud="1">Undo</button><button data-ud="0">Dismiss</button>`;
   ud.hidden=false;
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    ud.getAnimations?.().forEach(a=>a.cancel());
+    ud.animate?.([{opacity:0,translate:'0 12px',scale:'.98'},{opacity:1,translate:'0 0',scale:'1'}],
+      {duration:200,easing:'cubic-bezier(.2,.8,.25,1)'})
+  }
   clearTimeout(udT);
   udT=setTimeout(() => ud.hidden=true,30000)
 }

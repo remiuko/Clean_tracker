@@ -2,7 +2,7 @@
    Bump VER whenever you change SHELL or LIBS, or ANY file other than index.html
    (that now includes everything in css/ and js/). Add every new css/js file to SHELL. */
 
-const VER='clean-shelf-v103';
+const VER='clean-shelf-v104';
 
 const SHELL=[
   './','./index.html','./manifest.json','./IMG_0708.png','./IMG_0709.png','./IMG_0710.png',
@@ -15,7 +15,7 @@ const SHELL=[
   './css/06-studio-trackers.css?v=86',
   './css/07-glass.css?v=86',
   './css/08-fx-layout-polish.css?v=86',
-  './css/09-windows.css?v=103',
+  './css/09-windows.css?v=104',
   './css/10-notion-editor.css?v=89',
   './css/11-ui-fixes.css?v=91',
   './css/12-customizer.css?v=93',
@@ -26,13 +26,13 @@ const SHELL=[
   './js/00-isolate.js?v=86',
   './js/01-core.js?v=92',
   './js/02-storage-sync.js?v=102',
-  './js/03-library-render.js?v=103',
+  './js/03-library-render.js?v=104',
   './js/04-import-export.js?v=89',
-  './js/05-reviews-insights.js?v=100',
+  './js/05-reviews-insights.js?v=104',
   './js/06-showcase-color-engine.js?v=86',
   './js/06-showcase.js?v=86',
   './js/07-settings-theme-data.js?v=92',
-  './js/08-anilist-backup-reminder.js?v=102',
+  './js/08-anilist-backup-reminder.js?v=104',
   './js/09-edit-form.js?v=86',
   './js/10-popup-behaviour.js?v=91',
   './js/11-announce-undo-titlepage.js?v=92',
@@ -46,8 +46,8 @@ const SHELL=[
   './js/19-glass-header.js?v=86',
   './js/20-fx-controls.js?v=91',
   './js/21-ui-pass.js?v=91',
-  './js/22-window-manager.js?v=103',
-  './js/23-notion-editor.js?v=103',
+  './js/22-window-manager.js?v=104',
+  './js/23-notion-editor.js?v=104',
   './js/24-scroll-flag.js?v=86',
   './js/25-showcase-add-tap.js?v=86',
   './js/26-cloud-sync.js?v=102',

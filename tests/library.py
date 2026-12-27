@@ -144,6 +144,78 @@ def interactions(page):
     assert ev("!document.documentElement.classList.contains('wmx-busy')")
 
 
+
+def gestures(page):
+    """Exercise actual touch sequences rather than dispatching synthetic clicks."""
+    cdp = page.context.new_cdp_session(page)
+    ev = page.evaluate
+
+    def touch(kind, *points):
+        cdp.send('Input.dispatchTouchEvent', {
+            'type': 'touch'+kind,
+            'touchPoints': [{'x': x, 'y': y} for x, y in points],
+        })
+
+    def drag(x, y, dx, dy):
+        touch('Start', (x, y))
+        for step in range(1, 9):
+            touch('Move', (x+dx*step/8, y+dy*step/8))
+        page.wait_for_timeout(65)
+        touch('End')
+        page.wait_for_timeout(360)
+
+    for trigger, selector in [('#um_set', '#um_dlg'), ('#nx_customize', '#nx_customizer')]:
+        dialog = page.locator(selector)
+        if not dialog.is_visible():
+            page.locator(trigger).tap()
+        dialog.wait_for(state="visible")
+        page.wait_for_timeout(350)
+        rect = dialog.bounding_box()
+        x, y = rect['x']+rect['width']/2, rect['y']+12
+        drag(x, y, 0, 40)
+        assert abs(dialog.bounding_box()['y']-rect['y'])<2
+        drag(x, y, 0, 160)
+        assert dialog.is_hidden()
+
+    card = page.locator('#list [data-open="1"] .cv')
+    def hold():
+        card.evaluate("n=>n.scrollIntoView({block:'center'})")
+        page.wait_for_timeout(400)
+        rect = card.bounding_box()
+        touch('Start', (rect['x']+40, rect['y']+68))
+        page.wait_for_timeout(560)
+        touch('End')
+        page.wait_for_timeout(220)
+
+    hold()
+    assert page.locator('.cover-preview').is_visible()
+    assert ev("!location.hash")
+    page.locator('.nx-menu [data-a=open]').tap()
+    page.wait_for_selector('#page .title-hero')
+    page.wait_for_timeout(400)
+    hero = page.locator('#page .title-hero').bounding_box()
+    x, y = hero['x']+6, hero['y']+34
+    drag(x, y, 60, 0)
+    assert ev("location.hash==='#t-1'")
+    ev("cmpOpen=true;page()")
+    drag(x, y, 265, 0)
+    assert ev("location.hash==='#t-1'")
+    ev("cmpOpen=false;page()")
+    drag(x, y, 265, 0)
+    assert ev("!location.hash")
+    assert ev("""() => {
+        document.querySelector('#tabs [data-t=Reading]').click();
+        return tab==='Reading' && !!document.querySelector('#tabs .segment-indicator')
+    }""")
+    ev("tab='';so='manual';draw()")
+    hold()
+    assert page.locator('.cover-preview').count()==0
+    ev("location.hash='';so='score';selOn=true;draw()")
+    page.wait_for_selector('#lib')
+    hold()
+    assert page.locator('.cover-preview').count()==0
+
+
 if __name__ == "__main__":
     handler = partial(Handler, directory=str(Path(__file__).resolve().parents[1]))
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright() as pw:
@@ -159,6 +231,7 @@ if __name__ == "__main__":
         page.wait_for_function("ready")
         exercise(page)
         interactions(page)
+        gestures(page)
         assert not errors, errors
         browser.close()
         server.shutdown()
