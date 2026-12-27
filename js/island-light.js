@@ -77,6 +77,12 @@ function cloudFringe(pixels,w,h) {
   }
   return fringe;
 }
+// Keep just the cutout alpha between palette changes.
+function alphaChannel(rgba){
+  const alpha=new Uint8Array(rgba.length/4);
+  for(let i=0;i<alpha.length;i++)alpha[i]=rgba[i*4+3];
+  return alpha;
+}
 function grade(pixels,w,h,palette,matte,sky,fringe) {
   let reflection,cloud,glow,nimbus;
   let white=[255,251,249];
@@ -118,7 +124,7 @@ function grade(pixels,w,h,palette,matte,sky,fringe) {
       }
       // The cutout is registered to island.webp. Use only its alpha so the
       // original foliage, house and shoreline never shift between palettes.
-      const alpha=matte[i+3]/255;
+      const alpha=matte[i>>2]/255;
       const sign=u>.39&&u<.45&&v>.565&&v<.645?smooth(20,95,Math.min(b,g+40)-r):0;
       const water=smooth(.768,.79,v)*smooth(0,85,b-r);
       const amount=1-alpha*(1-Math.max(sign,.38*water));
@@ -154,15 +160,31 @@ async function bitmap(file) {
   if(!response.ok) throw Error('Missing painting');
   return createImageBitmap(await response.blob());
 }
+// Keep luminance detail through the pastel highlights and dark sky.
+// Build the colour table once per settled cover, outside the UI thread.
+function snowSky(data,palette) {
+  const [dark,mid,lit,sun]=palette.map(c=>c.map(v=>v*255));
+  const table=ramp([[0,dark],[87,mid],[158,lit],[255,sun]]);
+  for(let i=0;i<256;i++){
+    const k=i*3;
+    const shift=(i-(.2126*table[k]+.7152*table[k+1]+.0722*table[k+2]))*.8;
+    for(let j=k;j<k+3;j++)table[j]=(table[j]+shift)*.92;
+  }
+  for(let i=0;i<data.length;i+=4){
+    const k=3*Math.round(.2126*data[i]+.7152*data[i+1]+.0722*data[i+2]);
+    for(let j=0;j<3;j++)data[i+j]=table[k+j]+data[i+j]*.08;
+  }
+}
 let cached;
-self.onmessage=async ({data:{id,preset,palette,frame,mask,sky}})=>{
-  const study=palette?paintedSky(palette):preset;
+self.onmessage=async ({data:{id,snow,preset,palette,frame,mask,sky}})=>{
+  const study=snow?'snow-sunrise':palette?paintedSky(palette):preset;
   if(frame) {
-    grade(frame.data,frame.width,frame.height,palette,mask,sky);
+    if(snow)snowSky(frame.data,palette);
+    else grade(frame.data,frame.width,frame.height,palette,alphaChannel(mask),sky);
     self.postMessage({id,frame},[frame.data.buffer]); return;
   }
   try {
-    const base=palette?'island':'kame-'+preset;
+    const base=snow?study:palette?'island':'kame-'+preset;
     if(typeof OffscreenCanvas==='undefined'||typeof createImageBitmap==='undefined') {
       self.postMessage({id,needsCanvas:true,study}); return;
     }
@@ -174,17 +196,17 @@ self.onmessage=async ({data:{id,preset,palette,frame,mask,sky}})=>{
       art.close();
       const original=ctx.getImageData(0,0,canvas.width,canvas.height);
       let matte;
-      if(palette) {
+      if(!snow&&palette) {
         const mask=await bitmap('island-matte');
         ctx.clearRect(0,0,canvas.width,canvas.height);
         ctx.drawImage(mask,0,0,canvas.width,canvas.height);
         mask.close();
-        matte=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+        matte=alphaChannel(ctx.getImageData(0,0,canvas.width,canvas.height).data);
       }
       cached={base,canvas,ctx,original,matte};
     }
     const {canvas,ctx,original}=cached;
-    if(palette&&cached.study!==study) {
+    if(!snow&&palette&&cached.study!==study) {
       const background=await bitmap('kame-'+study);
       ctx.drawImage(background,0,0,canvas.width,canvas.height);
       background.close();
@@ -192,8 +214,11 @@ self.onmessage=async ({data:{id,preset,palette,frame,mask,sky}})=>{
       cached.study=study;
     }
     const img=new ImageData(original.data.slice(),canvas.width,canvas.height);
-    if(palette) cached.fringe??=cloudFringe(original.data,img.width,img.height);
-    grade(img.data,img.width,img.height,palette,cached.matte,cached.sky,cached.fringe);
+    if(snow)snowSky(img.data,palette);
+    else {
+      if(palette) cached.fringe??=cloudFringe(original.data,img.width,img.height);
+      grade(img.data,img.width,img.height,palette,cached.matte,cached.sky,cached.fringe);
+    }
     ctx.putImageData(img,0,0);
     const blob=await canvas.convertToBlob({type:'image/jpeg',quality:.97});
     self.postMessage({id,blob});

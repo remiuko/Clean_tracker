@@ -324,7 +324,11 @@ function renderShowcase() {
   }
 
   const st=$('#sc_stage');
-  if(SC.n&&st.clientWidth&&st.clientWidth!==SC.w) scLay(); else if(SC.n) scRefresh()
+  // ResizeObserver already owns size changes after the initial layout.
+  if(SC.n){
+    if(!SC.built||(!window.ResizeObserver&&st.clientWidth!==SC.w))scLay();
+    else scRefresh()
+  }
 }
 /* ---- Showcase engine ----
    A transform-driven coverflow. Position is one float (pos, in cards); every card is placed from it each frame,
@@ -446,10 +450,11 @@ function scPlace() {
 
   for(let a=lo;a<=hi;a++) {
     const el=els[scMod(a,S)],d=Math.abs(a-pos),s=sc(a),p=Math.max(0,1-d),x=X[a]-c,hide=Math.abs(x)-wd(a)/2>W/2+12;
-    el.style.visibility=hide? 'hidden':'';
+    if(el._hidden!==hide){el._hidden=hide;el.style.visibility=hide?'hidden':''}
     if(hide) continue;
     el.style.transform='translate3d('+x.toFixed(1)+'px,0,0) scale('+s.toFixed(4)+')';
-    el.style.zIndex=Math.max(0,60-Math.round(d*6));
+    const z=Math.max(0,60-Math.round(d*6));
+    if(el._depth!==z){el._depth=z;el.style.zIndex=z}
     if(el._focus!==p) {
       el._focus=p;
       el.fl.style.opacity=p.toFixed(3);

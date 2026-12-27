@@ -91,6 +91,8 @@
     const n=Math.round(8+vals.i*.24);
     x.save();
     x.globalCompositeOperation='lighter';
+    const g=x.createLinearGradient(0,0,W,0);
+    g.addColorStop(0,pal[1]);g.addColorStop(.5,pal[2]);g.addColorStop(1,pal[0]);
     for(let i=0;i<n;i++){
       const f=i/n,phase=f*TAU,t=time*.32+phase;
       const rise=i%2===0;
@@ -104,8 +106,6 @@
       edge.bezierCurveTo(W*.43,c,W*.57,d,W*1.1,b);
       const sheet=new Path2D(edge);
       sheet.bezierCurveTo(W*.57,d+width,W*.43,c-width*1.6,-W*.1,a+width);
-      const g=x.createLinearGradient(0,0,W,0);
-      g.addColorStop(0,pal[1]);g.addColorStop(.5,pal[2]);g.addColorStop(1,pal[0]);
       x.fillStyle=g;x.globalAlpha=.22;x.fill(sheet);
       x.strokeStyle=i%3?g:pal[3];
       for(const w of [12,5,1.3]){
@@ -126,17 +126,22 @@
     }
     x.clearRect(0,0,W,H);
     const radius=Math.hypot(W,H)*.52,start=[.48,.7,.86,.96,1];
+    // Project once per star, then reuse the visible trails across all four passes.
+    for(const star of S){
+      const z=(time*star.speed+star.offset)%1,r=radius*z*z;
+      star.u=star.dx*r;star.v=star.dy*r;
+      star.visible=r>=radius*.075&&Math.abs(star.u)*start[0]<=W/2+2&&Math.abs(star.v)*start[0]<=H/2+2;
+    }
     x.save();x.translate(W/2,H/2);
     for(let group=0;group<4;group++){
       x.strokeStyle=group===3?'#fff':pal[group+1];
-      x.lineWidth=group===3?1.5:1.1;
+      const width=group===3?1.65:1.25;
       for(let j=0;j<4;j++){
-        x.globalAlpha=[.035,.11,.32,.92][j];x.beginPath();
+        x.lineWidth=width*(.46+.18*j);
+        x.globalAlpha=[.05,.14,.38,.95][j];x.beginPath();
         for(let i=group;i<S.length;i+=4){
-          const star=S[i],z=(time*star.speed+star.offset)%1;
-          const r=radius*z*z;
-          if(r<radius*.075)continue;
-          const u=star.dx*r,v=star.dy*r;
+          const {visible,u,v}=S[i];
+          if(!visible)continue;
           x.moveTo(u*start[j],v*start[j]);x.lineTo(u*start[j+1],v*start[j+1]);
         }
         x.stroke();
@@ -151,11 +156,15 @@
     const r=44-vals.i*.22,dx=r*Math.sqrt(3),dy=r*1.5;
     const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,pal[0]);g.addColorStop(.5,pal[2]);g.addColorStop(1,pal[3]);
     x.fillStyle=g;x.fillRect(0,0,W,H);
+    const corners=Array.from({length:6},(_,j)=>{
+      const a=TAU*j/6+TAU/12;
+      return {x:Math.cos(a)*(r+.6),y:Math.sin(a)*(r+.6)}
+    });
     for(let row=0,y=0;y<H+r;row++,y+=dy){
       for(let px=row%2?dx/2:0;px<W+dx;px+=dx){
         const w=Math.sin((px+y)*.011-time*1.6),q=Math.sin(px*.006-y*.009+time*.7);
         x.beginPath();
-        for(let j=0;j<6;j++){const a=TAU*j/6+TAU/12,hx=px+Math.cos(a)*(r+.6),hy=y+Math.sin(a)*(r+.6)+w*3;j?x.lineTo(hx,hy):x.moveTo(hx,hy)}
+        for(let j=0;j<6;j++){const hx=px+corners[j].x,hy=y+corners[j].y+w*3;j?x.lineTo(hx,hy):x.moveTo(hx,hy)}
         x.closePath();
         x.fillStyle=w>0?'#fff':'#000';x.globalAlpha=Math.abs(w)*.2+(q<0?-q*.18:0);x.fill();
         if(w>.35){x.strokeStyle=pal[3];x.globalAlpha=(w-.35)*.8;x.lineWidth=1.2;x.beginPath();x.moveTo(px-dx/2,y+r/2+w*3);x.lineTo(px,y+r+w*3);x.stroke()}

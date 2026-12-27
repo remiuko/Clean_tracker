@@ -312,21 +312,33 @@ const titleNavigation=(()=>{
   return {begin,finish}
 })();
 
+// Preserve focus and horizontal scroll when these controls have not changed.
+function renderLibraryControl(selector,markup){
+  const control=$(selector);
+  if(control._markup===markup&&control.firstChild)return;
+  control.innerHTML=markup;
+  control._markup=markup;
+}
+
 function draw() {
   titleNavigation.begin();
-  const FL=scopedList();
+  const FL=[],tracker=[];
+  list.forEach((m,i)=>{
+    if(window.TRK&&!TRK.ok(m))return;
+    FL.push(m);
+    tracker.push({m,i,a:avg(m)});
+  });
   const q=$('#q').value.toLowerCase(),min=$('#min').value,nc=$('#nc').checked;
 
   const genres=[...new Set(FL.flatMap(GS))].sort(),g=genres.includes($('#fg').value)? $('#fg').value:'';
 
-  $('#fg').innerHTML='<option value="">Any</option>'+genres.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
+  renderLibraryControl('#fg','<option value="">Any</option>'+genres.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join(''));
   $('#fg').value=g;
 
-  $('#fs').innerHTML='<option value="">Any</option>'+TABS.map(x => `<option value="${x}">${L(x)}</option>`).join('');
+  renderLibraryControl('#fs','<option value="">Any</option>'+TABS.map(x => `<option value="${x}">${L(x)}</option>`).join(''));
   $('#fs').value=tab;
 
   const hits=fuzzy(q,() => list.map(m => m.title));
-  const tracker=list.map((m,i)=>({m,i,a:avg(m)})).filter(x=>!window.TRK||TRK.ok(x.m));
   let v=tracker.filter(x => selOn&&onlySel?sel.has(x.i):(!tab||x.m.status===tab)&&(!onlyNew||behind(x.m))&&(!rated||x.a!==null)&&(!hits||hits.has(x.i))&&(!g||GS(x.m).includes(g))&&(!nc||!/^data:image\//.test(covers[x.m.cover]))&&(!min||(min==='none'? x.a===null:x.a!==null&&x.a>=+min)));
 
   renderShelves(tracker,v,q);
@@ -341,17 +353,17 @@ function draw() {
 
   renderLibraryStats(FL,tracker);
 
-  $('#tabs').innerHTML=btn('t','',!tab,'All')+TABS.map(s => btn('t',s,tab===s,L(s))).join('')+`<button data-r="1" class="rt" aria-pressed="${rated}">★ Rated</button><button data-n="1" class="rt" aria-pressed="${onlyNew}" title="Titles with chapters you haven’t read">● New chapters${FL.some(behind)? ' ('+FL.filter(behind).length+')':''}</button>`;
+  renderLibraryControl('#tabs',btn('t','',!tab,'All')+TABS.map(s => btn('t',s,tab===s,L(s))).join('')+`<button data-r="1" class="rt" aria-pressed="${rated}">★ Rated</button><button data-n="1" class="rt" aria-pressed="${onlyNew}" title="Titles with chapters you haven’t read">● New chapters${FL.some(behind)? ' ('+FL.filter(behind).length+')':''}</button>`);
 
   $('#shown').textContent=(v.length===FL.length? FL.length+' titles':v.length+' of '+FL.length+' titles')+(sortOn()&&window.Sortable? ' · drag to reorder (long-press on touch)':'');
 
-  $('#sorts').innerHTML=['score',...orderedSortOptions().map(id=>sortOptions[id])].map(k => btn('s',k,so===k,(so===k&&k!=='manual'? '↓ ':'')+SORTS[k])).join('');
+  renderLibraryControl('#sorts',['score',...orderedSortOptions().map(id=>sortOptions[id])].map(k => btn('s',k,so===k,(so===k&&k!=='manual'? '↓ ':'')+SORTS[k])).join(''));
 
   [...$('#views').children].forEach(b => b.setAttribute('aria-pressed',b.dataset.v===view));
 
   renderLibraryCards(v);
   setupSort();
-  insights();
+  insights(FL);
   page();
   selbar();
   titleNavigation.finish();
@@ -396,8 +408,7 @@ document.addEventListener('keydown',e=>{
 /**
  * Renders the statistics panel.
  */
-function insights() {
-  const list=scopedList();
+function insights(list) {
   const el=$('#ins');
   el.hidden=!insOn;
   document.querySelectorAll('#nav [data-nav]').forEach(b => b.classList.toggle('on',b.dataset.nav===(/^#(trends|profile)$/.test(location.hash)? location.hash.slice(1):insOn&&!/^#t-/.test(location.hash)? 'an':'lib')));
