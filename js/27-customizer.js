@@ -139,7 +139,7 @@
     $('button[data-nx-close]',p).focus({preventScroll:true});
   }
   function nxClose(){const p=$('#nx_customizer');if(p&&p.open)p.close();if(nxReturnFocus&&nxReturnFocus.isConnected)nxReturnFocus.focus({preventScroll:true});else $('#nx_customize')?.focus({preventScroll:true});nxReturnFocus=null}
-  const nxButton=document.createElement('button');nxButton.id='nx_customize';nxButton.type='button';nxButton.innerHTML='<span aria-hidden="true">✎</span><span>Customise</span>';nxButton.setAttribute('aria-label','Customise workspace layout and appearance');nxButton.title='Customise workspace (Ctrl/⌘ + Shift + E)';nxButton.onclick=nxOpen;document.body.append(nxButton);
+  const nxButton=document.createElement('button');nxButton.id='nx_customize';nxButton.type='button';nxButton.innerHTML='<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m4 16 12.5-12.5a2.83 2.83 0 0 1 4 4L8 20l-5 1zM14 6l4 4"/></svg>';nxButton.setAttribute('aria-label','Customise workspace layout and appearance');nxButton.title='Customise workspace (Ctrl/⌘ + Shift + E)';nxButton.onclick=nxOpen;document.body.append(nxButton);
   nxApply();addEventListener('hashchange',()=>{nxApply();if($('#nx_customizer')?.open)nxDraw()});
   addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==='e'&&!e.target.closest('input,textarea,select,[contenteditable]')){e.preventDefault();nxOpen()}});
 
