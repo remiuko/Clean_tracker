@@ -74,15 +74,15 @@ const SCENES=(() => {
     const toned=(tint,l) => { const t=lum(...tint); return tint.map(c => l<t? c*l/t : c+(255-c)*(l-t)/(255-t||1)) };
     for(let y=0,p=0;y<941;y++) for(let x=0;x<1672;x++,p+=4) {
       const r=d[p],g=d[p+1],b=d[p+2],l=lum(r,g,b),m=mask[p]/255;
-      /* the yellow trail, cloud and rider keep their own colours */
-      if(!m&&y<560&&((r>190&&g>140&&b<170&&r-b>60)||(x>1015&&x<1145&&y>425&&y<520&&r>b))) continue;
-      const open=toned(sky,l*.92),t=clamp((l-lo)/span);
+      /* only the clouds change: the open sky, trail, small cloud and rider stay as painted */
+      if(!m) continue;
+      const t=clamp((l-lo)/span);
       const w=clamp((r-b)/150+.45)*ease(clamp(t*1.5-.2));                       /* sunlit (warm) or shaded (cool) */
       const mix=sky.map((c,j) => c+(warm[j]-c)*w);
       let cloud=toned(mix,34+Math.pow(t,1.35)*190);       /* stretched range: deep shadow to bright crest */
       const white=ease(clamp((Math.min(r,g,b)-150)/75));  /* pale crests and faint wisps */
       cloud=cloud.map((c,j) => c+([r,g,b][j]*.35+255*.65-c)*white);
-      for(let j=0;j<3;j++) d[p+j]=open[j]+(cloud[j]-open[j])*m;
+      for(let j=0;j<3;j++) d[p+j]+=(cloud[j]-d[p+j])*m;
     }
   }
   async function canvasOf(src) {
