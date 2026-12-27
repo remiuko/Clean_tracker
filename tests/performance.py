@@ -121,50 +121,44 @@ def check_landscapes(page):
     page.reload()
     page.wait_for_function("ready")
     ev("""()=>{
-        const proto=WebGLRenderingContext.prototype,draw=proto.drawArrays;
-        window.draws=0;
-        proto.drawArrays=function(...args){
-            if(this.canvas.closest('#pgbg'))draws++;
-            return draw.apply(this,args)
-        };
         localStorage.setItem('shelf.ui.match','on');
         document.body.style.minHeight='3400px';
         scApply({primary:'#264eba',secondary:'#8736bf',accent:'#ff8855',highlight:'#ffeedd'});
-        window.choose=id=>document.querySelector('[data-tp="'+id+'"]').click()
+        window.choose=id=>document.querySelector('[data-tp="'+id+'"]').click();
+        window.preset=k=>document.querySelector('.lsc-themes [data-k="'+k+'"]').click();
+        window.sky=()=>document.querySelector('#pgbg .sky-layer');
     }""")
+
+    def settled(previous=''):
+        page.wait_for_function("""old=>sky() && sky().src!==old && sky().naturalWidth &&
+            sky().style.opacity==='1' && document.querySelectorAll('#pgbg .sky-layer').length===1""",
+            arg=previous)
+        return ev('sky().src')
+
+    src = ''
     for scene in [15,16]:
-        count = ev("draws")
         ev("id=>choose(id)",scene)
-        page.wait_for_function(f"draws>{count+2}")
+        src = settled(src)
         assert ev("document.querySelectorAll('.sctabs [aria-pressed=true]').length===1")
         assert ev("sc_backgrounds.previousElementSibling===sc_tabs")
         assert ev("scLs('sc.tpl')") == str(scene)
-        # With dimming off, neither layer should veil the original artwork.
         assert ev("""[pgbg,sc_bg].every(el=>{
             const style=getComputedStyle(el,'::after');
             return style.backgroundImage==='none' && style.backgroundColor==='rgba(0, 0, 0, 0)'
         })""")
-        # Keep firing vertical scroll events for longer than the idle timeout.
-        assert ev("""async()=>{
-            const first=draws;
-            for(let i=0;i<10;i++){
-                scrollBy(0,20);
-                await new Promise(r=>setTimeout(r,48))
-            }
-            return renderActivity.scrolling && draws>first+1
-        }""")
-    ev("""()=>{
-        localStorage.setItem('shelf.ui.anim','off');
-        FX.sync()
-    }""")
-    page.wait_for_timeout(500)
-    idle = ev('draws')
-    page.wait_for_timeout(200)
-    assert ev('draws') == idle
-    ev("scApply({primary:'#ee8811',secondary:'#dd3377',accent:'#55aa33',highlight:'#fffecc'})")
-    page.wait_for_function(f"draws>{idle+2}")
-    ev("choose(7)")
-    assert not page.locator('#pgbg .fxcv').count()
+        # Still paintings should stay mounted throughout a vertical swipe.
+        ev('scrollBy(0,200)')
+        page.wait_for_timeout(250)
+        assert ev('sky().src') == src
+    assert src.startswith('blob:')
+    ev("preset('emerald');preset('crimson');preset('palette')")
+    src = settled(src)
+    assert src.startswith('blob:')
+    assert ev("document.body.dataset.theme") == 'palette'
+    ev("scApply({primary:'#ee8811',secondary:'#dd3377',accent:'#55aa33',highlight:'#fffecc'});FX.sync()")
+    assert settled(src).startswith('blob:')
+    ev("preset('night');choose(7)")
+    assert not page.locator('#pgbg .lsc').count()
 
 
 if __name__ == '__main__':
