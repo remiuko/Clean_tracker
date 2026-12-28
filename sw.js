@@ -2,10 +2,10 @@
    Bump VER on every release, including HTML-only changes. Update the ?v=
    suffix for every changed script or stylesheet in both index.html and SHELL. */
 
-const VER='clean-shelf-v130';
+const VER='clean-shelf-v131';
 
 const SHELL=[
-  './','./index.html','./manifest.json','./IMG_0708.png','./IMG_0709.png','./IMG_0710.png',
+  './index.html','./manifest.json','./IMG_0708.png','./IMG_0709.png','./IMG_0710.png',
   // styles (load order)
   './css/01-base.css?v=86',
   './css/02-design-system.css?v=127',
@@ -25,10 +25,10 @@ const SHELL=[
   // scripts (load order)
   './js/00-isolate.js?v=86',
   './js/01-core.js?v=106',
-  './js/02-storage-sync.js?v=128',
+  './js/02-storage-sync.js?v=131',
   './js/03-library-render.js?v=130',
   './js/04-import-export.js?v=127',
-  './js/05-reviews-insights.js?v=127',
+  './js/05-reviews-insights.js?v=131',
   './js/06-showcase-color-engine.js?v=86',
   './js/06-showcase.js?v=128',
   './js/07-settings-theme-data.js?v=128',
@@ -106,16 +106,36 @@ self.addEventListener('install',e => {
         const url=queue.shift();
         const hit=old&&/\?v=\d+$/.test(url)&&await old.match(url);
         if(hit)await c.put(url,hit);
-        else await c.add(new Request(url,{cache:'no-cache'}));
+        // Reuse fresh HTTP responses downloaded by this visit for immutable URLs.
+        else await c.add(new Request(url,{cache:/\?v=\d+$/.test(url)?'default':'no-cache'}));
       }
     }
     await Promise.all(Array.from({length:4},fill));
-    /* Optional cover images / CDN libraries may be unavailable without breaking the app. */
-    await Promise.allSettled(OPTIONAL_ASSETS.map(u => c.add(new Request(u,{ mode: 'cors',credentials: 'omit', cache: 'default' }))));
+    // Carry offline helpers across upgrades without waiting for a CDN.
+    if(old)await Promise.allSettled(OPTIONAL_ASSETS.map(async url=>{
+      const hit=await old.match(url);
+      if(hit)await c.put(url,hit)
+    }));
     await self.skipWaiting();
   })());
 });
 
+
+// Optional libraries must never block installation or first control. Retry
+// missing entries on the next visit, sharing one job between open tabs.
+let warming;
+self.addEventListener('message',e=>{
+  if(e.data!=='cache-optional')return;
+  warming??=warmOptional().finally(()=>{warming=null});
+  e.waitUntil(warming)
+});
+async function warmOptional(){
+  const cache=await caches.open(VER);
+  await Promise.allSettled(OPTIONAL_ASSETS.map(async url=>{
+    if(await cache.match(url))return;
+    await cache.add(new Request(url,{mode:'cors',credentials:'omit'}))
+  }))
+}
 
 /** Deletes caches from older versions and takes control of open pages. */
 self.addEventListener('activate',e => {
