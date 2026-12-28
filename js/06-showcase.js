@@ -839,6 +839,7 @@ async function scPaletteFromUrl(src) {
 
 window.scPaletteFromUrl=scPaletteFromUrl;
 
+const scAtmos={enabled:scLs('sc.atmos')==='on',manual:SCP.tpl,scene:null};
 const scCurrent=()=>SC.items[SC.i];
 const scCustom=id=>SCP.ov[id]||SCP.rg[id]?.p;
 const scSource=id=>covers[id]||covers[id+'m']||covers[id+'t'];
@@ -858,12 +859,12 @@ function scReadPreferences(){
   const value=JSON.stringify(settings);
   let key=0;
   for(let i=0;i<value.length;i++)key=Math.imul(key,31)+value.charCodeAt(i)|0;
-  return {settings,key:'12-'+key};
+  return {settings,key:'12-at1-'+key};
 }
 let scPrefs=scReadPreferences();
 function scRunWorker(src,settings){
   clearTimeout(scIdle);
-  const worker=scWorker??=new Worker('./js/focal-worker.js?v=149',{type:'module'});
+  const worker=scWorker??=new Worker('./js/focal-worker.js?v=150',{type:'module'});
   return new Promise((resolve,reject)=>{
     const timer=setTimeout(fail,30000);
     function fail(){
@@ -904,7 +905,7 @@ function scSaveCache(){
 function scPalette(m,force=false,replace=false){
   const id=m.id,prefs=scPrefs,old=SCP.pal[id];
   const prior=scCustom(id);
-  if(prior&&!replace)return Promise.resolve(prior);
+  if(prior&&!replace&&!scAtmos.enabled)return Promise.resolve(prior);
   if(!force&&old?.focal?.key===prefs.key)return Promise.resolve(old);
   const token=id+':'+prefs.key;
   if(scPendingPalettes.has(token))return scPendingPalettes.get(token);
@@ -1064,6 +1065,11 @@ function scNotify() { for(const fn of scListeners) { try { fn() } catch(e) { con
 
 function scApply(p) {
   if(p) scApplyPalette(p);
+  if(scAtmos.enabled){
+    scAtmos.scene=SCP.pal[scCurrent()?.id]?.focal?.scene||null;
+    const effect=scAtmos.scene?.tpl||scAtmos.manual;
+    if(effect!==SCP.tpl)return scSetTpl(effect,false);
+  }
   scNotify()
 }
 
@@ -1104,7 +1110,7 @@ function scTheme(m){
   const id=m.id;
   function apply(p){
     if(!p||SC.drag||SC.goal!=null||scCurrent()?.id!==id)return;
-    if(p!==SCP.cur)scApply(p);
+    if(p!==SCP.cur||(scAtmos.enabled&&scAtmos.scene!==(SCP.pal[id]?.focal?.scene||null)))scApply(p);
     scUpdatePanel();
   }
   apply(scCustom(id)||SCP.pal[id]);
@@ -1113,7 +1119,7 @@ function scTheme(m){
 function scSetTpl(n,fade) {
   SCP.tpl=n;
   if(n===5&&window.skyBake) skyBake();
-  scLs('sc.tpl',String(n));
+  if(!scAtmos.enabled){scAtmos.manual=n;scLs('sc.tpl',String(n))}
   for(const e of [$('#sc_bg'),$('#sc_mock')]) {
     e.dataset.t=n;
     if(fade&&e.animate) e.animate([{ opacity: .15 },{ opacity: 1 }],{ duration: 800,easing: 'ease' })
@@ -1237,6 +1243,13 @@ async function scCopy(txt,done) {
 (() => {
   for(const id of ['#sc_bg','#sc_mock']) $(id).insertAdjacentHTML('afterbegin',WISP);
 
+  $('#sceneAuto').onclick=()=>{
+    scAtmos.enabled=!scAtmos.enabled;
+    scLs('sc.atmos',scAtmos.enabled?'on':'off');
+    scAtmos.scene=null;
+    if(!scAtmos.enabled)scSetTpl(scAtmos.manual,false);
+    else {scNotify();scTheme(scCurrent())}
+  };
   scSetTpl(SCP.tpl,false);
   const last=scJ('sc.last',null);
   if(last&&last.primary) scApply(last);

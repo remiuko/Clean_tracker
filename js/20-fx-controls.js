@@ -8,7 +8,7 @@ const FX=(() => {
   const rd=(k,d) => { try { const v=localStorage.getItem(k); return v==null? d:v } catch(_) { return d } };
   let vals={}; try { vals=JSON.parse(rd(KEY,'{}'))||{} } catch(_) { vals={} }
   const tpl=() => (typeof SCP!=='undefined'&&SCP.tpl)||1;
-  const cur=() => Object.assign({},DEF,vals[tpl()]||{});
+  const cur=() => scAtmos.scene||Object.assign({},DEF,vals[tpl()]||{});
   const reduced=() => !!(mq&&mq.matches),animOn=() => { const v=rd('shelf.ui.anim',null); return v==='on'||(v===null&&!reduced()) };  /* an explicit choice wins over the device's Reduce Motion; with no choice, Reduce Motion keeps it still */
   const save=() => { try { localStorage.setItem(KEY,JSON.stringify(vals)) } catch(_) { } };
 
@@ -457,6 +457,13 @@ void main(){
   function label() {
     const t=tpl(),v=cur(),$=id => document.getElementById(id);
     if(!$('fx_panel')) return;
+    const {enabled,scene}=scAtmos;
+    $('sceneAuto').setAttribute('aria-checked',String(enabled));
+    $('sceneInfo').textContent=!enabled?'Match the effect and lighting to each image.':
+      scene?NAMES[t]+' · '+scene.reason+' · '+scene.light+'% image brightness':
+      'Using your saved effect until analysis is available.';
+    for(const id of ['sc_tabs','sc_backgrounds'])$(id).hidden=enabled;
+    for(const id of ['fx_s','fx_i','fx_d'])$(id).disabled=enabled;
     $('fx_panel').classList.toggle('landscape',isLandscape(t)&&!animOn());
     $('fx_panel').setAttribute('aria-label',NAMES[t]);
     $('fx_s_l').textContent=SPD[t]; $('fx_i_l').textContent=INT[t]||'Intensity'; $('fx_d_l').textContent='Backdrop dim';

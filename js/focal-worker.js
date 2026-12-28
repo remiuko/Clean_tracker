@@ -1,3 +1,4 @@
+import {atmosphere} from './atmosphere.js?v=150';
 // Shared with the dashboard on the same GitHub Pages origin.
 import {analyse,preferences} from '../../Colour-extraction-test/focal_palette.js?v=10';
 import {makeTheme} from '../../Colour-extraction-test/theme.js?v=12';
@@ -20,8 +21,8 @@ self.onmessage=async({data:{src,pixels,w,h,settings}})=>{
     }
     const {adaptive,weights,updates}=settings;
     const preference=updates.length?preferences(updates.map(update=>({update}))):null;
-    const {palette,decision}=analyse(pixels,w,h,{adaptive,weights,preference});
+    const {palette,decision,rect}=analyse(pixels,w,h,{adaptive,weights,preference});
     const {roles,generated}=makeTheme(palette.slice(0,8));
-    self.postMessage({roles,generated,profile:decision.profile,personal:!!preference,adaptive});
+    self.postMessage({roles,generated,scene:atmosphere(pixels,w,rect,decision),profile:decision.profile,personal:!!preference,adaptive});
   }catch{self.postMessage({error:true})}
 };

@@ -25,6 +25,20 @@ def check(p):
         assert max(channels) - min(channels) <= 3, grey
     p.click('#sc_studio>summary')
     p.wait_for_function("!SC.drag && SC.goal==null && SCP.cur?.focal")
+    p.click('#sc_tabs [data-tp="2"]')
+    p.locator('#fx_s').fill('37')
+    p.click('#sceneAuto')
+    p.wait_for_function('scAtmos.scene && document.querySelector("#fx_s").disabled')
+    assert not p.is_visible('#sc_tabs')
+    p.evaluate('scTo(1);scTo(2);scTo(3)')
+    p.wait_for_function('SC.i===3 && SC.goal==null && SCP.tpl===19 && scAtmos.scene===SCP.pal[scCurrent().id].focal.scene')
+    assert 'Monochrome' in p.inner_text('#sceneInfo')
+    p.evaluate('scTo(0)')
+    p.wait_for_function('SC.i===0 && SC.goal==null && scAtmos.scene===SCP.pal[scCurrent().id].focal.scene')
+    assert p.evaluate('SCP.tpl!==19')
+    p.click('#sceneAuto')
+    assert p.evaluate('SCP.tpl===2 && !scAtmos.scene')
+    assert p.input_value('#fx_s')=='37'
     with p.context.expect_page() as popup:p.click('#focalOpen')
     q=popup.value
     q.wait_for_function("document.querySelector('#source')?.textContent.includes('Showcase image')",timeout=8000)
@@ -47,11 +61,12 @@ def check(p):
     assert p.inner_text('#focalMode')=='Personal'
     p.set_viewport_size(dict(width=375,height=850))
     p.wait_for_function("document.querySelector('.scsb').offsetWidth<=innerWidth")
+    p.click('#sceneAuto')
     p.reload();p.wait_for_function('ready && SC.n===4 && SCP.cur?.focal?.personal')
     p.evaluate('scTo(1)')
     p.wait_for_function('SC.i===1 && SC.goal==null')
     p.wait_for_function('SCP.cur.primary===SCP.pal[scCurrent().id].primary')
-    assert p.evaluate('SCP.cur.primary===SCP.pal[scCurrent().id].primary')
+    assert p.evaluate('scAtmos.enabled && scAtmos.scene===SCP.pal[scCurrent().id].focal.scene')
 
 
 if __name__ == '__main__':
