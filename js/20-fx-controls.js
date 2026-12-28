@@ -1,9 +1,9 @@
 /* Manhwa shelf - Effect sliders, Animate setting, live WebGL sky */
 /* FX: per-effect sliders (speed, intensity, backdrop dim), the Animate setting, and a live WebGL sky */
 const FX=(() => {
-  const KEY='shelf.fx.v1',DEF={ s: 50,i: 50,d: 0 },NAMES={ 1: 'Gradient',2: 'Silk',12: 'Halo',13: 'Signature Flow',5: 'Sky',6: 'Rain',7: 'Topology',8: 'Halo Ring',14: 'Warp',11: 'Lava flow',15:'Snowrise',16:'Island' },
-    INT={ 1: 'Colour spread',2: 'Fold depth',12: 'Glow strength',13: 'Ribbon count',5: 'Cloud cover & shear',6: 'Rain density',7: 'Line density',8: 'Glow strength',14: 'Star density',11: 'Cell density',15:'Palette tint',16:'Palette tint' },
-    SPD={ 1: 'Flow speed',2: 'Flow speed',12: 'Swirl speed',13: 'Flow speed',5: 'Wind speed',6: 'Rain speed',7: 'Flow speed',8: 'Swirl speed',14: 'Warp speed',11: 'Wave speed',15:'Breeze speed',16:'Breeze speed' },
+  const KEY='shelf.fx.v1',DEF={ s: 50,i: 50,d: 0 },NAMES={ 17:'Bloom',18:'Aurora',19:'Glass',20:'Fluid',21:'Horizon',22:'Prism', 1: 'Gradient',2: 'Silk',12: 'Halo',13: 'Signature Flow',5: 'Sky',6: 'Rain',7: 'Topology',8: 'Halo Ring',14: 'Warp',11: 'Lava flow',15:'Snowrise',16:'Island' },
+    INT={ 17:'Fold depth',18:'Radiance',19:'Refraction',20:'Relief',21:'Ridge height',22:'Dispersion', 1: 'Colour spread',2: 'Fold depth',12: 'Glow strength',13: 'Ribbon count',5: 'Cloud cover & shear',6: 'Rain density',7: 'Line density',8: 'Glow strength',14: 'Star density',11: 'Cell density',15:'Palette tint',16:'Palette tint' },
+    SPD={ 17:'Unfold speed',18:'Drift speed',19:'Drift speed',20:'Flow speed',21:'Breeze speed',22:'Shift speed', 1: 'Flow speed',2: 'Flow speed',12: 'Swirl speed',13: 'Flow speed',5: 'Wind speed',6: 'Rain speed',7: 'Flow speed',8: 'Swirl speed',14: 'Warp speed',11: 'Wave speed',15:'Breeze speed',16:'Breeze speed' },
     root=document.documentElement,mq=window.matchMedia? matchMedia('(prefers-reduced-motion:reduce)'):null;
   const rd=(k,d) => { try { const v=localStorage.getItem(k); return v==null? d:v } catch(_) { return d } };
   let vals={}; try { vals=JSON.parse(rd(KEY,'{}'))||{} } catch(_) { vals={} }
@@ -211,7 +211,123 @@ void main(){
  }
  gl_FragColor=vec4(fin(col,gl_FragCoord.xy),1.0);}`;
 
-  const SH={ 1: SH_G,2: SH_S,5: FS,12: SH_H };
+  // Wallpaper collection. Work in height units to keep geometry undistorted.
+  // One fullscreen pass per scene, sharing the existing clock and colour fade.
+  const studio=COMMON+`
+float bell(float x){return exp(-x*x);}
+mat2 turn(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
+vec3 tint(float f){return mix(uZenith,uMid,clamp(f,0.,1.));}
+vec3 ground(){return .45*uHorizon+.08*uZenith;}
+void main(){
+ vec2 uv=gl_FragCoord.xy/uRes;
+ vec2 p=(uv-.5)*vec2(uRes.x/uRes.y,1.);
+ float t=uTime*.21;
+ float k=uIntensity;
+ float px=1.4/uRes.y;
+ vec3 col=ground();
+`;
+  const end=`
+ gl_FragColor=vec4(fin(col,gl_FragCoord.xy),1.);
+}`;
+  const bloom=studio+`
+ p*=max(.82,.65*uRes.y/uRes.x);
+ col+=.34*uZenith*exp(-2.*dot(p,p));
+ for(int i=0;i<8;i++){
+   float j=float(i),phase=j*1.78+.26*sin(t+j);
+   vec2 q=turn(phase)*(p-vec2(.07,-.06));
+   float size=1.-j*.097;
+   q.x-=size*.135;
+   q.y*=1.16;
+   float r=length(q),a=atan(q.y,q.x+.00001);
+   float fold=sin(3.*a+t*.55+j+.8*sin(a*2.+j));
+   float radius=size*(.37+.09*cos(2.*a+j)+(.04+.045*k)*fold);
+   float d=radius-r;
+   float l=.5+.5*cos(a+phase-.9+fold*1.4);
+   vec3 pigment=mix(tint(.5+.5*fold),uCloudLit,.18+.44*l);
+   vec3 petal=pigment*(.26+1.05*l)*(.52+.48*bell(d*5.));
+   petal+=mix(uSun,pigment,.38)*(.26*bell(d*27.)+.54*bell(d*180.))*(.22+l);
+   col*=1.-.29*bell(d*13.);
+   col=mix(col,petal,.88*smoothstep(-px,px,d));
+ }
+`+end;
+  const aurora=studio+`
+ col+=.28*uMid*(1.-uv.y);
+ for(int i=0;i<3;i++){
+   float j=float(i),x=p.x+.22*j;
+   float u=x*4.+j*2.+.53*sin(t*.65+j);
+   float curve=.14*sin(u+.78*sin(u*1.73+t*.46))+.11*x;
+   float h=p.y+.26-.135*j-curve;
+   float strand=x+.029*sin(u*3.+t)+.13*h;
+   float ray=.72+.2*sin(94.*strand+u*3.+t)+.08*sin(177.*strand-t+u);
+   float fall=exp(-max(h,0.)*(5.+ray*2.))*smoothstep(-.04,.026,h);
+   vec3 curtain=mix(uCloudLit,tint(j*.5),smoothstep(-.02,.22,h));
+   col+=curtain*(ray*fall+.23*bell(h*8.))*(.32+.48*k);
+   col+=uSun*.11*bell(h*42.)*ray;
+ }
+ vec2 cell=p*96.;
+ float star=h21(floor(cell));
+ col+=uSun*step(.979,star)*bell(length(fract(cell)-.5)*10.)*(.37+.22*sin(t*3.+star*410.));
+`+end;
+  const glass=studio+`
+ vec2 q=turn(.53+.07*sin(t))*p;
+ col+=mix(uCloudLit,uZenith,uv.y)*.64*bell((q.x+.18)*2.6)+.35*uMid*uv.x;
+ for(int i=0;i<5;i++){
+   float j=float(i);
+   vec2 v=q-vec2((j-2.)*.216,.12*sin(t+j*1.3));
+   vec2 b=abs(v)-vec2(.115,.32);
+   float d=length(max(b,0.))+min(max(b.x,b.y),0.)-.048;
+   float bend=exp(-abs(d)*23.);
+   float lens=v.x*(1.+bend*3.*k);
+   vec3 refractCol=mix(tint(.5+.45*sin(lens*13.+j)),uCloudLit,.54*bell((v.y+lens)*4.));
+   vec3 pane=mix(col,refractCol,.55)+uSun*(.14+.28*bell((v.y+.16+lens)*8.));
+   pane+=uSun*(.26*bend+.88*bell(d*190.))*(.65+.35*sin(v.y*14.+j));
+   col=mix(col*(1.-.32*bend),pane,1.-smoothstep(-px,px,d));
+ }
+`+end;
+  const fluid=studio+`
+ vec2 q=turn(.43)*p*4.;
+ float a=q.x+1.45*sin(q.y+t*.63),b=q.y*1.6+sin(a+t*.55);
+ float c=a+1.25*sin(b-t*.7);
+ vec2 da=vec2(1.,1.45*cos(q.y+t*.63));
+ vec2 db=vec2(0.,1.6)+cos(a+t*.55)*da;
+ vec2 dc=da+1.25*cos(b-t*.7)*db;
+ vec3 n=normalize(vec3((cos(c)*dc+.52*cos(b)*db)*(.3+.54*k),1.));
+ vec3 v=reflect(vec3(0.,0.,-1.),n);
+ float line=v.y+.36*sin(v.x*3.+t*.3);
+ col+=mix(tint(.5+.5*sin(c)),uCloudLit,.5+.5*n.x)*(.54+.37*n.y);
+ col+=uSun*(.48*bell((line-.51)*6.)+.56*bell((line-.65)*23.)+.14*bell((line+.68)*8.));
+ col+=uCloudLit*.52*pow(1.-n.z,2.);
+`+end;
+  const horizon=studio+`
+ float x=p.x,water=.31;
+ float y=abs(uv.y-water);
+ float ripple=sin(y*245.+3.*sin(x*17.+t)+t*2.);
+ if(uv.y<water)y=y*.54+.006*ripple;
+ vec2 delta=vec2(x-.17,y-.32-.027*sin(t*.48));
+ col=mix(uSun*.94,tint(.32),smoothstep(0.,.73,y));
+ col+=uSun*(.52*exp(-length(delta)*7.)+1.-smoothstep(.044,.044+px,length(delta)));
+ for(int i=0;i<5;i++){
+   float j=float(i),u=x*(4.+j)+j*2.34;
+   float ridge=(.18-.036*j)+(.56+.44*k)*(.055*sin(u)+.024*sin(2.5*u)+.012*sin(4.3*u));
+   vec3 hill=mix(mix(uSun,uCloudLit,.42),ground(),.26+.17*j);
+   hill+=.14*uSun*bell((y-ridge+.09)*16.+.22*sin(t+x*6.));
+   col=mix(col,hill,1.-smoothstep(ridge-px,ridge+px,y));
+ }
+ if(uv.y<water){
+   col=mix(col,tint(.62),.44+y);
+   col+=uSun*(.28+.2*ripple)*bell((x-.17)*8.)*exp(-y*4.);
+ }
+`+end;
+  const prism=studio+`
+ vec2 q=turn(.68+.14*sin(t*.46))*p;
+ float u=q.y+.19*sin(q.x*3.+t*.46)+.04*sin(q.x*7.-t*.36);
+ vec3 spectrum=.5+.5*cos(u*10.+vec3(.1,2.2,4.3)+t*.36);
+ vec3 hue=mix(tint(.5+.5*sin(u*7.)),spectrum,.14+.21*k);
+ col+=hue*(.42+.8*bell(u*3.));
+ col+=uCloudLit*.47*bell((u+.19)*9.)+uSun*.67*bell((u-.074)*12.);
+ col+=uSun*.23*bell((q.x-.17)*5.)*bell(u*4.);
+`+end;
+  const SH={ 17:bloom,18:aurora,19:glass,20:fluid,21:horizon,22:prism, 1: SH_G,2: SH_S,5: FS,12: SH_H };
   const RATE={ 5: 1.47 };
   const UN=['uRes','uTime','uIntensity','uDim','uZenith','uMid','uCloudLit','uSun','uHorizon'];
   let cv,gl,U,vsh,ok=null,curT=0,progs={},bad={},gone=false,ro,io,host=null,raf=0,last=0,T=0,vis=true,cs=null,tgt=null,origSync=null;
@@ -223,6 +339,7 @@ void main(){
     return t||null
   };
   const palette=t => { const pr=t['--color-primary'],se=t['--color-secondary'],ac=t['--color-accent'],hi=t['--color-highlight'];
+    if(tpl()>=17)return [pr,se,ac,scMix(hi,'#ffffff',.45),t['--bg-base']].map(rgb);
     return [scMix(pr,'#000000',.15),scMix(pr,ac,.4),ac,scMix(hi,'#ffffff',.55),scMix(scMix(pr,ac,.5),se,.2)].map(rgb) };
   function init() {
     if(ok!==null) return ok;
@@ -294,6 +411,7 @@ void main(){
     if(host) { host.removeAttribute('data-live'); try { ro.unobserve(host); io.unobserve(host) } catch(_) { } if(cv) cv.remove(); host=null }
   }
 
+  const isLandscape=t=>t===15||t===16;
   function useSky() {
     const tp=tpl();
     if((tp<7||tp>=15)&&window.CANVASFX) window.CANVASFX.stop();
@@ -305,7 +423,7 @@ void main(){
     }
     if(window.CODROPS_RAIN) window.CODROPS_RAIN.stop();
     const t=tokens();
-    if(tp>=15) {
+    if(isLandscape(tp)) {
       detach();
       const h=root.classList.contains('pgm')? document.getElementById('pgbg'):document.getElementById('sc_bg');
       // Both paintings use the displayed roles, including manually swapped colours.
@@ -335,19 +453,20 @@ void main(){
   function label() {
     const t=tpl(),v=cur(),$=id => document.getElementById(id);
     if(!$('fx_panel')) return;
-    $('fx_t').textContent=NAMES[t]+(t>=15?' background':' effect');
+    $('fx_panel').classList.toggle('landscape',isLandscape(t));
+    $('fx_panel').setAttribute('aria-label',NAMES[t]);
     $('fx_s_l').textContent=SPD[t]; $('fx_i_l').textContent=INT[t]||'Intensity'; $('fx_d_l').textContent='Backdrop dim';
     $('fx_s').value=v.s; $('fx_i').value=v.i; $('fx_d').value=v.d;
     $('fx_s_v').textContent=(v.s/50).toFixed(1)+'×'; $('fx_i_v').textContent=v.i+'%'; $('fx_d_v').textContent=v.d+'%';
-    for(const id of ['fx_s','fx_i']) $(id).closest('label').style.display=t>=15?'none':'';
-    window.SCENES.panel(t>=15);
+    for(const id of ['fx_s','fx_i']) $(id).closest('label').style.display=isLandscape(t)?'none':'';
+    window.SCENES.panel(isLandscape(t));
     const on=animOn();
-    $('fx_n').textContent=on||t>=15? '':(reduced()&&rd('shelf.ui.anim',null)===null? 'Reduce Motion is on for this device, so effects stay still. Change this in Settings.':'Speed shows once animation is enabled in Settings.')
+    $('fx_n').textContent=on||isLandscape(t)? '':(reduced()&&rd('shelf.ui.anim',null)===null? 'Reduce Motion is on for this device, so effects stay still. Change this in Settings.':'Animation is off in Settings.')
   }
   function build() {
     const sw=document.getElementById('sc_sw'); if(!sw||document.getElementById('fx_panel')) return;
-    const d=document.createElement('div'); d.id='fx_panel'; d.className='fxp';
-    d.innerHTML='<div class="fxh"><b id="fx_t"></b></div><div class="fxg">'+
+    const d=document.createElement('div'); d.id='fx_panel'; d.className='fxp'; d.setAttribute('role','group');
+    d.innerHTML='<div class="fxg">'+
       [['s','fx_s'],['i','fx_i'],['d','fx_d']].map(([k,id]) => `<label class="fxr"><span><i id="${id}_l"></i><em id="${id}_v"></em></span><input type="range" id="${id}" min="0" max="100" step="1" data-k="${k}"></label>`).join('')+
       '</div><small class="fxn" id="fx_n"></small>';
     const palettePanel=sw.closest('.scsb');
