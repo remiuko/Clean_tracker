@@ -23,29 +23,24 @@ def check(p):
       location.hash='data/insights'
     }""")
     p.click('[data-gd=constellation]')
-    p.wait_for_selector('#constellation h2')
-    p.wait_for_selector('.lc-node')
-    p.click('#constellation summary')
-    graph=p.locator('#constellation details a').first
-    assert graph.is_visible() and graph.get_attribute('href')=='https://remiuko.github.io/Title-graph-/?v=6'
-    assert graph.get_attribute('rel')=='noopener noreferrer'
-    p.click('#constellation summary')
-    assert p.locator('.lc-node').count()==3
-    p.wait_for_function("document.querySelector('.lc-node img')?.naturalWidth>0")
-    assert 'Liked · Great art' in p.inner_text('.lc-links')
-    p.click('.lc-tabs button:last-child')
-    assert p.locator('.lc-node').count()==2
-    p.click('.lc-node:last-child')
-    assert p.inner_text('.lc-links h3')=='North Star'
-    p.click('.lc-tabs button:first-child')
-    p.select_option('#constellation select','0')
+    p.wait_for_selector('#constellation iframe')
+    assert p.locator('#constellation .lc-node').count()==0
+    assert p.locator('[data-gd=constellation]').inner_text().strip()=='Title Graph'
     p.set_viewport_size({'width':375,'height':820})
     assert p.evaluate("document.querySelector('#constellation').scrollWidth<=document.querySelector('#constellation').clientWidth+1")
     p.click('[data-gd=analytics]')
-    assert p.is_hidden('#constellation')
+    p.wait_for_selector('#constellation iframe',state='detached')
     p.click('[data-gd=constellation]')
-    p.locator('.lc-links a').filter(has_text='North Star').first.click()
-    p.wait_for_function("location.hash==='#t-4' && document.querySelector('#dp').hidden")
+    p.wait_for_selector('#constellation iframe')
+    if p.url.startswith('https://'):
+        frame=p.frame_locator('#constellation iframe')
+        frame.locator('#stats').filter(has_text='5 personal').wait_for()
+        frame.locator('#format').select_option('Backlog')
+        assert frame.locator('#stats').inner_text().startswith('1 personal')
+        frame.locator('input[type=search]').fill('North Star')
+        frame.locator('input[type=search]').press('Enter')
+        frame.get_by_text('Open in Clean Tracker').click()
+        p.wait_for_function("location.hash==='#t-4' && document.querySelector('#dp').hidden")
 
 
 if __name__ == '__main__':
@@ -57,7 +52,7 @@ if __name__ == '__main__':
         origin=f'http://127.0.0.1:{server.server_port}'
         p.route('**/*',lambda r:r.continue_() if r.request.url.startswith(origin) else r.abort())
         p.goto(origin+'/#data/constellation')
-        p.wait_for_selector('#constellation h2',timeout=5000)
+        p.wait_for_selector('#constellation iframe',timeout=5000)
         assert p.is_hidden('#ins')
         check(p)
         browser.close()

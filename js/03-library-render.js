@@ -647,7 +647,17 @@ function page() {
       </button>
       <div class="title-side">${genres}<div class="type-group"><h4>Type</h4><span>${esc(m.typeOverride||autoType(m))}</span></div>${readingSite(m.link)}</div>
     </div>
+    <details class="title-connections"><summary>Related titles</summary><div>Loading connections…</div></details>
     <div class="cols"><div class="mc">${reviewsUI(m,stats)}</div></div>`;
+  const related=$('#page .title-connections');
+  related.ontoggle=()=>{
+    if(!related.open||related.dataset.retry==='0')return;
+    related.dataset.retry='0';
+    import('./title-links.js?v=158').then(mod=>mod.show(related,m,list)).catch(()=>{
+      related.dataset.retry='1';
+      related.querySelector('div').textContent='Connections unavailable. Reopen to retry.';
+    });
+  };
   loadReadingIcon();
   if(fk) {
     const e=$('#page [data-d="'+fk+'"]');
