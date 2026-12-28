@@ -19,8 +19,16 @@ function backdrop(w,h,c=scene){
   const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,css('--color-primary','#34425f'));g.addColorStop(.55,css('--color-secondary','#4a3d63'));g.addColorStop(1,css('--bg-base','#12151c'));
   x.fillStyle=g;x.fillRect(0,0,w,h);
   const lights=[css('--color-highlight','#9ecbff'),css('--color-accent','#b48cff'),'#ffd9a0'];
+  // Bake the haze and reflected lights only on a palette or size change.
+  const colours=lights.map(light=>{
+    x.fillStyle=light;
+    const hex=x.fillStyle;
+    return /^#[0-9a-f]{6}$/i.test(hex)?[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)):[255,255,255];
+  });
+  wallpaperLight(x,w*.69,h*.55,w*.58,h*.44,colours[0],.21);
   for(let i=0;i<45;i++){
     const px=(i*.618%1)*w,py=(.35+(i*.377%1)*.6)*h,r=4+(i*.233%1)*Math.min(w,h)*.07;
+    if(i%4===0)wallpaperLight(x,px,py+r*1.8,r*.8,r*3.5,colours[i%3],.22);
     const glow=x.createRadialGradient(px,py,0,px,py,r),light=lights[i%3];
     glow.addColorStop(0,light);glow.addColorStop(.32,light);glow.addColorStop(1,/^#[0-9a-f]{6}$/i.test(light)?light+'00':'transparent');
     x.globalAlpha=.4+(i*.517%1)*.42;x.fillStyle=glow;

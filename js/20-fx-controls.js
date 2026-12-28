@@ -29,6 +29,12 @@ const FX=(() => {
   const finish=`
 vec3 fin(vec3 c,vec2 fc){
  float d=fract(52.9829189*fract(dot(fc,vec2(.06711056,.00583715))))-.5;
+ // Roll off intense highlights together to retain hue across bright folds.
+ c=max(c,vec3(0.0));
+ float peak=max(c.r,max(c.g,c.b));
+ float excess=max(peak-.8,0.0);
+ float shoulder=excess/(1.0+5.0*excess);
+ c*=1.0-(excess-shoulder)/max(peak,.001);
  return clamp(c*(1.0-uDim)+d/255.0,0.0,1.0);
 }`;
   const FS=`precision highp float;
@@ -121,6 +127,8 @@ void main(){
  vec2 sgp=p*vec2(asp,1.0);
  vec3 st=starL(sgp*46.0,0.07,0.045,0.2,0.8,p.y,uTime,46.0/uRes.y,0.0)+starL(sgp*17.0,0.10,0.032,0.7,1.4,p.y,uTime,17.0/uRes.y,0.0);
  res+=st*vis*0.9;
+ // A broad aureole behind the cloud bank and a narrow sun-facing rim.
+ res+=uSun*(.18*exp(-sd*8.0)*sunV+.24*lit*a*(1.0-a));
  gl_FragColor=vec4(fin(res,gl_FragCoord.xy),1.0);}`;
   const COMMON=`precision highp float;
 uniform vec2 uRes;uniform float uTime;uniform float uIntensity;uniform float uDim;
@@ -150,6 +158,7 @@ void main(){
  col=mix(col,uCloudLit,bw(q,c1,sg*1.15)*1.0);
  col=mix(col,mix(uSun,uCloudLit,0.45),bw(q,c2,sg)*0.95);
  col=mix(col,mix(uMid,uHorizon,0.5),bw(q,c4,sg*0.8)*0.55);
+ col+=mix(uSun,uCloudLit,.32)*(.17*bw(q,c1,sg*.62)+.09*bw(q,c4,sg));
  col*=1.0-0.22*dot(p-0.5,p-0.5)*2.0;
  gl_FragColor=vec4(fin(col,gl_FragCoord.xy),1.0);}`;
   const SH_S=COMMON+`float fold(vec2 q,float t,float k){
@@ -171,6 +180,8 @@ void main(){
  vec3 col=mix(uZenith*0.55,uMid,smoothstep(0.1,0.9,dif));
  col=mix(col,uCloudLit,smoothstep(0.55,1.0,dif)*0.55)*(0.45+0.75*ao);
  col+=uCloudLit*sp1*0.35+uSun*sp2*0.9+uHorizon*0.22*pow(1.0-n.z,1.5);
+ // Diffuse sheen surrounding the specular thread.
+ col+=mix(uMid,uSun,.5)*(.18*pow(nh,5.0)+.085*(1.0-n.z));
  col*=1.0-0.7*dot(p-0.5,p-0.5);
  gl_FragColor=vec4(fin(col,gl_FragCoord.xy),1.0);}`;
   // Nested, twisting bands with a bright inner fold and a diffuse outer glow.
@@ -194,8 +205,9 @@ void main(){
    vec3 hue=mix(uCloudLit,uMid,.5+.5*sin(b*2.0));
    hue=mix(hue,uSun,shine*.8);
    float edge=exp(-abs(d)*75.0)*shine;
-   float glow=exp(-abs(d)*13.0);
-   col+=(.35+.65*uIntensity)*(hue*(band*(.48+.45*shine)+.22*glow)+edge*uSun*1.25)/(1.0+f*.9);
+   float glow=exp(-abs(d)*11.0);
+   col+=.085*uIntensity*uCloudLit*shine*exp(-abs(d-width)*25.0);
+   col+=(.35+.65*uIntensity)*(hue*(band*(.48+.45*shine)+.31*glow)+edge*uSun*1.25)/(1.0+f*.9);
  }
  gl_FragColor=vec4(fin(col,gl_FragCoord.xy),1.0);}`;
 

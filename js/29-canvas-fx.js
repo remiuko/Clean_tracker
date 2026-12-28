@@ -181,7 +181,22 @@
   const DRAW={7:topology,8:halo,13:flow,14:warp,11:lava};
   const animated=()=>moving&&vals.s>0;
   const running=()=>host&&visible&&!renderActivity.suspended;
-  const paint=dt=>{if(W>1&&H>1)DRAW[type](dt)};
+  // Locations follow each effect's geometry. Keep the existing frame clock
+  // and colour interpolation, including while a transition is interrupted.
+  const lights={
+    7:[[.55,.37,.51,.48,2,.16],[.48,.83,.32,.22,3,.10]],
+    8:[[.60,.48,.49,.55,2,.16],[.48,.30,.19,.23,3,.16]],
+    11:[[.32,.24,.56,.55,3,.19],[.84,.77,.38,.31,2,.16]],
+    13:[[.56,.55,.37,.29,2,.23],[.63,.43,.21,.12,3,.14]],
+    14:[[.50,.50,.40,.48,2,.18],[.50,.50,.12,.14,3,.13]]
+  };
+  function paint(dt){
+    if(W<=1||H<=1)return;
+    DRAW[type](dt);
+    for(const [u,v,rx,ry,role,strength] of lights[type]||[]){
+      wallpaperLight(x,W*u,H*v,W*rx,H*ry,cur[role],strength,'lighter');
+    }
+  }
   const pacer=createEffectPacer();
   function fit(){
     if(!host)return false;

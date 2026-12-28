@@ -55,6 +55,16 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
    Extend only the outer brushwork into the remaining space, never the sun. */
 .lsc-snow .lsc-stage{inset:0;aspect-ratio:auto;width:auto}
 .lsc-snow .lsc-stage img{object-fit:contain;object-position:center;mask-image:none;-webkit-mask-image:none}
+/* Register the light with the contained painting, including in portrait. */
+@supports (width:1cqw){
+  .lsc-snow .lsc-stage::after{
+    content:"";position:absolute;inset:0;margin:auto;width:min(100%,177.77778cqh);
+    height:min(100%,56.25cqw);color:var(--sun-light,transparent);mix-blend-mode:screen;opacity:var(--lb);
+    background:radial-gradient(ellipse 16% 24% at 56.7% 53.7%,#fff9e6a8,currentColor 37%,transparent 100%),
+      radial-gradient(ellipse 34% 5% at 56.7% 53.7%,#ffefd847,transparent);
+    transition:opacity .6s ease,color .46s ease;
+  }
+}
 .lsc-snow .lsc-fill{display:block;background-size:100% 100%}
 @supports (container-type:size){
   .lsc-snow .lsc-fill{inset:0;background-size:0 0;filter:var(--f)}
@@ -81,7 +91,7 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
 .lsc img{filter:var(--f)}
 .lsc .foreground-layer,.lsc .island-rider{opacity:0}
 .lsc-fill{filter:blur(24px) var(--f)}
-@media (prefers-reduced-motion:reduce){.lsc img,.lsc-fill{transition:none}}
+@media (prefers-reduced-motion:reduce){.lsc img,.lsc-fill,.lsc-snow .lsc-stage::after{transition:none}}
 .lsc-themes{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .lsc-themes button{min-height:34px;padding:0 10px;border-radius:9px;border:1px solid #ffffff33;background:transparent;color:inherit}
 .lsc-themes button[aria-pressed=true]{background:#ffffff26;border-color:#fff}`;
@@ -135,6 +145,11 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
     fill.className='lsc-fill'; fill.style.opacity=0;
     fill.style.backgroundImage='url("'+src+'")';
     el.insertBefore(fill,stage);
+    if(scene===15){
+      const glow=theme()==='palette'&&colours?colours[2].map(v=>Math.round(v*255)).join(','):
+        theme()==='aurora'?'107,255,237':'255,155,104';
+      stage.style.setProperty('--sun-light','rgba('+glow+',.32)');
+    }
     const snow=scene===15,overlay=snow&&theme()!=='palette';
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
       if(!img.isConnected) return;
@@ -153,7 +168,7 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
     const task=pending; pending=null;
     try {
       if(!worker) {
-        worker=new Worker('js/island-light.js?v=142');
+        worker=new Worker('js/island-light.js?v=143');
         worker.onerror=()=>{
           worker.terminate(); worker=null; busy=false;
           if(el) show(job,'assets/'+SET[scene].presets[theme()][1]+'.webp');
@@ -188,6 +203,7 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
               ctx.imageSmoothingQuality='high';
               ctx.drawImage(canvas.c,0,0,output.width,output.height);
             }
+            if(!task.snow)islandLight(output.getContext('2d'));
             blob=await new Promise(done=>output.toBlob(done,task.encoding,.99));
           }
           if(current===worker)present(task,blob);
