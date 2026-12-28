@@ -211,7 +211,8 @@ function reviewsUI(m,stats) {
   const side=`<button class="sx-a" data-ai="compose">${comp? (d.id? 'Cancel':'Close'):hasDraft? 'Resume draft':'Write review'}</button>`;
 
   return `<section class="review-feed" aria-label="Reviews"><div class="review-list">
-    <div class="feed-head"><h3 class="sx-t static"><b>Reviews</b> <span class="ct">${n}</span></h3>${tb}${side}</div>
+    <div class="feed-head"><h3>${n} ${n===1?'review':'reviews'}</h3>${tb}${side}</div>
+    ${revBox(m)}
         ${comp?composer:''}${filters}${full}<p class="no-results" hidden>No reviews match these filters.</p>
     </div>${verdictUI(m,stats)}</section>`
 

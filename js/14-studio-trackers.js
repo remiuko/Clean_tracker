@@ -82,8 +82,12 @@ function applyBlock(el) {
   el.classList.toggle('lay-plain',b.style==='plain');
   el.classList.toggle('lay-col',b.style==='colour');
   if(b.style==='colour'&&b.color) el.style.setProperty('--lc',b.color); else el.style.removeProperty('--lc');
-  const height=el.dataset.blk==='reviews'?0:b.h;
-  el.style.maxHeight=height? height+'px':''; el.style.overflowY=height?'auto':'';
+  // Saved block sizes must never introduce a nested scroller on the title page.
+  if(el.dataset.blk==='hd') el.style.minHeight=b.h? b.h+'px':'';
+  if(el.dataset.blk==='desc') {
+    if(b.h) el.style.setProperty('--synopsis-lines',Math.max(1,Math.floor(b.h/24)));
+    else el.style.removeProperty('--synopsis-lines')
+  }
   el.style.width=b.w&&b.w<100? b.w+'%':'';
   const stat=el.dataset.blk!=='reviews'&&b.open==='always';
   el.classList.toggle('lay-static',stat);
@@ -160,7 +164,7 @@ function cfgHtml(id) {
 <div class="g">Box style</div><div class="seg2">${seg('style','default','Default',st==='default')}${seg('style','plain','No box',st==='plain')}${seg('style','colour','Coloured',st==='colour')}</div>
 ${st==='colour'? `<div class="sw">${SW.map(c => `<button data-lc="color:${c}" style="background:${c}" aria-pressed="${b.color===c}" aria-label="${c}"></button>`).join('')}<input type="color" data-lcc value="${b.color||'#1f2937'}" aria-label="Custom colour"></div>`:''}
 ${id!=='desc'?'':`<div class="g">Opens as</div><div class="seg2">${seg('open','drop','Dropdown',op==='drop')}${seg('open','always','Always open',op==='always')}</div>`}
-${id==='reviews'?'':`<div class="g">Height</div><div class="seg2">${[[0,'Auto'],[120,'Short'],[220,'Medium'],[360,'Tall']].map(([v,l]) => seg('h',v,l,h===v)).join('')}</div>
+${id==='reviews'?'':`<div class="g">${id==='hd'?'Minimum height':'Preview height'}</div><div class="seg2">${[[0,'Auto'],[120,'Short'],[220,'Medium'],[360,'Tall']].map(([v,l]) => seg('h',v,l,h===v)).join('')}</div>
 <input type="range" min="60" max="600" step="10" value="${h||220}" data-lcr="h" aria-label="Custom height">`}
 <div class="g">Width</div><div class="seg2">${[[100,'Full'],[75,'¾'],[50,'½']].map(([v,l]) => seg('w',v,l,w===v)).join('')}</div>
 <div class="row2"><button data-lc="reset:1">Reset this block</button><button data-lc="close:1" class="main">Done</button></div>`

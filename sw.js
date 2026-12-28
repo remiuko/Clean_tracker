@@ -2,7 +2,7 @@
    Bump VER on every release, including HTML-only changes. Update the ?v=
    suffix for every changed script or stylesheet in both index.html and SHELL. */
 
-const VER='clean-shelf-v135';
+const VER='clean-shelf-v136';
 
 const SHELL=[
   './index.html','./manifest.json','./IMG_0708.png','./IMG_0709.png','./IMG_0710.png',
@@ -21,14 +21,14 @@ const SHELL=[
   './css/12-customizer.css?v=107',
   './css/13-reading.css?v=90',
   './css/14-shelves.css?v=128',
-  './css/15-verdict.css?v=108',
+  './css/15-verdict.css?v=136',
   // scripts (load order)
   './js/00-isolate.js?v=86',
   './js/01-core.js?v=106',
   './js/02-storage-sync.js?v=131',
-  './js/03-library-render.js?v=134',
+  './js/03-library-render.js?v=136',
   './js/04-import-export.js?v=127',
-  './js/05-reviews-insights.js?v=134',
+  './js/05-reviews-insights.js?v=136',
   './js/06-showcase-color-engine.js?v=86',
   './js/06-showcase.js?v=134',
   './js/07-settings-theme-data.js?v=135',
@@ -38,7 +38,7 @@ const SHELL=[
   './js/11-announce-undo-titlepage.js?v=92',
   './js/12-arena.js?v=92',
   './js/13-visibility.js?v=108',
-  './js/14-studio-trackers.js?v=106',
+  './js/14-studio-trackers.js?v=136',
   './js/15-covers-find-dialog.js?v=106',
   './js/16-number-boxes.js?v=86',
   './js/17-match-showcase.js?v=106',
