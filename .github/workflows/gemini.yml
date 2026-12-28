@@ -1,0 +1,26 @@
+name: Gemini daily review
+on:
+  schedule:
+    - cron: '37 8 * * *'
+  workflow_dispatch:
+  push:
+    branches: [gemini-daily]
+permissions:
+  contents: read
+concurrency:
+  group: gemini-review
+  cancel-in-progress: false
+jobs:
+  review:
+    if: vars.GEMINI_PAUSED != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Review public title links and tracker code
+        env:
+          GEMINI_API_KEY: ${{ secrets.Gemini_APIs }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+        run: python3 .github/gemini.py
