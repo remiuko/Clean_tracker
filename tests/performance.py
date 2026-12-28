@@ -158,10 +158,26 @@ def check_landscapes(page):
             const style=getComputedStyle(el,'::after');
             return style.backgroundImage==='none' && style.backgroundColor==='rgba(0, 0, 0, 0)'
         })""")
-        # Still paintings should stay mounted throughout a vertical swipe.
+        # Simulate collapsing browser chrome. Desktop Chromium changes all
+        # viewport units together, so pin the host at the large viewport size.
+        original_size = page.viewport_size
+        pin = page.add_style_tag(content="""
+            html:root.pgm #pgbg {height:900px!important; min-height:900px!important}
+        """)
+        def framing():
+            return ev("""()=>[pgbg.querySelector('.lsc'),sky()].map(el=>{
+                const {x,y,width,height}=el.getBoundingClientRect();
+                return [x,y,width,height];
+            })""")
+        page.set_viewport_size(dict(width=1366,height=820))
+        before_scroll = framing()
         ev('scrollBy(0,200)')
         page.wait_for_timeout(250)
+        page.set_viewport_size(dict(width=1366,height=900))
+        assert framing() == before_scroll, (before_scroll, framing())
         assert ev('sky().src') == src
+        pin.evaluate('el=>el.remove()')
+        page.set_viewport_size(original_size)
         if scene == 15:
             original_size = page.viewport_size
             for width, height in [(1024,768), (390,844), (1440,640)]:
