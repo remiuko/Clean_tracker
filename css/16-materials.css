@@ -1,0 +1,109 @@
+/* One material for movable windows. Layered important declarations take
+   precedence over the older, per-dialog theme rules without ID stacking. */
+@layer window-material {
+  :root {
+    --pane-ink:#f5f7fc;
+    --pane-line:rgb(255 255 255 / .115);
+    --pane-fill:rgb(23 27 36 / .82);
+    --pane-filter:blur(22px) saturate(125%);
+    --bar-fill:rgb(16 20 29 / .77);
+    --bar-filter:blur(14px);
+    --pane-glow:var(--acc2,#8faaff);
+  }
+  /* Keep preset lighting independent from an unrelated Showcase palette. */
+  html.pgm body:has(>#pgbg>.lsc) {
+    &[data-theme=sunrise], &[data-theme=pastel]{--pane-glow:#ffaba5}
+    &[data-theme=aurora], &[data-theme=night]{--pane-glow:#77b6ff}
+    &[data-theme=magenta]{--pane-glow:#ef86fb}
+    &[data-theme=emerald]{--pane-glow:#48dbce}
+    &[data-theme=crimson]{--pane-glow:#ff845d}
+  }
+  :where(dialog.wmx-on[open],.scsb.wmx-portal,#more:not([hidden]),[data-window-panel]:not([hidden])) {
+    --edge:color-mix(in srgb,var(--pane-glow) 13%,#ffffff1c);
+    --light:color-mix(in srgb,var(--pane-glow) 11%,transparent);
+    --aura:color-mix(in srgb,var(--pane-glow) 7%,transparent);
+    --well:rgba(7,12,20,.43);
+    --line:var(--pane-line);
+    color:var(--pane-ink)!important;
+    background:
+      radial-gradient(ellipse 95% 320px at 8% 0%,var(--light),transparent 82%),
+      linear-gradient(135deg,#ffffff09,transparent 54%),
+      var(--pane-fill)!important;
+    -webkit-backdrop-filter:var(--pane-filter)!important;
+    backdrop-filter:var(--pane-filter)!important;
+    border:1px solid var(--edge)!important;
+    border-radius:16px!important;
+    box-shadow:inset 0 1px #ffffff14,0 3px 10px #06091438,0 18px 52px #04071252!important;
+  }
+  [data-front-window] {
+    --light:color-mix(in srgb,var(--pane-glow) 17%,transparent);
+    box-shadow:inset 0 1px #ffffff24,0 0 0 1px #0002,
+      0 5px 14px #0508144a,0 24px 65px #03061266,0 -8px 42px var(--aura)!important;
+  }
+  /* The artwork outside the window stays sharp. Only the outer pane blurs. */
+  dialog.wmx-on::backdrop {
+    -webkit-backdrop-filter:none!important;
+    backdrop-filter:none!important;
+  }
+  :where(dialog.wmx-on,.scsb.wmx-portal,#more)>:is(header,footer,.wmx-bar),
+  .scsb.wmx-portal .sctabs, #dlg #f>.bar {
+    -webkit-backdrop-filter:none!important;
+    backdrop-filter:none!important;
+    border-color:var(--pane-line)!important;
+    background:rgb(10 14 22 / .24)!important;
+    box-shadow:none!important;
+  }
+  dialog.wmx-on>header {background:linear-gradient(#ffffff06,#ffffff01)!important}
+  :is(.scsb.wmx-portal,#more)>.wmx-bar {
+    border-radius:9px;
+    background:#181e2bf2!important;
+  }
+  .scsb.wmx-portal>.wmx-bar::after{left:11px!important}
+  #um_dlg header .um-lib-back{font-size:0!important;justify-content:center;padding:0}
+  #um_dlg header .um-lib-back::before{content:"←";font-size:19px;line-height:1}
+  #um_dlg header .um-lib-back:hover{background:#ffffff12!important}
+  .scsb.wmx-portal :is(.fxp,.scrg),#nx_customizer .nx-c-content .nx-c-group {
+    background:var(--well)!important;border-color:var(--pane-line)!important;
+  }
+  .scsb.wmx-portal .sctabs button[aria-pressed=true]{
+    background:color-mix(in srgb,var(--pane-glow) 20%,#ffffff14)!important;
+    box-shadow:inset 0 0 0 1px var(--edge)!important;
+  }
+  :is(dialog.wmx-on,.scsb.wmx-portal,#more) :is(button,summary,input,select):focus-visible{
+    outline:2px solid var(--pane-ink)!important;outline-offset:-2px!important;
+  }
+  /* One optical layer behind the navigation, not one per control. */
+  #nav, #lib :is(#tabs,#sorts,#views,#fb), #sc .sct button,#sc_studio>summary {
+    background:var(--bar-fill)!important;
+    -webkit-backdrop-filter:var(--bar-filter)!important;
+    backdrop-filter:var(--bar-filter)!important;
+    border-color:var(--pane-line)!important;
+    box-shadow:inset 0 1px #ffffff12,0 3px 12px #050a1529!important;
+  }
+  #nav :is(.sch,#trk,.um button:not(#um_me)){
+    -webkit-backdrop-filter:none!important;
+    backdrop-filter:none!important;
+    background:#090e184d!important;
+    box-shadow:inset 0 1px #ffffff08!important;
+    border-color:var(--pane-line)!important;
+  }
+  @media(hover:hover){
+    #nav .um button:not(#um_me):hover,#lib #fb:hover,#sc .sct button:hover,#sc_studio>summary:hover{
+      background:#303744ef!important;
+      border-color:#ffffff42!important;
+    }
+  }
+  /* Avoid repeatedly sampling the full wallpaper during window transforms. */
+  html.wmx-busy, html.light-device {
+    --pane-fill:rgb(23 27 36 / .96);
+    --pane-filter:none;
+    --bar-filter:none;
+    --bar-fill:rgb(16 20 29 / .93);
+  }
+  @media(prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active){
+    html:root,html.wmx-busy,html.light-device {
+      --pane-fill:#151924;--bar-fill:#10151e;--pane-line:#ffffff50;
+      --pane-filter:none;--bar-filter:none;
+    }
+  }
+}

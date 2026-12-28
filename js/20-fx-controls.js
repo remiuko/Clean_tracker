@@ -2,8 +2,8 @@
 /* FX: per-effect sliders (speed, intensity, backdrop dim), the Animate setting, and a live WebGL sky */
 const FX=(() => {
   const KEY='shelf.fx.v1',DEF={ s: 50,i: 50,d: 0 },NAMES={ 17:'Bloom',18:'Aurora',19:'Glass',20:'Fluid',21:'Horizon',22:'Prism', 1: 'Gradient',2: 'Silk',12: 'Halo',13: 'Signature Flow',5: 'Sky',6: 'Rain',7: 'Topology',8: 'Halo Ring',14: 'Warp',11: 'Lava flow',15:'Snowrise',16:'Island' },
-    INT={ 17:'Fold depth',18:'Radiance',19:'Refraction',20:'Relief',21:'Ridge height',22:'Dispersion', 1: 'Colour spread',2: 'Fold depth',12: 'Glow strength',13: 'Ribbon count',5: 'Cloud cover & shear',6: 'Rain density',7: 'Line density',8: 'Glow strength',14: 'Star density',11: 'Cell density',15:'Palette tint',16:'Palette tint' },
-    SPD={ 17:'Unfold speed',18:'Drift speed',19:'Drift speed',20:'Flow speed',21:'Breeze speed',22:'Shift speed', 1: 'Flow speed',2: 'Flow speed',12: 'Swirl speed',13: 'Flow speed',5: 'Wind speed',6: 'Rain speed',7: 'Flow speed',8: 'Swirl speed',14: 'Warp speed',11: 'Wave speed',15:'Breeze speed',16:'Breeze speed' },
+    INT={ 17:'Fold depth',18:'Radiance',19:'Refraction',20:'Relief',21:'Ridge height',22:'Dispersion', 1: 'Colour spread',2: 'Fold depth',12: 'Glow strength',13: 'Ribbon count',5: 'Cloud cover & shear',6: 'Rain density',7: 'Line density',8: 'Glow strength',14: 'Star density',11: 'Cell density',15:'Shimmer',16:'Shimmer' },
+    SPD={ 17:'Unfold speed',18:'Drift speed',19:'Drift speed',20:'Flow speed',21:'Breeze speed',22:'Shift speed', 1: 'Flow speed',2: 'Flow speed',12: 'Swirl speed',13: 'Flow speed',5: 'Wind speed',6: 'Rain speed',7: 'Flow speed',8: 'Swirl speed',14: 'Warp speed',11: 'Wave speed',15:'Pulse speed',16:'Ripple speed' },
     root=document.documentElement,mq=window.matchMedia? matchMedia('(prefers-reduced-motion:reduce)'):null;
   const rd=(k,d) => { try { const v=localStorage.getItem(k); return v==null? d:v } catch(_) { return d } };
   let vals={}; try { vals=JSON.parse(rd(KEY,'{}'))||{} } catch(_) { vals={} }
@@ -408,10 +408,14 @@ void main(){
   function detach() {
     pacer.reset();
     if(raf) { cancelAnimationFrame(raf); raf=0 }
-    if(host) { host.removeAttribute('data-live'); try { ro.unobserve(host); io.unobserve(host) } catch(_) { } if(cv) cv.remove(); host=null }
+    if(host) { host.removeAttribute('data-live'); try { ro.unobserve(host); io.unobserve(host) } catch(_) { } if(cv){cv.remove();cv.width=cv.height=1} host=null }
   }
 
   const isLandscape=t=>t===15||t===16;
+  const roles=t=>['--color-primary','--color-secondary','--color-accent','--color-highlight','--bg-base'].map(key=>rgb(t[key]));
+  function preload(p){
+    if(p&&isLandscape(tpl()))window.SCENES.preload(roles(scTokens(p)));
+  }
   function useSky() {
     const tp=tpl();
     if((tp<7||tp>=15)&&window.CANVASFX) window.CANVASFX.stop();
@@ -427,8 +431,8 @@ void main(){
       detach();
       const h=root.classList.contains('pgm')? document.getElementById('pgbg'):document.getElementById('sc_bg');
       // Both paintings use the displayed roles, including manually swapped colours.
-      const colours=t&&['--color-primary','--color-secondary','--color-accent','--color-highlight','--bg-base'].map(key=>rgb(t[key]));
-      if(h) window.SCENES.sync(h,tp,cur().d,colours); else window.SCENES.stop();
+      const colours=t&&roles(t),v=cur();
+      if(h) window.SCENES.sync(h,tp,v.d,colours,animOn()?v.s:0,v.i); else window.SCENES.stop();
       return
     }
     window.SCENES.stop();
@@ -453,12 +457,12 @@ void main(){
   function label() {
     const t=tpl(),v=cur(),$=id => document.getElementById(id);
     if(!$('fx_panel')) return;
-    $('fx_panel').classList.toggle('landscape',isLandscape(t));
+    $('fx_panel').classList.toggle('landscape',isLandscape(t)&&!animOn());
     $('fx_panel').setAttribute('aria-label',NAMES[t]);
     $('fx_s_l').textContent=SPD[t]; $('fx_i_l').textContent=INT[t]||'Intensity'; $('fx_d_l').textContent='Backdrop dim';
     $('fx_s').value=v.s; $('fx_i').value=v.i; $('fx_d').value=v.d;
     $('fx_s_v').textContent=(v.s/50).toFixed(1)+'×'; $('fx_i_v').textContent=v.i+'%'; $('fx_d_v').textContent=v.d+'%';
-    for(const id of ['fx_s','fx_i']) $(id).closest('label').style.display=isLandscape(t)?'none':'';
+    for(const id of ['fx_s','fx_i']) $(id).closest('label').style.display=isLandscape(t)&&!animOn()?'none':'';
     window.SCENES.panel(isLandscape(t));
     const on=animOn();
     $('fx_n').textContent=on||isLandscape(t)? '':(reduced()&&rd('shelf.ui.anim',null)===null? 'Reduce Motion is on for this device, so effects stay still. Change this in Settings.':'Animation is off in Settings.')
@@ -480,7 +484,7 @@ void main(){
   }
   function sync() { build(); applyCss(); useSky(); label() }
   mq?.addEventListener('change',sync);
-  return { sync,animOn }
+  return { sync,animOn,preload }
 })();
 window.FX=FX;
 (() => {

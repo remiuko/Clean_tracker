@@ -664,7 +664,10 @@ function scSettle(){
   const warm=()=>{
     if(!scInView||renderActivity.paused||SC.drag||SC.goal!=null||SC.items[SC.i]!==current)return;
     const next=SC.items[scMod(SC.i+direction,SC.n)];
-    scPalette(next).catch(()=>{});
+    scPalette(next).then(p=>{
+      if(!scInView||renderActivity.paused||SC.drag||SC.goal!=null||SC.items[SC.i]!==current)return;
+      window.FX?.preload(SCP.ov[next.id]||SCP.rg[next.id]?.p||p);
+    }).catch(()=>{});
     // Skip expensive speculative decodes on constrained devices and for GIFs.
     if(navigator.connection?.saveData||navigator.deviceMemory<=2||
        next.w*next.h>5000000||covers[next.id]?.startsWith('data:image/gif'))return;

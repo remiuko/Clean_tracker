@@ -47,6 +47,10 @@ const renderActivity=(()=>{
 function highEffectQuality(){
   try{return localStorage.getItem('shelf.ui.effectQuality')==='high'}catch(_){return false}
 }
+// Use hardware hints only for the initial budget. Missing hints (e.g. Safari)
+// leave the standard profile intact. The pacer then measures missed frames.
+const lightDevice=(navigator.deviceMemory||8)<=2||(navigator.hardwareConcurrency||8)<=2;
+document.documentElement.classList.toggle('light-device',lightDevice);
 function effectScale(type,w,h){
   const high=highEffectQuality();
   const dpr=window.devicePixelRatio||1;
@@ -57,7 +61,7 @@ function effectScale(type,w,h){
     type===6?(high?2800000:1650000):
     type===7?5600000:lines?(high?5000000:2450000):(high?4000000:2050000);
   const limit=type===7||high?2:type===5?1.125:lines?1.6:1.4;
-  return Math.min(dpr,limit,2880/w,2880/h,Math.sqrt(budget/(w*h)));
+  return Math.min(dpr,limit,2880/w,2880/h,Math.sqrt(budget*(lightDevice&&!high ? .72 : 1)/(w*h)));
 }
 
 // Sample every animation callback, including intentionally skipped paints.
@@ -87,5 +91,5 @@ function createEffectPacer(){
     return level!==prior
   }
   return {sample,reset,get scale(){return [1,.85,.7][level]},
-    interval(ms){return level?Math.max(ms,level===1?32:48):ms}}
+    interval(ms){return Math.max(ms,lightDevice?32:0,level===2?48:level===1?32:0)}}
 }

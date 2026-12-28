@@ -86,6 +86,16 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
   @container (aspect-ratio:16/9){.lsc-snow .lsc-fill{display:none}}
 }
 .sctb:is([data-t="15"],[data-t="16"])::before,.sctb:is([data-t="15"],[data-t="16"])>.wisp{display:none!important}
+.lsc-motion{position:absolute;inset:0;container-type:size;overflow:hidden;pointer-events:none}
+.lsc-motion>div{position:absolute;inset:0}
+@supports(width:1cqw){
+  .lsc-snow .lsc-motion>div{margin:auto;width:min(100%,177.77778cqh);height:min(100%,56.25cqw)}
+  .lsc:not(.lsc-snow) .lsc-motion>div{
+    inset:auto auto 0 35%;transform:translateX(-35%);
+    width:max(100%,177.77778cqh);height:max(100%,56.25cqw)
+  }
+}
+.lsc-motion i{position:absolute;display:block}
 .lsc{--f:brightness(var(--lb,1))}
 .lsc img,.lsc-fill{transition:filter .6s ease,opacity .46s cubic-bezier(.25,.1,.25,1)}
 .lsc img{filter:var(--f)}
@@ -111,9 +121,9 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
   // Cache encoded results, never live canvases. Each displayed layer owns
   // its URL so eviction cannot invalidate an in-progress crossfade.
   const recent=new Map();
-  const cacheBudget=12*1024*1024;
+  const cacheBudget=(lightDevice?5:12)*1024*1024;
   function present(task,blob) {
-    if(blob){
+    if(blob&&!document.hidden){
       recent.delete(task.key);
       recent.set(task.key,blob);
       let bytes=0;
@@ -162,22 +172,49 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
       },500);
     }));
   }
-  let pending=null,busy=false;
+  // A warm job only fills the byte-bounded cache. A matching foreground
+  // request can adopt it without ever showing a speculative palette.
+  let pending=null,busy=false,idleTimer=0,warmTimer=0;
+  function preload(palette){
+    clearTimeout(warmTimer);
+    if(lightDevice||!el||theme()!=='palette'||navigator.connection?.saveData||
+       !window.OffscreenCanvas||!window.createImageBitmap)return;
+    const version=job;
+    warmTimer=setTimeout(()=>{
+      if(version!==job||!el||!inView||busy||pending||renderActivity.paused||SC.drag||SC.goal!=null)return;
+      const src='assets/'+SET[scene].presets.palette[1]+'.webp';
+      const encoding=highEffectQuality()?'image/png':'image/jpeg';
+      const key=src+encoding+JSON.stringify(palette);
+      if(active===key||recent.has(key))return;
+      pending={id:0,key,src,encoding,palette,snow:scene===15};
+      dispatch();
+    },500);
+  }
+  function finishTask(){
+    busy=false;
+    if(worker)worker.onmessage=worker.onerror=null;
+    if(pending)dispatch();
+    else if(document.hidden)resetWorker();
+    else idleTimer=setTimeout(resetWorker,lightDevice?4000:20000);
+  }
   function dispatch() {
     if(busy||!pending) return;
+    clearTimeout(idleTimer);
     const task=pending; pending=null;
     try {
       if(!worker) {
         worker=new Worker('js/island-light.js?v=143');
-        worker.onerror=()=>{
-          worker.terminate(); worker=null; busy=false;
-          if(el) show(job,'assets/'+SET[scene].presets[theme()][1]+'.webp');
-          pending=null;
-        };
       }
       // Older Safari can still run the same colour pass in a worker if the
       // page handles decoding and encoding with an ordinary canvas.
       const current=worker;
+      worker.onerror=()=>{
+        if(current!==worker)return;
+        worker.terminate(); worker=null; busy=false;
+        if(pending)dispatch();
+        else if(el&&task.id===job)show(job,task.src);
+      };
+
       let canvas,painting;
       worker.onmessage=async ({data:{id,blob,needsCanvas,study,frame}})=>{
         try {
@@ -206,15 +243,19 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
             if(!task.snow)islandLight(output.getContext('2d'));
             blob=await new Promise(done=>output.toBlob(done,task.encoding,.99));
           }
-          if(current===worker)present(task,blob);
+          if(current===worker){
+            if(blob&&pending?.key===task.key){present(pending,blob);pending=null}
+            else if(blob||task.id===job)present(task,blob);
+          }
         } catch(_) { if(id===job) show(id,task.src) }
-        if(current===worker) { busy=false; dispatch() }
+        if(current===worker)finishTask()
       };
       busy=true;
       worker.postMessage(task);
-    } catch(_) { busy=false; show(task.id,task.src) }
+    } catch(_) { finishTask(); if(task.id===job)show(task.id,task.src) }
   }
   function resetWorker() {
+    clearTimeout(idleTimer);
     worker?.terminate(); worker=null; busy=false; pending=null;
   }
   function paint() {
@@ -263,7 +304,91 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
     }
     row.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===theme()));
   }
+  // Animate small highlights in painting coordinates. The original artwork
+  // stays still, with no extra image decodes or per-frame canvas draws.
+  let motion=null,observer=null,inView=true,rate=0,tracks=[];
+  function playback(){
+    const play=rate>0 && inView && !renderActivity.suspended;
+    for(const a of tracks){
+      if(!play){if(a.playState!=='paused')a.pause();continue}
+      if(a.playbackRate!==rate)a.updatePlaybackRate(rate);
+      if(a.playState!=='running')a.play();
+    }
+  }
+  addEventListener('shelf-motion-activity',playback);
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden)return;
+    clearTimeout(warmTimer);
+    recent.clear();
+    if(!busy)resetWorker();
+  });
+  function clearMotion(){
+    observer?.disconnect();observer=null;
+    for(const a of tracks)a.cancel();
+    tracks=[];motion?.remove();motion=null;
+  }
+  function motionLayer(speed,strength,dim){
+    if(!speed||!strength||!Element.prototype.animate){clearMotion();return}
+    rate=speed/50;
+    if(motion && motion.dataset.scene!==String(scene))clearMotion();
+    if(!motion){
+      motion=document.createElement('div');
+      motion.className='lsc-motion';
+      motion.dataset.scene=scene;
+      const art=document.createElement('div');
+      motion.append(art);
+      el.querySelector('.lsc-stage').append(motion);
+      inView=true;
+      if(window.IntersectionObserver){
+        observer=new IntersectionObserver(([entry])=>{
+          if(entry.target!==motion)return;
+          inView=entry.isIntersecting;playback();
+        });
+        observer.observe(motion);
+      }
+      function light(x,y,w,h,colour,seconds,phase,alpha,travel,stretch){
+        const spot=document.createElement('i');
+        spot.style.cssText='left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+
+          '%';
+        spot.style.background='radial-gradient(ellipse closest-side,var(--light),transparent)';
+        spot.dataset.colour=colour;
+        art.append(spot);
+        const pose=(opacity,dx,scale)=>({opacity,transform:'translate('+(-50+dx)+'%,-50%) scaleX('+scale+')'});
+        tracks.push(spot.animate([pose(0,-travel,.55),pose(alpha,0,stretch),pose(0,travel,.65)],
+          {duration:seconds*1000,delay:-phase*seconds*1000,iterations:Infinity,easing:'ease-in-out'}));
+      }
+      if(scene===15){
+        light(56.7,53.7,26,39,'#fff5d5',7,0,.48,0,1);
+        light(56,82,27,5,'#fff9ef',7,.97,.63,6,1);
+        light(39,88,14,2.6,'#ffffff',7,.92,.72,8,1);
+        for(const [i,[x,y]] of [[3,10],[11,6],[19,11],[26,4],[32,9],[42,6],[8,16]].entries()){
+          if(lightDevice&&i%2)continue;
+          light(x,y,.55,.98,'#ffffff',3.4+i*.49,(i*.37)%1,1,0,1);
+        }
+      }else{
+        // Only open stretches of sea, clear of the shoreline and rider.
+        for(let i=0;i<16;i+=lightDevice?2:1){
+          const x=i<4?4+(i%2)*4:69+(i*17)%26;
+          const y=79+(i*7)%20;
+          light(x,y,3+i%4,.45+i%3*.14,'#cbfaff',3.2+i%6*.45,(i*.39)%1,.82,24,1.25);
+        }
+        light(43,94,28,3.5,'#fff1cd',6,.3,.56,9,1);
+      }
+    }
+    const brightness=String(strength/100*(1-dim/100*.75));
+    if(motion.dataset.brightness!==brightness){
+      motion.dataset.brightness=brightness;
+      for(const a of tracks){
+        const spot=a.effect.target;
+        spot.style.setProperty('--light',
+          spot.dataset.colour+Math.round(255*brightness).toString(16).padStart(2,'0'));
+      }
+    }
+    playback();
+  }
   function stop() {
+    clearTimeout(warmTimer);
+    clearMotion();
     if(!el&&!worker)return;
     job++; active=''; resetWorker();
     if(el) {
@@ -272,7 +397,7 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
     }
     if(host) { host.removeAttribute('data-live'); host=null }
   }
-  function sync(h,id,dim,palette) {
+  function sync(h,id,dim,palette,speed,strength) {
     if(host!==h) stop();
     scene=id; colours=palette;
     if(!el) {
@@ -284,7 +409,8 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
     host.setAttribute('data-live','1');
     paint();
     el.style.setProperty('--lb',1-dim/100*.75);
+    motionLayer(speed,strength,dim);
   }
-  return { sync,stop,panel };
+  return { sync,stop,panel,preload };
 })();
 window.SCENES=SCENES;
