@@ -72,11 +72,13 @@
     else{g=x.createLinearGradient(cx-R,cy-R,cx+R,cy+R);g.addColorStop(0,pal[3]);g.addColorStop(1,pal[2])}
     x.globalCompositeOperation='lighter';x.strokeStyle=g;
     const n=30,strength=.5+vals.i/100;
+    // Bound the chord error on large high-density rings.
+    const steps=Math.min(168,Math.max(72,Math.ceil(6*Math.sqrt(R*K))));
     for(let k=0;k<n;k++){
       const f=k/(n-1),mid=1-Math.abs(f-.5)*2;
       x.beginPath();
-      for(let j=0;j<=90;j++){
-        const a=j/90*TAU,r=R*(.68+f*.7)*(1+.09*Math.sin(a*2+time*.8+f*2)+.06*Math.sin(a*3-time*.55+f*3));
+      for(let j=0;j<=steps;j++){
+        const a=j/steps*TAU,r=R*(.68+f*.7)*(1+.09*Math.sin(a*2+time*.8+f*2)+.06*Math.sin(a*3-time*.55+f*3));
         const px=cx+Math.cos(a)*r*1.12,py=cy+Math.sin(a)*r;
         j?x.lineTo(px,py):x.moveTo(px,py);
       }
@@ -132,7 +134,7 @@
       star.u=star.dx*r;star.v=star.dy*r;
       star.visible=r>=radius*.075&&Math.abs(star.u)*start[0]<=W/2+2&&Math.abs(star.v)*start[0]<=H/2+2;
     }
-    x.save();x.translate(W/2,H/2);
+    x.save();x.translate(W/2,H/2);x.lineCap='round';
     for(let group=0;group<4;group++){
       x.strokeStyle=group===3?'#fff':pal[group+1];
       const width=group===3?1.65:1.25;

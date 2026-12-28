@@ -320,7 +320,14 @@ const titleNavigation=(()=>{
         {duration:190,easing:'ease-out'})
     }
   }
-  return {begin,finish}
+  // An edit can move the title onto another page in the current sort.
+  function returnPage(rows){
+    if(!origin||origin.shelf||origin.entering||!origin.rect||location.hash||
+       document.activeElement===$('#q'))return;
+    const position=rows.findIndex(row=>row.i===origin.index);
+    if(position>=0)return Math.floor(position/libraryPageSize)+1
+  }
+  return {begin,finish,returnPage}
 })();
 
 // Preserve focus and horizontal scroll when these controls have not changed.
@@ -338,7 +345,7 @@ function pagedTitles(rows,filter){
   if(filter!==libraryFilter){libraryFilter=filter;libraryPage=1}
   // Manual sorting needs every drop target in the same list.
   const pages=sortOn()?1:Math.ceil(rows.length/libraryPageSize);
-  libraryPage=Math.max(1,Math.min(libraryPage,pages));
+  libraryPage=Math.max(1,Math.min(titleNavigation.returnPage(rows)??libraryPage,pages));
   const pager=$('#library-pages');
   pager.hidden=pages<=1;
   if(pager.hidden)return rows;
@@ -357,11 +364,18 @@ function pagedTitles(rows,filter){
 $('#library-pages').onclick=e=>{
   const target=+e.target.closest('[data-page]')?.dataset.page;
   if(!target||target===libraryPage)return;
+  const direction=Math.sign(target-libraryPage);
   libraryPage=target;
   draw();
   const grid=$('#list');
   grid.focus({preventScroll:true});
-  scrollBy({top:grid.getBoundingClientRect().top-$('#nav').offsetHeight-16,behavior:'instant'})
+  scrollBy({top:grid.getBoundingClientRect().top-$('#nav').offsetHeight-16,behavior:'instant'});
+  // Animate only the incoming viewport. Keep the page and its hit targets stable.
+  if(!grid.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const visible=Array.from(grid.children).filter(card=>card.getBoundingClientRect().top<innerHeight);
+  for(const card of visible)card.animate([
+    {opacity:.65,translate:(direction*10)+'px 0'},{opacity:1,translate:'0 0'}
+  ],{duration:165,easing:'cubic-bezier(.2,.8,.25,1)'})
 };
 
 function draw() {

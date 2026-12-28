@@ -68,9 +68,11 @@ void main(){
  float q=fbm2(uv0*cs*0.5-aM*0.5);
  // Ridge and billow layers use identical coordinates. Sample each octave once.
  vec2 st0=uv0*cs-q+e0-aM,uv=st0;
+ // Fade subpixel cloud detail as the buffer shrinks to avoid sparkling edges.
+ float detail=smoothstep(240.0,820.0,uRes.y);
  float r=0.0,f=0.0,f4=0.0,rw=0.8,w=0.7;
  for(int i=0;i<8;i++){
-   float n=noise2(uv);r+=rw*abs(n);f+=w*n;
+   float n=noise2(uv)*(i>=6?detail:1.0);r+=rw*abs(n);f+=w*n;
    if(i==3)f4=f;
    uv=M2*uv+evo;rw*=0.7;w*=0.6;
  }
@@ -81,10 +83,10 @@ void main(){
  for(int i=0;i<4;i++){f4s+=w*noise2(uv);uv=M2*uv+evo;w*=0.6;}
  f*=r+f;
  float c=0.0;float t2=evo*2.0;uv=(uv0-mix(wLow,wMid,0.6)*tt*k0-rise)*cs*2.0-q+e0*2.0;w=0.4;
- for(int i=0;i<7;i++){c+=w*noise2(uv);uv=M2*uv+t2;w*=0.6;}
+ for(int i=0;i<7;i++){c+=w*noise2(uv)*(i>=5?detail:1.0);uv=M2*uv+t2;w*=0.6;}
  float c1=0.0;float t3=evo*3.0;float kst=clamp(1.0-0.38*I,0.3,1.0);
  uv=strch(uv0-wHi*tt*k0,dH,kst)*cs*3.0-q+e0*3.0;w=0.4;   /* high wisps: fastest, stretched along the wind by shear */
- for(int i=0;i<7;i++){c1+=abs(w*noise2(uv));uv=M2*uv+t3;w*=0.6;}
+ for(int i=0;i<7;i++){c1+=abs(w*noise2(uv))*(i>=5?detail:1.0);uv=M2*uv+t3;w*=0.6;}
  c+=c1;
  float cover=-0.12+(uIntensity-1.0)*0.2+0.04*sin(tt*0.011+1.0);  /* cover breathes as cloud forms and dissipates */
  f=cover+8.0*f*r;
@@ -105,7 +107,7 @@ void main(){
  cloudcol=mix(cloudcol,mix(uHorizon,vec3(1.0),0.35),hz*0.4);
  vec3 res=mix(sky,clamp(0.18*sky+cloudcol,0.0,1.0),a*(1.0-0.2*hz));
  res+=mix(uSun,vec3(1.0),0.4)*exp(-sd*5.0)*a*(1.0-a)*1.7*(1.0-0.5*ob);  /* silver lining where thin cloud crosses the sun */
- res=mix(res,vec3(1.0,0.97,0.88),smoothstep(0.03,0.02,sd)*(1.0-0.9*a)*(1.0-0.4*ob));
+ res=mix(res,vec3(1.0,0.97,0.88),(1.0-smoothstep(0.02,0.03,sd))*(1.0-0.9*a)*(1.0-0.4*ob));
  float lumS=dot(sky,vec3(0.3,0.59,0.11));                              /* stars wash out against a bright sky, behind cloud, and in the sun's glare */
  float vis=mix(0.4,1.0,1.0-smoothstep(0.28,0.7,lumS))*(1.0-a)*smoothstep(0.05,0.5,sd)*(0.4+0.6*smoothstep(0.0,0.6,p.y));
  vec2 sgp=p*vec2(asp,1.0);

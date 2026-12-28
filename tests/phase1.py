@@ -49,6 +49,18 @@ def check(page, url):
     page.click('#selbar [data-sa=show]')
     assert cards.count() == 2 and page.locator('#library-pages').is_hidden()
     page.click('#sel_b')
+    # Edits can move a title across page boundaries. Return to its new position.
+    ev("so='read';draw()")
+    page.emulate_media(reduced_motion='reduce')
+    page.click('#library-pages [data-page="15"]')
+    assert ev("!document.querySelectorAll('#list article')[0].getAnimations().length")
+    cards.first.locator('.cv').click()
+    wait("location.hash==='#t-588' && document.querySelector('#lib').hidden")
+    ev("list[588].read=20;draw()")
+    page.go_back()
+    wait("!document.querySelector('#lib').hidden")
+    assert ev("libraryPage===1 && document.querySelector('#list [data-open=\"588\"]')!==null")
+    page.emulate_media(reduced_motion='no-preference')
     ev("""()=>{
         covers.showcase=JSON.stringify(Array.from({length:60},(_,i)=>{
             const id='pic'+i;

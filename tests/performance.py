@@ -249,6 +249,11 @@ def check_landscapes(page):
     page.wait_for_function("getComputedStyle(rider).opacity==='0'")
     ev("preset('palette')")
     assert settled(src).startswith('blob:') and ev('paints') == count+1
+    assert ev("async()=> (await fetch(sky().src)).headers.get('content-type')") == 'image/jpeg'
+    before = ev('sky().src')
+    ev("localStorage.setItem('shelf.ui.effectQuality','high');FX.sync()")
+    settled(before)
+    assert ev("async()=> (await fetch(sky().src)).headers.get('content-type')") == 'image/png'
     ev("choose(6)")
     assert not page.locator('#pgbg .lsc').count()
     ev("choose(16);preset('night');choose(7)")

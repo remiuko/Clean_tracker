@@ -219,7 +219,7 @@ function cleanSky(image){
   }
 }
 let cached;
-self.onmessage=async ({data:{id,snow,preset,palette,frame,mask,sky}})=>{
+self.onmessage=async ({data:{id,snow,preset,palette,frame,mask,sky,encoding}})=>{
   const study=snow?'snow-sunrise':palette?paintedSky(palette):preset;
   if(frame) {
     cleanSky(frame);
@@ -266,7 +266,7 @@ self.onmessage=async ({data:{id,snow,preset,palette,frame,mask,sky}})=>{
       grade(img.data,img.width,img.height,palette,cached.matte,cached.sky,cached.fringe);
     }
     ctx.putImageData(img,0,0);
-    const blob=await canvas.convertToBlob({type:'image/jpeg',quality:.97});
+    const blob=await canvas.convertToBlob({type:encoding,quality:.98});
     self.postMessage({id,blob});
   } catch(_) { self.postMessage({id,needsCanvas:true,study}); }
 };
