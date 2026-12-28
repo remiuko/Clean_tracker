@@ -13,22 +13,23 @@ const SCENES=(() => {
 
   const s=document.createElement('style');
   s.textContent=`
+/* Fill the stable large viewport provided by #pgbg. Dynamic viewport
+   units here would rescale both paintings as mobile toolbars collapse. */
 .lsc{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
 .lsc-stage{position:absolute;left:0;bottom:0;width:100%;aspect-ratio:1672/941}
 .lsc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .lsc-fill{position:absolute;inset:-40px;background:center top/cover}
 .lsc-stage .sky-layer{-webkit-mask-image:linear-gradient(transparent,#000 12%);mask-image:linear-gradient(transparent,#000 12%)}
- @media (min-aspect-ratio:1/1) {
+.lsc{container-type:size}
+${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1/1) {
   .lsc-stage{inset:0;width:auto;aspect-ratio:auto}
   .lsc .lsc-stage img{object-position:35% 100%;-webkit-mask-image:none;mask-image:none}
   .lsc-fill{display:none}
 }
 /* Back off Island by up to 10% where cover would crop the painting.
    Keep the shoreline anchored and all layers in the same frame. */
-@media (min-aspect-ratio:1/1) {
-  @supports (width:1cqw) {
-    .lsc:not(.lsc-snow){container-type:size;--scene-height:max(90cqh,100cqw * 941 / 1672)}
-    #pgbg .lsc:not(.lsc-snow){bottom:auto;height:100dvh}
+@supports (width:1cqw) {
+    .lsc:not(.lsc-snow){--scene-height:max(90cqh,100cqw * 941 / 1672)}
     @container (1/1 <= aspect-ratio < 1672/941){
       .lsc:not(.lsc-snow) .lsc-stage{
         top:auto;height:var(--scene-height);
@@ -49,12 +50,9 @@ const SCENES=(() => {
       }
       .lsc:not(.lsc-snow) .lsc-fill{display:block;background-position:center bottom}
     }
-  }
 }
 /* Fit the whole painting inside either the page or the shorter Showcase.
    Extend only the outer brushwork into the remaining space, never the sun. */
-.lsc-snow{container-type:size}
-#pgbg .lsc-snow{bottom:auto;height:100dvh}
 .lsc-snow .lsc-stage{inset:0;aspect-ratio:auto;width:auto}
 .lsc-snow .lsc-stage img{object-fit:contain;object-position:center;mask-image:none;-webkit-mask-image:none}
 .lsc-snow .lsc-fill{display:block;background-size:100% 100%}
