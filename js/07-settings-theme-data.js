@@ -61,7 +61,7 @@ const dp=el('section','dp');dp.hidden=true;dp.innerHTML='<div class="dp-grid"><a
 const DT=[['insights','Insights',ICN.chart],['genome','Taste Genome',ICN.feather],['constellation','Constellation','<svg viewBox="0 0 24 24"><circle cx="5" cy="16" r="3"/><circle cx="12" cy="5" r="3"/><circle cx="20" cy="15" r="2"/><path d="M7 14l4-6m3-1 5 6M8 16l10-1"/></svg>'],['analytics','Analytics',ICN.pie],['trends','Trends',ICN.trend]];
 const views={
   genome:()=>import('./taste-genome.js?v=154').then(m=>m.renderGenome),
-  constellation:()=>import('./constellation.js?v=155').then(m=>m.renderMap)
+  constellation:()=>import('./constellation.js?v=156').then(m=>m.renderMap)
 };
 const panels=new Map();
 for(const key of Object.keys(views)){

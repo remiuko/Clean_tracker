@@ -35,7 +35,7 @@ export function neighbours(rows,centre,backlog=false){
   return matches.sort((a,b)=>b.strength-a.strength||b.why.length-a.why.length||a.row.title.localeCompare(b.row.title)).slice(0,6);
 }
 
-const graphLink='<p><a href="https://remiuko.github.io/Title-graph-/" target="_blank" rel="noopener noreferrer"><u>Explore Title Graph ↗</u></a> · 500 catalogue titles in a separate tab. Your shelf stays here.</p>';
+const graphLink='<p><a href="https://remiuko.github.io/Title-graph-/?v=3" target="_blank" rel="noopener noreferrer"><u>Explore Title Graph ↗</u></a> · Explore manga and manhwa in a separate tab. Your shelf stays here.</p>';
 
 export function renderMap(host){
   const rows=shelfRows().sort((a,b)=>a.title.localeCompare(b.title));
