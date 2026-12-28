@@ -205,6 +205,17 @@ def check_landscapes(page):
             src = settled(src)
     assert src.startswith('blob:')
     assert ev("getComputedStyle(sky()).objectFit==='cover'")
+    # Island reveals more scenery on cropped displays while keeping the
+    # rider registered to the painting. Portrait already fits the full width.
+    original_size = page.viewport_size
+    for width, height, expected in [(1024,768,(1024,691)), (1440,640,(1296,640)),
+                                    (390,844,(390,219))]:
+        page.set_viewport_size(dict(width=width, height=height))
+        assert ev("""()=>{
+            const art=sky(), rider=pgbg.querySelector('.island-rider');
+            return [art.clientWidth,art.clientHeight,rider.clientWidth,rider.clientHeight]
+        }""") == list(expected)*2
+    page.set_viewport_size(original_size)
     # The same untinted vector sits above the preset and all palette fades.
     ev("""()=>{
         window.rider=pgbg.querySelector('.island-rider');
