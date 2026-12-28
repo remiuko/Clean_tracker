@@ -503,8 +503,7 @@ $('#page').addEventListener('change',async e => {
 });
 
 
-draw();
-start();
+start().finally(revealLibrary);
 
 
 // Measure only after placement so menus near an edge grow from their trigger.

@@ -1,14 +1,14 @@
 /* Shelf service worker: offline app shell + cached libraries/fonts.
-   Bump VER whenever you change SHELL or LIBS, or ANY file other than index.html
-   (that now includes everything in css/ and js/). Add every new css/js file to SHELL. */
+   Bump VER on every release, including HTML-only changes. Update the ?v=
+   suffix for every changed script or stylesheet in both index.html and SHELL. */
 
-const VER='clean-shelf-v126';
+const VER='clean-shelf-v127';
 
 const SHELL=[
   './','./index.html','./manifest.json','./IMG_0708.png','./IMG_0709.png','./IMG_0710.png',
   // styles (load order)
   './css/01-base.css?v=86',
-  './css/02-design-system.css?v=106',
+  './css/02-design-system.css?v=127',
   './css/03-arena-visibility-titlepage.css?v=88',
   './css/04-settings-nav.css?v=103',
   './css/05-dialogs-anilist-auth.css?v=86',
@@ -25,13 +25,13 @@ const SHELL=[
   // scripts (load order)
   './js/00-isolate.js?v=86',
   './js/01-core.js?v=106',
-  './js/02-storage-sync.js?v=105',
+  './js/02-storage-sync.js?v=127',
   './js/03-library-render.js?v=125',
-  './js/04-import-export.js?v=89',
-  './js/05-reviews-insights.js?v=106',
+  './js/04-import-export.js?v=127',
+  './js/05-reviews-insights.js?v=127',
   './js/06-showcase-color-engine.js?v=86',
-  './js/06-showcase.js?v=125',
-  './js/07-settings-theme-data.js?v=106',
+  './js/06-showcase.js?v=127',
+  './js/07-settings-theme-data.js?v=127',
   './js/08-anilist-backup-reminder.js?v=106',
   './js/09-edit-form.js?v=106',
   './js/10-popup-behaviour.js?v=91',
@@ -45,7 +45,7 @@ const SHELL=[
   './js/18-webgl-sky.js?v=86',
   './js/19-glass-header.js?v=86',
   './assets/snow-fg-v2.webp',
-  './js/island-light.js?v=126',
+  './js/island-light.js?v=127',
   './assets/snow-sunrise.webp',
   './assets/snow-aurora.webp',
   './assets/kame-pastel.webp',
@@ -56,17 +56,17 @@ const SHELL=[
   './assets/island.webp',
   './assets/island-rider.svg',
   './assets/island-matte.webp',
-  './js/31-landscapes.js?v=126',
-  './js/20-fx-controls.js?v=125',
+  './js/31-landscapes.js?v=127',
+  './js/20-fx-controls.js?v=127',
   './js/21-ui-pass.js?v=91',
   './js/22-window-manager.js?v=104',
   './js/23-notion-editor.js?v=106',
-  './js/24-scroll-flag.js?v=109',
+  './js/24-scroll-flag.js?v=127',
   './js/25-showcase-add-tap.js?v=86',
   './js/26-cloud-sync.js?v=102',
   './js/27-customizer.js?v=107',
-  './js/28-codrops-rain.js?v=125',
-  './js/29-canvas-fx.js?v=125',
+  './js/28-codrops-rain.js?v=127',
+  './js/29-canvas-fx.js?v=127',
   './js/30-full-backup.js?v=102',
   './js/vendor/codrops-rain/raindrops.js',
   './js/vendor/codrops-rain/random.js',
@@ -96,9 +96,22 @@ const OPTIONAL_ASSETS = [ ...SHELL.filter(u => /^\.\/IMG_/.test(u)), ...LIBS ];
 self.addEventListener('install',e => {
   e.waitUntil((async () => {
     const c=await caches.open(VER);
-    await Promise.all(REQUIRED_SHELL.map(u => c.add(new Request(u,{ cache: 'reload' }))));
+    // Versioned code can be copied verbatim from the previous release.
+    // Revalidate unversioned artwork and keep downloads bounded during launch.
+    const prior=(await caches.keys()).filter(k=>k.startsWith('clean-shelf-')&&k!==VER).pop();
+    const old=prior&&await caches.open(prior);
+    const queue=REQUIRED_SHELL.slice();
+    async function fill(){
+      while(queue.length){
+        const url=queue.shift();
+        const hit=old&&/\?v=\d+$/.test(url)&&await old.match(url);
+        if(hit)await c.put(url,hit);
+        else await c.add(new Request(url,{cache:'no-cache'}));
+      }
+    }
+    await Promise.all(Array.from({length:4},fill));
     /* Optional cover images / CDN libraries may be unavailable without breaking the app. */
-    await Promise.allSettled(OPTIONAL_ASSETS.map(u => c.add(new Request(u,{ mode: 'cors',credentials: 'omit', cache: 'reload' }))));
+    await Promise.allSettled(OPTIONAL_ASSETS.map(u => c.add(new Request(u,{ mode: 'cors',credentials: 'omit', cache: 'default' }))));
     await self.skipWaiting();
   })());
 });
@@ -113,41 +126,33 @@ self.addEventListener('activate',e => {
 });
 
 
-/** Page loads: network first. With a saved copy, give up after 2.5s so a weak signal doesn't stall launch. */
+// Keep the HTML and its versioned assets together. The browser checks
+// sw.js on each visit. A new release takes over on the next navigation.
+const shellURLs=new Set(REQUIRED_SHELL.map(path=>new URL(path,self.location.href).href));
 async function page(req) {
+  const url=new URL(req.url);
+  if(!/\/(index\.html)?$/.test(url.pathname))return fetch(req);
   const cache=await caches.open(VER);
-  const saved=await cache.match(PAGE_KEY,{ ignoreSearch: true })||await cache.match('./',{ ignoreSearch: true });
-  const net=fetch(req).then(r => {
-    if(r&&r.ok&&/\/(index\.html)?$/.test(new URL(req.url).pathname)) cache.put(PAGE_KEY,r.clone());
-    return r;
-  });
-  if(!saved) return net.catch(() => Response.error());
-  try {
-    const r=await Promise.race([net,new Promise((_,no) => setTimeout(() => no(new Error('timeout')),2500))]);
-    return r.ok? r:saved;
-  } catch(_) {
-    net.catch(() => {});   // let the late request finish quietly and refresh the cache
-    return saved;
-  }
+  return await cache.match(PAGE_KEY)||fetch(req);
 }
 
-/** Everything else we host or depend on: cached copy now, refreshed in the background. */
-async function asset(e) {
-  const req=e.request,hit=await (await caches.open(VER)).match(req);   // this version only
-  const net=fetch(req).then(r => {
-    if(r&&(r.ok||r.type==='opaque')) {
-      const cp=r.clone();
-      caches.open(VER).then(c => c.put(req,cp));
+async function asset(req) {
+  const cache=await caches.open(VER);
+  const hit=await cache.match(req);
+  if(hit&&(shellURLs.has(req.url)||LIBS.includes(req.url)))return hit;
+  try{
+    const response=await fetch(req);
+    if(!response.ok)return hit||response;
+    if(!hit||response.headers.get('etag')!==hit.headers.get('etag')){
+      try{await cache.put(req,response.clone())}catch(_){}
     }
-    return r;
-  }).catch(() => hit||Response.error());
-  if(hit) { e.waitUntil(net); return hit }
-  return net;
+    return response;
+  }catch(_){return hit||Response.error()}
 }
 
 self.addEventListener('fetch',e => {
   const req=e.request,url=new URL(req.url);
   if(req.method!=='GET'||url.pathname.startsWith('/.netlify/')) return;
   if(req.mode==='navigate') { e.respondWith(page(req)); return }
-  if(url.origin===location.origin||HOSTS.includes(url.hostname)) e.respondWith(asset(e));
+  if(url.origin===location.origin||HOSTS.includes(url.hostname)) e.respondWith(asset(req));
 });

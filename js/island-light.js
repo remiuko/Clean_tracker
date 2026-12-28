@@ -52,7 +52,7 @@ function nimbusRamp(palette,cloud) {
 // Feather only the sky side of the silhouette. Two sliding box passes
 // spread a little reflected light without blurring the painted texture.
 function cloudFringe(pixels,w,h) {
-  const rows=new Float32Array(w*h),fringe=new Float32Array(w*h);
+  const rows=new Float32Array(w*h),fringe=new Uint8ClampedArray(w*h);
   const radius=12;
   // Exclude the narrow yellow trail so it casts no shadow in open sky.
   const density=i=>smooth(-90,60,pixels[4*i]-pixels[4*i+2])*
@@ -72,7 +72,7 @@ function cloudFringe(pixels,w,h) {
       const i=y*w+x;
       if(y<h) sum+=rows[i];
       if(y>2*radius) sum-=rows[i-(2*radius+1)*w];
-      if(y>=radius) fringe[i-radius*w]=sum/(2*radius+1);
+      if(y>=radius) fringe[i-radius*w]=255*sum/(2*radius+1);
     }
   }
   return fringe;
@@ -140,7 +140,7 @@ function grade(pixels,w,h,palette,matte,sky,fringe) {
       // The source contains blue shadow paint along the underside of the
       // clouds. Lift those folds while leaving clear blue sky untouched.
       const under=smooth(.44,.56,v)*(1-smooth(.65,.75,v))*smooth(7,46,r);
-      const coverage=bank+(1-bank)*Math.max(.74*under,.63*fringe[i/4]);
+      const coverage=bank+(1-bank)*Math.max(.74*under,.63*fringe[i/4]/255);
       for(let j=0;j<3;j++) {
         const index=l+j;
         const backdrop=sky[i+j];
@@ -198,10 +198,31 @@ function snowSky(data,palette) {
     for(let j=0;j<3;j++)data[i+j]=table[k+j]+data[i+j]*.08;
   }
 }
+// Smooth low-amplitude compression speckles once, before colour mapping
+// can amplify them. Preserve painted edges, stars and bright snow.
+function cleanSky(image){
+  const {data,width,height}=image,stride=width*4;
+  let above=new Uint8ClampedArray(stride),row=data.slice(0,stride);
+  for(let y=1;y<height-1;y++){
+    const start=y*stride;
+    [above,row]=[row,above];
+    row.set(data.subarray(start,start+stride));
+    for(let x=4;x<stride-4;x+=4){
+      const i=start+x;
+      const diff=row[x+1]*4-row[x-3]-row[x+5]-above[x+1]-data[i+stride+1];
+      if(diff>32||diff< -32)continue;
+      for(let j=x;j<x+3;j++){
+        const delta=row[j-4]+row[j+4]+above[j]+data[start+j+stride]-4*row[j];
+        if(delta<32&&delta> -32)data[start+j]=row[j]+delta*.125;
+      }
+    }
+  }
+}
 let cached;
 self.onmessage=async ({data:{id,snow,preset,palette,frame,mask,sky}})=>{
   const study=snow?'snow-sunrise':palette?paintedSky(palette):preset;
   if(frame) {
+    cleanSky(frame);
     if(snow)snowSky(frame.data,palette);
     else grade(frame.data,frame.width,frame.height,palette,alphaChannel(mask),sky);
     self.postMessage({id,frame},[frame.data.buffer]); return;
@@ -217,7 +238,9 @@ self.onmessage=async ({data:{id,snow,preset,palette,frame,mask,sky}})=>{
       const ctx=canvas.getContext('2d',{willReadFrequently:true});
       ctx.drawImage(art,0,0);
       art.close();
+      ctx.imageSmoothingQuality='high';
       const original=ctx.getImageData(0,0,canvas.width,canvas.height);
+      cleanSky(original);
       let matte;
       if(!snow&&palette) {
         const mask=await bitmap('island-matte');

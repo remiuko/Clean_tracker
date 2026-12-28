@@ -31,7 +31,7 @@
       S={mask,g:mask.getContext('2d'),p:Array.from({length:Math.round(Math.min(4200,w*h/330)*dens())},()=>spawn({},w,h)),age:0,warm:150,owe:0};
     }
     /* grow in over about a second rather than all at once, which froze the page */
-    for(let n=moving&&vals.s>0?Math.min(5,S.warm):S.warm;n>0;n--,S.warm--)stepTopo(w,h);
+    for(let n=Math.min(animated()?5:10,S.warm);n>0;n--,S.warm--)stepTopo(w,h);
     if(!S.warm&&dt){
       S.owe+=dt;
       for(let i=0;i<3&&S.owe>=.5;i++,S.owe-=.5)stepTopo(w,h);
@@ -180,23 +180,28 @@
   function fit(){
     if(!host)return false;
     const w=host.clientWidth,h=host.clientHeight;if(w<2||h<2)return false;
-    const k=type===7?Math.min(window.devicePixelRatio||1,2,2800/w,2000/h):Math.min(1,1100/w,900/h),cw=Math.round(w*k),ch=Math.round(h*k);K=k;
-    if(cw===W&&ch===H)return false;
-    cv.width=W=cw;cv.height=H=ch;S=null;return true;
+    const k=effectScale(type,w,h),cw=Math.round(w*k),ch=Math.round(h*k);
+    if(cw===cv.width&&ch===cv.height&&K===k&&W===(type===7?cw:w))return false;
+    cv.width=cw;cv.height=ch;K=k;S=null;
+    // Topology has its own device-resolution mask. Other effects retain
+    // CSS-space line widths, cell spacing and movement at every density.
+    if(type===7){W=cw;H=ch}
+    else{W=w;H=h;x.setTransform(cw/w,0,0,ch/h,0,0)}
+    return true;
   }
   function frame(now){
     raf=0;if(!running())return;
-    if(now-last<(renderActivity.scrolling?48:32)){raf=requestAnimationFrame(frame);return}
+    if(now-last<(renderActivity.scrolling||SC.drag||SC.goal!=null?48:32)){raf=requestAnimationFrame(frame);return}
     const sec=Math.min(.1,(now-(last||now-33))/1000),sp=animated()?vals.s/50:0;last=now;
     const fading=ease(sec);
     time+=sec*sp;
     if(sp||fading||(S&&S.warm))paint(sec*30*sp);
-    if(sp||fading)raf=requestAnimationFrame(frame);
+    if(sp||fading||S?.warm)raf=requestAnimationFrame(frame);
   }
   function play(){
     if(raf||!running())return;
     last=0;
-    if(!animated()&&!blending){paint(0);return}
+    if(!animated()&&!blending){paint(0);if(!S?.warm)return}
     raf=requestAnimationFrame(frame)
   }
   function stop(){

@@ -35,3 +35,16 @@ const renderActivity=(()=>{
     },140)
   },{passive:true,capture:true})
 })();
+
+// Spend pixels on thin edges, and cap the total area on Retina and 4K screens.
+// Never resize the buffer just because scrolling started or stopped.
+function effectScale(type,w,h){
+  let high=false;
+  try{high=localStorage.getItem('shelf.ui.effectQuality')==='high'}catch(_){}
+  const dpr=window.devicePixelRatio||1;
+  const budget=type===5?(high?2600000:1050000):
+    type===6?(high?2400000:1450000):
+    type===7?5600000:(high?3600000:1800000);
+  const limit=type===7||high?2:type===5?1:1.25;
+  return Math.min(dpr,limit,2880/w,2880/h,Math.sqrt(budget/(w*h)));
+}

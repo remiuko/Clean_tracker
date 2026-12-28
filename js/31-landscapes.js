@@ -38,10 +38,12 @@ const SCENES=(() => {
 
   let colours=null,active='',job=0,worker=null;
   const load=src => { const i=new Image(); i.src=src; return i.decode().then(() => i) };
-  async function canvasOf(src) {
+  async function canvasOf(src,width,height) {
     const art=await load(src),c=document.createElement('canvas');
-    c.width=1672; c.height=941;
-    const x=c.getContext('2d',{ willReadFrequently: true }); x.drawImage(art,0,0,c.width,c.height);
+    c.width=width||art.naturalWidth; c.height=height||art.naturalHeight;
+    const x=c.getContext('2d',{ willReadFrequently: true });
+    x.imageSmoothingQuality='high';
+    x.drawImage(art,0,0,c.width,c.height);
     return { c,x,img: x.getImageData(0,0,c.width,c.height) };
   }
   // Cache encoded results, never live canvases. Each displayed layer owns
@@ -92,7 +94,7 @@ const SCENES=(() => {
     const task=pending; pending=null;
     try {
       if(!worker) {
-        worker=new Worker('js/island-light.js?v=126');
+        worker=new Worker('js/island-light.js?v=127');
         worker.onerror=()=>{
           worker.terminate(); worker=null; busy=false;
           if(el) show(job,'assets/'+SET[scene].presets[theme()][1]+'.webp');
@@ -107,7 +109,7 @@ const SCENES=(() => {
         try {
           if(needsCanvas&&id===job&&task.palette) {
             const names=task.snow?['snow-sunrise']:['island','island-matte','kame-'+study];
-            const [art,mask,sky]=await Promise.all(names.map(name=>canvasOf('assets/'+name+'.webp')));
+            const [art,mask,sky]=await Promise.all(names.map(name=>task.snow?canvasOf('assets/'+name+'.webp'):canvasOf('assets/'+name+'.webp',1672,941)));
             if(current!==worker) return;
             canvas=art;
             if(task.snow)current.postMessage({...task,frame:art.img},[art.img.data.buffer]);

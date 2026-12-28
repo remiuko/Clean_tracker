@@ -264,6 +264,19 @@ $('#im').onclick=() => {
   if(window.shelfUndo&&before!==JSON.stringify(list)) window.shelfUndo(0,'Library updated. Undo restores your previous list.',before)
 };
 
+// Only spreadsheet imports need the workbook parser. Offline installs cache it in sw.js.
+let workbookParser;
+function loadWorkbookParser(){
+  if(window.XLSX)return Promise.resolve();
+  return workbookParser??=new Promise((resolve,reject)=>{
+    const script=document.createElement('script');
+    script.crossOrigin='anonymous';
+    script.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+    script.onload=resolve;
+    script.onerror=()=>{workbookParser=null;script.remove();reject(Error('Spreadsheet parser unavailable'))};
+    document.head.append(script)
+  })
+}
 $('#file').onchange=async e => {
   const file=e.target.files[0];
   if(!file) return;
@@ -271,6 +284,7 @@ $('#file').onchange=async e => {
   try {
     const x=/\.xlsx$/i.test(file.name),s=x? await file.arrayBuffer():await file.text();
     if(!ready) throw 0;
+    if(x)await loadWorkbookParser();
     const rawj=x? null:(/\.csv$/i.test(file.name)? parseCSV(s):JSON.parse(s)),cm=x? parseComix(s):(comixLike(rawj)? comixRows(rawj):null);
 
     if(cm) {

@@ -151,6 +151,8 @@ function local() {
  */
 async function start() {
   warn('Loading your list…');
+  const ui=document.readyState==='complete'?Promise.resolve():
+    new Promise(done=>document.addEventListener('DOMContentLoaded',done,{once:true}));
 
   try {
     const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
@@ -164,18 +166,21 @@ async function start() {
     ref=libraryStore;
 
     covRef=db.collection('data/users/'+id+'/shelf/covers');
-    covRef.onSnapshot(sn => {
-      sn.docs.forEach(d => covers[d.id]=d.data().d);
-      draw()
-    },() => warn('Couldn’t load covers. Reload to try again.'));
-
-    ref.load().then(items => {
-      if(writing||pending||$('#dlg').open) return;
+    // Read concurrently with the remaining deferred scripts. Commit once
+    // the tracker, custom layout and usual cover batch are all available.
+    let displayed=false,coverError=false;
+    const artwork=covRef.onSnapshot(sn=>{
+      sn.docs.forEach(d=>covers[d.id]=d.data().d);
+      if(displayed)draw()
+    },()=>{coverError=true;warn('Couldn’t load covers. Reload to try again.')});
+    await Promise.all([ref.load(),ui]).then(async ([items])=>{
+      // Large image collections must not block access to the title list.
+      await Promise.race([artwork,new Promise(done=>setTimeout(done,140))]);
       if(items)list=items.map(clean);
-      ready=true;
+      ready=displayed=true;
       SYNC.pe=false;
-      warn('');
-      syncUI()
+      if(!coverError)warn('');
+      syncUI();
       draw()
     }).catch(() => {
       ready=false;
@@ -333,7 +338,7 @@ function nextThumb() {
   if(thBusy||!thQueue.size||renderActivity.paused) return;
   thBusy=true;
   const k=thQueue.values().next().value,size=thSize();
-  setTimeout(async () => {
+  const process=async () => {
     // A scroll may have started during the delay. Keep the queued key.
     if(renderActivity.paused){thBusy=false;return}
     try {
@@ -349,7 +354,15 @@ function nextThumb() {
         x.fillRect(0,0,c.width,c.height);
         x.imageSmoothingQuality='high';
         x.drawImage(im,0,0,c.width,c.height);
-        const out=await checkCoverJPEG(c.toDataURL('image/jpeg',.86));
+        // Encode away from the paint callback, retaining the existing data URL format.
+        const encoded=await new Promise((resolve,reject)=>c.toBlob(blob=>{
+          if(!blob)return reject(Error('Empty thumbnail'));
+          const reader=new FileReader();
+          reader.onload=()=>resolve(reader.result);
+          reader.onerror=()=>reject(reader.error);
+          reader.readAsDataURL(blob)
+        },'image/jpeg',.9));
+        const out=await checkCoverJPEG(encoded);
         if(covers[k]!==original) return;
         const key=k+'_th'+size;
         checkedThumbs.add(key);
@@ -363,7 +376,9 @@ function nextThumb() {
       thBusy=false;
       nextThumb()
     }
-  },60)
+  };
+  if(window.requestIdleCallback)requestIdleCallback(process,{timeout:600});
+  else setTimeout(process,60)
 }
 
 addEventListener('shelf-render-activity',nextThumb);
