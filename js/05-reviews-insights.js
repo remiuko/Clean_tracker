@@ -503,9 +503,6 @@ $('#page').addEventListener('change',async e => {
 });
 
 
-start().finally(revealLibrary);
-
-
 // Measure only after placement so menus near an edge grow from their trigger.
 function revealMenu(menu,x,y){
   if(!menu.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;

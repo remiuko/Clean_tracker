@@ -162,18 +162,20 @@ async function start() {
     });
 
     const id=db&&user? await user.id():null;
-    if(!id) return local();
+    if(!id){await ui;return local()}
     ref=libraryStore;
 
     covRef=db.collection('data/users/'+id+'/shelf/covers');
     // Read concurrently with the remaining deferred scripts. Commit once
     // the tracker, custom layout and usual cover batch are all available.
+    // Queue the small title snapshot before the much larger image transaction.
+    const titles=ref.load();
     let displayed=false,coverError=false;
     const artwork=covRef.onSnapshot(sn=>{
       sn.docs.forEach(d=>covers[d.id]=d.data().d);
       if(displayed)draw()
     },()=>{coverError=true;warn('Couldn’t load covers. Reload to try again.')});
-    await Promise.all([ref.load(),ui]).then(async ([items])=>{
+    await Promise.all([titles,ui]).then(async ([items])=>{
       // Large image collections must not block access to the title list.
       await Promise.race([artwork,new Promise(done=>setTimeout(done,140))]);
       if(items)list=items.map(clean);
@@ -189,6 +191,7 @@ async function start() {
       syncUI()
     })
   } catch(e) {
+    await ui;
     local()
   }
 }
@@ -485,4 +488,6 @@ const cq=() => {
   }
 };
 
-
+// Begin IndexedDB reads while the browser downloads the remaining UI modules.
+// start() waits for DOMContentLoaded before drawing or using the local fallback.
+start().finally(revealLibrary);

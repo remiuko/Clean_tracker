@@ -3,10 +3,22 @@ from functools import partial
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 from shutil import which
-from threading import Thread
+from threading import Event, Thread
 
 from playwright.sync_api import sync_playwright
 from library import Handler
+
+
+class LaunchHandler(Handler):
+    optional_requested = Event()
+    release_optional = Event()
+
+    def do_GET(self):
+        # Hold a non-essential icon while the application installs offline.
+        if self.path.endswith('/IMG_0710.png'):
+            self.optional_requested.set()
+            self.release_optional.wait(25)
+        super().do_GET()
 
 
 def check(page, url):
@@ -14,13 +26,29 @@ def check(page, url):
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.add_init_script("""{
         window.shifts=0;
+        window.readOrder=[];
+        const get=IDBObjectStore.prototype.get;
+        IDBObjectStore.prototype.get=function(key){
+            if(key==='data/users/me/shelf')readOrder.push('titles');
+            return get.call(this,key)
+        };
+        const getAll=IDBObjectStore.prototype.getAll;
+        IDBObjectStore.prototype.getAll=function(...args){
+            if(args[0]?.lower==='data/users/me/shelf/covers/')readOrder.push('art');
+            return getAll.apply(this,args)
+        };
         new PerformanceObserver(list=>{
             for(const entry of list.getEntries())if(!entry.hadRecentInput)shifts+=entry.value
         }).observe({type:'layout-shift',buffered:true});
     }""")
     page.goto(url)
     page.wait_for_function("ready && !document.documentElement.classList.contains('launching')")
-    page.wait_for_function("navigator.serviceWorker.controller")
+    try:
+        page.wait_for_function("navigator.serviceWorker.controller")
+        assert LaunchHandler.optional_requested.wait(5)
+    finally:
+        LaunchHandler.release_optional.set()
+    assert page.evaluate("readOrder") == ['titles','art']
     assert page.evaluate("!document.querySelector('script[src*=xlsx]')")
     page.evaluate("""async ()=>{
         const items=Array.from({length:80},(_,i)=>clean({title:'Book '+i,kind:TRK.def()}));
@@ -45,7 +73,7 @@ def check(page, url):
 
 
 if __name__ == '__main__':
-    handler = partial(Handler, directory=str(Path(__file__).resolve().parents[1]))
+    handler = partial(LaunchHandler, directory=str(Path(__file__).resolve().parents[1]))
     with ThreadingHTTPServer(('127.0.0.1', 0), handler) as server, sync_playwright() as pw:
         Thread(target=server.serve_forever, daemon=True).start()
         browser = pw.chromium.launch(executable_path=which('chromium'), args=[
