@@ -104,4 +104,4 @@ function mount(){
  d.onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.pick)duel(t.dataset.pick,'win');else if(t.dataset.s){const q=t.dataset.s.split(':');duel(q[0],q[1])}else if(t.dataset.o==='CLOSE')d.close();else if(t.dataset.o==='UNDO')undo();else if(t.dataset.o)duel(t.dataset.o)};
  const tp=document.createElement('div');tp.id='ar_top';tp.hidden=true;$('#list').before(tp);tp.onclick=e=>{if(e.target.closest('[data-open]'))open()}}
 mount();
-return{eloOf,unlocked,diagnostics,topPanel,ranked:items=>ranks(items.filter(isRated)).map(x=>x.m),export:()=>db,import:o=>{if(o&&o.eloVersion===2){db=o;persist()}}}})();
+return{tasteId:sid,eloOf,unlocked,diagnostics,topPanel,ranked:items=>ranks(items.filter(isRated)).map(x=>x.m),export:()=>db,import:o=>{if(o&&o.eloVersion===2){db=o;persist()}}}})();

@@ -26,3 +26,13 @@ Analysis runs locally on demand, using a worker where supported. Fingerprints ar
 In the Showcase palette window, turn on **Living panels** independently of Atmosphere. The Focal worker checks for up to three bright regions with light falling off around them. Their sampled colours produce local glows and a soft reflection behind the centred card. The overlays follow the crop and disappear outside the visible Showcase or in Manage mode. Still mode and reduced motion keep the lighting static.
 
 This is a contrast heuristic, so bright reflections may light up and small or hard-edged lights may be missed. Original image files are unchanged. Run `node tests/lights.mjs` for detector checks and `python tests/lights.py` for browser checks with the sibling Focal checkout.
+
+## Taste Genome
+
+Open **Insights → Taste Genome** to explore the selected shelf. Expand a genre or review tag to see its titles. All calculations run on your device and leave ratings and rankings unchanged.
+
+A genre needs two rated titles. Each title contributes its current rating or, if unrated, its average scored review. Three extra votes at the shelf average soften small samples. Clash results can shift the difference by up to half a point. Only decisive matches between titles on this shelf with the genre on one side count towards that adjustment.
+
+Repeated praise and criticism use review tags, counted once per title. The shortlist shows up to three unrated backlog titles whose known genres average more than 0.05 points above baseline after adjustment.
+
+Run `node tests/taste.mjs` and `python tests/taste.py` to check scoring and navigation.

@@ -1,0 +1,33 @@
+#genome{container-type:inline-size;--tg-line:#ffffff1c;--tg-soft:#b7becd;--tg-accent:#c3b7ff;color:#f6f6fa;line-height:1.45;overflow-wrap:anywhere}
+#genome section{background:rgba(20,23,32,.94);border:1px solid var(--tg-line);border-radius:16px;padding:clamp(15px,2.5cqw,24px);margin-bottom:14px}
+#genome .tg-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:linear-gradient(115deg,#292740fa,#151923fa)}
+#genome h2,#genome h3,#genome h4{margin:0;color:inherit;letter-spacing:-.025em;text-transform:none}
+#genome h2{font-size:clamp(21px,3cqw,28px)}
+#genome h3{font-size:18px}
+#genome h4{margin:18px 0 6px;font-size:13px;color:var(--tg-accent)}
+#genome .tg-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(8px,2.5cqw,28px);text-align:center}
+#genome .tg-stats b{font-size:20px;display:block}
+#genome small,#genome p{font-size:13px;color:var(--tg-soft);font-weight:400}
+#genome p{margin:6px 0 14px}
+#genome .tg-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:14px}
+#genome details,#genome li{border-top:1px solid var(--tg-line);padding:0;margin:0;background:none}
+#genome summary{list-style:none;display:flex;align-items:center;gap:9px;cursor:pointer;font-size:14px;padding:12px 0;line-height:1.4;color:inherit}
+#genome summary::-webkit-details-marker{display:none}
+#genome summary::after{content:'›';color:var(--tg-soft);font-size:17px;line-height:1;margin-left:auto}
+#genome details[open]>summary::after{transform:rotate(90deg)}
+#genome summary span{flex:1}
+#genome b{font-variant-numeric:tabular-nums}
+#genome summary b{text-align:right;min-width:42px;font-size:13px}
+#genome .tg-axis{width:32%;border-radius:3px;height:6px;background:#ffffff15;position:relative}
+#genome .tg-axis::before{content:'';position:absolute;left:50%;top:-3px;width:1px;height:12px;background:#ffffff7a}
+#genome .tg-axis i{position:absolute;top:0;height:100%;background:var(--tg-accent);border-radius:4px}
+#genome .tg-proof{font-size:13px;padding:0 0 12px}
+#genome .tg-proof div{display:flex;justify-content:space-between;gap:10px;padding:4px 0}
+#genome .tg-proof details{margin-top:8px}
+#genome ul{list-style:none;padding:0;margin:0}
+#genome li{font-size:14px;padding:10px 0}
+#genome li small{display:block;margin-top:2px}
+#genome a,#genome .tg-method summary{color:var(--tg-accent);text-decoration:none}
+#genome a:hover{text-decoration:underline}
+#genome summary:hover{color:white;background:#ffffff08}
+@container(max-width:730px){#genome .tg-grid{display:block}#genome .tg-stats{width:100%}#genome .tg-stats small{font-size:11px}}
