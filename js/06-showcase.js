@@ -338,6 +338,9 @@ function renderShowcase() {
     }
     trimShowcase();
 
+    clearTimeout(SC.wt);
+    SC.dn=null;
+    SC.drag=false;
     SC.built=false;
     SC.pos=SC.i;
     SC.vel=0;
@@ -447,6 +450,8 @@ function scLay() {
   if(!SC.built||K!==SC.K) {
     SC.K=K;
     SC.S=S;
+    SC.centres=new Float64Array(S);
+    SC.spans=new Float64Array(S);
     tr.innerHTML=Array.from({ length: S },() => '<figure class="sci showcase-item"><img class="sf" alt="" draggable="false" decoding="async"><img class="fl" alt="" draggable="false" decoding="async"><i class="scd"></i></figure>').join('');
     SC.el=[...tr.children];
     SC.el.forEach(e => {
@@ -476,19 +481,21 @@ function scPlace() {
     }
   }
 
-  const lo=a0-K,hi=a0+K,sc=a => k+(1-k)*Math.max(0,1-Math.abs(a-pos)),wd=a => SC.wd[scMod(a,n)]*sc(a),X={};
-  X[f]=0;
-
-  if(hi>f) {
-    X[f+1]=(wd(f)+wd(f+1))/2+G;
-    for(let a=f+2;a<=hi;a++) X[a]=X[a-1]+(wd(a-1)+wd(a))/2+G
+  // Reuse the slot buffers across frames, even after many wraps. Each
+  // mixed-width card contributes its scaled half width to both neighbours.
+  const lo=a0-K,centres=SC.centres,spans=SC.spans;
+  for(let i=0;i<S;i++){
+    const focus=Math.max(0,1-Math.abs(lo+i-pos));
+    spans[i]=SC.wd[scMod(lo+i,n)]*(k+(1-k)*focus)/2;
+    if(i)centres[i]=centres[i-1]+spans[i-1]+spans[i]+G
   }
-
-  for(let a=f-1;a>=lo;a--) X[a]=X[a+1]-(wd(a)+wd(a+1))/2-G;
-  const c=hi>f? t*X[f+1]:0;
-
-  for(let a=lo;a<=hi;a++) {
-    const el=els[scMod(a,S)],d=Math.abs(a-pos),s=sc(a),p=Math.max(0,1-d),x=X[a]-c,hide=Math.abs(x)-wd(a)/2>W/2+12;
+  const left=f-lo;
+  const centre=S===1?0:centres[left]+t*(centres[left+1]-centres[left]);
+  for(let i=0;i<S;i++){
+    const a=lo+i,el=els[scMod(a,S)],d=Math.abs(a-pos),p=Math.max(0,1-d),s=k+(1-k)*p;
+    const x=centres[i]-centre,hide=Math.abs(x)-spans[i]>W/2+12;
+    const on=a===a0;
+    if(el._on!==on){el._on=on;el.classList.toggle('on',on)}
     if(el._hidden!==hide){el._hidden=hide;el.style.visibility=hide?'hidden':''}
     if(hide) continue;
     el.style.transform='translate3d('+x.toFixed(1)+'px,0,0) scale('+s.toFixed(4)+')';
@@ -499,8 +506,6 @@ function scPlace() {
       el.fl.style.opacity=p.toFixed(3);
       el.dm.style.opacity=(1-p).toFixed(3)
     }
-    const on=a===a0;
-    if(el.classList.contains('on')!==on) el.classList.toggle('on',on)
   }
   if(scU.size>2*S+4)trimShowcase();
   scUi(a0)
@@ -509,27 +514,27 @@ function scPlace() {
 function scUi(a0) {
   const pill=document.getElementById('sc_pill');
   if(!pill||!SC.n) return;
-  const j=scMod(a0,SC.n),k=j+'|'+SC.sig;
-  if(SC.uiK===k) return;
+  const j=scMod(a0,SC.n);
+  if(SC.uiJ===j&&SC.uiK===SC.items)return;
   if(SC.uiJ!==j) document.getElementById('sc').classList.remove('zm');
-  SC.uiK=k;
+  SC.uiK=SC.items;
   SC.uiJ=SC.ci=j;
   pill.textContent=(j+1)+' of '+SC.n;
 }
 
 function scTick(now) {
   SC.raf=0;
-  const dt=SC.lt? Math.min(.034,(now-SC.lt)/1000):.016;
+  const dt=SC.lt? Math.max(0,Math.min(.064,(now-SC.lt)/1000)):.016;
   SC.lt=now;
   let more=false;
 
   // Pointer and wheel events already kick a frame when the position changes.
   if(!SC.drag&&SC.goal!=null) {
-    const w=10,h=dt/2;
-    for(let q=0;q<2;q++) {
-      SC.vel+=(-w*w*(SC.pos-SC.goal)-2*w*SC.vel)*h;
-      SC.pos+=SC.vel*h
-    }
+    // Exact critically damped spring. One long frame and two shorter
+    // frames covering the same time should land at the same position.
+    const w=10,offset=SC.pos-SC.goal,rate=SC.vel+w*offset,decay=Math.exp(-w*dt);
+    SC.pos=SC.goal+(offset+rate*dt)*decay;
+    SC.vel=(SC.vel-w*rate*dt)*decay;
     if(Math.abs(SC.pos-SC.goal)<.0008&&Math.abs(SC.vel)<.01) {
       SC.pos=SC.goal;
       SC.vel=0;
@@ -549,7 +554,8 @@ function scKick() {
 }
 
 function scTo(a) {
-  if(!SC.S||SC.n<2) return;
+  if(!SC.S||SC.n<2||SC.dn?.mv) return;
+  clearTimeout(SC.wt);
   SC.drag=false;
   SC.goal=a;
   predictLanding(a);
@@ -663,98 +669,98 @@ function scFull() {
 }
 
 (() => {
-  const st=$('#sc_stage'),smp=[];
+  const st=$('#sc_stage');
+  const threshold=6;
+  let suppressUntil=0;
 
   st.addEventListener('pointerdown',e => {
-    if(SC.n<2||(e.pointerType==='mouse'&&e.button!==0)||e.target.closest('[data-sc],.sccapbox')) return;
-    SC.dn={ x: e.clientX,y: e.clientY,p0: SC.pos,id: e.pointerId,mv: false };
-    smp.length=0
-  });
+    if(!SC.step||SC.n<2||SC.dn||!e.isPrimary||e.button!==0||e.target.closest('[data-sc],.sccapbox'))return;
+    suppressUntil=0;
+    SC.dn={x:e.clientX,y:e.clientY,id:e.pointerId,mv:false,samples:[]}
+  },{passive:true});
+
+  function sample(d,e){
+    const t=e.timeStamp,s=d.samples;
+    SC.pos=d.p0-(e.clientX-d.anchor)/SC.step;
+    while(s.length&&t-s[0].t>140)s.shift();
+    s.push({t,pos:SC.pos})
+  }
 
   st.addEventListener('pointermove',e => {
     const d=SC.dn;
-    if(!d||e.pointerId!==d.id) return;
-    const dx=e.clientX-d.x,dy=e.clientY-d.y;
-
-    if(!d.mv) {
-      if(Math.abs(dx)<6) return;
-      if(Math.abs(dy)>Math.abs(dx)) {
-        SC.dn=null;
-        return
-      }
-      d.mv=true;
-      SC.drag=true;
+    if(!d||e.pointerId!==d.id)return;
+    if(!d.mv){
+      const dx=e.clientX-d.x,dy=e.clientY-d.y;
+      if(Math.max(Math.abs(dx),Math.abs(dy))<threshold)return;
+      if(Math.abs(dy)>=Math.abs(dx)){SC.dn=null;return}
+      clearTimeout(SC.wt);
+      d.mv=SC.drag=true;
       SC.goal=null;
       SC.vel=0;
       d.p0=SC.pos;
-      d.x=e.clientX;
-      try {
-        st.setPointerCapture(e.pointerId)
-      } catch(x) { }
-      scKick();
-      return
+      // Include travel beyond the dead zone even on the first move.
+      d.anchor=d.x+Math.sign(dx)*threshold;
+      try{st.setPointerCapture(e.pointerId)}catch(_){}
     }
-
-    SC.pos=d.p0-(e.clientX-d.x)/SC.step;
     SC.hold=Date.now()+8000;
-    const t=performance.now();
-    smp.push([t,SC.pos]);
-    while(smp.length>2&&t-smp[0][0]>140) smp.shift();
+    sample(d,e);
     scKick()
-  });
+  },{passive:true});
 
-  const up=e => {
-    const d=SC.dn;
-    if(!d||e.pointerId!==d.id) return;
-    SC.dn=null;
-    if(!d.mv) return;
-    SC.drag=false;
-    SC.sup=true;
-    setTimeout(() => SC.sup=false,60);
-    const t=performance.now(),last=smp[smp.length-1];
-    let v=0;
-
-    if(last&&t-last[0]<90&&smp.length>1) {
-      const b=smp[0],dt=(last[0]-b[0])/1000;
-      if(dt>.012) v=(last[1]-b[1])/dt
-    }
-
-    v=Math.max(-14,Math.min(14,v));
+  function land(v){
     SC.vel=v;
-    SC.goal=Math.round(SC.pos+v*.18);
-    predictLanding(SC.goal,v);
-    SC.i=scMod(SC.goal,SC.n);
-    scKick()
-  };
+    scTo(Math.round(SC.pos+v*.18))
+  }
+  function up(e){
+    // Touch capture moves from the cover to the stage on the first drag.
+    if(e.type==='lostpointercapture'&&e.target!==st)return;
+    const d=SC.dn;
+    if(!d||e.pointerId!==d.id)return;
+    SC.dn=null;
+    if(!d.mv)return;
+    suppressUntil=performance.now()+60;
+    const s=d.samples,last=s[s.length-1];
+    let v=0;
+    // Cancellations and pauses settle locally, without a phantom fling.
+    if(e.type==='pointerup'){
+      if(e.timeStamp-last.t<90&&s.length>1){
+        const first=s[0],dt=(last.t-first.t)/1000;
+        if(dt>.012)v=(last.pos-first.pos)/dt
+      }
+      sample(d,e)
+    }
+    land(Math.max(-14,Math.min(14,v)))
+  }
+  // A mouse can leave the stage before crossing the drag threshold.
+  for(const type of ['pointerup','pointercancel'])addEventListener(type,up,true);
+  st.addEventListener('lostpointercapture',up);
+  function interrupt(){
+    if(SC.dn)up({pointerId:SC.dn.id});
+    if(SC.drag)land(0)
+  }
+  addEventListener('blur',interrupt);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)interrupt()});
 
-  st.addEventListener('pointerup',up);
-  st.addEventListener('pointercancel',up);
-
-  st.addEventListener('click',e => {
-    if(SC.sup) {
-      e.stopPropagation();
+  st.addEventListener('click',e=>{
+    if(e.detail&&performance.now()<suppressUntil){
+      e.stopImmediatePropagation();
       e.preventDefault()
     }
   },true);
 
-  st.addEventListener('wheel',e => {
-    if(SC.n<2||Math.abs(e.deltaX)<=Math.abs(e.deltaY)) return;
+  st.addEventListener('wheel',e=>{
+    if(!SC.step||SC.n<2||SC.dn||e.ctrlKey||Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;
     e.preventDefault();
     SC.goal=null;
     SC.vel=0;
     SC.drag=true;
-    SC.pos+=e.deltaX/SC.step*.9;
+    const unit=e.deltaMode===1?16:e.deltaMode===2?SC.step:1;
+    SC.pos+=e.deltaX*unit/SC.step*.9;
     SC.hold=Date.now()+8000;
     scKick();
     clearTimeout(SC.wt);
-    SC.wt=setTimeout(() => {
-      SC.drag=false;
-      SC.goal=Math.round(SC.pos);
-      predictLanding(SC.goal);
-      SC.i=scMod(SC.goal,SC.n);
-      scKick()
-    },120)
-  },{ passive: false })
+    SC.wt=setTimeout(()=>land(0),120)
+  },{passive:false})
 })();
 /* ---- Showcase palette + generated backgrounds ---- */
 
@@ -1512,8 +1518,6 @@ async function scCopy(txt,done) {
 
 (() => {
   const st=$('#sc_stage'),fi=$('#sc_f');
-  let x0=null,mv=false;
-
   addEventListener('resize',() => {
     if(SC.n&&st.clientWidth&&st.clientWidth!==SC.w) scLay()
   });
@@ -1532,8 +1536,12 @@ async function scCopy(txt,done) {
   st.addEventListener('focusin',() => SC.hold=Date.now()+8000);
 
   st.addEventListener('keydown',e => {
-    if(e.target.closest('.sccapbox')) return;
-    if(e.key==='ArrowRight') scGo(1); else if(e.key==='ArrowLeft') scGo(-1); else if(e.key==='Enter') scOpen()
+    if(e.target.closest('.sccapbox')||e.altKey||e.ctrlKey||e.metaKey)return;
+    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+      e.preventDefault();
+      SC.hold=Date.now()+8000;
+      scGo(e.key==='ArrowRight'?1:-1)
+    }else if(e.key==='Enter'&&!e.target.closest('button'))scOpen()
   });
 
   st.addEventListener('click',e => {

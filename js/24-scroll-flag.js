@@ -25,14 +25,20 @@ const renderActivity=(()=>{
 // A touchmove on a slider or the Showcase isn't necessarily a scroll.
 (() => {
   const root=document.documentElement;
-  let timer=0;
+  // One timer per scroll burst. Input events only advance the deadline.
+  let deadline=0;
+  function finish(){
+    const remaining=deadline-performance.now();
+    if(remaining>0){setTimeout(finish,Math.ceil(remaining));return}
+    deadline=0;
+    root.classList.remove('is-scrolling')
+  }
   addEventListener('scroll',()=>{
-    if(!timer)root.classList.add('is-scrolling');
-    clearTimeout(timer);
-    timer=setTimeout(()=>{
-      timer=0;
-      root.classList.remove('is-scrolling')
-    },140)
+    if(!deadline){
+      root.classList.add('is-scrolling');
+      setTimeout(finish,140)
+    }
+    deadline=performance.now()+140
   },{passive:true,capture:true})
 })();
 
