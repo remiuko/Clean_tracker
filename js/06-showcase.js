@@ -858,12 +858,12 @@ function scReadPreferences(){
   const value=JSON.stringify(settings);
   let key=0;
   for(let i=0;i<value.length;i++)key=Math.imul(key,31)+value.charCodeAt(i)|0;
-  return {settings,key:'10-'+key};
+  return {settings,key:'12-'+key};
 }
 let scPrefs=scReadPreferences();
 function scRunWorker(src,settings){
   clearTimeout(scIdle);
-  const worker=scWorker??=new Worker('./js/focal-worker.js?v=148',{type:'module'});
+  const worker=scWorker??=new Worker('./js/focal-worker.js?v=149',{type:'module'});
   return new Promise((resolve,reject)=>{
     const timer=setTimeout(fail,30000);
     function fail(){
@@ -1218,7 +1218,7 @@ async function scCopy(txt,done) {
       channel.postMessage(src);
       channel.close();clearTimeout(timeout);
     };
-    window.open('../Colour-extraction-test/?v=11#showcase='+channelId,'_blank','noopener');
+    window.open('../Colour-extraction-test/?v=12#showcase='+channelId,'_blank','noopener');
   };
   function refreshPreferences(){
     const next=scReadPreferences();

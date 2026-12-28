@@ -13,13 +13,18 @@ def check(p):
     p.wait_for_function('ready')
     p.evaluate("""async()=>{
      const files=[];
-     for(const colour of ['#ff3300','#22ff88','#0044ff']){
-     const c=document.createElement('canvas');c.width=500;c.height=350;const ctx=c.getContext('2d');ctx.fillStyle='#151829';ctx.fillRect(0,0,500,350);ctx.fillStyle=colour;ctx.fillRect(220,141,42,40);
+     for(const colour of ['#ff3300','#22ff88','#0044ff','#DDDDDD']){
+     const c=document.createElement('canvas');c.width=500;c.height=350;const ctx=c.getContext('2d');ctx.fillStyle=colour==='#DDDDDD'?'#151515':'#151829';ctx.fillRect(0,0,500,350);ctx.fillStyle=colour;ctx.fillRect(220,141,42,40);
      files.push(new File([await new Promise(r=>c.toBlob(r))],'sample.png',{type:'image/png'}))}
      await scAdd(files);
     }""")
-    p.wait_for_function('SC.n===3 && !scPendingCount && SC.items.every(m=>SCP.pal[m.id]?.focal)')
+    p.wait_for_function('SC.n===4 && !scPendingCount && SC.items.every(m=>SCP.pal[m.id]?.focal)')
+    grey = p.evaluate('SCP.pal[SC.items[3].id]')
+    for role in ['primary', 'secondary', 'accent', 'highlight', 'base']:
+        channels = bytes.fromhex(grey[role][1:])
+        assert max(channels) - min(channels) <= 3, grey
     p.click('#sc_studio>summary')
+    p.wait_for_function("!SC.drag && SC.goal==null && SCP.cur?.focal")
     with p.context.expect_page() as popup:p.click('#focalOpen')
     q=popup.value
     q.wait_for_function("document.querySelector('#source')?.textContent.includes('Showcase image')",timeout=8000)
@@ -42,8 +47,8 @@ def check(p):
     assert p.inner_text('#focalMode')=='Personal'
     p.set_viewport_size(dict(width=375,height=850))
     p.wait_for_function("document.querySelector('.scsb').offsetWidth<=innerWidth")
-    p.reload();p.wait_for_function('ready && SC.n===3 && SCP.cur?.focal?.personal')
-    p.evaluate('scGo(1)')
+    p.reload();p.wait_for_function('ready && SC.n===4 && SCP.cur?.focal?.personal')
+    p.evaluate('scTo(1)')
     p.wait_for_function('SC.i===1 && SC.goal==null')
     p.wait_for_function('SCP.cur.primary===SCP.pal[scCurrent().id].primary')
     assert p.evaluate('SCP.cur.primary===SCP.pal[scCurrent().id].primary')
