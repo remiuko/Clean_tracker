@@ -44,6 +44,7 @@
   function stepTopo(w,h){
     const x=S.g;                                /* lines go on a colourless mask */
     x.setTransform(K,0,0,K,0,0);
+    x.lineCap='round';
     if(++S.age%24===0){x.globalCompositeOperation='destination-out';x.globalAlpha=.06;x.fillRect(0,0,w,h)}
     x.globalCompositeOperation='source-over';
     const L=Math.max(300,w*.42),n=S.p.length;
@@ -70,10 +71,10 @@
     let g;
     if(x.createConicGradient){g=x.createConicGradient(time*.25,cx,cy);[pal[2],pal[3],'#ffffff',pal[0],pal[1],pal[2]].forEach((c,i)=>g.addColorStop(i/5,c))}
     else{g=x.createLinearGradient(cx-R,cy-R,cx+R,cy+R);g.addColorStop(0,pal[3]);g.addColorStop(1,pal[2])}
-    x.globalCompositeOperation='lighter';x.strokeStyle=g;
+    x.globalCompositeOperation='lighter';x.strokeStyle=g;x.lineJoin='round';
     const n=30,strength=.5+vals.i/100;
     // Bound the chord error on large high-density rings.
-    const steps=Math.min(168,Math.max(72,Math.ceil(6*Math.sqrt(R*K))));
+    const steps=Math.min(224,Math.max(96,Math.ceil(8*Math.sqrt(R*K))));
     for(let k=0;k<n;k++){
       const f=k/(n-1),mid=1-Math.abs(f-.5)*2;
       x.beginPath();
@@ -158,9 +159,11 @@
     const r=44-vals.i*.22,dx=r*Math.sqrt(3),dy=r*1.5;
     const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,pal[0]);g.addColorStop(.5,pal[2]);g.addColorStop(1,pal[3]);
     x.fillStyle=g;x.fillRect(0,0,W,H);
+    // Keep the antialias overlap at a fraction of one device pixel.
+    const extent=r+.6/K;
     const corners=Array.from({length:6},(_,j)=>{
       const a=TAU*j/6+TAU/12;
-      return {x:Math.cos(a)*(r+.6),y:Math.sin(a)*(r+.6)}
+      return {x:Math.cos(a)*extent,y:Math.sin(a)*extent}
     });
     for(let row=0,y=0;y<H+r;row++,y+=dy){
       for(let px=row%2?dx/2:0;px<W+dx;px+=dx){

@@ -251,13 +251,14 @@ def check_landscapes(page):
     src = settled(src)
     assert src.startswith('blob:')
     assert ev("document.body.dataset.theme") == 'palette'
+    assert ev('[sky().naturalWidth,sky().naturalHeight]') == [2576,1449]
     # Open sky keeps its own colour. Sample cloud body, folds and the pale billow separately.
     ev("""()=>{
         window.flightContrast=()=>{
             const c=document.createElement('canvas');
-            c.width=sky().naturalWidth; c.height=sky().naturalHeight;
+            c.width=1672; c.height=941;
             const ctx=c.getContext('2d');
-            ctx.drawImage(sky(),0,0);
+            ctx.drawImage(sky(),0,0,c.width,c.height);
             const light=(x,y)=>{
                 const [r,g,b]=ctx.getImageData(x,y,1,1).data;
                 return .299*r+.587*g+.114*b;
@@ -295,9 +296,9 @@ def check_landscapes(page):
     settled(before)
     core, rim, edge, sky, clear, halo, trail = ev("""()=>{
         const c=document.createElement('canvas');
-        c.width=sky().naturalWidth; c.height=sky().naturalHeight;
+        c.width=1672; c.height=941;
         const ctx=c.getContext('2d');
-        ctx.drawImage(sky(),0,0);
+        ctx.drawImage(sky(),0,0,c.width,c.height);
         return [[1048,500],[1070,463],[144,499],[1450,122],
                 [720,170],[720,195],[720,210]].map(([x,y])=>
             Array.from(ctx.getImageData(x,y,1,1).data).slice(0,3))

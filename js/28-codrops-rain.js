@@ -22,7 +22,7 @@ function backdrop(w,h,c=scene){
   for(let i=0;i<45;i++){
     const px=(i*.618%1)*w,py=(.35+(i*.377%1)*.6)*h,r=4+(i*.233%1)*Math.min(w,h)*.07;
     const glow=x.createRadialGradient(px,py,0,px,py,r),light=lights[i%3];
-    glow.addColorStop(0,light);glow.addColorStop(.32,light);glow.addColorStop(1,'transparent');
+    glow.addColorStop(0,light);glow.addColorStop(.32,light);glow.addColorStop(1,/^#[0-9a-f]{6}$/i.test(light)?light+'00':'transparent');
     x.globalAlpha=.4+(i*.517%1)*.42;x.fillStyle=glow;
     x.fillRect(px-r,py-r,r*2,r*2);
   }
