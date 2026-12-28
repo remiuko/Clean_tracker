@@ -249,16 +249,34 @@ const midOf=im => {
   return c.toDataURL('image/jpeg',.82)
 },scMidPend=new Set();
 
-function ensureMid(x) {
-  if(covers[x.id+'m']||scMidPend.has(x.id)) return;
-  const d=covers[x.id]||covers[x.id+'t'];
-  if(!/^data:image\//.test(d||'')) return;
-  scMidPend.add(x.id);
-  const im=new Image();
-  im.onload=() => putCover(x.id+'m',midOf(im));
-  im.onerror=() => scMidPend.delete(x.id);
-  im.src=d
+// A restored library may be missing dozens of Showcase previews. Decode
+// only one at a time and never compete with a gesture for the next frame.
+let midBusy=false;
+function nextMid(){
+  if(midBusy||!scMidPend.size||renderActivity.paused)return;
+  midBusy=true;
+  const process=async()=>{
+    try{
+      if(renderActivity.paused)return;
+      if(SC.drag||SC.goal!=null)return;
+      const id=scMidPend.values().next().value;
+      scMidPend.delete(id);
+      const src=covers[id]||covers[id+'t'];
+      if(!src||covers[id+'m'])return;
+      const im=await decodeCover(src);
+      if((covers[id]||covers[id+'t'])!==src)return;
+      if(renderActivity.paused||SC.drag||SC.goal!=null)scMidPend.add(id);
+      else await putCover(id+'m',midOf(im),scRefresh)
+    }catch(_){ /* Keep the existing small preview. */ }
+    finally{
+      midBusy=false;
+      if(!SC.drag&&SC.goal==null)nextMid()
+    }
+  };
+  if(window.requestIdleCallback)requestIdleCallback(process,{timeout:900});
+  else setTimeout(process,80)
 }
+addEventListener('shelf-render-activity',nextMid);
 
 function ensureSoft(x) {
   if(covers[x.id+'s']||scPend.has(x.id)) return;
@@ -272,7 +290,9 @@ function ensureSoft(x) {
 // A matched page background has its own visibility, independent of the strip.
 let scInView=true;
 new IntersectionObserver(entries=>{
-  scInView=entries[entries.length-1].isIntersecting
+  scInView=entries[entries.length-1].isIntersecting;
+  if(!scInView){cancelPrediction();trimShowcase()}
+  else if(SC.built)scSettle()
 }).observe($('#sc_stage'));
 
 function renderShowcase() {
@@ -303,7 +323,20 @@ function renderShowcase() {
       $('#sc_mt').hidden=true
     }
 
-    it.forEach(ensureMid);
+    scMidPend.clear();
+    for(const x of it)if(!covers[x.id+'m'])scMidPend.add(x.id);
+    nextMid();
+    for(const [key,cached] of scU){
+      if(covers[key]===cached.d)continue;
+      scU.delete(key);
+      if(cached.u.startsWith('blob:'))URL.revokeObjectURL(cached.u)
+    }
+    cancelPrediction();
+    if(!SC.n){
+      $('#sc_track').replaceChildren();
+      SC.el=null;
+    }
+    trimShowcase();
 
     SC.built=false;
     SC.pos=SC.i;
@@ -345,8 +378,12 @@ function scUrl(key) {
   try {
     const i=d.indexOf(',');
     if(i>0&&/;base64$/.test(d.slice(0,i))) {
-      const bin=atob(d.slice(i+1)),a=new Uint8Array(bin.length);
-      for(let q=0;q<bin.length;q++) a[q]=bin.charCodeAt(q);
+      let a;
+      if(Uint8Array.fromBase64)a=Uint8Array.fromBase64(d.slice(i+1));
+      else{
+        const bin=atob(d.slice(i+1));a=new Uint8Array(bin.length);
+        for(let q=0;q<bin.length;q++)a[q]=bin.charCodeAt(q)
+      }
       u=URL.createObjectURL(new Blob([a],{ type: d.slice(5,d.indexOf(';')) }))
     }
   } catch(e) {
@@ -360,7 +397,8 @@ function scUrl(key) {
 const scKey=j => { const x=SC.items[j]; return covers[x.id+'m']? x.id+'m':x.id+'t' };
 
 function scSet(el,a) {
-  const n=SC.n,j=scMod(a,n),m=SC.items[j],u=scUrl(scKey(j)),w=SC.wd[j];
+  const n=SC.n,j=scMod(a,n),key=scKey(j),u=scUrl(key),w=SC.wd[j];
+  el._key=key;
   el.dataset.a=a;
   el.dataset.i=j;
   el._u=u;
@@ -378,8 +416,9 @@ function scRefresh() {
   if(!SC.el||!SC.n) return;
   SC.el.forEach(el => {
     if(el._f||el.dataset.a==null) return;
-    const u=scUrl(scKey(scMod(+el.dataset.a,SC.n)));
+    const key=scKey(scMod(+el.dataset.a,SC.n)),u=scUrl(key);
     if(u&&u!==el._u) {
+      el._key=key;
       el._u=u;
       el.sf.src=u;
       el.fl.src=u
@@ -463,6 +502,7 @@ function scPlace() {
     const on=a===a0;
     if(el.classList.contains('on')!==on) el.classList.toggle('on',on)
   }
+  if(scU.size>2*S+4)trimShowcase();
   scUi(a0)
 }
 /** Keeps the "1 of N" pill in step with the centred image. */
@@ -512,6 +552,7 @@ function scTo(a) {
   if(!SC.S||SC.n<2) return;
   SC.drag=false;
   SC.goal=a;
+  predictLanding(a);
   SC.i=scMod(a,SC.n);
   scKick()
 }
@@ -526,32 +567,75 @@ function scSettleSoon() {
   SC.st=setTimeout(scSettle,32)
 }
 
-/* heavy work waits until the strip has stopped: full-size swap for the centre card, palette editor, warming neighbours */
-function scSettle() {
-  if(!SC.n||!SC.el||SC.drag||SC.goal!=null) return;
-  SC.i=scMod(Math.round(SC.pos),SC.n);
-  scFull();
-  scTheme(SC.items[SC.i]);
-  // Warm thumbnails in idle time only if the same card is still resting.
-  const current=SC.items[SC.i];
-  if(SC.n>1&&window.requestIdleCallback) requestIdleCallback(()=>{
-    if(SC.drag||SC.goal!=null||SC.items[SC.i]!==current) return;
-    for(const d of [-1,1]) scPalette(SC.items[scMod(SC.i+d,SC.n)]).catch(()=>{})
-  });
-  const K=SC.K+1,w=[],urls=new Set();
-
-  for(let o=-K;o<=K;o++) {
-    const u=scUrl(scKey(scMod(SC.i+o,SC.n)));
-    if(!u||urls.has(u)) continue;
-    urls.add(u);
-    const cached=SC.warm?.find(im=>im.src===u);
-    if(cached){w.push(cached);continue}
-    const im=new Image();
-    im.src=u;
-    if(im.decode) im.decode().catch(() => { });
-    w.push(im)
+// Keep the carousel pool, its centre image and at most one predicted full
+// image. The original data stays in the library even when a URL is released.
+let predicted=null,predictTimer=0,direction=1;
+function trimShowcase(){
+  const keep=new Set();
+  for(const slot of SC.el||[]){
+    keep.add(slot._key);
+    if(slot._f)keep.add(slot._f)
   }
-  SC.warm=w
+  if(predicted)keep.add(predicted.item.id);
+  for(const [key,{u}] of scU){
+    if(keep.has(key))continue;
+    scU.delete(key);
+    if(u.startsWith('blob:'))URL.revokeObjectURL(u)
+  }
+}
+function cancelPrediction(){
+  clearTimeout(predictTimer);
+  predicted=null
+}
+function prepareFull(m){
+  const data=covers[m.id];
+  if(!data||data===covers[m.id+'m'])return null;
+  if(predicted?.item===m&&predicted.data===data)return predicted;
+  const url=scUrl(m.id);
+  if(!url)return null;
+  const image=new Image();
+  image.decoding='async';
+  image.src=url;
+  const decoded=image.decode?image.decode().then(()=>true,()=>false):Promise.resolve(true);
+  return predicted={item:m,data,url,image,decoded}
+}
+function predictLanding(goal,velocity=0){
+  const item=SC.items[scMod(goal,SC.n)];
+  direction=Math.sign(velocity)||Math.sign(goal-SC.pos)||direction;
+  clearTimeout(predictTimer);
+  // Wait out a burst of arrow presses. Decoding never commits a palette.
+  predictTimer=setTimeout(()=>{
+    if(SC.goal!==goal||SC.drag||!scInView||renderActivity.paused)return;
+    prepareFull(item);
+    trimShowcase()
+  },90)
+}
+
+function scSettle(){
+  if(!SC.n||!SC.el||SC.drag||SC.goal!=null)return;
+  clearTimeout(predictTimer);
+  SC.i=scMod(Math.round(SC.pos),SC.n);
+  nextMid();
+  if(scInView)scFull();
+  scTheme(SC.items[SC.i]);
+  trimShowcase();
+  if(!scInView||SC.n<2)return;
+  const current=SC.items[SC.i];
+  const warm=()=>{
+    if(!scInView||renderActivity.paused||SC.drag||SC.goal!=null||SC.items[SC.i]!==current)return;
+    const next=SC.items[scMod(SC.i+direction,SC.n)];
+    scPalette(next).catch(()=>{});
+    // Skip expensive speculative decodes on constrained devices and for GIFs.
+    if(navigator.connection?.saveData||navigator.deviceMemory<=2||
+       next.w*next.h>5000000||covers[next.id]?.startsWith('data:image/gif'))return;
+    if(predicted?.item===current&&SC.el[scMod(Math.round(SC.pos),SC.S)]?._f!==current.id)return;
+    prepareFull(next);
+    trimShowcase()
+  };
+  predictTimer=setTimeout(()=>{
+    if(window.requestIdleCallback)requestIdleCallback(warm);
+    else warm()
+  },220)
 }
 
 function scFull() {
@@ -565,15 +649,16 @@ function scFull() {
     }
   });
   if(!act||+act.dataset.a!==a) return;
-  const m=SC.items[scMod(a,n)],u=scUrl(m.id);
-  if(!u||act._f===m.id||covers[m.id]===covers[m.id+'m']) return;
-  const im=new Image();
-  im.src=u;
-  (im.decode? im.decode():Promise.resolve()).catch(() => { }).then(() => {
-    if(+act.dataset.a===a&&Math.round(SC.pos)===a&&!SC.drag) {
-      act.fl.src=u;
-      act._f=m.id
-    }
+  const m=SC.items[scMod(a,n)];
+  if(act._f===m.id)return;
+  const full=prepareFull(m);
+  if(!full)return;
+  full.decoded.then(ok=>{
+    if(!ok&&predicted===full)cancelPrediction();
+    if(!ok||predicted!==full||!act.isConnected||+act.dataset.a!==a||Math.round(SC.pos)!==a||
+       SC.drag||SC.goal!=null||SC.items[SC.i]!==m||covers[m.id]!==full.data)return;
+    act.fl.src=full.url;
+    act._f=m.id
   })
 }
 
@@ -637,6 +722,7 @@ function scFull() {
     v=Math.max(-14,Math.min(14,v));
     SC.vel=v;
     SC.goal=Math.round(SC.pos+v*.18);
+    predictLanding(SC.goal,v);
     SC.i=scMod(SC.goal,SC.n);
     scKick()
   };
@@ -664,6 +750,7 @@ function scFull() {
     SC.wt=setTimeout(() => {
       SC.drag=false;
       SC.goal=Math.round(SC.pos);
+      predictLanding(SC.goal);
       SC.i=scMod(SC.goal,SC.n);
       scKick()
     },120)
@@ -745,7 +832,6 @@ async function scExtractPalette(m) {
 
 const svgUri=s => 'data:image/svg+xml,'+encodeURIComponent(s);
 
-const GRAIN=svgUri("<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(#n)'/></svg>");
 
 const WISP_D=['M-60 330C180 110 380 400 640 210S960 40 1080 120','M-60 360C220 190 420 410 700 250S980 110 1080 170'];
 
@@ -793,7 +879,7 @@ const SCT={
 
 (() => {
   const s=document.createElement('style');
-  s.textContent=Object.entries(SCT).map(([k,t]) => `.sctb[data-t="${k}"]{background:${t.css};${t.x||''}}`).join('')+SKY_KF+`.sctb::before{background:url("${GRAIN}")}`;
+  s.textContent=Object.entries(SCT).map(([k,t]) => `.sctb[data-t="${k}"]:not([data-live]){background:${t.css};${t.x||''}}`).join('')+SKY_KF;
   document.head.appendChild(s)
 })();
 
@@ -825,9 +911,12 @@ const SCT={
   /* Only bake when the Sky template is in use (it cost ~0.6s of main-thread time on every launch). */
   let baked=false;
   window.skyBake=() => {
-    if(baked) return;
-    baked=true;
-    (window.requestIdleCallback||(f => setTimeout(f,400)))(go)
+    if(baked)return;
+    (window.requestIdleCallback||(f => setTimeout(f,400)))(()=>{
+      if(baked||SCP.tpl!==5||document.querySelector('#sc_bg[data-live],#pgbg[data-live]'))return;
+      baked=true;
+      go()
+    })
   };
   if(SCP.tpl===5) window.skyBake()
 })();
@@ -1163,7 +1252,7 @@ function scExport() {
   if(!T) return '';
   const t=SCT[SCP.tpl],q=s => s.replace(/\n$/,'');
 
-  return q(`:root {\n${Object.entries(T).map(([k,v]) => `  ${k}: ${v};`).join('\n')}\n}\n\n/* Put your content inside .hero-bg; direct children sit above the grain. */\n.hero-bg {\n  position: relative;\n  isolation: isolate;\n  overflow: hidden;\n  color: var(--text-primary);\n  background-color: var(--bg-base);\n  background: ${t.css};\n${t.x? '  '+t.x.split(';').filter(Boolean).join(';\n  ')+';\n':''}}\n.hero-bg > * { position: relative; z-index: 1; }\n.hero-bg::before {\n  content: "";\n  position: absolute;\n  inset: 0;\n  z-index: 0;\n  pointer-events: none;\n  opacity: .22;\n  mix-blend-mode: overlay;\n  background: url("${GRAIN}");\n}\n${false? `.hero-bg::after {\n  content: "";\n  position: absolute;\n  inset: 0;\n  z-index: 0;\n  pointer-events: none;\n  mix-blend-mode: screen;\n  background: url("${wispUri(T['--color-highlight'])}") center / 100% 100% no-repeat;\n}\n`:''}`)
+  return q(`:root {\n${Object.entries(T).map(([k,v]) => `  ${k}: ${v};`).join('\n')}\n}\n\n/* Put your content inside .hero-bg. */\n.hero-bg {\n  position: relative;\n  isolation: isolate;\n  overflow: hidden;\n  color: var(--text-primary);\n  background-color: var(--bg-base);\n  background: ${t.css};\n${t.x? '  '+t.x.split(';').filter(Boolean).join(';\n  ')+';\n':''}}\n.hero-bg > * { position: relative; z-index: 1; }\n${false? `.hero-bg::after {\n  content: "";\n  position: absolute;\n  inset: 0;\n  z-index: 0;\n  pointer-events: none;\n  mix-blend-mode: screen;\n  background: url("${wispUri(T['--color-highlight'])}") center / 100% 100% no-repeat;\n}\n`:''}`)
 }
 
 async function scCopy(txt,done) {
@@ -1473,7 +1562,7 @@ async function scCopy(txt,done) {
     scUi(Math.round(SC.pos))
   };
 
-  if(window.Sortable) Sortable.create($('#sc_order'),{    
+  const setupShowcaseSort=()=>Sortable.create($('#sc_order'),{
 draggable: 'figure',animation: 150,delay: 150,delayOnTouchOnly: true,forceFallback: true,fallbackOnBody: true,
     onEnd: async e => {
       if(e.oldIndex===e.newIndex) return;
@@ -1481,6 +1570,12 @@ draggable: 'figure',animation: 150,delay: 150,delayOnTouchOnly: true,forceFallba
       if(nx.length===man.length) await scSave(nx)
     }  
 });
+
+  if(window.Sortable)setupShowcaseSort();
+  else document.getElementById('dragLibrary').addEventListener('load',()=>{
+    setupShowcaseSort();
+    if(ready&&sortOn())draw()
+  },{once:true});
 
   const scAdd=async fs => {
     if(!fs.length||!ready) return;

@@ -97,3 +97,15 @@ body.selecting #list{padding-bottom:95px}
 
 /* Keep layout changes inside each card while browsing. */
 #list:not(.sortable-on) article{contain:layout style}
+
+#library-pages:not([hidden]){
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;
+  gap:4px;margin:clamp(28px,5vw,64px) auto;padding:0;color:var(--t2,#a4a5aa);
+}
+#library-pages button{
+  min-width:44px;height:44px;padding:0 9px;border:0;border-radius:7px;
+  background:transparent;color:inherit;box-shadow:none;font-size:15px;font-weight:600;
+  font-variant-numeric:tabular-nums;text-shadow:0 1px 4px #0008;
+}
+#library-pages button[aria-current],#library-pages button:hover{background:#292c32;color:#fff}
+#list:focus{outline:none}

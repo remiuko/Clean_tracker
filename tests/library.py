@@ -58,7 +58,10 @@ def exercise(page):
     assert page.locator("#list article").count() == 40
     assert first.locator(".nx-q").is_hidden()
     ev("tab='';selOn=false;view='rows';draw()")
-    assert page.locator("#list article.row").count() == 80
+    assert page.locator("#list article.row").count() == 42
+    page.click('#library-pages [data-page="2"]')
+    assert page.locator("#list article.row").count() == 38
+    page.click('#library-pages [data-page="1"]')
     ev("for(let i=0;i<12;i++){list[i%3].read++;save()}")
     saved()
     reload()
@@ -91,7 +94,7 @@ def interactions(page):
         draw()
     }""")
     for reduced, selector in [
-        (False, '#list [data-open="52"] .cv'),
+        (False, '#list [data-open="32"] .cv'),
         (True, '#shelf-ranking a:nth-child(8) .shelf-art'),
     ]:
         page.emulate_media(reduced_motion='reduce' if reduced else 'no-preference')

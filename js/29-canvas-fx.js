@@ -31,7 +31,7 @@
       S={mask,g:mask.getContext('2d'),p:Array.from({length:Math.round(Math.min(4200,w*h/330)*dens())},()=>spawn({},w,h)),age:0,warm:150,owe:0};
     }
     /* grow in over about a second rather than all at once, which froze the page */
-    for(let n=moving&&vals.s>0?Math.min(5,S.warm):S.warm;n>0;n--,S.warm--)stepTopo(w,h);
+    for(let n=Math.min(animated()?5:10,S.warm);n>0;n--,S.warm--)stepTopo(w,h);
     if(!S.warm&&dt){
       S.owe+=dt;
       for(let i=0;i<3&&S.owe>=.5;i++,S.owe-=.5)stepTopo(w,h);
@@ -72,11 +72,13 @@
     else{g=x.createLinearGradient(cx-R,cy-R,cx+R,cy+R);g.addColorStop(0,pal[3]);g.addColorStop(1,pal[2])}
     x.globalCompositeOperation='lighter';x.strokeStyle=g;
     const n=30,strength=.5+vals.i/100;
+    // Bound the chord error on large high-density rings.
+    const steps=Math.min(168,Math.max(72,Math.ceil(6*Math.sqrt(R*K))));
     for(let k=0;k<n;k++){
       const f=k/(n-1),mid=1-Math.abs(f-.5)*2;
       x.beginPath();
-      for(let j=0;j<=90;j++){
-        const a=j/90*TAU,r=R*(.68+f*.7)*(1+.09*Math.sin(a*2+time*.8+f*2)+.06*Math.sin(a*3-time*.55+f*3));
+      for(let j=0;j<=steps;j++){
+        const a=j/steps*TAU,r=R*(.68+f*.7)*(1+.09*Math.sin(a*2+time*.8+f*2)+.06*Math.sin(a*3-time*.55+f*3));
         const px=cx+Math.cos(a)*r*1.12,py=cy+Math.sin(a)*r;
         j?x.lineTo(px,py):x.moveTo(px,py);
       }
@@ -132,7 +134,7 @@
       star.u=star.dx*r;star.v=star.dy*r;
       star.visible=r>=radius*.075&&Math.abs(star.u)*start[0]<=W/2+2&&Math.abs(star.v)*start[0]<=H/2+2;
     }
-    x.save();x.translate(W/2,H/2);
+    x.save();x.translate(W/2,H/2);x.lineCap='round';
     for(let group=0;group<4;group++){
       x.strokeStyle=group===3?'#fff':pal[group+1];
       const width=group===3?1.65:1.25;
@@ -177,29 +179,39 @@
   const animated=()=>moving&&vals.s>0;
   const running=()=>host&&visible&&!renderActivity.suspended;
   const paint=dt=>{if(W>1&&H>1)DRAW[type](dt)};
+  const pacer=createEffectPacer();
   function fit(){
     if(!host)return false;
     const w=host.clientWidth,h=host.clientHeight;if(w<2||h<2)return false;
-    const k=type===7?Math.min(window.devicePixelRatio||1,2,2800/w,2000/h):Math.min(1,1100/w,900/h),cw=Math.round(w*k),ch=Math.round(h*k);K=k;
-    if(cw===W&&ch===H)return false;
-    cv.width=W=cw;cv.height=H=ch;S=null;return true;
+    const k=effectScale(type,w,h)*(type===7?1:pacer.scale),cw=Math.round(w*k),ch=Math.round(h*k);
+    if(cw===cv.width&&ch===cv.height&&K===k&&W===(type===7?cw:w))return false;
+    cv.width=cw;cv.height=ch;K=k;
+    if(type===7||W!==w||H!==h)S=null;
+    // Topology has its own device-resolution mask. Other effects retain
+    // CSS-space line widths, cell spacing and movement at every density.
+    if(type===7){W=cw;H=ch}
+    else{W=w;H=h;x.setTransform(cw/w,0,0,ch/h,0,0)}
+    return true;
   }
   function frame(now){
     raf=0;if(!running())return;
-    if(now-last<(renderActivity.scrolling?48:32)){raf=requestAnimationFrame(frame);return}
+    const busy=renderActivity.scrolling||SC.drag||SC.goal!=null;
+    if(animated()&&pacer.sample(now,busy)&&type!==7)fit();
+    else if(now-last<pacer.interval(busy?48:32)){raf=requestAnimationFrame(frame);return}
     const sec=Math.min(.1,(now-(last||now-33))/1000),sp=animated()?vals.s/50:0;last=now;
     const fading=ease(sec);
     time+=sec*sp;
     if(sp||fading||(S&&S.warm))paint(sec*30*sp);
-    if(sp||fading)raf=requestAnimationFrame(frame);
+    if(sp||fading||S?.warm)raf=requestAnimationFrame(frame);
   }
   function play(){
     if(raf||!running())return;
     last=0;
-    if(!animated()&&!blending){paint(0);return}
+    if(!animated()&&!blending){paint(0);if(!S?.warm)return}
     raf=requestAnimationFrame(frame)
   }
   function stop(){
+    pacer.reset();
     if(raf)cancelAnimationFrame(raf);raf=0;
     if(ro)ro.disconnect();if(io)io.disconnect();
     if(cv)cv.remove();host=cv=x=S=null;type=W=H=0;cur=goal=null;seen='';
@@ -210,6 +222,7 @@
     if(!el)return stop();
     const density=vals.i;
     vals=Object.assign({s:50,i:50,d:0},values||{});moving=!!animate;
+    if(!animated())pacer.reset();
     if(host!==el||type!==+t){
       const keep=cur,was=goal,raw=seen;stop();cur=keep;goal=was;seen=raw;host=el;type=+t;visible=true;
       cv=document.createElement('canvas');cv.className='cfx';cv.setAttribute('aria-hidden','true');x=cv.getContext('2d');el.appendChild(cv);

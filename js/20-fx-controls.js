@@ -66,20 +66,27 @@ void main(){
  vec2 rise=vec2(0.0,0.5)*tt*k0*(0.6+0.4*I);        /* billows climb faster than they spread */
  float cs=1.1;
  float q=fbm2(uv0*cs*0.5-aM*0.5);
- vec2 uv=uv0*cs-q+e0-aM;float r=0.0;float w=0.8;
- for(int i=0;i<8;i++){r+=abs(w*noise2(uv));uv=M2*uv+evo;w*=0.7;}
+ // Ridge and billow layers use identical coordinates. Sample each octave once.
+ vec2 st0=uv0*cs-q+e0-aM,uv=st0;
+ // Fade subpixel cloud detail as the buffer shrinks to avoid sparkling edges.
+ float detail=smoothstep(240.0,820.0,uRes.y);
+ float r=0.0,f=0.0,f4=0.0,rw=0.8,w=0.7;
+ for(int i=0;i<8;i++){
+   float n=noise2(uv)*(i>=6?detail:1.0);r+=rw*abs(n);f+=w*n;
+   if(i==3)f4=f;
+   uv=M2*uv+evo;rw*=0.7;w*=0.6;
+ }
  vec2 sp=vec2(0.28*min(asp,1.4)/asp,0.2);float sd=length((p-sp)*vec2(asp,1.0));
  vec2 ld=sp*vec2(asp,1.0)-uv0;ld=ld/max(length(ld),0.001);          /* direction toward the sun */
- vec2 st0=uv0*cs-q+e0-aM;float f=0.0,f4=0.0;uv=st0;w=0.7;
- for(int i=0;i<8;i++){f+=w*noise2(uv);uv=M2*uv+evo;w*=0.6;if(i==3)f4=f;}
+
  float f4s=0.0;uv=st0+ld*0.07*cs;w=0.7;                             /* same cloud body, sampled a step toward the sun */
  for(int i=0;i<4;i++){f4s+=w*noise2(uv);uv=M2*uv+evo;w*=0.6;}
  f*=r+f;
  float c=0.0;float t2=evo*2.0;uv=(uv0-mix(wLow,wMid,0.6)*tt*k0-rise)*cs*2.0-q+e0*2.0;w=0.4;
- for(int i=0;i<7;i++){c+=w*noise2(uv);uv=M2*uv+t2;w*=0.6;}
+ for(int i=0;i<7;i++){c+=w*noise2(uv)*(i>=5?detail:1.0);uv=M2*uv+t2;w*=0.6;}
  float c1=0.0;float t3=evo*3.0;float kst=clamp(1.0-0.38*I,0.3,1.0);
  uv=strch(uv0-wHi*tt*k0,dH,kst)*cs*3.0-q+e0*3.0;w=0.4;   /* high wisps: fastest, stretched along the wind by shear */
- for(int i=0;i<7;i++){c1+=abs(w*noise2(uv));uv=M2*uv+t3;w*=0.6;}
+ for(int i=0;i<7;i++){c1+=abs(w*noise2(uv))*(i>=5?detail:1.0);uv=M2*uv+t3;w*=0.6;}
  c+=c1;
  float cover=-0.12+(uIntensity-1.0)*0.2+0.04*sin(tt*0.011+1.0);  /* cover breathes as cloud forms and dissipates */
  f=cover+8.0*f*r;
@@ -100,7 +107,7 @@ void main(){
  cloudcol=mix(cloudcol,mix(uHorizon,vec3(1.0),0.35),hz*0.4);
  vec3 res=mix(sky,clamp(0.18*sky+cloudcol,0.0,1.0),a*(1.0-0.2*hz));
  res+=mix(uSun,vec3(1.0),0.4)*exp(-sd*5.0)*a*(1.0-a)*1.7*(1.0-0.5*ob);  /* silver lining where thin cloud crosses the sun */
- res=mix(res,vec3(1.0,0.97,0.88),smoothstep(0.03,0.02,sd)*(1.0-0.9*a)*(1.0-0.4*ob));
+ res=mix(res,vec3(1.0,0.97,0.88),(1.0-smoothstep(0.02,0.03,sd))*(1.0-0.9*a)*(1.0-0.4*ob));
  float lumS=dot(sky,vec3(0.3,0.59,0.11));                              /* stars wash out against a bright sky, behind cloud, and in the sun's glare */
  float vis=mix(0.4,1.0,1.0-smoothstep(0.28,0.7,lumS))*(1.0-a)*smoothstep(0.05,0.5,sd)*(0.4+0.6*smoothstep(0.0,0.6,p.y));
  vec2 sgp=p*vec2(asp,1.0);
@@ -116,7 +123,7 @@ float h21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 vec2 h22(vec2 p){return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(h21(i),h21(i+vec2(1.0,0.0)),f.x),mix(h21(i+vec2(0.0,1.0)),h21(i+vec2(1.0,1.0)),f.x),f.y);}
 float fbm(vec2 p){float a=0.5,s=0.0;for(int i=0;i<5;i++){s+=a*vn(p);p=RM*p;a*=0.5;}return s;}
-vec3 fin(vec3 c,vec2 fc){c+=(h21(fc+fract(uTime)*91.7)-0.5)*0.014;c*=1.0-uDim;return clamp(c,0.0,1.0);}
+vec3 fin(vec3 c,vec2 fc){c+=(h21(fc)-0.5)/255.0;c*=1.0-uDim;return clamp(c,0.0,1.0);}
 `;
   const SH_G=COMMON+`float bw(vec2 q,vec2 c,float sg){vec2 d=q-c;return exp(-dot(d,d)/(sg*sg));}
 void main(){
@@ -202,7 +209,7 @@ void main(){
     if(ok!==null) return ok;
     try {
       cv=document.createElement('canvas'); cv.className='fxcv'; cv.setAttribute('aria-hidden','true');
-      gl=cv.getContext('webgl',{ antialias: false,alpha: false,preserveDrawingBuffer: true,powerPreference: 'low-power' });
+      gl=cv.getContext('webgl',{ antialias: false,alpha: false,preserveDrawingBuffer: false,powerPreference: 'low-power' });
       if(!gl) throw 0;
       vsh=gl.createShader(gl.VERTEX_SHADER); gl.shaderSource(vsh,VS); gl.compileShader(vsh); if(!gl.getShaderParameter(vsh,gl.COMPILE_STATUS)) throw 0;
       const b=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,b);
@@ -217,17 +224,13 @@ void main(){
     } catch(e) { ok=false }
     return ok
   }
+  const pacer=createEffectPacer();
   function fit() {
     if(!host||!cv) return;
     const w=host.clientWidth,h=host.clientHeight; if(!w||!h) return;
-    const quality=rd('shelf.ui.effectQuality','standard')==='high'?2:1;
-    const limit=quality;
-    const dpr=Math.min(window.devicePixelRatio||1,limit),sc=quality===1&&curT===5 ? .72 : 1;
-    let cw=Math.round(w*dpr*sc),ch=Math.round(h*dpr*sc);
-    if(cw>2000) { ch=Math.round(ch*2000/cw); cw=2000 }
-    if(ch>2000) { cw=Math.round(cw*2000/ch); ch=2000 }
-    cw=Math.max(2,cw); ch=Math.max(2,ch);
-    if(cv.width!==cw||cv.height!==ch) { cv.width=cw; cv.height=ch; gl.viewport(0,0,cw,ch); if(U&&cs) draw(cur()) }
+    const scale=effectScale(curT,w,h)*pacer.scale;
+    const cw=Math.max(2,Math.round(w*scale)),ch=Math.max(2,Math.round(h*scale));
+    if(cv.width!==cw||cv.height!==ch) { cv.width=cw; cv.height=ch; gl.viewport(0,0,cw,ch) }
   }
   function draw(v) {
     gl.uniform2f(U.uRes,cv.width,cv.height); gl.uniform1f(U.uTime,T+7.5);
@@ -242,7 +245,9 @@ void main(){
     if(!host||!vis||renderActivity.suspended||!cs) return;
     const v=settings,m=v.s/50,moving=animate&&m>0;
     // Leave more frame time for card transforms during gestures and spring motion.
-    if(moving&&now-last<(renderActivity.scrolling||SC.drag||SC.goal!=null?32:curT>=15?30:15)){schedule();return}
+    const busy=renderActivity.scrolling||SC.drag||SC.goal!=null;
+    if(moving&&pacer.sample(now,busy))fit();
+    else if(moving&&now-last<pacer.interval(busy?32:curT>=15?30:15)){schedule();return}
     const dt=Math.max(.001,Math.min(.1,(now-last)/1000)); last=now;
     if(moving) T+=dt*m*(RATE[curT]||1)*(curT===5? gust(now):1);
     let fading=false; const k=1-Math.exp(-dt*11);
@@ -265,6 +270,7 @@ void main(){
     } catch(e) { bad[t]=String(e&&e.message||e); return null }
   }
   function detach() {
+    pacer.reset();
     if(raf) { cancelAnimationFrame(raf); raf=0 }
     if(host) { host.removeAttribute('data-live'); try { ro.unobserve(host); io.unobserve(host) } catch(_) { } if(cv) cv.remove(); host=null }
   }
@@ -300,9 +306,10 @@ void main(){
     const h=root.classList.contains('pgm')? document.getElementById('pgbg'):document.getElementById('sc_bg');
     if(!h) return detach();
     if(host!==h) { detach(); host=h; h.prepend(cv); h.setAttribute('data-live','1'); ro.observe(h); io.observe(h); vis=true }
-    if(curT!==tp) { gl.useProgram(progs[tp].pr); U=progs[tp].u; curT=tp }
+    if(curT!==tp) { pacer.reset(); gl.useProgram(progs[tp].pr); U=progs[tp].u; curT=tp }
     tgt=palette(t); if(!cs) cs=tgt.map(a => a.slice());
     settings=cur();animate=animOn();
+    if(!animate||!settings.s)pacer.reset();
     if(!raf) last=performance.now();
     fit(); schedule()
   }

@@ -18,7 +18,7 @@ def check_sort(page):
             status:i%2?'Reading':'Completed'
         }));
         so='read';draw();
-        window.firstCard=document.querySelector('#list article[data-open="0"]');
+        window.firstCard=document.querySelector('#list article[data-open="159"]');
         window.orderOfCards=()=>Array.from(document.querySelectorAll('#list article'))
           .sort((a,b)=>Number(a.style.order)-Number(b.style.order))
           .map(el=>Number(el.dataset.open));
@@ -30,12 +30,18 @@ def check_sort(page):
         byPosition.sort(([a],[b])=>a.y-b.y||a.x-b.x);
         return byPosition.every(([,index],i)=>index===159-i)
     }""")
-    assert ev("orderOfCards()") == list(reversed(range(160)))
+    assert ev("firstCard===document.querySelector('#list article[data-open=\"159\"]')")
+    def across_pages():
+        result = ev("orderOfCards()")
+        for n in range(2, page.locator('#library-pages button').count()+1):
+            page.click(f'#library-pages [data-page="{n}"]')
+            result += ev("orderOfCards()")
+        return result
+    assert across_pages() == list(reversed(range(160)))
     ev("so='score';draw()")
-    assert ev("orderOfCards()") == list(range(160))
-    assert ev("firstCard===document.querySelector('#list article[data-open=\"0\"]')")
+    assert across_pages() == list(range(160))
     ev("tab='Reading';draw()")
-    assert ev("orderOfCards()") == list(range(1, 160, 2))
+    assert across_pages() == list(range(1, 160, 2))
     ev("tab='';so='manual';draw()")
     assert ev("orderOfCards()") == list(range(160))
     assert ev("!document.querySelector('#list article[style*=order]')")
@@ -157,6 +163,21 @@ def check_landscapes(page):
         page.wait_for_timeout(250)
         assert ev('sky().src') == src
     assert src.startswith('blob:')
+    # The same untinted vector sits above the preset and all palette fades.
+    ev("""()=>{
+        window.rider=pgbg.querySelector('.island-rider');
+        window.riderColours=()=>{
+            const c=document.createElement('canvas');
+            c.width=40; c.height=46;
+            const ctx=c.getContext('2d');
+            ctx.drawImage(rider,-1038,-424);
+            return [[15,20],[25,32]].map(([x,y])=>Array.from(ctx.getImageData(x,y,1,1).data))
+        };
+    }""")
+    page.wait_for_function("rider.naturalWidth && getComputedStyle(rider).opacity==='1'")
+    hair, shirt = ev('riderColours()')
+    assert max(hair[:3]) < 55 and hair[3] == 255
+    assert shirt[0] > 185 and shirt[0] > shirt[1] > shirt[2] and shirt[3] == 255
     ev("preset('emerald');preset('crimson');preset('palette')")
     src = settled(src)
     assert src.startswith('blob:')
@@ -221,10 +242,18 @@ def check_landscapes(page):
     src = settled(before)
     assert count > 0 and ev('paints') == count
     assert ev('samples()')[1:] == [body,fold,highlight]
+    assert ev("rider.isConnected && getComputedStyle(rider).opacity==='1'")
+    assert ev('riderColours()') == [hair, shirt]
     ev("choose(15)")
     src = settled(src)
+    page.wait_for_function("getComputedStyle(rider).opacity==='0'")
     ev("preset('palette')")
     assert settled(src).startswith('blob:') and ev('paints') == count+1
+    assert ev("async()=> (await fetch(sky().src)).headers.get('content-type')") == 'image/jpeg'
+    before = ev('sky().src')
+    ev("localStorage.setItem('shelf.ui.effectQuality','high');FX.sync()")
+    settled(before)
+    assert ev("async()=> (await fetch(sky().src)).headers.get('content-type')") == 'image/png'
     ev("choose(6)")
     assert not page.locator('#pgbg .lsc').count()
     ev("choose(16);preset('night');choose(7)")
@@ -245,6 +274,7 @@ if __name__ == '__main__':
         page.goto(url)
         page.wait_for_function('ready')
         check_sort(page)
+        page.evaluate("scrollTo(0,0)")
         check_effects(page)
         check_landscapes(page)
         assert not errors, errors

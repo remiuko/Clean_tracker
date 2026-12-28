@@ -479,6 +479,7 @@
     // A header drag anywhere else still moves the window.
     if (p.mode==='mv' && e.pointerType==='touch' && el.matches('#um_dlg,#nx_customizer') &&
         Math.abs(e.clientX-A.r0.left-A.r0.width/2)<44 && e.clientY-A.r0.top<28) {
+      A.sampleTime=e.timeStamp; A.sampleY=e.clientY;
       A.close=el.querySelector('[data-x],[data-nx-close]');
     }
     if (e.pointerType === 'mouse') e.preventDefault();
@@ -504,6 +505,13 @@
       startMotion(A.el);
       if (A.mode === 'rz') S(A.el).sized = true;
     }
+    if(A.mode==='pull'){
+      const dt=e.timeStamp-A.sampleTime;
+      if(dt>=8){
+        A.speed=dt>100?0:(e.clientY-A.sampleY)/dt;
+        A.sampleTime=e.timeStamp; A.sampleY=e.clientY
+      }
+    }
     A.x=e.clientX; A.y=e.clientY;
     schedule(A);
   }, {capture:true,passive:true});
@@ -518,8 +526,11 @@
         a.el.style.translate=a.original;
         stopMotion(a.el);
         swallow={el:a.el,id:a.id};
-        if(e.type==='pointerup' && e.clientY-a.y0>Math.min(115,a.r0.height*.25) &&
-            Math.abs(e.clientX-a.x0)<(e.clientY-a.y0)*.7){
+        // A deliberate flick can finish early. A pause or reversal cancels its momentum.
+        const dy=e.clientY-a.y0,threshold=Math.min(115,a.r0.height*.25);
+        const flick=dy>60&&a.speed>.75&&e.timeStamp-a.sampleTime<65&&e.clientY>=a.sampleY-2;
+        if(e.type==='pointerup' && (dy>threshold||flick) &&
+            Math.abs(e.clientX-a.x0)<dy*.7){
           a.close.click()
         }else if(!reduced.matches && a.el.open){
           settle(a.el);

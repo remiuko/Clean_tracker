@@ -27,7 +27,7 @@ const SCENES=(() => {
 .lsc{--f:brightness(var(--lb,1))}
 .lsc img,.lsc-fill{transition:filter .6s ease,opacity .46s cubic-bezier(.25,.1,.25,1)}
 .lsc img{filter:var(--f)}
-.lsc .foreground-layer{opacity:0}
+.lsc .foreground-layer,.lsc .island-rider{opacity:0}
 .lsc-fill{filter:blur(24px) var(--f)}
 @media (prefers-reduced-motion:reduce){.lsc img,.lsc-fill{transition:none}}
 .lsc-themes{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -38,20 +38,29 @@ const SCENES=(() => {
 
   let colours=null,active='',job=0,worker=null;
   const load=src => { const i=new Image(); i.src=src; return i.decode().then(() => i) };
-  async function canvasOf(src) {
+  async function canvasOf(src,width,height) {
     const art=await load(src),c=document.createElement('canvas');
-    c.width=1672; c.height=941;
-    const x=c.getContext('2d',{ willReadFrequently: true }); x.drawImage(art,0,0,c.width,c.height);
+    c.width=width||art.naturalWidth; c.height=height||art.naturalHeight;
+    const x=c.getContext('2d',{ willReadFrequently: true });
+    x.imageSmoothingQuality='high';
+    x.drawImage(art,0,0,c.width,c.height);
     return { c,x,img: x.getImageData(0,0,c.width,c.height) };
   }
   // Cache encoded results, never live canvases. Each displayed layer owns
   // its URL so eviction cannot invalidate an in-progress crossfade.
   const recent=new Map();
+  const cacheBudget=12*1024*1024;
   function present(task,blob) {
     if(blob){
       recent.delete(task.key);
       recent.set(task.key,blob);
-      while(recent.size>6)recent.delete(recent.keys().next().value);
+      let bytes=0;
+      for(const value of recent.values())bytes+=value.size;
+      while(recent.size>6||bytes>cacheBudget){
+        const oldest=recent.keys().next().value;
+        bytes-=recent.get(oldest).size;
+        recent.delete(oldest)
+      }
     }
     if(task.id===job)show(task.id,blob?URL.createObjectURL(blob):task.src);
   }
@@ -67,6 +76,8 @@ const SCENES=(() => {
     try { await img.decode() } catch(_) { release(img); return }
     if(id!==job||!el) { release(img); return }
     const stage=el.querySelector('.lsc-stage'),fg=stage.querySelector('.foreground-layer');
+    // The rider stays above both skies throughout palette crossfades.
+    const rider=stage.querySelector('.island-rider');
     stage.insertBefore(img,fg);
     const fill=document.createElement('div');
     fill.className='lsc-fill'; fill.style.opacity=0;
@@ -77,6 +88,7 @@ const SCENES=(() => {
       if(!img.isConnected) return;
       img.style.opacity=fill.style.opacity=1;
       fg.style.opacity=snow?'1':'0';
+      rider.style.opacity=snow?'0':'1';
       setTimeout(()=>{
         while(img.previousElementSibling) release(img.previousElementSibling);
         while(fill.previousElementSibling) fill.previousElementSibling.remove();
@@ -89,7 +101,7 @@ const SCENES=(() => {
     const task=pending; pending=null;
     try {
       if(!worker) {
-        worker=new Worker('js/island-light.js?v=125');
+        worker=new Worker('js/island-light.js?v=130');
         worker.onerror=()=>{
           worker.terminate(); worker=null; busy=false;
           if(el) show(job,'assets/'+SET[scene].presets[theme()][1]+'.webp');
@@ -104,7 +116,7 @@ const SCENES=(() => {
         try {
           if(needsCanvas&&id===job&&task.palette) {
             const names=task.snow?['snow-sunrise']:['island','island-matte','kame-'+study];
-            const [art,mask,sky]=await Promise.all(names.map(name=>canvasOf('assets/'+name+'.webp')));
+            const [art,mask,sky]=await Promise.all(names.map(name=>task.snow?canvasOf('assets/'+name+'.webp'):canvasOf('assets/'+name+'.webp',1672,941)));
             if(current!==worker) return;
             canvas=art;
             if(task.snow)current.postMessage({...task,frame:art.img},[art.img.data.buffer]);
@@ -114,7 +126,7 @@ const SCENES=(() => {
           }
           if(frame&&id===job) {
             canvas.x.putImageData(frame,0,0);
-            blob=await new Promise(done=>canvas.c.toBlob(done,'image/jpeg',.96));
+            blob=await new Promise(done=>canvas.c.toBlob(done,task.encoding,.98));
           }
           if(current===worker)present(task,blob);
         } catch(_) { if(id===job) show(id,task.src) }
@@ -134,17 +146,24 @@ const SCENES=(() => {
     if(!el) return;
     const palette=t==='palette'?colours:null;
     const src='assets/'+SET[scene].presets[t][1]+'.webp';
-    const key=src+JSON.stringify(palette);
+    // High quality keeps the graded pixels lossless. Native Snowrise presets
+    // use the original file directly in either mode.
+    const encoding=highEffectQuality()&&(palette||scene===16)?'image/png':'image/jpeg';
+    const key=src+encoding+JSON.stringify(palette);
     if(key===active) return;
     active=key;
     const id=++job,snow=scene===15;
     pending=null;
+    if(!snow) {
+      const rider=el.querySelector('.island-rider');
+      if(!rider.src)rider.src='assets/island-rider.svg';
+    }
     if(snow) {
       const fg=el.querySelector('.foreground-layer');
       if(!fg.src) fg.src='assets/'+SET[15].fg+'.webp';
       if(!palette){show(id,src);return}
     }
-    const task={id,src,key,snow,preset:SET[scene].presets[t][1].slice(5),palette};
+    const task={id,src,key,snow,encoding,preset:SET[scene].presets[t][1].slice(5),palette};
     if(recent.has(key)){present(task,recent.get(key));return}
     pending=task;
     dispatch();
@@ -180,7 +199,7 @@ const SCENES=(() => {
     scene=id; colours=palette;
     if(!el) {
       el=document.createElement('div'); el.className='lsc'; el.setAttribute('aria-hidden','true');
-      el.innerHTML='<div class="lsc-stage"><img class="foreground-layer" alt=""></div>';
+      el.innerHTML='<div class="lsc-stage"><img class="foreground-layer" alt=""><img class="island-rider" alt=""></div>';
       host=h; h.prepend(el);
     }
     host.setAttribute('data-live','1');

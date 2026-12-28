@@ -65,18 +65,24 @@ function tune(){
   const i=settings.i/100,s=Math.max(.2,settings.s/50),o=fx.options;
   o.spawnInterval=[.08/(.3+i*1.4)/s,.2/(.3+i*1.4)/s];
   o.spawnLimit=Math.round(200+900*i);
-  o.dropletsPerSeconds=Math.round(100+600*i);
-  o.gravity=2400*s;
+  // Keep the glass texture at a consistent apparent size on dense displays.
+  o.spawnSize=[35*scale,85*scale];
+  o.dropletSize=[14*scale,32*scale];
+  o.dropletsPerSeconds=Math.round(80+460*i);
+  o.gravity=2400*s*scale;
   canvas.style.filter='brightness('+(1-settings.d/100*.6).toFixed(2)+')';
 }
 // raindrop-fx 1.0.8 loads assets every time start() runs. Initialise
-// once, then drive its update() with the same fixed step as its own loop.
-let visible=false,last=0,frozen=false;
+// once, then drive its update() from elapsed time.
+let visible=false,last=0,frozen=false,scale=1;
 const canPaint=()=>enabled&&visible&&!renderActivity.suspended;
+const pacer=createEffectPacer();
 function frame(now){
   frameId=0;
   if(!fx||!canPaint())return;
-  if(now-last>=(renderActivity.scrolling||SC.drag||SC.goal!=null?32:16)){
+  const busy=renderActivity.scrolling||SC.drag||SC.goal!=null;
+  pacer.sample(now,busy);
+  if(now-last>=pacer.interval(busy?32:16)){
     // Keep drop speed consistent when scrolling halves the frame rate.
     const dt=last?Math.min(.075,(now-last)*.0018):.03;
     last=now;
@@ -102,6 +108,7 @@ const io=new IntersectionObserver(entries=>{
 /* The library is created once and then updated: rebuilding it on every colour change left a black screen */
 let size='',busy=false,again=false;
 function dispose(){
+  pacer.reset();
   cancelBlend();pause();io.disconnect();visible=false;
   canvas?.remove();host=null;key='';frozen=false
 }
@@ -118,7 +125,8 @@ async function setup(){
     const RaindropFX=await load();
     if(!canPaint()||el!==host)return;
     const w=el.clientWidth,h=el.clientHeight;if(w<2||h<2)return;
-    const k=Math.min(1,1200/w,900/h),cw=Math.round(w*k),ch=Math.round(h*k);
+    const k=effectScale(6,w,h),cw=Math.round(w*k),ch=Math.round(h*k);
+    scale=k;
     const colours=['--bg-base','--color-primary','--color-secondary','--color-accent','--color-highlight'].map(n=>css(n,'')).join('|');
     const nextSize=cw+'x'+ch,nextKey=nextSize+'|'+colours;
     if(!fx){
@@ -126,7 +134,9 @@ async function setup(){
       canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block';
       canvas.addEventListener('webglcontextlost',()=>{scrap();later()});
       el.appendChild(canvas);
-      fx=new RaindropFX({canvas,background:backdrop(cw,ch),spawnSize:[35,85],backgroundBlurSteps:2,mist:true,mistColor:[.01,.01,.01,.5]});
+      fx=new RaindropFX({canvas,background:backdrop(cw,ch),spawnSize:[35,85],backgroundBlurSteps:2,
+        mist:true,mistColor:[.01,.01,.01,.42],smoothRaindrop:[.91,.99],
+        raindropShadowOffset:.62,raindropSpecularLight:[.24,.24,.24],raindropSpecularShininess:96});
       tune();
       const engine=fx;
       await engine.start();
