@@ -30,7 +30,7 @@ def check(page, url):
     }""")
     page.context.set_offline(True)
     assert page.reload().from_service_worker
-    page.wait_for_function("ready && list.length===80 && document.querySelectorAll('#list article').length===60")
+    page.wait_for_function("ready && list.length===80 && document.querySelectorAll('#list article').length===42")
     page.wait_for_function("document.querySelector('.sky-layer')?.style.opacity==='1'")
     assert page.evaluate("shifts < .1")
     assert page.evaluate("""()=>{

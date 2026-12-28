@@ -191,7 +191,7 @@ function renderLibraryCards(rows){
   // On browsers with grid reading order, a sort can keep every connected
   // image in place. Keyboard and screen reader traversal follow the grid.
   // Manual sorting always uses real DOM order for Sortable.
-  const visual=cards.length>=50&&!sortOn()&&CSS.supports('reading-flow','grid-rows');
+  const visual=cards.length>=libraryPageSize&&!sortOn()&&CSS.supports('reading-flow','grid-rows');
   if(visual){
     grid.style.readingFlow='grid-rows';
     const added=document.createDocumentFragment();
@@ -331,7 +331,7 @@ function renderLibraryControl(selector,markup){
   control._markup=markup;
 }
 
-const libraryPageSize=60;
+const libraryPageSize=42;
 let libraryPage=1,libraryFilter='',matchedTitles=[];
 function pagedTitles(rows,filter){
   matchedTitles=rows;

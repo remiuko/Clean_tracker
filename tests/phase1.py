@@ -27,24 +27,25 @@ def check(page, url):
         so='score';draw();
     }""")
     cards = page.locator('#list article')
-    assert cards.count() == 60
+    assert cards.count() == 42
     cards.first.scroll_into_view_if_needed()
     wait("document.querySelector('#list img').naturalWidth")
     cards.last.scroll_into_view_if_needed()
     wait("!document.querySelector('#list img').hasAttribute('src')")
-    assert ev("document.querySelectorAll('#list img[src]').length") < 50
-    page.click('#library-pages [data-page="10"]')
-    assert cards.first.get_attribute('data-open') == '540'
+    assert ev("document.querySelectorAll('#list img[src]').length") < 42
+    page.click('#library-pages [data-page="15"]')
+    assert cards.count() == 12
+    assert cards.first.get_attribute('data-open') == '588'
     cards.first.locator('.cv').click()
-    wait("location.hash==='#t-540' && document.querySelector('#lib').hidden")
+    wait("location.hash==='#t-588' && document.querySelector('#lib').hidden")
     page.go_back()
     wait("!document.querySelector('#lib').hidden")
-    assert cards.first.get_attribute('data-open') == '540'
+    assert cards.first.get_attribute('data-open') == '588'
     page.click('#sel_b')
     cards.first.locator('.cv').click()
     page.click('#library-pages [data-page="1"]')
     cards.first.locator('.cv').click()
-    assert ev("sel.has(540)&&sel.has(0)&&sel.size===2")
+    assert ev("sel.has(588)&&sel.has(0)&&sel.size===2")
     page.click('#selbar [data-sa=show]')
     assert cards.count() == 2 and page.locator('#library-pages').is_hidden()
     page.click('#sel_b')
