@@ -63,7 +63,7 @@ export function profile(rows,log){
     picks:picks.sort((a,b)=>b.fit-a.fit).slice(0,3)};
 }
 
-export function renderGenome(host){
+export function shelfRows(){
   const rows=[];
   list.forEach((m,i)=>{
     if(!TRK.ok(m))return;
@@ -71,7 +71,11 @@ export function renderGenome(host){
     const score=avg(m)??mean(reviews.map(avg).filter(Number.isFinite));
     rows.push({i,id:ARENA.tasteId(m),title:m.title,genres:GS(m),status:m.status,reviews,score});
   });
-  const p=profile(rows,ARENA.export().log);
+  return rows;
+}
+
+export function renderGenome(host){
+  const p=profile(shelfRows(),ARENA.export().log);
   const link=r=>`<a href="#t-${r.i}">${esc(r.title)}</a>`;
   const signed=n=>(n>0?'+':'')+n.toFixed(2);
   const empty=s=>`<p class="tg-muted">${s}</p>`;

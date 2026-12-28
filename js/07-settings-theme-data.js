@@ -58,17 +58,25 @@ const pop=el('div','um_pop','pop');pop.hidden=true;document.body.append(pop);
 const me=el('section','me');me.hidden=true;me.innerHTML='<div id="me_hd"></div><aside class="snav"></aside><div><div id="me_body"></div></div>';$('main').append(me);
 /* One Data page: Insights, Analytics and Trends share a sidebar, with the headline numbers on top. */
 const dp=el('section','dp');dp.hidden=true;dp.innerHTML='<div class="dp-grid"><aside id="dp_nav" class="snav"></aside><div id="dp_main"><div id="dp_body"></div></div></div>';$('main').append(dp);
-const DT=[['insights','Insights',ICN.chart],['genome','Taste Genome',ICN.feather],['analytics','Analytics',ICN.pie],['trends','Trends',ICN.trend]];
-const genome=el('div','genome');
-genome.hidden=true;
-$('#dp_body').append(genome);
-let genomeBusy=false;
-function refreshGenome(){
-  if(genomeBusy)return;
-  genomeBusy=true;
-  import('./taste-genome.js?v=153').then(({renderGenome})=>{
-    if(location.hash==='#data/genome')renderGenome(genome);
-  }).catch(err=>{console.error(err);genome.textContent='Taste Genome could not load. Please reload the page.'}).finally(()=>{genomeBusy=false});
+const DT=[['insights','Insights',ICN.chart],['genome','Taste Genome',ICN.feather],['constellation','Constellation','<svg viewBox="0 0 24 24"><circle cx="5" cy="16" r="3"/><circle cx="12" cy="5" r="3"/><circle cx="20" cy="15" r="2"/><path d="M7 14l4-6m3-1 5 6M8 16l10-1"/></svg>'],['analytics','Analytics',ICN.pie],['trends','Trends',ICN.trend]];
+const views={
+  genome:()=>import('./taste-genome.js?v=154').then(m=>m.renderGenome),
+  constellation:()=>import('./constellation.js?v=154').then(m=>m.renderMap)
+};
+const panels=new Map();
+for(const key of Object.keys(views)){
+  const host=el('div',key);
+  host.hidden=true;
+  $('#dp_body').append(host);
+  panels.set(key,host);
+}
+function refreshPanel(key){
+  const host=panels.get(key);
+  if(host.busy)return;
+  host.busy=true;
+  views[key]().then(render=>{
+    if(location.hash==='#data/'+key)render(host);
+  }).catch(err=>{console.error(err);host.textContent='Could not load this view. Please reload the page.'}).finally(()=>{host.busy=false});
 }
 let dpOn=false;
 function giveBack(){const ins=$('#ins'),tr=$('#trends'),st=$('#stats');
@@ -80,8 +88,8 @@ function showData(k){if(!DT.some(x=>x[0]===k))k='insights';
 $('#dp_nav').innerHTML=DT.map(([v,l,ic])=>`<button data-gd="${v}" class="mi ${v===k?'on':''}"><span class="um-ri">${ic}</span><span>${l}</span></button>`).join('');
 const ins=$('#ins'),tr=$('#trends'),st=$('#stats');
 dp.insertBefore(st,dp.firstChild);
-genome.hidden=k!=='genome';
-if(k==='genome'){ins.hidden=tr.hidden=true;refreshGenome()}
+for(const [key,host] of panels)host.hidden=k!==key;
+if(panels.has(k)){ins.hidden=tr.hidden=true;refreshPanel(k)}
 else if(k==='trends'){$('#dp_body').append(tr);tr.hidden=false;ins.hidden=true;window.renderTrends&&renderTrends()}
 else{$('#dp_body').append(ins);ins.classList.remove('um-hide');ins.setAttribute('data-show',k==='insights'?'i':'a');ins.hidden=false;tr.hidden=true}}
 /* Move the real import/export buttons so their existing actions keep working. Demo buttons stay put. */
@@ -120,7 +128,7 @@ if(p==='theme'){const cur=get('theme',DEF),lt=mode_()==='light',c=get('custom','
 const card=([n,t])=>`<button class="um-card ${n===cur?'on':''}" data-set="theme:${n}"><i style="background:${t[0]};border-color:${t[3]}"><u style="background:${lt?'#333':'#ccd'}"></u><u style="background:#8888;width:75%"></u><s style="background:${t[4]}"></s></i><span class="um-cn"><span>${n}</span>${n===cur?'<b class="um-ck">✓</b>':''}</span></button>`;
 return seg('mode',lt?'light':'dark',[['dark',MOON+' Dark'],['light',SUN+' Light']])+'<h4>Page background</h4>'+seg('match',get('match','off'),[['off','Theme colours'],['on','Match showcase']])+'<p class="um-hint">Match showcase colours the whole page, and its aura, mesh or sky effect, from the image selected in the showcase.</p><h4>Theme</h4>'+`<div class="um-grid">${Object.keys(THEMES).map(n=>card([n,pal(n,lt?'light':'dark')])).join('')}<button class="um-card ${cur==='Custom'?'on':''}" data-set="theme:Custom"><i class="plus">+</i><span class="um-cn"><span>Custom</span>${cur==='Custom'?'<b class="um-ck">✓</b>':''}</span></button></div>`+(cur==='Custom'?['Background','Panels','Accent'].map((l,i)=>`<label>${l} <input type="color" data-col="${i}" value="${c[i]}"></label> `).join(''):'')}
 if(p==='vis')return window.VIS?VIS.panel():'';
-return'<h4>Display</h4>'+row('data-pg="theme"','Theme','Colours and mode',get('theme',DEF),ICN.theme)+row('data-pg="vis"','Buttons &amp; features','Reorder sections and choose what appears',window.VIS&&VIS.count()?VIS.count()+' hidden':'All shown',ICN.sections)+'<h4>Showcase mode</h4>'+seg('showcase',get('showcase','off'),[['off','Off'],['on','On']])+'<p class="um-hint">Hides every button and list under the top bar and enlarges the showcase to fill the screen. Switch it off here to bring everything back.</p><h4>Effects</h4>'+seg('anim',get('anim',(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)?'off':'on'),[['on','Animated'],['off','Still']])+'<p class="um-hint">Animated adds a slow, gentle drift to the showcase and page background effects. Tune speed, intensity and dim in Palette &amp; backgrounds.</p><h4>Effect quality</h4>'+seg('effectQuality',get('effectQuality','standard'),[['standard','Standard'],['high','High resolution']])+'<p class="um-hint">Standard balances sharpness and speed. High resolution uses up to 2× the display size for finer detail, with limits for large screens.</p><h4>Data</h4>'+row('data-dt','Insights, analytics &amp; trends','Taste Genome, scores and reading patterns','',ICN.chart)+'<h4>Tools</h4>'+row('data-dup','Find duplicates','Merge titles that appear twice','',ICN.check)+row('data-alu','Update from AniList','Link titles and fill in blanks','',ICN.refresh)+diagnostics+'<h4>Layout</h4>'+seg('view',view,[['grid',ICN.grid+' Grid'],['rows',ICN.list+' List']])+'<h4>Covers</h4>'+seg('q',get('q','900'),[['900',ICN.sharp+' Sharp'],['600',ICN.feather+' Light']])}
+return'<h4>Display</h4>'+row('data-pg="theme"','Theme','Colours and mode',get('theme',DEF),ICN.theme)+row('data-pg="vis"','Buttons &amp; features','Reorder sections and choose what appears',window.VIS&&VIS.count()?VIS.count()+' hidden':'All shown',ICN.sections)+'<h4>Showcase mode</h4>'+seg('showcase',get('showcase','off'),[['off','Off'],['on','On']])+'<p class="um-hint">Hides every button and list under the top bar and enlarges the showcase to fill the screen. Switch it off here to bring everything back.</p><h4>Effects</h4>'+seg('anim',get('anim',(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)?'off':'on'),[['on','Animated'],['off','Still']])+'<p class="um-hint">Animated adds a slow, gentle drift to the showcase and page background effects. Tune speed, intensity and dim in Palette &amp; backgrounds.</p><h4>Effect quality</h4>'+seg('effectQuality',get('effectQuality','standard'),[['standard','Standard'],['high','High resolution']])+'<p class="um-hint">Standard balances sharpness and speed. High resolution uses up to 2× the display size for finer detail, with limits for large screens.</p><h4>Data</h4>'+row('data-dt','Insights, analytics &amp; trends','Taste Genome, Constellation and reading patterns','',ICN.chart)+'<h4>Tools</h4>'+row('data-dup','Find duplicates','Merge titles that appear twice','',ICN.check)+row('data-alu','Update from AniList','Link titles and fill in blanks','',ICN.refresh)+diagnostics+'<h4>Layout</h4>'+seg('view',view,[['grid',ICN.grid+' Grid'],['rows',ICN.list+' List']])+'<h4>Covers</h4>'+seg('q',get('q','900'),[['900',ICN.sharp+' Sharp'],['600',ICN.feather+' Light']])}
 const dlg=el('dialog','um_dlg');dlg.setAttribute('aria-labelledby','um_title');document.body.append(dlg);const ov=el('div','um_ov');document.body.append(ov);
 let pg='main';
 const note=()=>{const n=$('#um_note');if(n)n.textContent=['#warn','#note'].map(q=>document.querySelector(q)?.textContent||'').filter(Boolean).join(' ')};
@@ -197,6 +205,6 @@ dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 dlg.addEventListener('close',()=>{ov.classList.remove('on');if(dlg.contains(box))hold.append(box);show()});
 me.addEventListener('change',e=>{if(e.target.id==='um_name'){put('name',e.target.value);look_()}if(e.target.dataset.add){const c=cols();c[e.target.dataset.add].t.push(e.target.value);saveCols(c);show()}});
 addEventListener('hashchange',()=>{pop.hidden=true;dlg.close();if(/^#data\//.test(location.hash)){insOn=true;dpOn=true}else if(dpOn){insOn=false;dpOn=false}draw();show();if(/^#(trends|profile|me\/|t-)/.test(location.hash))scrollTo(0,0)});
-const orig=page;page=function(){orig();if(location.hash==='#data/genome'){refreshGenome();$('#ins').hidden=true}if(/^#me\//.test(location.hash))['#lib','#page','#trends'].forEach(s=>$(s).hidden=true);if(/^#data\//.test(location.hash)){$('#lib').hidden=$('#page').hidden=true;$('#trends').hidden=!/^#data\/trends/.test(location.hash)}};
+const orig=page;page=function(){orig();const key=location.hash.slice(6);if(panels.has(key)){refreshPanel(key);$('#ins').hidden=true}if(/^#me\//.test(location.hash))['#lib','#page','#trends'].forEach(s=>$(s).hidden=true);if(/^#data\//.test(location.hash)){$('#lib').hidden=$('#page').hidden=true;$('#trends').hidden=!/^#data\/trends/.test(location.hash)}};
 look_();if(/^#data\//.test(location.hash)){insOn=true;dpOn=true}setTimeout(show,800);
 })();

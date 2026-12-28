@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {neighbours} from '../js/constellation.js';
+const row=(title,genres,score,reviews=[])=>({title,genres,score,reviews,status:score==null?'Backlog':'Reading'});
+const tag={good:['Art'],bad:[]};
+const a=row('A',['Drama'],9,[tag,tag]),b=row('B',['drama'],null),c=row('C',['Action'],9,[tag]),d=row('D',[],9,[{good:[],bad:['Art']}]);
+const rows=[a,b,c,d];
+assert.deepEqual(neighbours(rows,a).map(m=>m.row),[c,b]);
+assert.deepEqual(neighbours(rows,a,true).map(m=>m.row),[b]);
+assert.equal(neighbours(rows,a)[0].why.length,1);
+assert.equal(neighbours(rows,d).length,0);
+assert.equal(neighbours(Array.from({length:1000},(_,i)=>row(String(i),['Drama'],8)),a).length,6);

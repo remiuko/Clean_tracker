@@ -36,3 +36,11 @@ A genre needs two rated titles. Each title contributes its current rating or, if
 Repeated praise and criticism use review tags, counted once per title. The shortlist shows up to three unrated backlog titles whose known genres average more than 0.05 points above baseline after adjustment.
 
 Run `node tests/taste.mjs` and `python tests/taste.py` to check scoring and navigation.
+
+## Library Constellation
+
+In **Insights → Constellation**, choose a title from the selected shelf. Tap an outer cover or its number to centre it, or tap a title name to open its page. **Backlog** limits the surrounding titles to that status.
+
+The six strongest matches run clockwise from the top. Connections require a shared genre or a matching review tag with the same sentiment. Matching praise or criticism weighs more than a genre, and close ratings can strengthen a connection. Repeated tags count once per title. Calculations run locally when the map is opened or its selection changes.
+
+Run `node tests/constellation.mjs` and `python tests/constellation.py` to check the matching and interface.
