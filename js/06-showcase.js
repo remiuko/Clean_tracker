@@ -291,7 +291,7 @@ function ensureSoft(x) {
 let scInView=true;
 new IntersectionObserver(entries=>{
   scInView=entries[entries.length-1].isIntersecting;
-  if(!scInView){cancelPrediction();trimShowcase()}
+  if(!scInView){clearPanelLights();cancelPrediction();trimShowcase()}
   else if(SC.built)scSettle()
 }).observe($('#sc_stage'));
 
@@ -353,6 +353,7 @@ function renderShowcase() {
     }
     cancelPrediction();
     if(!SC.n){
+      clearPanelLights();
       $('#sc_track').replaceChildren();
       SC.el=null;
       SC.uiK=null;
@@ -425,6 +426,7 @@ function scSet(el,a) {
   // Moving an existing image from one end to the other only changes its
   // logical position. Do not restart a decode or a playing GIF on wrap.
   if(el._key!==key||el._u!==u){
+    if(scLit?.slot===el)clearPanelLights();
     el._key=key;
     el._u=u;
     el._f=0;
@@ -522,7 +524,9 @@ function scPlace() {
     const a=lo+i,el=els[scMod(a,S)],d=Math.abs(a-pos),p=Math.max(0,1-d),s=k+(1-k)*p;
     const x=centres[i]-centre,hide=Math.abs(x)-spans[i]>W/2+12;
     const on=a===a0;
-    if(el._on!==on){el._on=on;el.classList.toggle('on',on)}
+    if(el._on!==on){
+      if(!on&&scLit?.slot===el)clearPanelLights();
+      el._on=on;el.classList.toggle('on',on)}
     if(el._hidden!==hide){el._hidden=hide;el.style.visibility=hide?'hidden':''}
     if(hide) continue;
     el.style.transform='translate3d('+x.toFixed(1)+'px,0,0) scale('+s.toFixed(4)+')';
@@ -839,6 +843,69 @@ async function scPaletteFromUrl(src) {
 
 window.scPaletteFromUrl=scPaletteFromUrl;
 
+// One lighting layer follows the resting slot. Never clone the artwork.
+let scLiving=scLs('sc.living')==='on',scLit;
+function clearPanelLights(){
+  scLit?.layer.remove();
+  scLit?.spill.remove();
+  scLit=null;
+}
+function updatePanelLights(){
+  const info=$('#panelInfo'),m=scCurrent();
+  $('#panelAuto').setAttribute('aria-checked',String(scLiving));
+  if(!scLiving||!scInView||!m||SC.manage||SC.drag||SC.goal!=null){
+    clearPanelLights();
+    info.textContent=!scLiving?'Light up bright details in Showcase artwork.':
+      SC.manage?'Paused while managing images.':'Waiting for the centred image.';
+    return;
+  }
+  const slot=SC.el?.[scMod(Math.round(SC.pos),SC.S)];
+  const lights=SCP.pal[m.id]?.focal?.lights;
+  if(!slot||!slot._on||+slot.dataset.i!==SC.i||!lights){
+    clearPanelLights();
+    info.textContent=scPendingPalettes.has(m.id+':'+scPrefs.key)?'Looking for light sources…':'Waiting for image analysis.';
+    return;
+  }
+  if(scLit?.slot===slot&&scLit.lights===lights&&scLit.width===SC.wd[SC.i]&&scLit.height===SC.AH)return;
+  clearPanelLights();
+  // Mirror object-fit: cover, including the centre crop on narrow screens.
+  const width=SC.wd[SC.i],height=SC.AH,scale=Math.max(width/m.w,height/m.h);
+  const layer=document.createElement('div');
+  const spill=document.createElement('div');
+  spill.className='panel-spill';
+  spill.setAttribute('aria-hidden','true');
+  layer.className='panel-lights';
+  layer.setAttribute('aria-hidden','true');
+  let count=0;
+  for(const light of lights){
+    const x=width/2+(light.x-.5)*m.w*scale,y=height/2+(light.y-.5)*m.h*scale;
+    if(x<0||x>width||y<0||y>height)continue;
+    const node=document.createElement('span');
+    const size=Math.min(height*.74,Math.min(m.w,m.h)*scale*light.r*7);
+    Object.assign(node.style,{left:x+'px',top:y+'px',width:size+'px',height:size+'px'});
+    node.style.setProperty('--lamp',light.rgb.join(','));
+    node.style.setProperty('--strength',Math.min(.74,light.power/115));
+    node.style.setProperty('--cycle',(3.6+count*.87+light.x)+'s');
+    // Cast the strongest visible source behind the picture, towards
+    // the closest rim. Only opacity animates on this prepainted layer.
+    if(!count){
+      spill.style.setProperty('--lamp',light.rgb.join(','));
+      spill.style.setProperty('--cycle',node.style.getPropertyValue('--cycle'));
+      spill.style.setProperty('--dx',((x/width-.5)*24)+'px');
+      spill.style.setProperty('--dy',((y/height-.5)*24)+'px');
+    }
+    layer.append(node);
+    count++;
+  }
+  info.textContent=count?count+(count===1?' light source':' light sources')+' in view':
+    lights.length?'Light sources outside the crop.':'No distinct light sources detected.';
+  if(count){
+    slot.prepend(spill);
+    slot.append(layer);
+    scLit={slot,layer,spill,lights,width,height};
+  }
+}
+
 const scAtmos={enabled:scLs('sc.atmos')==='on',manual:SCP.tpl,scene:null};
 const scCurrent=()=>SC.items[SC.i];
 const scCustom=id=>SCP.ov[id]||SCP.rg[id]?.p;
@@ -864,7 +931,7 @@ function scReadPreferences(){
 let scPrefs=scReadPreferences();
 function scRunWorker(src,settings){
   clearTimeout(scIdle);
-  const worker=scWorker??=new Worker('./js/focal-worker.js?v=150',{type:'module'});
+  const worker=scWorker??=new Worker('./js/focal-worker.js?v=152',{type:'module'});
   return new Promise((resolve,reject)=>{
     const timer=setTimeout(fail,30000);
     function fail(){
@@ -905,8 +972,8 @@ function scSaveCache(){
 function scPalette(m,force=false,replace=false){
   const id=m.id,prefs=scPrefs,old=SCP.pal[id];
   const prior=scCustom(id);
-  if(prior&&!replace&&!scAtmos.enabled)return Promise.resolve(prior);
-  if(!force&&old?.focal?.key===prefs.key)return Promise.resolve(old);
+  if(prior&&!replace&&!scAtmos.enabled&&!scLiving)return Promise.resolve(prior);
+  if(!force&&old?.focal?.key===prefs.key&&(!scLiving||old.focal.lights))return Promise.resolve(old);
   const token=id+':'+prefs.key;
   if(scPendingPalettes.has(token))return scPendingPalettes.get(token);
   // One decode at a time. Queued work retains only IDs, never decoded bitmaps.
@@ -1090,6 +1157,7 @@ function scApplyPalette(p) {
 const scProfiles={accent:'Compact accent',glow:'Concentrated light',band:'Horizontal light band',
   muted:'Muted tones',fields:'Broad colour fields',uniform:'Single shade',balanced:'Mixed composition'};
 function scUpdatePanel(){
+  if(scLiving)updatePanelLights();
   const id=scCurrent()?.id;
   if(!id)return;
   const custom=scCustom(id),p=custom||SCP.pal[id],meta=p?.focal;
@@ -1243,6 +1311,12 @@ async function scCopy(txt,done) {
 (() => {
   for(const id of ['#sc_bg','#sc_mock']) $(id).insertAdjacentHTML('afterbegin',WISP);
 
+  $('#panelAuto').onclick=()=>{
+    scLiving=!scLiving;
+    scLs('sc.living',scLiving?'on':'off');
+    updatePanelLights();
+    if(scLiving)scTheme(scCurrent());
+  };
   $('#sceneAuto').onclick=()=>{
     scAtmos.enabled=!scAtmos.enabled;
     scLs('sc.atmos',scAtmos.enabled?'on':'off');
@@ -1344,6 +1418,7 @@ async function scCopy(txt,done) {
 
   $('#sc_man').onclick=() => {
     SC.manage=!SC.manage;
+    if(scLiving)updatePanelLights();
     $('#sc').classList.toggle('mg',SC.manage);
     $('#sc_mt').hidden=!SC.manage;
     $('#sc_man').innerHTML=SC.manage? ICN.check+' Done':ICN.sliders+' Manage';

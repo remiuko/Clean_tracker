@@ -2,11 +2,12 @@
    Bump VER on every release, including HTML-only changes. Update the ?v=
    suffix for every changed script or stylesheet in both index.html and SHELL. */
 
-const VER='clean-shelf-v151';
+const VER='clean-shelf-v152';
 
 const SHELL=[
   './js/atmosphere.js?v=150',
-  './js/focal-worker.js?v=150',
+  './js/panel-lights.js?v=152',
+  './js/focal-worker.js?v=152',
   './index.html','./manifest.json','./IMG_0708.png','./IMG_0709.png','./IMG_0710.png',
   // styles (load order)
   './css/01-base.css?v=86',
@@ -16,7 +17,7 @@ const SHELL=[
   './css/05-dialogs-anilist-auth.css?v=86',
   './css/06-studio-trackers.css?v=86',
   './css/07-glass.css?v=86',
-  './css/08-fx-layout-polish.css?v=150',
+  './css/08-fx-layout-polish.css?v=152',
   './css/09-windows.css?v=104',
   './css/10-notion-editor.css?v=89',
   './css/11-ui-fixes.css?v=146',
@@ -33,7 +34,7 @@ const SHELL=[
   './js/04-import-export.js?v=127',
   './js/05-reviews-insights.js?v=146',
   './js/06-showcase-color-engine.js?v=147',
-  './js/06-showcase.js?v=150',
+  './js/06-showcase.js?v=152',
   './js/07-settings-theme-data.js?v=146',
   './js/08-anilist-backup-reminder.js?v=106',
   './js/09-edit-form.js?v=106',

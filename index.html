@@ -67,7 +67,7 @@ if(/[?&]debug/.test(location.search)) (() => {
 <link rel="stylesheet" href="css/05-dialogs-anilist-auth.css?v=86">
 <link rel="stylesheet" href="css/06-studio-trackers.css?v=86">
 <link rel="stylesheet" href="css/07-glass.css?v=86">
-<link rel="stylesheet" href="css/08-fx-layout-polish.css?v=150">
+<link rel="stylesheet" href="css/08-fx-layout-polish.css?v=152">
 <link rel="stylesheet" href="css/09-windows.css?v=104">
 <link rel="stylesheet" href="css/10-notion-editor.css?v=89">
 <link rel="stylesheet" href="css/11-ui-fixes.css?v=146">
@@ -123,6 +123,10 @@ if(/[?&]debug/.test(location.search)) (() => {
     <div class="atmosphere">
       <div><strong>Atmosphere</strong><small id="sceneInfo">Match the effect and lighting to each image.</small></div>
       <button type="button" id="sceneAuto" role="switch" aria-label="Automatic atmosphere" aria-checked="false"></button>
+    </div>
+    <div class="atmosphere">
+      <div><strong>Living panels</strong><small id="panelInfo">Light up bright details in Showcase artwork.</small></div>
+      <button type="button" id="panelAuto" role="switch" aria-label="Living panels" aria-describedby="panelInfo" aria-checked="false"></button>
     </div><div
     class="sctabs" id="sc_tabs" role="group" aria-label="Effects"><button
     data-tp="1"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 18L18 4M4 12L12 4M12 20L20 12M5 6L6 5M18 19L19 18"/></svg>Gradient</button><button
@@ -329,7 +333,7 @@ if('serviceWorker' in navigator) addEventListener('DOMContentLoaded',() => {
 <script defer src="js/03-library-render.js?v=146"></script>
 <script defer src="js/04-import-export.js?v=127"></script>
 <script defer src="js/05-reviews-insights.js?v=146"></script><script defer src="js/06-showcase-color-engine.js?v=147"></script>
-<script defer src="js/06-showcase.js?v=150"></script>
+<script defer src="js/06-showcase.js?v=152"></script>
 
 <script defer src="js/07-settings-theme-data.js?v=146"></script>
 <script defer src="js/26-cloud-sync.js?v=102"></script>

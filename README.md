@@ -20,3 +20,9 @@ Open a library cover's three-dot menu and choose **Find similar covers**. The se
 **Colour** compares hue and lightness distributions. **Composition** compares relative brightness and edge density in a 6 × 8 grid. **Overall** combines 55% colour with 45% composition. Percentages measure visual similarity under the selected mode. They do not predict ratings or identify subjects.
 
 Analysis runs locally on demand, using a worker where supported. Fingerprints are reused for unchanged titles during this session. Run `python tests/visual.py` with Chromium and Playwright to exercise the search.
+
+## Living panels
+
+In the Showcase palette window, turn on **Living panels** independently of Atmosphere. The Focal worker checks for up to three bright regions with light falling off around them. Their sampled colours produce local glows and a soft reflection behind the centred card. The overlays follow the crop and disappear outside the visible Showcase or in Manage mode. Still mode and reduced motion keep the lighting static.
+
+This is a contrast heuristic, so bright reflections may light up and small or hard-edged lights may be missed. Original image files are unchanged. Run `node tests/lights.mjs` for detector checks and `python tests/lights.py` for browser checks with the sibling Focal checkout.
