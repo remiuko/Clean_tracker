@@ -108,7 +108,7 @@
 .sctr.showcase-track::before,.sctr.showcase-track::after{display:none}
 .scs .sci.showcase-item{position:absolute;left:50%;top:50%;flex:none;margin:0;overflow:visible;border-radius:12px;transform-origin:50% 50%;will-change:transform;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:none}
 .scs .sci.showcase-item img{border-radius:12px;pointer-events:none}
-.scs .sci.showcase-item .sf{filter:blur(3.2px);transform:scale(1.02);clip-path:inset(0 round 12px);opacity:1}
+.scs .sci.showcase-item .sc-art{clip-path:inset(0 round 12px);transition:none}
 .scs .sci.showcase-item .scd{background:rgba(15,19,26,.3)}
 .scs .sci.showcase-item figcaption{top:calc(100% + 10px)}
 
