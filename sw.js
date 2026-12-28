@@ -2,7 +2,7 @@
    Bump VER on every release, including HTML-only changes. Update the ?v=
    suffix for every changed script or stylesheet in both index.html and SHELL. */
 
-const VER='clean-shelf-v138';
+const VER='clean-shelf-v139';
 
 const SHELL=[
   './index.html','./manifest.json','./IMG_0708.png','./IMG_0709.png','./IMG_0710.png',
@@ -45,7 +45,7 @@ const SHELL=[
   './js/18-webgl-sky.js?v=86',
   './js/19-glass-header.js?v=86',
   './assets/snow-fg-v2.webp',
-  './js/island-light.js?v=137',
+  './js/island-light.js?v=139',
   './assets/snow-sunrise.webp',
   './assets/snow-aurora.webp',
   './assets/kame-pastel.webp',
@@ -56,7 +56,7 @@ const SHELL=[
   './assets/island.webp',
   './assets/island-rider.svg',
   './assets/island-matte.webp',
-  './js/31-landscapes.js?v=138',
+  './js/31-landscapes.js?v=139',
   './js/20-fx-controls.js?v=137',
   './js/21-ui-pass.js?v=91',
   './js/22-window-manager.js?v=134',
