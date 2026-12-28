@@ -162,6 +162,33 @@ def check_landscapes(page):
         ev('scrollBy(0,200)')
         page.wait_for_timeout(250)
         assert ev('sky().src') == src
+        if scene == 15:
+            ev("preset('palette')")
+            src = settled(src)
+            assert src.startswith('blob:')
+            page.wait_for_function("getComputedStyle(pgbg.querySelector('.foreground-layer')).opacity==='0'")
+            ev("""()=>{
+                window.snowSamples=()=>{
+                    const c=document.createElement('canvas');
+                    c.width=800; c.height=450;
+                    const ctx=c.getContext('2d');
+                    ctx.drawImage(sky(),0,0,800,450);
+                    return [[240,46],[284,282],[545,238],[713,293],[461,239],
+                            [210,140],[407,235],[263,322]].map(([x,y])=>
+                        Array.from(ctx.getImageData(x,y,1,1).data).slice(0,3))
+                }
+            }""")
+            cool=ev('snowSamples()')
+            ev("scApply({primary:'#e14722',secondary:'#71232a',accent:'#38ddbb',highlight:'#ffdaae'});FX.sync()")
+            src=settled(src)
+            warm=ev('snowSamples()')
+            # Sky, both ridgelines, snow, sun core and foreground remain stable.
+            for i in [0,1,2,3,4,7]:
+                assert max(abs(a-b) for a,b in zip(cool[i],warm[i]))<8, (i,cool,warm)
+            assert warm[5][0]>cool[5][0]+25, (cool,warm)
+            assert warm[6][1]>cool[6][1]+15, (cool,warm)
+            ev("preset('sunrise')")
+            src = settled(src)
     assert src.startswith('blob:')
     # The same untinted vector sits above the preset and all palette fades.
     ev("""()=>{

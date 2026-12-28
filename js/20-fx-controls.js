@@ -289,10 +289,8 @@ void main(){
     if(tp>=15) {
       detach();
       const h=root.classList.contains('pgm')? document.getElementById('pgbg'):document.getElementById('sc_bg');
-      // Island uses the displayed swatches directly. Snow has its own lighting ramp.
-      const colours=t&&(tp===16
-        ? ['--color-primary','--color-secondary','--color-accent','--color-highlight','--bg-base'].map(key=>rgb(t[key]))
-        : palette(t));
+      // Both paintings use the displayed roles, including manually swapped colours.
+      const colours=t&&['--color-primary','--color-secondary','--color-accent','--color-highlight','--bg-base'].map(key=>rgb(t[key]));
       if(h) window.SCENES.sync(h,tp,cur().d,colours); else window.SCENES.stop();
       return
     }

@@ -185,17 +185,67 @@ async function bitmap(file) {
 }
 // Keep luminance detail through the pastel highlights and dark sky.
 // Build the colour table once per settled cover, outside the UI thread.
-function snowSky(data,palette) {
-  const [dark,mid,lit,sun]=palette.map(c=>c.map(v=>v*255));
-  const table=ramp([[0,dark],[87,mid],[158,lit],[255,sun]]);
-  for(let i=0;i<256;i++){
-    const k=i*3;
-    const shift=(i-(.2126*table[k]+.7152*table[k+1]+.0722*table[k+2]))*.8;
-    for(let j=k;j<k+3;j++)table[j]=(table[j]+shift)*.92;
+// The Rose sunrise painting already includes the exact ridge, trees and snow.
+// Read its warm brushwork once, before applying any Showcase colours. A loose
+// horizon bound excludes reflected pink in the snow. The actual silhouette
+// comes from the blue-to-rose transition in the source pixels.
+function snowWeights({data,width:w,height:h}) {
+  const rows=Math.ceil(.67*h);
+  const cloud=new Uint8Array(rows*w),glow=new Uint8Array(rows*w);
+  for(let y=0;y<rows;y++) {
+    const v=y/h,dy=(v-.537)*h/w;
+    for(let x=0;x<w;x++) {
+      const u=x/w,dx=u-.567,p=y*w+x,i=p*4;
+      const r=data[i],g=data[i+1],b=data[i+2];
+      const radius=dx*dx+dy*dy;
+      const halo=1-smooth(.003,.0095,radius);
+      // The distant blue sky and lavender shadows show through the clouds.
+      // Fade out on the blue side of the ridge even under the solar flare.
+      const warmth=smooth(-44,8,r-b);
+      const edge=smooth(-13,10,r-b);
+      const mask=warmth+(edge-warmth)*smooth(.46,.515,v);
+      const pigment=smooth(-2,20,r-g);
+      const opacity=mask*Math.max(pigment,halo);
+      // Feather the glow into the cool ridge below the sun. Keep the
+      // rising snowbank at the far right outside the colour pass.
+      const snowLine=.67-.11*smooth(.60,1,u);
+      const fade=1-smooth(snowLine-.014,snowLine,v);
+      cloud[p]=255*opacity*fade*(1-.63*halo*smooth(.56,.645,v));
+      glow[p]=255*halo;
+    }
   }
-  for(let i=0;i<data.length;i+=4){
-    const k=3*Math.round(.2126*data[i]+.7152*data[i+1]+.0722*data[i+2]);
-    for(let j=0;j<3;j++)data[i+j]=table[k+j]+data[i+j]*.08;
+  return {cloud,glow};
+}
+
+// Give each swatch a lighting role. Match luminance to the watercolour
+// independently of hue so dark accents cannot draw outlines or invert light.
+function snowSky(image,palette,weights=snowWeights(image)) {
+  const {data}=image,{cloud,glow}=weights;
+  const [primary,secondary,accent,highlight]=palette.map(c=>c.map(v=>255*v));
+  const white=[255,255,255];
+  const shade=mix(secondary,primary,.18);
+  const light=mix(primary,highlight,.45);
+  const clouds=ramp([[0,secondary],[105,shade],[166,primary],[202,light],
+    [232,mix(highlight,white,.45)],[255,white]]);
+  const sunlight=ramp([[0,primary],[156,accent],[211,mix(accent,highlight,.38)],
+    [240,highlight],[255,white]]);
+  for(const table of [clouds,sunlight]) {
+    for(let l=0;l<256;l++) {
+      const k=l*3,tint=table.subarray(k,k+3),value=luma(tint);
+      const target=l+(1-smooth(65,200,l))*19;
+      const saturation=Math.min(1,target/Math.max(1,value-Math.min(...tint)),
+        (255-target)/Math.max(1,Math.max(...tint)-value));
+      for(let j=0;j<3;j++) tint[j]=target+(tint[j]-value)*saturation;
+    }
+  }
+  for(let p=0;p<cloud.length;p++) {
+    if(!cloud[p])continue;
+    const i=p*4,k=3*Math.round(.299*data[i]+.587*data[i+1]+.114*data[i+2]);
+    const amount=cloud[p]/255,solar=glow[p]/255;
+    for(let j=0;j<3;j++){
+      const colour=clouds[k+j]+solar*(sunlight[k+j]-clouds[k+j]);
+      data[i+j]+=amount*(colour-data[i+j]);
+    }
   }
 }
 // Smooth low-amplitude compression speckles once, before colour mapping
@@ -223,7 +273,7 @@ self.onmessage=async ({data:{id,snow,preset,palette,frame,mask,sky,encoding}})=>
   const study=snow?'snow-sunrise':palette?paintedSky(palette):preset;
   if(frame) {
     cleanSky(frame);
-    if(snow)snowSky(frame.data,palette);
+    if(snow)snowSky(frame,palette);
     else grade(frame.data,frame.width,frame.height,palette,alphaChannel(mask),sky);
     self.postMessage({id,frame},[frame.data.buffer]); return;
   }
@@ -260,7 +310,7 @@ self.onmessage=async ({data:{id,snow,preset,palette,frame,mask,sky,encoding}})=>
       cached.study=study;
     }
     const img=new ImageData(original.data.slice(),canvas.width,canvas.height);
-    if(snow)snowSky(img.data,palette);
+    if(snow)snowSky(img,palette,cached.weights??=snowWeights(original));
     else {
       if(palette) cached.fringe??=cloudFringe(original.data,img.width,img.height);
       grade(img.data,img.width,img.height,palette,cached.matte,cached.sky,cached.fringe);
