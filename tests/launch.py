@@ -64,9 +64,12 @@ def check(page, url):
     assert page.evaluate("""()=>{
         const w=1366,h=1024;
         const standard=effectScale(14,w,h);
+        const fine=[11,13,14].every(t=>effectScale(t,w,h)>=1.3);
+        const normal=[1,2,8,12].every(t=>effectScale(t,w,h)>=1.2);
         localStorage.setItem('shelf.ui.effectQuality','high');
         const high=effectScale(14,w,h);
-        return high>standard && standard>=1 && effectScale(5,w,h)>.72 &&
+        return fine && normal && high>standard && effectScale(5,w,h)>1 &&
+          effectScale(6,w,h)>1 && effectScale(7,w,h)===2 &&
           [1,2,5,6,7,8,11,12,13,14].every(t=>effectScale(t,3840,2160)**2*3840*2160<=5600001)
     }""")
     assert not errors, errors

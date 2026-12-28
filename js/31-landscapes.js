@@ -96,7 +96,7 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
     const x=c.getContext('2d',{ willReadFrequently: true });
     x.imageSmoothingQuality='high';
     x.drawImage(art,0,0,c.width,c.height);
-    return { c,x,img: x.getImageData(0,0,c.width,c.height) };
+    return { art,c,x,img: x.getImageData(0,0,c.width,c.height) };
   }
   // Cache encoded results, never live canvases. Each displayed layer owns
   // its URL so eviction cannot invalidate an in-progress crossfade.
@@ -153,7 +153,7 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
     const task=pending; pending=null;
     try {
       if(!worker) {
-        worker=new Worker('js/island-light.js?v=139');
+        worker=new Worker('js/island-light.js?v=142');
         worker.onerror=()=>{
           worker.terminate(); worker=null; busy=false;
           if(el) show(job,'assets/'+SET[scene].presets[theme()][1]+'.webp');
@@ -163,7 +163,7 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
       // Older Safari can still run the same colour pass in a worker if the
       // page handles decoding and encoding with an ordinary canvas.
       const current=worker;
-      let canvas;
+      let canvas,painting;
       worker.onmessage=async ({data:{id,blob,needsCanvas,study,frame}})=>{
         try {
           if(needsCanvas&&id===job&&task.palette) {
@@ -171,6 +171,7 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
             const [art,mask,sky]=await Promise.all(names.map(name=>task.snow?canvasOf('assets/'+name+'.webp'):canvasOf('assets/'+name+'.webp',1672,941)));
             if(current!==worker) return;
             canvas=art;
+            painting=sky?.art;
             if(task.snow)current.postMessage({...task,frame:art.img},[art.img.data.buffer]);
             else current.postMessage({...task,frame:art.img,mask:mask.img.data,sky:sky.img.data},
               [art.img.data.buffer,mask.img.data.buffer,sky.img.data.buffer]);
@@ -178,7 +179,16 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
           }
           if(frame&&id===job) {
             canvas.x.putImageData(frame,0,0);
-            blob=await new Promise(done=>canvas.c.toBlob(done,task.encoding,.98));
+            let output=canvas.c;
+            if(painting){
+              output=document.createElement('canvas');
+              output.width=painting.naturalWidth;output.height=painting.naturalHeight;
+              const ctx=output.getContext('2d');
+              ctx.drawImage(painting,0,0);
+              ctx.imageSmoothingQuality='high';
+              ctx.drawImage(canvas.c,0,0,output.width,output.height);
+            }
+            blob=await new Promise(done=>output.toBlob(done,task.encoding,.99));
           }
           if(current===worker)present(task,blob);
         } catch(_) { if(id===job) show(id,task.src) }

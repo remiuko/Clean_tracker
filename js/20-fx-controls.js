@@ -24,9 +24,17 @@ const FX=(() => {
 
   /* ---- live sky (WebGL), adapted from the reference: real time input, low-res render, gentle drift ---- */
   const VS='attribute vec2 aPos;void main(){gl_Position=vec4(aPos,0.0,1.0);}';
+  // Stable interleaved dithering below one 8-bit step. Apply after
+  // dimming so dark gradients retain their tonal transitions.
+  const finish=`
+vec3 fin(vec3 c,vec2 fc){
+ float d=fract(52.9829189*fract(dot(fc,vec2(.06711056,.00583715))))-.5;
+ return clamp(c*(1.0-uDim)+d/255.0,0.0,1.0);
+}`;
   const FS=`precision highp float;
 uniform vec2 uRes;uniform float uTime;uniform float uIntensity;uniform float uDim;
 uniform vec3 uZenith;uniform vec3 uMid;uniform vec3 uCloudLit;uniform vec3 uSun;uniform vec3 uHorizon;
+${finish}
 const mat2 M2=mat2(1.6,1.2,-1.2,1.6);
 vec2 hash2(vec2 p){p=vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3)));return -1.0+2.0*fract(sin(p)*43758.5453123);}
 float noise2(in vec2 p){const float K1=0.366025404;const float K2=0.211324865;
@@ -69,7 +77,7 @@ void main(){
  // Ridge and billow layers use identical coordinates. Sample each octave once.
  vec2 st0=uv0*cs-q+e0-aM,uv=st0;
  // Fade subpixel cloud detail as the buffer shrinks to avoid sparkling edges.
- float detail=smoothstep(240.0,820.0,uRes.y);
+ float detail=smoothstep(360.0,1260.0,uRes.y);
  float r=0.0,f=0.0,f4=0.0,rw=0.8,w=0.7;
  for(int i=0;i<8;i++){
    float n=noise2(uv)*(i>=6?detail:1.0);r+=rw*abs(n);f+=w*n;
@@ -113,8 +121,7 @@ void main(){
  vec2 sgp=p*vec2(asp,1.0);
  vec3 st=starL(sgp*46.0,0.07,0.045,0.2,0.8,p.y,uTime,46.0/uRes.y,0.0)+starL(sgp*17.0,0.10,0.032,0.7,1.4,p.y,uTime,17.0/uRes.y,0.0);
  res+=st*vis*0.9;
- res*=1.0-uDim;
- gl_FragColor=vec4(clamp(res,0.0,1.0),1.0);}`;
+ gl_FragColor=vec4(fin(res,gl_FragCoord.xy),1.0);}`;
   const COMMON=`precision highp float;
 uniform vec2 uRes;uniform float uTime;uniform float uIntensity;uniform float uDim;
 uniform vec3 uZenith;uniform vec3 uMid;uniform vec3 uCloudLit;uniform vec3 uSun;uniform vec3 uHorizon;
@@ -123,7 +130,7 @@ float h21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 vec2 h22(vec2 p){return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(h21(i),h21(i+vec2(1.0,0.0)),f.x),mix(h21(i+vec2(0.0,1.0)),h21(i+vec2(1.0,1.0)),f.x),f.y);}
 float fbm(vec2 p){float a=0.5,s=0.0;for(int i=0;i<5;i++){s+=a*vn(p);p=RM*p;a*=0.5;}return s;}
-vec3 fin(vec3 c,vec2 fc){c+=(h21(fc)-0.5)/255.0;c*=1.0-uDim;return clamp(c,0.0,1.0);}
+${finish}
 `;
   const SH_G=COMMON+`float bw(vec2 q,vec2 c,float sg){vec2 d=q-c;return exp(-dot(d,d)/(sg*sg));}
 void main(){
@@ -154,7 +161,7 @@ void main(){
 void main(){
  vec2 p=gl_FragCoord.xy/uRes.xy;float asp=uRes.x/uRes.y;
  vec2 q=(p-0.5)*vec2(asp,1.0)*1.8;float t=uTime*0.6;float I=clamp(uIntensity,0.0,2.0);
- float k=0.55+0.5*I,e=0.012;
+ float k=0.55+0.5*I,e=clamp(2.7/uRes.y,0.002,0.012);
  float h=fold(q,t,k),hx=fold(q+vec2(e,0.0),t,k),hy=fold(q+vec2(0.0,e),t,k);
  vec3 n=normalize(vec3(-(hx-h)/e*0.55,-(hy-h)/e*0.55,1.0));
  vec3 L=normalize(vec3(-0.45,0.55,0.7));vec3 H=normalize(L+vec3(0.0,0.0,1.0));

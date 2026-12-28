@@ -172,6 +172,11 @@ function grade(pixels,w,h,palette,matte,sky,masks) {
       // Restore the original distant silhouettes right at the waterline.
       const reflected=haze*(.18+.39*(1-smooth(40,162,r)));
       const halo=.46*smooth(0,.64,bloom[p]/255)*(1-Math.max(trail,flying));
+      // Keep the full-size painting visible in clear sky. Feather only the
+      // transition into the graded layer, preserving the trail and its bloom.
+      const paint=Math.max(coverage,alpha,horizon,water,trail,flying,halo*3);
+      pixels[i+3]=255*smooth(0,.32,paint);
+      if(!pixels[i+3])continue;
       for(let j=0;j<3;j++) {
         const index=l+j;
         const backdrop=sky[i+j];
@@ -252,6 +257,16 @@ function snowWeights({data,width:w,height:h}) {
       glow[p]=255*halo;
     }
   }
+  // Smooth small mask fluctuations from compressed watercolour pigments.
+  // Do this once, without softening the underlying brushwork or leaking
+  // colour across a ridge or into pixels outside the painted clouds.
+  const raw=cloud.slice();
+  for(let p=w;p<raw.length-w;p++){
+    const v=raw[p];
+    if(!v||v===255||p%w===0||p%w===w-1)continue;
+    const delta=raw[p-1]+raw[p+1]+raw[p-w]+raw[p+w]-4*v;
+    if(Math.abs(delta)<96)cloud[p]=Math.round(v+delta*.125);
+  }
   return {cloud,glow};
 }
 
@@ -321,6 +336,8 @@ self.onmessage=async ({data:{id,snow,preset,palette,frame,mask,sky,encoding}})=>
       self.postMessage({id,needsCanvas:true,study}); return;
     }
     if(cached?.base!==base) {
+      cached?.painting?.close();
+      cached=null;
       const art=await bitmap(base);
       const canvas=new OffscreenCanvas(art.width,art.height);
       const ctx=canvas.getContext('2d',{willReadFrequently:true});
@@ -343,18 +360,32 @@ self.onmessage=async ({data:{id,snow,preset,palette,frame,mask,sky,encoding}})=>
     if(!snow&&palette&&cached.study!==study) {
       const background=await bitmap('kame-'+study);
       ctx.drawImage(background,0,0,canvas.width,canvas.height);
-      background.close();
+      cached.painting?.close();
+      cached.painting=background;
+      cached.output??=new OffscreenCanvas(background.width,background.height);
       cached.sky=ctx.getImageData(0,0,canvas.width,canvas.height).data;
       cached.study=study;
     }
-    const img=new ImageData(original.data.slice(),canvas.width,canvas.height);
+    // Refill a single working buffer rather than allocating a new frame
+    // for every settled Showcase selection.
+    const img=cached.frame??=new ImageData(canvas.width,canvas.height);
+    img.data.set(original.data);
     if(snow)snowSky(img,palette,cached.weights??=snowWeights(original));
     else {
       if(palette) cached.masks??=islandMasks(original.data,img.width,img.height);
       grade(img.data,img.width,img.height,palette,cached.matte,cached.sky,cached.masks);
     }
     ctx.putImageData(img,0,0);
-    const blob=await canvas.convertToBlob({type:encoding,quality:.98});
+    // Only grade the original foreground at its own resolution. Composite
+    // it over the native sky so swipes avoid a 2.4x larger pixel loop.
+    const output=cached.output||canvas;
+    if(cached.painting){
+      const out=output.getContext('2d',{willReadFrequently:true});
+      out.drawImage(cached.painting,0,0);
+      out.imageSmoothingQuality='high';
+      out.drawImage(canvas,0,0,output.width,output.height);
+    }
+    const blob=await output.convertToBlob({type:encoding,quality:.99});
     self.postMessage({id,blob});
   } catch(_) { self.postMessage({id,needsCanvas:true,study}); }
 };
