@@ -141,7 +141,18 @@ if(/[?&]debug/.test(location.search)) (() => {
       <button data-tp="15"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 19L9 5L16 19ZM13 13L17 7L22 19H16M6 11L9 13L12 11"/></svg>Snowrise</button>
       <button data-tp="16"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 20Q12 17 22 20M9 18Q14 12 12 7M4 10Q6 4 12 7Q17 3 21 9M7 3L12 7L17 12"/></svg>Island</button>
     </div><div
-    class="scsw" id="sc_sw"></div><div
+    class="scsw" id="sc_sw"></div>
+    <details class="sc-export" id="focalPanel"><summary>Focal palette</summary>
+      <div id="focalPreview" hidden style="padding:14px;border-radius:10px">
+        <div style="padding:12px;border-radius:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <strong style="margin-right:auto">My library</strong><span style="padding:7px 10px;border-radius:6px">Continue reading</span>
+        </div>
+      </div>
+      <small id="focalStatus" role="status"></small>
+      <input id="focalFile" type="file" accept="application/json,.json" hidden>
+      <div class="scsa"><button type="button" id="focalLoad">Import JSON</button>
+        <button type="button" id="focalApply" disabled>Apply to current image</button></div>
+    </details><div
     class="scpair"><details
     class="scrg" id="sc_rg"><summary>Pick from image</summary><div
     class="rgui" id="rg_ui"><div
@@ -359,8 +370,8 @@ if('serviceWorker' in navigator) addEventListener('DOMContentLoaded',() => {
 <script defer src="js/02-storage-sync.js?v=131"></script>
 <script defer src="js/03-library-render.js?v=146"></script>
 <script defer src="js/04-import-export.js?v=127"></script>
-<script defer src="js/05-reviews-insights.js?v=146"></script><script defer src="js/06-showcase-color-engine.js?v=86"></script>
-<script defer src="js/06-showcase.js?v=145"></script>
+<script defer src="js/05-reviews-insights.js?v=146"></script><script defer src="js/06-showcase-color-engine.js?v=147"></script>
+<script defer src="js/06-showcase.js?v=147"></script>
 
 <script defer src="js/07-settings-theme-data.js?v=146"></script>
 <script defer src="js/26-cloud-sync.js?v=102"></script>

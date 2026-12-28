@@ -1260,7 +1260,7 @@ function scApplyPalette(p) {
 
   const lab={ primary: 'Primary',secondary: 'Secondary',accent: 'Accent',highlight: 'Highlight' };
 
-  $('#sc_sw').innerHTML=[...Object.keys(lab).map(k => [lab[k],p[k]]),['Base',T['--bg-base']]].map(([n,h]) => `<button type="button" data-hex="${h}" style="background:${h};color:${scText(h)}" aria-label="Copy ${n} ${h}"><span>${n}</span><b>${h.toUpperCase()}</b></button>`).join('');
+  $('#sc_sw').innerHTML=[...Object.keys(lab).map(k => [lab[k],p[k]]),['Base',T['--bg-base']]].map(([n,h]) => `<button type="button" data-hex="${h}" style="background:${h};color:${p.base?scInk(h):scText(h)}" aria-label="Copy ${n} ${h}"><span>${n}</span><b>${h.toUpperCase()}</b></button>`).join('');
 
   scLs('sc.last',JSON.stringify(p));
   scEdRender();
@@ -1460,6 +1460,56 @@ async function scCopy(txt,done) {
   addEventListener('resize',() => { if($('#sc_rg').open) rgLayout() });
 
   /* role editor */
+  {
+  // Only accept colour values. Previewing never writes to the Showcase.
+  const panel=$('#focalPanel'),preview=$('#focalPreview'),status=$('#focalStatus');
+  const apply=$('#focalApply'),file=$('#focalFile');
+  let pending=null;
+  function previewTheme(data){
+    const roles=[...RG_ROLES,'base'];
+    pending=null;
+    apply.disabled=preview.hidden=true;
+    if(!data||!roles.every(k=>typeof data[k]==='string'&&/^#[0-9a-f]{6}$/i.test(data[k]))){
+      status.textContent='Send a palette from Focal or import its exported JSON file.';
+      return;
+    }
+    pending=Object.fromEntries(roles.map(k=>[k,data[k]]));
+    const p=pending,tokens=scTokens(p);
+    preview.style.background='radial-gradient(ellipse at 90% 20%,'+p.primary+',transparent 65%),linear-gradient(130deg,'+p.base+','+p.secondary+')';
+    Object.assign(preview.firstElementChild.style,{background:p.base,color:p.highlight});
+    Object.assign(preview.querySelector('span').style,{background:p.accent,color:tokens['--text-on-accent']});
+    status.textContent='Preview only. Applying replaces colour edits for the current image.';
+    apply.disabled=preview.hidden=false;
+  }
+  function readTheme(){
+    try{previewTheme(JSON.parse(localStorage.getItem('focal-theme-v1')))}
+    catch{previewTheme(null)}
+  }
+  panel.addEventListener('toggle',()=>{if(panel.open)readTheme()});
+  window.addEventListener('storage',e=>{
+    if(panel.open&&e.key==='focal-theme-v1')readTheme();
+  });
+  $('#focalLoad').onclick=()=>file.click();
+  file.onchange=async()=>{
+    const selected=file.files[0];
+    file.value='';
+    if(!selected)return;
+    previewTheme(null);
+    try{
+      if(selected.size<1000000)previewTheme(JSON.parse(await selected.text()).theme?.roles);
+    }catch{}
+    if(!pending)status.textContent='Choose a Focal JSON export with all five colour roles.';
+  };
+  apply.onclick=()=>{
+    if(!pending||!rgM()||SC.drag||SC.goal!=null){
+      status.textContent='Wait for a Showcase image to settle and try again.';
+      return;
+    }
+    SCP.sel=null;
+    scEdSet({...pending});
+    status.textContent='Applied. Use Reset in Edit colour roles to restore the image palette.';
+  };
+  }
   $('#sc_ed').addEventListener('toggle',scEdRender);
   $('#ed_roles').addEventListener('click',e => {
     const b=e.target.closest('[data-er]');
@@ -1486,7 +1536,7 @@ async function scCopy(txt,done) {
   $('#ed_rot').addEventListener('click',() => {
     const p=SCP.cur;
     if(!p) return;
-    scEdSet({ primary: p.highlight,secondary: p.primary,accent: p.secondary,highlight: p.accent })
+    scEdSet({ ...p,primary: p.highlight,secondary: p.primary,accent: p.secondary,highlight: p.accent })
   });
   $('#ed_reset').addEventListener('click',async () => {
     const m=rgM();
@@ -1498,7 +1548,7 @@ async function scCopy(txt,done) {
   });
 
   /* keep the carousel from auto-advancing to another image while a picker or editor is open */
-  setInterval(() => { if($('#sc_rg').open||$('#sc_ed').open||RG.fs) SC.hold=Date.now()+8000 },2000)
+  setInterval(() => { if($('#sc_rg').open||$('#sc_ed').open||($('#sc_studio').open&&$('#focalPanel').open)||RG.fs) SC.hold=Date.now()+8000 },2000)
 })();
 
 (() => {

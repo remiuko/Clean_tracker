@@ -115,7 +115,9 @@ primary: scHsl2hex(P.h,P.s,scCl(P.l,.26,.6)),
   return o
 }
 
+// Focal roles use the higher-contrast black or white label.
+const scInk=h=>(scRel(h)+.05)**2>1.05*.05?'#000000':'#ffffff';
 function scTokens(p) {
-  const [h,s]=scHex2hsl(p.primary),base=scHsl2hex(h,Math.min(s,.55),.12);
-  return { '--color-primary': p.primary,'--color-secondary': p.secondary,'--color-accent': p.accent,'--color-highlight': p.highlight,'--bg-base': base,'--text-primary': scText(scMix(base,p.primary,.35)),'--text-on-accent': scText(p.accent) }
+  const [h,s]=scHex2hsl(p.primary),base=p.base||scHsl2hex(h,Math.min(s,.55),.12);
+  return { '--color-primary': p.primary,'--color-secondary': p.secondary,'--color-accent': p.accent,'--color-highlight': p.highlight,'--bg-base': base,'--text-primary': p.base?p.highlight:scText(scMix(base,p.primary,.35)),'--text-on-accent': p.base?scInk(p.accent):scText(p.accent) }
 }
