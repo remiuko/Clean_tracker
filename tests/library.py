@@ -262,11 +262,12 @@ def title_page(page):
         selOn=false;
         list=['JP','KR','CN','novel','unknown'].map((title,i)=>clean({
             title,al:i+1,kind:TRK.def(),genre:'Drama',read:47,goalChapter:80,
+            desc:'A long synopsis with several chapters. '.repeat(80),
             journal:[{ch:21,text:'Remember this',t:1000}],
             reviews:[9,6,4].map((v,j)=>({id:'r'+j,ch:21,t:1000+j,story:v,
                 art:v,world:v,characters:v,text:'Review '+j,good:[],bad:[],attachments:[]}))
         }));
-        localStorage.setItem('shelf.ui.layout', JSON.stringify({blocks:{reviews:{h:120}}}));
+        localStorage.setItem('shelf.ui.layout', JSON.stringify({blocks:{reviews:{h:120},hd:{h:120},desc:{h:220}}}));
         save()
     }""")
     page.wait_for_function("!writing")
@@ -290,11 +291,34 @@ def title_page(page):
     page.wait_for_selector('.reader-verdict')
     assert page.locator('#page .type-group span').inner_text() == 'Manga'
     assert not page.locator('.plan-summary,.journal-preview').count()
+    assert page.locator('#page .review-list .rvch').is_visible()
+    assert page.get_by_role('button', name='Title hub', exact=True).is_visible()
+    for count in [0, 1, 2, 3]:
+        heading = ev("""n=>{
+            const m={...list[0],reviews:list[0].reviews.slice(0,n)};
+            const node=document.createElement('div');
+            node.innerHTML=reviewsUI(m,reviewStats(m.reviews));
+            return node.querySelector('.feed-head h3').textContent
+        }""", count)
+        assert heading == f"{count} review" + ("" if count == 1 else "s")
     for width in [1366,820,390]:
         page.set_viewport_size({'width':width,'height':820})
         assert ev("""() => document.body.scrollWidth<=innerWidth &&
             [...document.querySelectorAll('.review-feed,.reader-verdict,.review-list')]
             .every(n=>n.clientHeight>=n.scrollHeight-1)""")
+        assert ev("""()=>{
+            const summary=document.querySelector('#page .synopsis');
+            const hero=document.querySelector('#page .title-hero');
+            return summary.scrollHeight>summary.clientHeight &&
+                getComputedStyle(hero).overflowY==='visible' &&
+                getComputedStyle(summary).overflowY==='hidden'
+        }""")
+    summary=page.locator('#page .dsc summary')
+    preview=summary.bounding_box()['height']
+    summary.tap()
+    assert summary.bounding_box()['height']>preview
+    summary.tap()
+    assert summary.bounding_box()['height']==preview
     page.locator('#page [data-p=edit]').click()
     page.locator('#dlg [name=typeOverride]').select_option('Webnovel')
     assert not page.locator('#dlg [name=read]').is_visible()

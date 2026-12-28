@@ -511,10 +511,7 @@ document.addEventListener('toggle',e => {
 const descBox=m => {
   const t=String(m.desc||'').trim();
   if(!t) return '';
-  if(t.length<=240)return `<p class="synopsis" data-blk="desc">${esc(t)}</p>`;
-  const short=t.replace(/\s+/g,' ');
-  const tip='<svg class="dch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
-  return `<details class="dsc" data-blk="desc" data-uio="desc"${UIO.desc===location.hash? ' open':''}><summary aria-label="Show or hide full description"><span class="dsc-c">${esc(short.slice(0,240).replace(/\s+\S*$/,''))}${short.length>240? '…':''}</span><span class="dsc-o">${esc(m.desc)}</span>${tip}</summary></details>`
+  return `<details class="dsc" data-blk="desc" data-uio="desc"${UIO.desc===location.hash? ' open':''}><summary aria-label="Show or hide full description"><span class="synopsis">${esc(t)}</span></summary></details>`
 };
 
 function titleInsights(m) {
@@ -642,11 +639,12 @@ function page() {
           ${stats.total?`<button class="rec ${stats.tone}" data-jump="verdict">${thumbIcon(stats.tone)} ${stats.percent}% recommend · ${stats.label} (${stats.total})</button>`:''}
         </div>
         ${descBox(m)}
-        <div class="title-actions">
-          <button data-p="edit">Title hub</button>
-        </div>
-        ${revBox(m)}
       </div>
+      <button class="title-hub" data-p="edit" aria-label="Title hub" title="Title hub">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h7M16 5l3 3M9 15l1-4 8-8a2.12 2.12 0 0 1 3 3l-8 8-4 1Z"/>
+        </svg>
+      </button>
       <div class="title-side">${genres}<div class="type-group"><h4>Type</h4><span>${esc(m.typeOverride||autoType(m))}</span></div>${readingSite(m.link)}</div>
     </div>
     <div class="cols"><div class="mc">${reviewsUI(m,stats)}</div></div>`;

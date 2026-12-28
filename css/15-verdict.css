@@ -1,6 +1,6 @@
 /* Title detail */
 #page{--tile:color-mix(in srgb,var(--t1) 5%,var(--guard-surface,var(--surf)));--chip:color-mix(in srgb,var(--t1) 8%,var(--surf));--violet:color-mix(in srgb,#986aff 76%,var(--t1))}
-#page .hd.title-hero{align-items:start;grid-template-columns:auto minmax(0,1fr) var(--side);gap:var(--gutter);padding:0;margin-bottom:clamp(28px,4vw,72px)}
+#page .hd.title-hero{align-items:start;grid-template-columns:auto minmax(0,1fr) var(--side);gap:var(--gutter);padding:0;margin-bottom:clamp(16px,1.6vw,26px)}
 #page .cover-column{width:min(var(--nx-page-cover-width),16.2vw);display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
 #page .hd .cover-column .cv{margin:0;width:100%!important;max-width:none;aspect-ratio:257/362;display:grid;place-items:center}
 #page .all-covers,#page .all-reviews{display:flex;align-items:center;justify-content:center;gap:6px;background:var(--chip);color:var(--t1);font-size:13px;border:none;border-radius:6px;padding:8px}
@@ -97,7 +97,7 @@
  #page .all-covers{font-size:12px;padding:6px 2px}
  #page .all-covers svg{display:none}
  #page .hd.title-hero{padding:12px;gap:12px}
- #page .title-hero .book-info h2{padding-right:30px;margin-bottom:10px}
+ #page .title-hero .book-info h2{padding-right:0;margin-bottom:10px}
  #page .review-filters button{padding:7px 10px}
 }
 
@@ -136,7 +136,7 @@
 #page :is(.plan-label button,.top-quote button) {padding:6px 9px;border-radius:7px}
 #page .plan-label button,#page .top-quote button {background:#362d53;color:#e0d6ff;border-color:#655394;box-shadow:none}
 #page .hd .cover-column .cv {background:#222634;color:var(--control-fg);border-color:var(--control-edge)}
-#page .title-actions button,#page .feed-head .sx-a,#page .reviewbox .ract button.post,
+#page .feed-head .sx-a,#page .reviewbox .ract button.post,
 #page .review-filters button[aria-pressed=true] {
   background:var(--primary-bg);
   color:var(--primary-fg);
@@ -171,7 +171,7 @@
 
 /* Solid fills also keep pressed scores, status pills and verdicts readable. */
 #page .title-hero .jctl b,#page .title-side .gn span,#page .rvl span,
-#page .review-meta>span:not(.rec,.review-mode),#page .feed-head .ct {
+#page .review-meta>span:not(.rec,.review-mode) {
   background:var(--control-bg)!important;
   color:#e7eafa!important;
   border-color:var(--control-edge);
@@ -206,18 +206,34 @@ html.pgm #page :is(.title-hero:not(.lay-plain,.lay-col),.reader-verdict) {
   display:inline-block;font-size:13px;color:#dedfe2;background:var(--control-bg);
   border-radius:5px;padding:5px 9px
 }
-#page .title-side {padding-right:36px}
+#page .title-side {padding-right:88px}
 #page .hd>[data-share],#page>.back {background:transparent;box-shadow:none;border:none}
-#page .hd>[data-share] {top:0;right:0}
+#page .hd>[data-share],#page .hd>.title-hub {
+  position:absolute;top:0;right:0;width:44px;height:44px;display:grid;place-items:center;
+  padding:0;background:transparent;border:0;box-shadow:none;color:white;
+}
+#page .hd>.title-hub {right:44px}
+#page .hd>.title-hub svg {filter:drop-shadow(0 1px 2px #0009)}
+#page .hd>.title-hub:hover {background:#ffffff14}
 #page>.back {padding-inline:0}
 #page .synopsis,#page .dsc summary {
   color:var(--t2);font-size:clamp(14px,1.1vw,17px);line-height:1.6;
   overflow-wrap:anywhere;white-space:pre-line;
 }
-#page .synopsis,#page .dsc {margin:16px 0}
-#page .title-actions :is(a,button){border-radius:6px;padding:11px 19px}
+#page .dsc {margin:16px 0 0}
+#page .dsc .synopsis {display:block;margin:0}
+#page .dsc:not([open]) .synopsis {
+  display:-webkit-box;-webkit-box-orient:vertical;
+  -webkit-line-clamp:var(--synopsis-lines,9);overflow:hidden;
+}
+#page .dsc[open] .synopsis {white-space:pre-line}
 #page .review-card {border-radius:7px}
-#page .feed-head .ct {padding:2px 6px;border-radius:4px}
+#page .feed-head h3 {font-size:inherit;font-weight:600}
+#page .review-filters [data-complete-only] {position:relative;margin-left:12px}
+#page .review-filters [data-complete-only]::before {
+  content:"";position:absolute;left:-10px;top:50%;transform:translateY(-50%);
+  width:1px;height:16px;background:currentColor;opacity:.35
+}
 #nav :is(#sel_b,#sync_b,#sv_b),#lib .head button:not(:hover) {
   border-color:transparent;box-shadow:none
 }
@@ -234,18 +250,26 @@ html.pgm #page :is(.title-hero:not(.lay-plain,.lay-col),.reader-verdict) {
   color:color-mix(in srgb,var(--tone) 75%,var(--t1));font-weight:500
 }
 #page .review-card .monogram {background:#34383e;color:#eee}
-#page .hd .rvl {flex-wrap:wrap;overflow:visible}
-#page .hd .rvch {max-height:none}
+#page .review-list .rvch {
+  width:100%;height:auto;max-height:none;flex-direction:row;align-items:baseline;
+  gap:9px;margin:0 0 14px;background:none;border:0;overflow:visible
+}
+#page .review-list .rvch b {font-size:13px;font-weight:500}
+#page .review-list .rvl {flex-wrap:wrap;overflow:visible}
+@media(min-width:951px){
+  #page .hd.title-hero {min-height:calc(min(var(--nx-page-cover-width),16.2vw) * 1.409 + 66px)}
+}
 @media(max-width:950px){
   #page .title-side{padding:0}
-  #page .book-info h2 {padding-right:36px}
+  #page .hd .book-kicker {padding-right:88px;min-height:40px}
+  #page .dsc {--synopsis-lines:7}
 }
 @media(max-width:730px){
   #page .hd.title-hero {grid-template-columns:auto minmax(0,1fr)}
   #page .book-info {display:contents}
   #page .cover-column {grid-row:1/5}
   #page .book-info>:is(h2,.book-kicker,.jctl,.title-metrics){grid-column:2;margin:0}
-  #page .book-info>:is(.synopsis,.dsc,.title-actions,.rvch){grid-column:1/-1;margin:0}
+  #page .book-info>.dsc{grid-column:1/-1;margin:0}
 }
 
 /* Keep library controls quiet without changing the user's chosen shape or layout. */

@@ -83,11 +83,11 @@ const SCENES=(() => {
     fill.className='lsc-fill'; fill.style.opacity=0;
     fill.style.backgroundImage='url("'+src+'")';
     el.insertBefore(fill,stage);
-    const snow=scene===15;
+    const snow=scene===15,overlay=snow&&theme()!=='palette';
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
       if(!img.isConnected) return;
       img.style.opacity=fill.style.opacity=1;
-      fg.style.opacity=snow?'1':'0';
+      fg.style.opacity=overlay?'1':'0';
       rider.style.opacity=snow?'0':'1';
       setTimeout(()=>{
         while(img.previousElementSibling) release(img.previousElementSibling);
@@ -101,7 +101,7 @@ const SCENES=(() => {
     const task=pending; pending=null;
     try {
       if(!worker) {
-        worker=new Worker('js/island-light.js?v=130');
+        worker=new Worker('js/island-light.js?v=137');
         worker.onerror=()=>{
           worker.terminate(); worker=null; busy=false;
           if(el) show(job,'assets/'+SET[scene].presets[theme()][1]+'.webp');
@@ -158,10 +158,10 @@ const SCENES=(() => {
       const rider=el.querySelector('.island-rider');
       if(!rider.src)rider.src='assets/island-rider.svg';
     }
-    if(snow) {
+    if(snow&&!palette) {
       const fg=el.querySelector('.foreground-layer');
       if(!fg.src) fg.src='assets/'+SET[15].fg+'.webp';
-      if(!palette){show(id,src);return}
+      show(id,src);return
     }
     const task={id,src,key,snow,encoding,preset:SET[scene].presets[t][1].slice(5),palette};
     if(recent.has(key)){present(task,recent.get(key));return}
