@@ -67,7 +67,7 @@ if(/[?&]debug/.test(location.search)) (() => {
 <link rel="stylesheet" href="css/05-dialogs-anilist-auth.css?v=86">
 <link rel="stylesheet" href="css/06-studio-trackers.css?v=86">
 <link rel="stylesheet" href="css/07-glass.css?v=86">
-<link rel="stylesheet" href="css/08-fx-layout-polish.css?v=144">
+<link rel="stylesheet" href="css/08-fx-layout-polish.css?v=148">
 <link rel="stylesheet" href="css/09-windows.css?v=104">
 <link rel="stylesheet" href="css/10-notion-editor.css?v=89">
 <link rel="stylesheet" href="css/11-ui-fixes.css?v=146">
@@ -140,9 +140,19 @@ if(/[?&]debug/.test(location.search)) (() => {
     <div class="sctabs" id="sc_backgrounds" role="group" aria-label="Backgrounds">
       <button data-tp="15"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 19L9 5L16 19ZM13 13L17 7L22 19H16M6 11L9 13L12 11"/></svg>Snowrise</button>
       <button data-tp="16"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 20Q12 17 22 20M9 18Q14 12 12 7M4 10Q6 4 12 7Q17 3 21 9M7 3L12 7L17 12"/></svg>Island</button>
-    </div><div
-    class="scsw" id="sc_sw"></div>
-    <details class="sc-export" id="focalPanel"><summary>Focal palette</summary>
+    </div>
+    <section class="focalBox" aria-label="Focal analysis">
+      <div class="focalHeader"><strong>Focal</strong><span id="focalMode"></span></div>
+      <small id="focalDetail"></small>
+      <div class="scsw" id="sc_sw"></div>
+      <div class="focalActions">
+        <button type="button" id="focalOpen">Open in Focal</button>
+        <button type="button" id="focalRetry">Reanalyse</button>
+        <button type="button" id="focalAll" title="Reanalyse all Showcase images across trackers, keeping custom colours">Reanalyse all</button>
+      </div>
+      <small id="focalProgress" role="status"></small>
+    </section>
+    <details class="sc-export" id="focalPanel"><summary>Import a Focal palette</summary>
       <div id="focalPreview" hidden style="padding:14px;border-radius:10px">
         <div style="padding:12px;border-radius:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
           <strong style="margin-right:auto">My library</strong><span style="padding:7px 10px;border-radius:6px">Continue reading</span>
@@ -152,64 +162,7 @@ if(/[?&]debug/.test(location.search)) (() => {
       <input id="focalFile" type="file" accept="application/json,.json" hidden>
       <div class="scsa"><button type="button" id="focalLoad">Import JSON</button>
         <button type="button" id="focalApply" disabled>Apply to current image</button></div>
-    </details><div
-    class="scpair"><details
-    class="scrg" id="sc_rg"><summary>Pick from image</summary><div
-    class="rgui" id="rg_ui"><div
-    class="rg-top"><span>Pick colours</span><button
-    type="button" id="rg_done">Done</button></div><small
-    id="rg_h"></small><div
-    class="rg-wrap"><div
-    class="rg-stage" id="rg_stage"><div
-    class="rg-zoom" id="rg_zoom"><canvas
-    id="rg_img"></canvas><canvas
-    id="rg_ov"></canvas></div><div
-    class="rg-loupe" id="rg_loupe"></div><button
-    type="button" class="rg-z" id="rg_z" hidden aria-label="Reset zoom">1×</button></div></div><div
-    class="rg-bar"><div
-    class="rg-seg" id="rg_tools" role="group" aria-label="Selection tool"><button
-    type="button" class="rgi" data-rt="brush" aria-pressed="true" aria-label="Brush"><svg
-    viewBox="0 0 24 24" aria-hidden="true"><path
-    d="M20 4l-8.5 8.5"/><path
-    d="M9.5 11.5c-2.5 0-4 1.7-4 4 0 1.3-.8 2.5-2 3.5 3 .8 8-.2 8-4.2"/></svg></button><button
-    type="button" class="rgi" data-rt="box" aria-pressed="false" aria-label="Box"><svg
-    viewBox="0 0 24 24" aria-hidden="true"><rect
-    x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 3"/></svg></button><button
-    type="button" class="rgi" data-rt="eye" aria-pressed="false" aria-label="Eyedropper"><svg
-    viewBox="0 0 24 24" aria-hidden="true"><path
-    d="M14.5 6.5l3 3"/><path
-    d="M16 4.5a2.1 2.1 0 013 3l-2 2-3-3z"/><path
-    d="M13.5 8.5L5 17v3h3l8.5-8.5"/></svg></button></div><div
-    class="rg-seg"><button
-    type="button" class="rgi" id="rg_undo" aria-label="Undo"><svg
-    viewBox="0 0 24 24" aria-hidden="true"><path
-    d="M9 14L4 9l5-5"/><path
-    d="M4 9h10a6 6 0 010 12h-3"/></svg></button><button
-    type="button" class="rgi" id="rg_redo" aria-label="Redo"><svg
-    viewBox="0 0 24 24" aria-hidden="true"><path
-    d="M15 14l5-5-5-5"/><path
-    d="M20 9H10a6 6 0 000 12h3"/></svg></button></div><button
-    type="button" class="rg-txt" id="rg_clear">Clear</button><button
-    type="button" class="rgi" id="rg_fs" aria-label="Full screen"><svg
-    class="ic-ex" viewBox="0 0 24 24" aria-hidden="true"><path
-    d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg
-    class="ic-co" viewBox="0 0 24 24" aria-hidden="true"><path
-    d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button></div><label
-    class="rg-size"><span>Size</span><input
-    type="range" id="rg_size" min="3" max="28" value="12" aria-label="Brush size"></label><div
-    class="rg-strip" id="rg_strip"></div></div></details><details
-    class="scrg" id="sc_ed"><summary>Edit colour roles <span
-    class="ed-warn" id="ed_warn" hidden>Low contrast</span></summary><div
-    class="rgb"><small
-    id="ed_h"></small><div
-    class="ed-roles" id="ed_roles"></div><div
-    class="ed-pool" id="ed_pool"></div><div
-    class="ed-cc" id="ed_cc"></div><div
-    class="scsa"><button
-    type="button" id="ed_rot">Rotate roles</button><label
-    class="ed-cust">Custom<input
-    type="color" id="ed_col" value="#888888" aria-label="Custom colour"></label><button
-    type="button" id="ed_reset">Reset</button></div></div></details></div><details class="sc-export"><summary>CSS preview and export</summary><div
+    </details><details class="sc-export"><summary>CSS preview and export</summary><div
     class="scm sctb" id="sc_mock" data-t="1"><nav><b>Brand</b><span>Work</span><span>About</span><span>Contact</span></nav><div><h3>Colour that follows the art</h3><p>A background tuned to the active image, with type that stays readable.</p><button
     class="cta" type="button">Get started</button></div></div><div
     class="scsa"><button
@@ -371,7 +324,7 @@ if('serviceWorker' in navigator) addEventListener('DOMContentLoaded',() => {
 <script defer src="js/03-library-render.js?v=146"></script>
 <script defer src="js/04-import-export.js?v=127"></script>
 <script defer src="js/05-reviews-insights.js?v=146"></script><script defer src="js/06-showcase-color-engine.js?v=147"></script>
-<script defer src="js/06-showcase.js?v=147"></script>
+<script defer src="js/06-showcase.js?v=148"></script>
 
 <script defer src="js/07-settings-theme-data.js?v=146"></script>
 <script defer src="js/26-cloud-sync.js?v=102"></script>

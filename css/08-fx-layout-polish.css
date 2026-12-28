@@ -161,3 +161,21 @@ html:not(.g1):not(.g2):not(.g3) #sc .scsb,#sc .scsb{position:absolute;left:0;top
 
 
 
+
+.scsb .focalBox{display:grid;min-width:0;gap:9px;border-top:1px solid var(--line);padding-top:12px}
+.focalHeader,.focalActions{display:flex;align-items:center;gap:6px}
+.focalHeader strong{font-size:15px;font-weight:650;letter-spacing:-.3px}
+.focalHeader span{margin-left:auto;font-size:11px;color:var(--t1);background:var(--surf);border:1px solid var(--line);padding:3px 8px;border-radius:20px}
+.focalBox small{font-size:12px;color:var(--t2);line-height:1.35}
+.focalBox small:empty{display:none}
+.scsb .focalBox #sc_sw button{height:62px;justify-content:flex-end;align-items:flex-start;gap:3px;border:1px solid #ffffff24;border-radius:9px;padding:7px 5px}
+.scsb .focalBox #sc_sw button b{font:500 clamp(9px,2.45cqw,12px) ui-monospace,monospace}
+.scsb .focalBox #sc_sw button span{font-size:clamp(9px,2.5cqw,12px);letter-spacing:0;text-transform:none;opacity:1}
+.focalActions{flex-wrap:wrap}
+.focalActions button{flex:1 1 auto;font-size:12px;padding:7px 6px;min-height:36px;border-radius:9px}
+.focalActions #focalOpen{background:var(--surf);color:var(--t1);font-weight:600}
+@container(max-width:380px){
+ .scsb .focalBox #sc_sw button{align-items:center;padding-inline:1px}
+ .focalActions #focalOpen{flex-basis:100%}
+}
+body .scsb.wmx-portal{max-width:calc(100vw - 16px)!important}

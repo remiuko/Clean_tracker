@@ -1,0 +1,64 @@
+"""End-to-end test with the sibling Focal dashboard on the same origin."""
+from functools import partial
+from http.server import ThreadingHTTPServer
+from pathlib import Path
+from shutil import which
+from threading import Thread
+
+from playwright.sync_api import sync_playwright
+from library import Handler
+
+
+def check(p):
+    p.wait_for_function('ready')
+    p.evaluate("""async()=>{
+     const files=[];
+     for(const colour of ['#ff3300','#22ff88','#0044ff']){
+     const c=document.createElement('canvas');c.width=500;c.height=350;const ctx=c.getContext('2d');ctx.fillStyle='#151829';ctx.fillRect(0,0,500,350);ctx.fillStyle=colour;ctx.fillRect(220,141,42,40);
+     files.push(new File([await new Promise(r=>c.toBlob(r))],'sample.png',{type:'image/png'}))}
+     await scAdd(files);
+    }""")
+    p.wait_for_function('SC.n===3 && !scPendingCount && SC.items.every(m=>SCP.pal[m.id]?.focal)')
+    p.click('#sc_studio>summary')
+    with p.context.expect_page() as popup:p.click('#focalOpen')
+    q=popup.value
+    q.wait_for_function("document.querySelector('#source')?.textContent.includes('Showcase image')",timeout=8000)
+    assert q.inner_text('#hex')==p.evaluate('SCP.cur.primary')
+    q.click('#teach')
+    p.wait_for_function('SCP.cur.focal.personal')
+    q.click('#sendTheme')
+    p.bring_to_front()
+    p.click('#focalPanel>summary')
+    p.wait_for_selector('#focalPreview')
+    p.click('#focalApply')
+    assert p.inner_text('#focalMode')=='Custom'
+    saved=p.evaluate('SCP.ov[scCurrent().id]')
+    p.click('#focalAll')
+    p.wait_for_function('!scPendingCount')
+    assert saved==p.evaluate('SCP.ov[scCurrent().id]')
+    p.once('dialog',lambda d:d.accept())
+    p.click('#focalRetry')
+    p.wait_for_function('!scPendingCount')
+    assert p.inner_text('#focalMode')=='Personal'
+    p.set_viewport_size(dict(width=375,height=850))
+    p.wait_for_function("document.querySelector('.scsb').offsetWidth<=innerWidth")
+    p.reload();p.wait_for_function('ready && SC.n===3 && SCP.cur?.focal?.personal')
+    p.evaluate('scGo(1)')
+    p.wait_for_function('SC.i===1 && SC.goal==null')
+    p.wait_for_function('SCP.cur.primary===SCP.pal[scCurrent().id].primary')
+    assert p.evaluate('SCP.cur.primary===SCP.pal[scCurrent().id].primary')
+
+
+if __name__ == '__main__':
+    repo = Path(__file__).resolve().parents[1]
+    assert (repo.parent / 'Colour-extraction-test/focal_palette.js').exists()
+    with ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=repo.parent)) as server, sync_playwright() as pw:
+        Thread(target=server.serve_forever, daemon=True).start()
+        browser = pw.chromium.launch(executable_path=which('chromium'))
+        page = browser.new_page(viewport={'width': 1100, 'height': 880}, service_workers='block')
+        origin = f'http://127.0.0.1:{server.server_port}'
+        page.route('**/*', lambda r: r.continue_() if r.request.url.startswith(origin) else r.abort())
+        page.goto(f'{origin}/{repo.name}/')
+        check(page)
+        browser.close()
+        server.shutdown()

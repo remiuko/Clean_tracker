@@ -1,4 +1,4 @@
-/* Manhwa shelf - Showcase carousel, engine, palette, region picker, zoom/pan, colour-role editor */
+/* Manhwa shelf - Showcase carousel, engine, palette, Focal integration */
 (() => {
   const q=$('#q'),clean=() => {
     if(location.hash) history.replaceState(null,'',location.pathname+location.search)
@@ -373,7 +373,7 @@ function renderShowcase() {
     SC.cx=[];
     clearInterval(SC.t);
     if(SC.n>1&&!matchMedia('(prefers-reduced-motion:reduce)').matches) SC.t=setInterval(() => {
-      if(!scInView||renderActivity.paused||Date.now()<SC.hold||SC.manage||!$('#sc_stage').offsetParent) return;
+      if($('#sc_studio').open||!scInView||renderActivity.paused||Date.now()<SC.hold||SC.manage||!$('#sc_stage').offsetParent) return;
       scGo(1)
     },4500)
   }
@@ -839,32 +839,122 @@ async function scPaletteFromUrl(src) {
 
 window.scPaletteFromUrl=scPaletteFromUrl;
 
+const scCurrent=()=>SC.items[SC.i];
+const scCustom=id=>SCP.ov[id]||SCP.rg[id]?.p;
+const scSource=id=>covers[id]||covers[id+'m']||covers[id+'t'];
 const scPendingPalettes=new Map();
-async function scPalette(m) {
-  if(SCP.rg[m.id]&&SCP.rg[m.id].p) return SCP.rg[m.id].p;
-  if(SCP.pal[m.id]) return SCP.pal[m.id];
-  if(!scPendingPalettes.has(m.id)) {
-    scPendingPalettes.set(m.id,scExtractPalette(m).finally(()=>scPendingPalettes.delete(m.id)));
+let scWorker,scIdle,scQueue=Promise.resolve(),scPendingCount=0;
+function scReadPreferences(){
+  function get(key){
+    try{return localStorage.getItem('focal-'+key)}catch{return null}
   }
-  return scPendingPalettes.get(m.id)
+  function json(key){
+    try{return JSON.parse(get(key))}catch{return null}
+  }
+  const history=json('lessons-v1');
+  const updates=get('personal')!=='off'&&Array.isArray(history)?history.map(x=>x?.update)
+    .filter(a=>Array.isArray(a)&&a.length===6&&a.every(Number.isFinite)):[];
+  const settings={weights:json('weights'),adaptive:get('adaptive')!=='off',updates};
+  const value=JSON.stringify(settings);
+  let key=0;
+  for(let i=0;i<value.length;i++)key=Math.imul(key,31)+value.charCodeAt(i)|0;
+  return {settings,key:'10-'+key};
 }
-async function scExtractPalette(m) {
-  let p;
-  for(const k of ['t','m','']) {
-    if(!covers[m.id+k]) continue;
-    try {
-      p=await scPaletteFromUrl(covers[m.id+k]);
-      break
-    } catch(e) { }
-  }
-  if(!p) throw new Error('no palette');
-  SCP.pal[m.id]=p;
-  const ids=new Set(scAll().map(x => x.id));
-  for(const k of Object.keys(SCP.pal)) if(!ids.has(k)) delete SCP.pal[k];
+let scPrefs=scReadPreferences();
+function scRunWorker(src,settings){
+  clearTimeout(scIdle);
+  const worker=scWorker??=new Worker('./js/focal-worker.js?v=148',{type:'module'});
+  return new Promise((resolve,reject)=>{
+    const timer=setTimeout(fail,30000);
+    function fail(){
+      clearTimeout(timer);
+      worker.terminate();scWorker=null;
+      reject(new Error('Focal unavailable'));
+    }
+    worker.onerror=fail;
+    worker.onmessage=async({data})=>{
+      if(data.error)return fail();
+      if(data.sample){
+        // Older browsers can still perform all scoring off the main thread.
+        try{
+          const im=await scImg(src),scale=Math.min(1,420/Math.max(im.width,im.height));
+          if(scWorker!==worker)return;
+          const c=document.createElement('canvas');
+          c.width=Math.max(1,Math.round(im.width*scale));c.height=Math.max(1,Math.round(im.height*scale));
+          const ctx=c.getContext('2d');
+          ctx.drawImage(im,0,0,c.width,c.height);
+          const pixels=ctx.getImageData(0,0,c.width,c.height).data;
+          worker.postMessage({pixels,w:c.width,h:c.height,settings},[pixels.buffer]);
+        }catch{if(scWorker===worker)fail()}
+        return;
+      }
+      clearTimeout(timer);
+      worker.onmessage=worker.onerror=null;
+      scIdle=setTimeout(()=>{worker.terminate();scWorker=null},20000);
+      resolve(data);
+    };
+    worker.postMessage({src,settings});
+  });
+}
+function scSaveCache(){
+  const ids=new Set(scAll().map(x=>x.id));
+  for(const key of Object.keys(SCP.pal))if(!ids.has(key))delete SCP.pal[key];
   scLs('sc.pal2',JSON.stringify(SCP.pal));
-  return p
+}
+function scPalette(m,force=false,replace=false){
+  const id=m.id,prefs=scPrefs,old=SCP.pal[id];
+  const prior=scCustom(id);
+  if(prior&&!replace)return Promise.resolve(prior);
+  if(!force&&old?.focal?.key===prefs.key)return Promise.resolve(old);
+  const token=id+':'+prefs.key;
+  if(scPendingPalettes.has(token))return scPendingPalettes.get(token);
+  // One decode at a time. Queued work retains only IDs, never decoded bitmaps.
+  const job=scQueue.then(async()=>{
+    const src=scSource(id);
+    if(!src||scCustom(id)!==prior||scPrefs.key!==prefs.key)return;
+    let next;
+    try{
+      const {roles,...info}=await scRunWorker(src,prefs.settings);
+      next={...roles,focal:{...info,key:prefs.key}};
+    }catch{
+      if(force)throw new Error('Focal unavailable');
+      if(old)return old;
+      next=await scPaletteFromUrl(covers[id+'t']||src);
+    }
+    if(scPrefs.key!==prefs.key||scSource(id)!==src||scCustom(id)!==prior||!scAll().some(x=>x.id===id))return;
+    if(replace){
+      delete SCP.ov[id];delete SCP.rg[id];
+      scLs('sc.ov',JSON.stringify(SCP.ov));
+      scLs('sc.rg',JSON.stringify(SCP.rg));
+    }
+    SCP.pal[id]=next;
+    scSaveCache();
+    return next;
+  }).finally(()=>{
+    scPendingPalettes.delete(token);
+    scUpdatePanel();
+  });
+  scQueue=job.catch(()=>{});
+  scPendingPalettes.set(token,job);
+  scUpdatePanel();
+  return job;
 }
 
+async function scBatch(items,force=false,replace=false){
+  let skipped=0,failed=0;
+  scPendingCount+=items.length;
+  for(const m of items){
+    scUpdatePanel();
+    try{
+      if(!replace&&scCustom(m.id)){skipped++;continue}
+      const p=await scPalette(m,force,replace);
+      if(!p?.focal||p.focal.key!==scPrefs.key)failed++;
+      if(scCurrent()?.id===m.id&&!SC.drag&&SC.goal==null&&p&&p!==SCP.cur)scApply(scCustom(m.id)||p);
+    }catch{failed++}
+    finally{scPendingCount--;scUpdatePanel()}
+  }
+  $('#focalProgress').textContent=(items.length-skipped-failed)+' analysed · '+skipped+' custom kept'+(failed?' · '+failed+' unavailable':'');
+}
 /* templates */
 
 const svgUri=s => 'data:image/svg+xml,'+encodeURIComponent(s);
@@ -963,283 +1053,7 @@ const SCT={
   };
   if(SCP.tpl===5) window.skyBake()
 })();
-/* ---- pick the palette from part of the image: brush or box an area and the colours come only from there ---- */
-const RG_N=192,RG_ROLES=['primary','secondary','accent','highlight'],RG={ id: null,w: 0,h: 0,px: null,mc: null,im: null,hist: [],redo: [],tool: 'brush',tok: 0,any: false,fs: false,ph: null,view: { z: 1,tx: 0,ty: 0 },q: 1,zt: 0 },SCPOOL={};
-const rgM=() => SC.items[SC.i%Math.max(1,SC.n)];
-const rgCap=k => k[0].toUpperCase()+k.slice(1);
-/** Best-quality copy of a showcase image (full size first, thumbnail last). */
-async function scBest(m) {
-  for(const k of ['','m','t']) {
-    if(!covers[m.id+k]) continue;
-    try { return await scImg(covers[m.id+k]) } catch(e) { }
-  }
-  throw new Error('no image')
-}
-const scGridOf=im => { const k=RG_N/Math.max(im.width,im.height); return [Math.max(1,Math.round(im.width*k)),Math.max(1,Math.round(im.height*k))] };
-function scSample(im,w,h) {
-  const c=document.createElement('canvas');
-  c.width=w;c.height=h;
-  const x=c.getContext('2d',{ willReadFrequently: true });
-  x.imageSmoothingQuality='high';
-  x.drawImage(im,0,0,w,h);
-  const d=x.getImageData(0,0,w,h).data;
-  c.width=c.height=0;
-  return d
-}
-/** Copy of the pixels with everything outside the mask made transparent, which the palette code skips. */
-const scCut=(px,md) => { const d=new Uint8ClampedArray(px); for(let i=3;i<d.length;i+=4) if(md[i]<128) d[i]=0; return d };
-async function scSavedMask(m,w,h) {
-  const r=SCP.rg[m.id];
-  if(!r) return null;
-  const im=await scImg(r.m),c=document.createElement('canvas');
-  c.width=w;c.height=h;
-  const x=c.getContext('2d',{ willReadFrequently: true });
-  x.drawImage(im,0,0,w,h);
-  const d=x.getImageData(0,0,w,h).data;
-  c.width=c.height=0;
-  return d
-}
-/** Distinct dominant colours of the (optionally region-cut) pixels, most common first, for the role editor. */
-function scPoolFromPixels(d) {
-  const B=new Map();
-  let tot=0;
-  for(let i=0;i<d.length;i+=4) {
-    if(d[i+3]<125) continue;
-    const r=d[i],g=d[i+1],b=d[i+2],L=scLuma(r,g,b);
-    if(L<.1||L>.96) continue;
-    tot++;
-    const [h,s,l]=scRgb2hsl(r,g,b),k=(Math.max(r,g,b)-Math.min(r,g,b))<15? 'n'+Math.floor(l*6):Math.floor(h/15)+'-'+Math.min(3,s*4|0)+'-'+Math.min(3,l*4|0);
-    let o=B.get(k);
-    if(!o) B.set(k,o={ n: 0,r: 0,g: 0,b: 0 });
-    o.n++;o.r+=r;o.g+=g;o.b+=b
-  }
-  const A=[...B.values()].filter(o => o.n>=Math.max(2,tot*.002)).map(o => ({ r: o.r/o.n,g: o.g/o.n,b: o.b/o.n,n: o.n })).sort((a,b) => b.n-a.n),out=[];
-  for(const a of A) {
-    if(out.length>=10) break;
-    if(out.every(o => Math.hypot(o.r-a.r,o.g-a.g,o.b-a.b)>38)) out.push(a)
-  }
-  return out.map(a => scHex(a.r,a.g,a.b))
-}
-async function scPool(m) {
-  if(SCPOOL[m.id]) return SCPOOL[m.id];
-  let out=[];
-  try {
-    const im=await scBest(m),[w,h]=scGridOf(im),px=scSample(im,w,h),md=await scSavedMask(m,w,h);
-    out=scPoolFromPixels(md? scCut(px,md):px)
-  } catch(e) { }
-  return SCPOOL[m.id]=out
-}
-/* ---- contrast ---- */
-const scCr=(a,b) => { const x=scRel(a),y=scRel(b); return (Math.max(x,y)+.05)/(Math.min(x,y)+.05) };
-const scVerdict=r => r>=7? ['AAA','ok']:r>=4.5? ['AA','ok']:r>=3? ['Large text only','mid']:['Fail','bad'];
-/** Nearest lightness of `hex` (same hue and saturation) for which ok(candidate) passes, or null. */
-function scNudge(hex,ok) {
-  const [h,s,l]=scHex2hsl(hex);
-  for(let d=0;d<=.6;d+=.01) for(const sg of [-1,1]) {
-    const q=scHsl2hex(h,s,scCl(l+sg*d,.05,.95));
-    if(ok(q)) return q
-  }
-  return null
-}
-const scFixText=p => scNudge(p.primary,q => { const T=scTokens({ ...p,primary: q }); return Math.min(scCr(T['--text-primary'],T['--bg-base']),scCr(T['--text-primary'],q))>=4.5 });
-const scFixButton=p => scNudge(p.accent,q => scCr(scText(q),q)>=4.5);
-/* ---- zoom and pan (full screen) ---- */
-function rgView(z,tx,ty) {
-  const st=$('#rg_stage'),w=st.clientWidth,h=st.clientHeight;
-  z=Math.max(1,Math.min(8,z));
-  tx=Math.min(0,Math.max(w-w*z,tx));
-  ty=Math.min(0,Math.max(h-h*z,ty));
-  if(z<=1.001) { z=1; tx=0; ty=0 }
-  RG.view={ z,tx,ty };
-  $('#rg_zoom').style.transform=`translate(${tx}px,${ty}px) scale(${z})`;
-  const pill=$('#rg_z');
-  pill.hidden=z<=1.01;
-  pill.textContent=z.toFixed(1)+'×';
-  clearTimeout(RG.zt);
-  RG.zt=setTimeout(() => { if(Math.abs(Math.min(3,z)-RG.q)>.4) rgLayout() },160)
-}
-function rgZoomAt(mx,my,k) {
-  const v=RG.view,z1=Math.max(1,Math.min(8,v.z*k)),ux=(mx-v.tx)/v.z,uy=(my-v.ty)/v.z;
-  rgView(z1,mx-ux*z1,my-uy*z1)
-}
-function rgLayout() {
-  const st=$('#rg_stage'),im=$('#rg_img'),ov=$('#rg_ov');
-  if(!RG.im||!st) return;
-  const wrap=st.parentElement,asp=RG.w/RG.h,aw=wrap.clientWidth||320,ah=RG.fs? (wrap.clientHeight||400):Math.max(180,innerHeight*.5),cw=Math.min(aw,ah*asp),ch=cw/asp,dp=Math.min(2,devicePixelRatio||1);
-  st.style.width=cw+'px';
-  st.style.height=ch+'px';
-  const q=Math.min(3,Math.max(1,RG.view.z)),k=Math.min(q*dp,4096/Math.max(cw,ch));
-  RG.q=q;
-  [im,ov].forEach(c => { c.width=Math.round(cw*k); c.height=Math.round(ch*k) });
-  const x=im.getContext('2d');
-  x.imageSmoothingQuality='high';
-  x.drawImage(RG.im,0,0,im.width,im.height);
-  rgOverlay();
-  rgView(RG.view.z,RG.view.tx,RG.view.ty)
-}
-function rgOverlay() {
-  const ov=$('#rg_ov'),c=ov.getContext('2d');
-  c.globalCompositeOperation='source-over';
-  c.clearRect(0,0,ov.width,ov.height);
-  if(!RG.mc||!RG.any) return;
-  c.fillStyle='rgba(8,10,14,.62)';
-  c.fillRect(0,0,ov.width,ov.height);
-  c.globalCompositeOperation='destination-out';
-  c.imageSmoothingQuality='high';
-  c.drawImage(RG.mc,0,0,ov.width,ov.height);
-  c.globalCompositeOperation='source-over'
-}
-function rgHint(msg) {
-  const h=$('#rg_h');
-  if(!h) return;
-  const m=rgM(),on=!!m&&RG.id===m.id;
-  h.textContent=msg||(RG.tool==='eye'? `Tap or drag over the image to set ${SCP.sel||'primary'} from that spot.`:!m? 'Add an image to the showcase first.':on&&RG.any? 'Colours come only from the bright area. Keep painting to add more.':'Nothing selected, so the whole image sets the colours. Paint or box the part you want.');
-  $('#rg_undo').disabled=!on||!RG.hist.length;
-  $('#rg_redo').disabled=!on||!RG.redo.length;
-  $('#rg_clear').disabled=!on||!RG.any
-}
-function rgStrip() {
-  const p=SCP.cur,el=$('#rg_strip');
-  el.innerHTML=p? RG_ROLES.map(k => `<button type="button" data-er="${k}" aria-pressed="${SCP.sel===k}" style="background:${p[k]};color:${scText(p[k])}" title="${k} ${p[k].toUpperCase()}">${rgCap(k)}</button>`).join(''):''
-}
-async function rgLoad() {
-  const m=rgM(),box=$('#sc_rg');
-  if(!m||!box||!box.open) return;
-  if(RG.id===m.id&&RG.px) { rgLayout(); return }
-  const tok=++RG.tok;
-  RG.id=m.id;RG.px=null;RG.im=null;RG.hist=[];RG.redo=[];RG.any=false;
-  rgView(1,0,0);
-  try {
-    const im=await scBest(m),[w,h]=scGridOf(im),px=scSample(im,w,h),md=await scSavedMask(m,w,h);
-    if(tok!==RG.tok) return;
-    RG.w=w;RG.h=h;RG.px=px;RG.im=im;
-    RG.mc=document.createElement('canvas');
-    RG.mc.width=w;RG.mc.height=h;
-    if(md) { RG.mc.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(md),w,h),0,0); RG.any=true }
-    rgLayout();
-    rgHint()
-  } catch(e) { if(tok===RG.tok) rgHint('Couldn’t load this image.') }
-}
-function rgSync() {
-  if(!$('#sc_rg')) return;
-  rgHint();
-  rgStrip();
-  rgLoad()
-}
-const rgSnap=() => RG.mc.getContext('2d').getImageData(0,0,RG.w,RG.h);
-const rgPush=() => { RG.hist.push(rgSnap()); RG.redo=[]; if(RG.hist.length>20) RG.hist.shift() };
-function rgDab(a,b) {
-  const x=RG.mc.getContext('2d');
-  x.globalCompositeOperation='source-over';
-  x.strokeStyle='#fff';
-  x.lineCap=x.lineJoin='round';
-  x.lineWidth=Math.max(.6,+$('#rg_size').value/RG.view.z);
-  x.beginPath();
-  x.moveTo(a[0],a[1]);
-  x.lineTo(b[0]+.01,b[1]);
-  x.stroke();
-  RG.any=true
-}
-/** Nothing selected: drop the region (and any role edits made on top of it) so the whole-image palette is back. */
-async function rgClear(keep) {
-  const id=RG.id||(rgM()||{}).id;
-  if(!id) return;
-  if(RG.mc&&RG.id===id) RG.mc.getContext('2d').clearRect(0,0,RG.w,RG.h);
-  RG.any=false;
-  if(!keep) { RG.hist=[]; RG.redo=[] }
-  delete SCP.rg[id];
-  delete SCP.ov[id];
-  delete SCPOOL[id];
-  scLs('sc.rg',JSON.stringify(SCP.rg));
-  scLs('sc.ov',JSON.stringify(SCP.ov));
-  if(RG.mc) rgOverlay();
-  const m=SC.items.find(x => x.id===id);
-  try {
-    const p=m&&await scPalette(m),c=rgM();
-    if(p&&c&&c.id===id) scApply(p)
-  } catch(e) { }
-  rgHint()
-}
-function rgCommit(fromHist) {
-  const md=rgSnap().data,id=RG.id;
-  let n=0;
-  for(let i=3;i<md.length;i+=4) if(md[i]>=128) n++;
-  if(!n) { RG.any=false; rgOverlay(); rgClear(true); return }
-  const p=n>=24? scFromPixels(scCut(RG.px,md)):null;
-  if(!p) {
-    if(fromHist) { RG.mc.getContext('2d').clearRect(0,0,RG.w,RG.h); rgClear(true); return }
-    const s=RG.hist.pop();
-    if(s) RG.mc.getContext('2d').putImageData(s,0,0);
-    RG.any=!!SCP.rg[id];
-    rgOverlay();
-    rgHint('There isn’t enough colour in that area. Try a bigger one.');
-    return
-  }
-  RG.any=true;
-  rgOverlay();
-  SCP.rg[id]={ m: RG.mc.toDataURL('image/png'),p };
-  delete SCP.ov[id];
-  delete SCPOOL[id];
-  const ids=new Set(scAll().map(x => x.id));
-  for(const k of Object.keys(SCP.rg)) if(!ids.has(k)) delete SCP.rg[k];
-  scLs('sc.rg',JSON.stringify(SCP.rg));
-  scLs('sc.ov',JSON.stringify(SCP.ov));
-  const c=rgM();
-  if(c&&c.id===id) scApply(p); else rgHint()
-}
-/** Full-screen editor. Moved to <body> while open because the showcase has a transformed ancestor that would trap position:fixed. */
-function rgFull(on) {
-  const ui=$('#rg_ui');
-  if(!ui||on===RG.fs) return;
-  if(on) {
-    RG.ph=document.createComment('rg');
-    ui.parentNode.insertBefore(RG.ph,ui);
-    document.body.appendChild(ui);
-    ui.classList.add('fs');
-    document.documentElement.style.overflow='hidden'
-  } else {
-    if(RG.ph&&RG.ph.parentNode) { RG.ph.parentNode.insertBefore(ui,RG.ph); RG.ph.remove() }
-    ui.classList.remove('fs');
-    document.documentElement.style.overflow=''
-  }
-  RG.fs=on;
-  rgView(1,0,0);
-  $('#rg_fs').setAttribute('aria-label',on? 'Exit full screen':'Full screen');
-  requestAnimationFrame(() => { rgLayout(); requestAnimationFrame(rgLayout) })
-}
-/* ---- colour role editor: swap roles, rotate them, or assign any colour from the picked area ---- */
-function scEdSet(next) {
-  const m=rgM();
-  if(!m) return;
-  SCP.ov[m.id]=next;
-  const ids=new Set(scAll().map(x => x.id));
-  for(const k of Object.keys(SCP.ov)) if(!ids.has(k)) delete SCP.ov[k];
-  scLs('sc.ov',JSON.stringify(SCP.ov));
-  scApply(next)
-}
-function scEdRender() {
-  const box=$('#sc_ed');
-  if(!box) return;
-  const p=SCP.cur,m=rgM();
-  rgStrip();
-  $('#ed_roles').innerHTML=p? RG_ROLES.map(k => `<button type="button" data-er="${k}" aria-pressed="${SCP.sel===k}" style="background:${p[k]};color:${scText(p[k])}">${rgCap(k)}<b>${p[k].toUpperCase()}</b></button>`).join(''):'';
-  $('#ed_h').textContent=SCP.sel? `Tap a colour to use for ${SCP.sel}, or tap another role to swap them.`:'Tap a role, then a colour. Tap two roles to swap them.';
-  $('#ed_reset').disabled=!m||!SCP.ov[m.id];
-  const T=SCP.tok;
-  if(T) {
-    const rows=[['Text on background',Math.min(scCr(T['--text-primary'],T['--bg-base']),scCr(T['--text-primary'],T['--color-primary'])),'text'],['Button label',scCr(T['--text-on-accent'],T['--color-accent']),'btn']];
-    $('#ed_cc').innerHTML=rows.map(([n,r,k]) => { const v=scVerdict(r); return `<div class="ed-ccr"><span>${n}</span><b class="${v[1]}">${r.toFixed(1)}:1</b><em>${v[0]}</em>${r<4.5? `<button type="button" data-fix="${k}">Fix</button>`:''}</div>` }).join('');
-    $('#ed_warn').hidden=rows.every(x => x[1]>=4.5)
-  }
-  if(!box.open||!m) return;
-  const id=m.id;
-  scPool(m).then(pool => {
-    const c=rgM();
-    if(!c||c.id!==id) return;
-    $('#ed_pool').innerHTML=pool.length? pool.map(h => `<button type="button" data-ep="${h}" style="background:${h}" aria-label="Use ${h.toUpperCase()}" title="${h.toUpperCase()}"></button>`).join(''):'<small>No colours found.</small>'
-  })
-}
-
+const scCr=(a,b)=>{const x=scRel(a),y=scRel(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
 /* apply */
 
 /* Other modules react to showcase changes by subscribing here, instead of overwriting scApply/scSetTpl.
@@ -1263,20 +1077,39 @@ function scApplyPalette(p) {
   $('#sc_sw').innerHTML=[...Object.keys(lab).map(k => [lab[k],p[k]]),['Base',T['--bg-base']]].map(([n,h]) => `<button type="button" data-hex="${h}" style="background:${h};color:${p.base?scInk(h):scText(h)}" aria-label="Copy ${n} ${h}"><span>${n}</span><b>${h.toUpperCase()}</b></button>`).join('');
 
   scLs('sc.last',JSON.stringify(p));
-  scEdRender();
-  rgSync()
+  scUpdatePanel()
 }
 
 // Only commit the resting card. A new gesture may start while its thumbnail decodes.
-function scTheme(m) {
-  if(!m) return;
-  scPalette(m).then(p => {
-    if(SC.drag||SC.goal!=null||SC.items[SC.i]?.id!==m.id) return;
-    const next=SCP.ov[m.id]||SCP.rg[m.id]?.p||p;
-    if(next!==SCP.cur) scApply(next)
-  }).catch(() => { })
+const scProfiles={accent:'Compact accent',glow:'Concentrated light',band:'Horizontal light band',
+  muted:'Muted tones',fields:'Broad colour fields',uniform:'Single shade',balanced:'Mixed composition'};
+function scUpdatePanel(){
+  const id=scCurrent()?.id;
+  if(!id)return;
+  const custom=scCustom(id),p=custom||SCP.pal[id],meta=p?.focal;
+  const busy=scPendingPalettes.has(id+':'+scPrefs.key);
+  $('#focalMode').textContent=custom?'Custom':busy?'Analysing…':meta?.personal?'Personal':meta?.adaptive?'Adaptive':meta?'Fixed':'Standard';
+  $('#focalDetail').textContent=custom?'Your saved colours are protected.':
+    busy?'Keeping the current colours while Focal works.':
+    meta?.key===scPrefs.key?(scProfiles[meta.profile]||'Mixed composition')+' · '+(5-meta.generated.length)+' sampled · '+meta.generated.length+' generated':
+    'Focal unavailable or out of date. Retry when online.';
+  $('#focalRetry').textContent=custom?'Use automatic':'Reanalyse';
+  $('#focalOpen').disabled=!window.BroadcastChannel;
+  $('#focalRetry').disabled=busy||!!scPendingCount;
+  $('#focalAll').disabled=!!scPendingCount;
+  if(scPendingCount)$('#focalProgress').textContent=scPendingCount+' remaining';
 }
-
+function scTheme(m){
+  if(!m)return;
+  const id=m.id;
+  function apply(p){
+    if(!p||SC.drag||SC.goal!=null||scCurrent()?.id!==id)return;
+    if(p!==SCP.cur)scApply(p);
+    scUpdatePanel();
+  }
+  apply(scCustom(id)||SCP.pal[id]);
+  scPalette(m).then(()=>apply(scCustom(id)||SCP.pal[id])).catch(scUpdatePanel);
+}
 function scSetTpl(n,fade) {
   SCP.tpl=n;
   if(n===5&&window.skyBake) skyBake();
@@ -1316,157 +1149,12 @@ async function scCopy(txt,done) {
 }
 
 (() => {
-  const ov=$('#rg_ov'),stage=$('#rg_stage'),loupe=$('#rg_loupe'),ptrs=new Map();
-  let drag=null,gest=null;
-  const pt=e => { const r=ov.getBoundingClientRect(); return [(e.clientX-r.left)/r.width*RG.w,(e.clientY-r.top)/r.height*RG.h] };
-  const sampleAt=p => {
-    const x0=Math.floor(p[0]),y0=Math.floor(p[1]);
-    let r=0,g=0,b=0,n=0;
-    for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++) {
-      const x=x0+dx,y=y0+dy;
-      if(x<0||y<0||x>=RG.w||y>=RG.h) continue;
-      const i=(y*RG.w+x)*4;
-      if(RG.px[i+3]<125) continue;
-      r+=RG.px[i];g+=RG.px[i+1];b+=RG.px[i+2];n++
-    }
-    return n? scHex(r/n,g/n,b/n):null
-  };
-  const eyeAt=e => {
-    const h=sampleAt(pt(e));
-    if(!h) return;
-    drag.hex=h;
-    const r=stage.getBoundingClientRect();
-    loupe.dataset.hex=h.toUpperCase();
-    loupe.style.cssText=`display:block;left:${Math.max(28,Math.min(r.width-28,e.clientX-r.left))}px;top:${Math.max(28,e.clientY-r.top-58)}px;background:${h}`
-  };
-  const two=() => { const a=[...ptrs.values()].slice(0,2); return { m: [(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2],d: Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])||1 } };
-  ov.addEventListener('pointerdown',e => {
-    if(!RG.px) return;
-    ptrs.set(e.pointerId,[e.clientX,e.clientY]);
-    try { ov.setPointerCapture(e.pointerId) } catch(_) { }
-    e.preventDefault();
-    if(RG.fs&&ptrs.size===2) {
-      if(drag) {
-        if(!drag.eye) { const s=RG.hist.pop(); if(s) RG.mc.getContext('2d').putImageData(s,0,0); RG.any=drag.any0; rgOverlay() }
-        loupe.style.display='none';
-        drag=null
-      }
-      gest=two();
-      return
-    }
-    if(ptrs.size>1) return;
-    if(RG.fs&&e.altKey&&RG.view.z>1) { gest={ pan: [e.clientX,e.clientY] }; return }
-    if((e.button||0)>0) return;
-    if(RG.tool==='eye') { drag={ eye: true,hex: null }; eyeAt(e); return }
-    rgPush();
-    const p=pt(e);
-    drag={ p0: p,last: p,any0: RG.any,snap: RG.tool==='box'? rgSnap():null };
-    if(RG.tool!=='box') { rgDab(p,p); rgOverlay() }
-  });
-  ov.addEventListener('pointermove',e => {
-    if(ptrs.has(e.pointerId)) ptrs.set(e.pointerId,[e.clientX,e.clientY]);
-    if(gest) {
-      const sr=stage.getBoundingClientRect(),v=RG.view;
-      if(gest.pan) {
-        rgView(v.z,v.tx+e.clientX-gest.pan[0],v.ty+e.clientY-gest.pan[1]);
-        gest.pan=[e.clientX,e.clientY]
-      } else if(ptrs.size>=2) {
-        const n=two(),z1=Math.max(1,Math.min(8,v.z*n.d/gest.d)),ux=(gest.m[0]-sr.left-v.tx)/v.z,uy=(gest.m[1]-sr.top-v.ty)/v.z;
-        rgView(z1,n.m[0]-sr.left-ux*z1,n.m[1]-sr.top-uy*z1);
-        gest=n
-      }
-      return
-    }
-    if(!drag) return;
-    if(drag.eye) { eyeAt(e); return }
-    const p=pt(e),x=RG.mc.getContext('2d');
-    if(RG.tool==='box') {
-      x.putImageData(drag.snap,0,0);
-      x.globalCompositeOperation='source-over';
-      x.fillStyle='#fff';
-      x.fillRect(Math.min(drag.p0[0],p[0]),Math.min(drag.p0[1],p[1]),Math.abs(p[0]-drag.p0[0]),Math.abs(p[1]-drag.p0[1]));
-      RG.any=true
-    } else { rgDab(drag.last,p); drag.last=p }
-    rgOverlay()
-  });
-  const end=e => {
-    ptrs.delete(e.pointerId);
-    if(gest) { if(gest.pan||ptrs.size<2) gest=null; return }
-    if(!drag) return;
-    const d=drag;
-    drag=null;
-    if(d.eye) {
-      loupe.style.display='none';
-      if(d.hex&&SCP.cur) { if(!SCP.sel) SCP.sel='primary'; scEdSet({ ...SCP.cur,[SCP.sel]: d.hex }) }
-      return
-    }
-    rgCommit()
-  };
-  ov.addEventListener('pointerup',end);
-  ov.addEventListener('pointercancel',end);
-  stage.addEventListener('wheel',e => {
-    if(!RG.fs||!RG.px) return;
-    e.preventDefault();
-    const sr=stage.getBoundingClientRect();
-    rgZoomAt(e.clientX-sr.left,e.clientY-sr.top,Math.exp(-e.deltaY*(e.ctrlKey? .012:.0018)))
-  },{ passive: false });
-  $('#rg_z').addEventListener('click',() => rgView(1,0,0));
-  $('#rg_tools').addEventListener('click',e => {
-    const b=e.target.closest('[data-rt]');
-    if(!b) return;
-    RG.tool=b.dataset.rt;
-    if(RG.tool==='eye'&&!SCP.sel) SCP.sel='primary';
-    document.querySelectorAll('#rg_tools button').forEach(x => x.setAttribute('aria-pressed',x===b));
-    scEdRender();
-    rgHint()
-  });
-  $('#rg_strip').addEventListener('click',e => {
-    const b=e.target.closest('[data-er]');
-    if(!b) return;
-    SCP.sel=SCP.sel===b.dataset.er? null:b.dataset.er;
-    scEdRender();
-    rgHint()
-  });
-  $('#ed_cc').addEventListener('click',e => {
-    const b=e.target.closest('[data-fix]');
-    if(!b||!SCP.cur) return;
-    const t=b.dataset.fix==='text',q=t? scFixText(SCP.cur):scFixButton(SCP.cur);
-    if(!q) { $('#ed_h').textContent='Couldn’t find a fix by changing just this colour.'; return }
-    scEdSet(t? { ...SCP.cur,primary: q }:{ ...SCP.cur,accent: q })
-  });
-  $('#rg_undo').addEventListener('click',() => {
-    const s=RG.hist.pop();
-    if(!s) return;
-    RG.redo.push(rgSnap());
-    RG.mc.getContext('2d').putImageData(s,0,0);
-    rgCommit(true)
-  });
-  $('#rg_redo').addEventListener('click',() => {
-    const s=RG.redo.pop();
-    if(!s) return;
-    RG.hist.push(rgSnap());
-    RG.mc.getContext('2d').putImageData(s,0,0);
-    rgCommit(true)
-  });
-  $('#rg_clear').addEventListener('click',() => {
-    if(!RG.px||!RG.any) return;
-    rgPush();
-    rgClear(true)
-  });
-  $('#rg_fs').addEventListener('click',() => rgFull(!RG.fs));
-  $('#rg_done').addEventListener('click',() => rgFull(false));
-  addEventListener('keydown',e => { if(e.key==='Escape'&&RG.fs) rgFull(false) });
-  $('#sc_rg').addEventListener('toggle',rgSync);
-  addEventListener('resize',() => { if($('#sc_rg').open) rgLayout() });
-
-  /* role editor */
-  {
   // Only accept colour values. Previewing never writes to the Showcase.
   const panel=$('#focalPanel'),preview=$('#focalPreview'),status=$('#focalStatus');
   const apply=$('#focalApply'),file=$('#focalFile');
   let pending=null;
   function previewTheme(data){
-    const roles=[...RG_ROLES,'base'];
+    const roles=['primary','secondary','accent','highlight','base'];
     pending=null;
     apply.disabled=preview.hidden=true;
     if(!data||!roles.every(k=>typeof data[k]==='string'&&/^#[0-9a-f]{6}$/i.test(data[k]))){
@@ -1501,54 +1189,49 @@ async function scCopy(txt,done) {
     if(!pending)status.textContent='Choose a Focal JSON export with all five colour roles.';
   };
   apply.onclick=()=>{
-    if(!pending||!rgM()||SC.drag||SC.goal!=null){
+    if(!pending||!scCurrent()||SC.drag||SC.goal!=null){
       status.textContent='Wait for a Showcase image to settle and try again.';
       return;
     }
-    SCP.sel=null;
-    scEdSet({...pending});
-    status.textContent='Applied. Use Reset in Edit colour roles to restore the image palette.';
-  };
-  }
-  $('#sc_ed').addEventListener('toggle',scEdRender);
-  $('#ed_roles').addEventListener('click',e => {
-    const b=e.target.closest('[data-er]');
-    if(!b||!SCP.cur) return;
-    const k=b.dataset.er;
-    if(!SCP.sel) SCP.sel=k;
-    else if(SCP.sel===k) SCP.sel=null;
-    else {
-      const a=SCP.sel,n={ ...SCP.cur };
-      [n[a],n[k]]=[n[k],n[a]];
-      SCP.sel=null;
-      scEdSet(n);
-      return
-    }
-    scEdRender()
-  });
-  const assign=h => {
-    if(!SCP.cur) return;
-    if(!SCP.sel) { $('#ed_h').textContent='Tap a role first, then choose its colour.'; return }
-    scEdSet({ ...SCP.cur,[SCP.sel]: h })
-  };
-  $('#ed_pool').addEventListener('click',e => { const b=e.target.closest('[data-ep]'); if(b) assign(b.dataset.ep) });
-  $('#ed_col').addEventListener('change',e => assign(e.target.value));
-  $('#ed_rot').addEventListener('click',() => {
-    const p=SCP.cur;
-    if(!p) return;
-    scEdSet({ ...p,primary: p.highlight,secondary: p.primary,accent: p.secondary,highlight: p.accent })
-  });
-  $('#ed_reset').addEventListener('click',async () => {
-    const m=rgM();
-    if(!m||!SCP.ov[m.id]) return;
-    delete SCP.ov[m.id];
-    SCP.sel=null;
+    SCP.ov[scCurrent().id]={...pending};
     scLs('sc.ov',JSON.stringify(SCP.ov));
-    try { const p=await scPalette(m),c=rgM(); if(c&&c.id===m.id) scApply(p) } catch(e) { }
+    scApply(SCP.ov[scCurrent().id]);
+    status.textContent='Applied. Choose Use automatic to restore Focal analysis.';
+  };
+  $('#focalRetry').onclick=async()=>{
+    const m=scCurrent();
+    if(!m||SC.drag||SC.goal!=null)return;
+    const id=m.id;
+    const replace=!!scCustom(id);
+    if(replace&&!confirm('Replace this image’s saved palette or region with automatic colours?'))return;
+    await scBatch([m],true,replace);
+  };
+  $('#focalAll').onclick=()=>scBatch(scAll(),true);
+  $('#focalOpen').onclick=()=>{
+    const current=scCurrent(),src=current&&scSource(current.id);
+    if(!src||SC.drag||SC.goal!=null)return;
+    const channelId=Array.from(crypto.getRandomValues(new Uint32Array(4)),n=>n.toString(16).padStart(8,'0')).join('');
+    const channel=new BroadcastChannel('focal-'+channelId);
+    const timeout=setTimeout(()=>channel.close(),60000);
+    channel.onmessage=({data})=>{
+      if(data!=='ready')return;
+      channel.postMessage(src);
+      channel.close();clearTimeout(timeout);
+    };
+    window.open('../Colour-extraction-test/?v=11#showcase='+channelId,'_blank','noopener');
+  };
+  function refreshPreferences(){
+    const next=scReadPreferences();
+    if(next.key===scPrefs.key)return;
+    scPrefs=next;
+    $('#focalProgress').textContent='';
+    scTheme(scCurrent());
+  }
+  window.addEventListener('storage',e=>{if(!e.key||e.key.startsWith('focal-'))refreshPreferences()});
+  window.addEventListener('focus',refreshPreferences);
+  $('#sc_studio').addEventListener('toggle',()=>{
+    if($('#sc_studio').open){SC.hold=Date.now()+8000;scUpdatePanel()}
   });
-
-  /* keep the carousel from auto-advancing to another image while a picker or editor is open */
-  setInterval(() => { if($('#sc_rg').open||$('#sc_ed').open||($('#sc_studio').open&&$('#focalPanel').open)||RG.fs) SC.hold=Date.now()+8000 },2000)
 })();
 
 (() => {
@@ -1674,7 +1357,7 @@ draggable: 'figure',animation: 150,delay: 150,delayOnTouchOnly: true,forceFallba
 
   const scAdd=async fs => {
     if(!fs.length||!ready) return;
-    const man=scMan(),b=$('#sc_add');
+    const man=scMan(),initialCount=man.length,b=$('#sc_add');
     b.disabled=true;
     let k=0;
 
@@ -1702,6 +1385,7 @@ draggable: 'figure',animation: 150,delay: 150,delayOnTouchOnly: true,forceFallba
     }
 
     await scSave(man);
+    if(man.length>initialCount)scBatch(man.slice(initialCount));
     b.disabled=false;
     b.textContent='+'
   };
