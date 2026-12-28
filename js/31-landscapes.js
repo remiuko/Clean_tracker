@@ -23,6 +23,34 @@ const SCENES=(() => {
   .lsc .lsc-stage img{object-position:35% 100%;-webkit-mask-image:none;mask-image:none}
   .lsc-fill{display:none}
 }
+/* Back off Island by up to 10% where cover would crop the painting.
+   Keep the shoreline anchored and all layers in the same frame. */
+@media (min-aspect-ratio:1/1) {
+  @supports (width:1cqw) {
+    .lsc:not(.lsc-snow){container-type:size;--scene-height:max(90cqh,100cqw * 941 / 1672)}
+    #pgbg .lsc:not(.lsc-snow){bottom:auto;height:100dvh}
+    @container (1/1 <= aspect-ratio < 1672/941){
+      .lsc:not(.lsc-snow) .lsc-stage{
+        top:auto;height:var(--scene-height);
+        mask-image:linear-gradient(transparent,#000 min(16px,100cqh - 100%))
+      }
+      .lsc:not(.lsc-snow) .lsc-fill{
+        display:block;inset:auto 0 calc(var(--scene-height) - 22px);
+        height:calc(100% - var(--scene-height) + 44px);
+        background-size:auto var(--scene-height);background-position:35% top;
+        transform:scaleY(-1);filter:blur(6px) var(--f)
+      }
+    }
+    @container (aspect-ratio > 1672/941){
+      .lsc:not(.lsc-snow) .lsc-stage{
+        inset:0;margin:auto;aspect-ratio:auto;width:max(90%,100cqh * 1672 / 941);
+        --fade:min(4%,50cqw - 50%);
+        mask-image:linear-gradient(to right,transparent,#000 var(--fade),#000 calc(100% - var(--fade)),transparent)
+      }
+      .lsc:not(.lsc-snow) .lsc-fill{display:block;background-position:center bottom}
+    }
+  }
+}
 /* Fit the whole painting inside either the page or the shorter Showcase.
    Extend only the outer brushwork into the remaining space, never the sun. */
 .lsc-snow{container-type:size}
@@ -127,7 +155,7 @@ const SCENES=(() => {
     const task=pending; pending=null;
     try {
       if(!worker) {
-        worker=new Worker('js/island-light.js?v=137');
+        worker=new Worker('js/island-light.js?v=139');
         worker.onerror=()=>{
           worker.terminate(); worker=null; busy=false;
           if(el) show(job,'assets/'+SET[scene].presets[theme()][1]+'.webp');

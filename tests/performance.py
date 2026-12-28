@@ -205,6 +205,17 @@ def check_landscapes(page):
             src = settled(src)
     assert src.startswith('blob:')
     assert ev("getComputedStyle(sky()).objectFit==='cover'")
+    # Island reveals more scenery on cropped displays while keeping the
+    # rider registered to the painting. Portrait already fits the full width.
+    original_size = page.viewport_size
+    for width, height, expected in [(1024,768,(1024,691)), (1440,640,(1296,640)),
+                                    (390,844,(390,219))]:
+        page.set_viewport_size(dict(width=width, height=height))
+        assert ev("""()=>{
+            const art=sky(), rider=pgbg.querySelector('.island-rider');
+            return [art.clientWidth,art.clientHeight,rider.clientWidth,rider.clientHeight]
+        }""") == list(expected)*2
+    page.set_viewport_size(original_size)
     # The same untinted vector sits above the preset and all palette fades.
     ev("""()=>{
         window.rider=pgbg.querySelector('.island-rider');
@@ -266,15 +277,19 @@ def check_landscapes(page):
     before = ev('sky().src')
     ev("scApply({primary:'#e1472c',secondary:'#71232a',accent:'#f68d30',highlight:'#f9c284'});FX.sync()")
     settled(before)
-    core, rim, edge, sky = ev("""()=>{
+    core, rim, edge, sky, clear, halo, trail = ev("""()=>{
         const c=document.createElement('canvas');
         c.width=sky().naturalWidth; c.height=sky().naturalHeight;
         const ctx=c.getContext('2d');
         ctx.drawImage(sky(),0,0);
-        return [[1048,500],[1070,463],[144,499],[1450,122]].map(([x,y])=>
+        return [[1048,500],[1070,463],[144,499],[1450,122],
+                [720,170],[720,195],[720,210]].map(([x,y])=>
             Array.from(ctx.getImageData(x,y,1,1).data).slice(0,3))
     }""")
     assert core[0] > core[1] > core[2]+40 and rim[0] > rim[2]+40
+    # Across the arc the light falls away gradually into the open sky.
+    assert clear[0]+20 < halo[0] < trail[0]-80
+    assert trail[0] > trail[1] > trail[2]
     assert edge[0] > 110 and sky[2] > sky[0]+20
     assert ev('flightContrast()') > 30
     # Returning to a recent palette should decode a cached image without repainting.
