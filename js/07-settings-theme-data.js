@@ -142,7 +142,7 @@ $('#nav .wm').addEventListener('click',e=>{if(location.hash){e.preventDefault();
 $('#um_me').onclick=()=>menu('me');$('#um_set').onclick=()=>{pop.hidden=true;modal('main')};
 document.addEventListener('click',e=>{const t=e.target.closest('button');
 if(!e.target.closest('.pop,.um'))pop.hidden=true;if(!t)return;const d=t.dataset;
-if(d.go){if(d.go==='io'){pop.hidden=true;modal('io')}else location.hash='me/'+d.go}
+if(d.go){pop.hidden=true;if(d.go==='io'){modal('io')}else location.hash='me/'+d.go}
 if('x'in d)dlg.close();
 if(d.pg)modal(d.pg);
 if(d.reset==='theme'){put('custom','');put('theme',DEF);put('mode','dark');refresh()}

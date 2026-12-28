@@ -15,6 +15,21 @@ def check(page, url):
     page.goto(url)
     wait, ev = page.wait_for_function, page.evaluate
     wait('ready')
+    assert ev("""()=>{
+        const el=document.createElement('button');
+        document.body.append(el);
+        const down=shelfMotion.press(el,.956);
+        down.currentTime=18;
+        const held=shelfMotion.sample(el)[0];
+        const up=shelfMotion.press(el,1);
+        const released=shelfMotion.sample(el)[0];
+        up.cancel();
+        el.remove();
+        const input=shelfMotion.gesture();
+        input.add(5,10); input.add(35,40);
+        return held.value<1 && held.velocity<0 && released.velocity===held.velocity &&
+            held.value===released.value && input.speed(50)===1000 && input.speed(150)===0
+    }""")
     ev("""()=>{
       const c=document.createElement('canvas');
       c.getContext('2d').fillRect(0,0,90,90);

@@ -511,5 +511,5 @@ function revealMenu(menu,x,y){
   const dy=Math.max(0,Math.min(y-top,menu.offsetHeight));
   menu.style.transformOrigin=dx+'px '+dy+'px';
   menu.animate([{opacity:0,scale:'.9'},{opacity:1,scale:'1'}],
-    {duration:165,easing:'cubic-bezier(.18,.8,.25,1)'})
+    shelfMotion.timing(165))
 }

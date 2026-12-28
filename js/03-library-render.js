@@ -288,7 +288,7 @@ const titleNavigation=(()=>{
       const hero=$('#page .title-hero');
       if(!hero||reduce.matches||!hero.animate)return;
       const cover=hero.querySelector('.cv'),from=origin.rect,to=cover.getBoundingClientRect();
-      const timing={duration:270,easing:'cubic-bezier(.2,.8,.25,1)'};
+      const timing=shelfMotion.timing(270);
       // Preserve the artwork's proportions, including landscape and row views.
       if(from?.width&&from.bottom>0&&from.top<innerHeight&&to.width){
         const x=from.left+from.width/2-to.left-to.width/2;
@@ -317,7 +317,7 @@ const titleNavigation=(()=>{
     if(anchor){
       (shelf?item:item.querySelector('a'))?.focus({preventScroll:true});
       if(!reduce.matches)art.animate?.([{opacity:.75,scale:'.97'},{opacity:1,scale:'1'}],
-        {duration:190,easing:'ease-out'})
+        shelfMotion.timing(190))
     }
   }
   // An edit can move the title onto another page in the current sort.
@@ -375,7 +375,7 @@ $('#library-pages').onclick=e=>{
   const visible=Array.from(grid.children).filter(card=>card.getBoundingClientRect().top<innerHeight);
   for(const card of visible)card.animate([
     {opacity:.65,translate:(direction*10)+'px 0'},{opacity:1,translate:'0 0'}
-  ],{duration:165,easing:'cubic-bezier(.2,.8,.25,1)'})
+  ],shelfMotion.timing(165))
 };
 
 function draw() {
@@ -1098,10 +1098,11 @@ $('#fb').onclick=() => {
 
 
 function setupShelfMotion(strip,cards,prev,next){
-  let frame=0,target=null;
+  let frame=0,target=null,velocity=0;
   function stop(){
     cancelAnimationFrame(frame);
     target=null;
+    velocity=0;
     strip.style.removeProperty('scroll-snap-type');
   }
   function slide(dir){
@@ -1126,13 +1127,15 @@ function setupShelfMotion(strip,cards,prev,next){
       return;
     }
     strip.style.scrollSnapType='none';
-    const began=performance.now();
+    const began=performance.now(),initialSpeed=velocity;
     function tick(now){
       if(!strip.isConnected||strip.clientWidth!==width)return stop();
-      const t=Math.max(0,Math.min(1,(now-began)/290));
-      const ease=1-(1-t)**3*(1+t);
-      strip.scrollLeft=start+(target-start)*ease;
-      if(t<1)frame=requestAnimationFrame(tick);
+      const elapsed=Math.max(0,now-began);
+      const state=shelfMotion.step(start,initialSpeed,target,31,elapsed/1000);
+      velocity=state.velocity;
+      const done=elapsed>=290||shelfMotion.reduced.matches;
+      strip.scrollLeft=done?target:state.value;
+      if(!done)frame=requestAnimationFrame(tick);
       else stop();
     }
     frame=requestAnimationFrame(tick);
@@ -1261,7 +1264,7 @@ function renderShelves(tracker,filtered,query){
       swipe.active=true
     }
     e.preventDefault();
-    swipe.dx=Math.max(0,dx);
+    swipe.dx=dx<0?0:Math.min(dx,190)+shelfMotion.resist(Math.max(0,dx-190),innerWidth);
     if(!frame&&!reduce.matches)frame=requestAnimationFrame(()=>{
       frame=0;
       page.style.translate=swipe.dx+'px 0';
@@ -1278,7 +1281,7 @@ function renderShelves(tracker,filtered,query){
     if(!back)return;
     if(reduce.matches||!page.animate){if(commit)back.click();return}
     returning=page.animate([start,{translate:commit?'100% 0':'0px 0px',opacity:commit?0:1}],
-      {duration:commit?165:195,easing:'cubic-bezier(.2,.8,.25,1)'});
+      shelfMotion.timing(commit?165:195));
     returning.onfinish=()=>{
       if(commit&&back.isConnected&&!page.hidden&&!cmpOpen)back.click()
     }
@@ -1294,7 +1297,7 @@ function changeSegment(button,attribute,apply){
   const group=button.parentElement,keyboard=button.matches(':focus-visible');
   const old=group.querySelector('['+attribute+'][aria-pressed=true]');
   const animate=old&&old!==button&&old.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const before=animate&&old.getBoundingClientRect();
+  const before=animate&&(old.querySelector('.segment-indicator')||old).getBoundingClientRect();
   apply();
   draw();
   const next=group.querySelector('['+attribute+'][aria-pressed=true]');
@@ -1312,7 +1315,7 @@ function changeSegment(button,attribute,apply){
   const motion=pill.animate([
     {transform:'translateX('+(before.left-r.left)+'px) scaleX('+before.width/r.width+')'},
     {transform:'none'}
-  ],{duration:215,easing:'cubic-bezier(.2,.8,.22,1)'});
+  ],shelfMotion.timing(215));
   motion.oncancel=motion.onfinish=()=>{
     next.classList.remove('segment-moving');
     pill.remove()

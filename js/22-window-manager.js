@@ -137,21 +137,19 @@
   function reveal(el, before) {
     settle(el);
     if (reduced.matches || !el.animate) return;
-    const start = { opacity: 0, scale: '.975' };
-    const end = { opacity: 1, scale: '1' };
+    let motion;
     if (before) {
       const r = el.getBoundingClientRect();
       if (!r.width || !r.height || !before.width || !before.height) return;
       const dx = before.left - r.left + (before.width - r.width) / 2;
       const dy = before.top - r.top + (before.height - r.height) / 2;
-      start.opacity = 1;
-      start.scale = before.width / r.width + ' ' + before.height / r.height;
-      start.translate = dx + 'px ' + dy + 'px';
-      end.translate = '0px 0px';
+      // Centre and dimensions stay in viewport pixels across a layout change.
+      motion = shelfMotion.run(el,[dx,dy,before.width,before.height],
+        [0,0,r.width,r.height],before.speed || [0,0,0,0],260,
+        ([x,y,w,h])=>({translate:x+'px '+y+'px',scale:w/r.width+' '+h/r.height}));
+    } else {
+      motion = el.animate([{opacity:0,scale:'.975'},{opacity:1,scale:'1'}],shelfMotion.timing(190));
     }
-    const motion = el.animate([start,end], {
-      duration: before ? 245 : 165, easing: 'cubic-bezier(.2,.8,.22,1)'
-    });
     motions.set(el,motion);
     motion.onfinish = motion.oncancel = () => {
       if (motions.get(el) === motion) motions.delete(el)
@@ -414,7 +412,7 @@
       a.frame = 0;
       if (a.mode==='pull') {
         const distance=Math.max(0,a.y-a.y0);
-        a.el.style.translate='0 '+(distance/(1+distance/320))+'px';
+        a.el.style.translate='0 '+(shelfMotion.resist(distance,320))+'px';
         return
       }
       if (a.mode !== 'pinch') a.bounds=dragBounds(a,a.x,a.y);
@@ -447,7 +445,7 @@
       const magnet=(pos,origin,space,travel)=>{
         if(space<32 || Math.abs(travel)<5)return pos;
         for(const stop of [origin+8,origin+space/2,origin+space-8]){
-          if(Math.abs(stop-pos)<9)return stop
+          if(Math.abs(stop-pos)<17)return shelfMotion.snap(pos,stop)
         }
         return pos
       };
@@ -461,7 +459,11 @@
       a.E ? Math.min(r.width+dx,b.L+b.W-r.left-8) : r.width;
     const h = a.N ? Math.min(r.height-dy,r.bottom-b.T-8) :
       a.S ? Math.min(r.height+dy,b.T+b.H-r.top-8) : r.height;
-    const c = clampRect(r.left,r.top,w,h,a.el);
+    const limitW = a.W ? r.right-b.L-8 : b.L+b.W-r.left-8;
+    const limitH = a.N ? r.bottom-b.T-8 : b.T+b.H-r.top-8;
+    const c = clampRect(r.left,r.top,
+      (a.W||a.E) && Math.abs(dx)>4 ? shelfMotion.snap(w,limitW) : w,
+      (a.N||a.S) && Math.abs(dy)>4 ? shelfMotion.snap(h,limitH) : h,a.el);
     if (a.W) c.L = Math.max(b.L+8,r.right-c.W);
     if (a.N) c.T = Math.max(b.T+8,r.bottom-c.H);
     return c;
@@ -479,7 +481,8 @@
     // A header drag anywhere else still moves the window.
     if (p.mode==='mv' && e.pointerType==='touch' && el.matches('#um_dlg,#nx_customizer') &&
         Math.abs(e.clientX-A.r0.left-A.r0.width/2)<44 && e.clientY-A.r0.top<28) {
-      A.sampleTime=e.timeStamp; A.sampleY=e.clientY;
+      A.pull=shelfMotion.gesture(85,65);
+      A.pull.add(e.clientY,e.timeStamp);
       A.close=el.querySelector('[data-x],[data-nx-close]');
     }
     if (e.pointerType === 'mouse') e.preventDefault();
@@ -506,11 +509,7 @@
       if (A.mode === 'rz') S(A.el).sized = true;
     }
     if(A.mode==='pull'){
-      const dt=e.timeStamp-A.sampleTime;
-      if(dt>=8){
-        A.speed=dt>100?0:(e.clientY-A.sampleY)/dt;
-        A.sampleTime=e.timeStamp; A.sampleY=e.clientY
-      }
+      A.pull.add(e.clientY,e.timeStamp)
     }
     A.x=e.clientX; A.y=e.clientY;
     schedule(A);
@@ -528,14 +527,14 @@
         swallow={el:a.el,id:a.id};
         // A deliberate flick can finish early. A pause or reversal cancels its momentum.
         const dy=e.clientY-a.y0,threshold=Math.min(115,a.r0.height*.25);
-        const flick=dy>60&&a.speed>.75&&e.timeStamp-a.sampleTime<65&&e.clientY>=a.sampleY-2;
+        const flick=dy>60&&a.pull.speed(e.timeStamp)>750&&e.clientY>=a.y-2;
         if(e.type==='pointerup' && (dy>threshold||flick) &&
             Math.abs(e.clientX-a.x0)<dy*.7){
           a.close.click()
         }else if(!reduced.matches && a.el.open){
           settle(a.el);
           const motion=a.el.animate([{translate:from},{translate:'0px 0px'}],
-            {duration:185,easing:'cubic-bezier(.2,.8,.25,1)'});
+            shelfMotion.timing(185));
           motions.set(a.el,motion);
           motion.onfinish=()=>{if(motions.get(a.el)===motion)motions.delete(a.el)}
         }
@@ -583,6 +582,7 @@
     if(!button)return;
     const el=button.closest('dialog'),s=S(el);
     const before=el.getBoundingClientRect();
+    before.speed=shelfMotion.sample(el)?.map(axis=>axis.velocity);
     settle(el);
     if(s.restore){
       const {r,sized}=s.restore;
@@ -748,13 +748,13 @@
    scrolling, long presses or the showcase swipe gesture. */
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const control = 'button:not(:disabled),.title-actions a,.shelf-item,#list article[data-open]';
+  const control = 'button:not(:disabled),a[href],[role=menuitem],.shelf-item,#list article[data-open]';
   let press;
   function release(e) {
     if (!press || (e?.pointerId != null && press.id !== e.pointerId)) return;
-    const {motion} = press;
+    const {motion,el} = press;
     press = null;
-    if (e?.type === 'pointerup') motion.reverse();
+    if (e?.type === 'pointerup' && !reduced.matches && el.isConnected) shelfMotion.press(el,1);
     else motion.cancel();
   }
   document.addEventListener('pointerdown', e => {
@@ -763,10 +763,8 @@
     const el = e.target.closest(control);
     if (!el?.animate || el.closest('[aria-disabled="true"],.showcase-track,.wmx-moving')) return;
     const card = el.matches('article,.shelf-item');
-    const motion = el.animate([{scale:'1'},{scale:card?'.982':'.956'}], {
-      duration:95, easing:'ease-out', fill:'forwards'
-    });
-    press = {id:e.pointerId,x:e.clientX,y:e.clientY,motion};
+    const motion = shelfMotion.press(el,card ? .982 : .956);
+    press = {el,id:e.pointerId,x:e.clientX,y:e.clientY,motion};
   }, {capture:true, passive:true});
   document.addEventListener('pointermove', e => {
     if (press?.id === e.pointerId && Math.hypot(e.clientX-press.x,e.clientY-press.y)>8) release();
@@ -774,6 +772,7 @@
   for (const type of ['pointerup','pointercancel','lostpointercapture']) {
     addEventListener(type,release,true);
   }
+  addEventListener('scroll',release,true);
   addEventListener('blur',release);
   document.addEventListener('visibilitychange',release);
   reduced.addEventListener('change',release);

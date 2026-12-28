@@ -2,7 +2,7 @@
    Bump VER on every release, including HTML-only changes. Update the ?v=
    suffix for every changed script or stylesheet in both index.html and SHELL. */
 
-const VER='clean-shelf-v133';
+const VER='clean-shelf-v135';
 
 const SHELL=[
   './index.html','./manifest.json','./IMG_0708.png','./IMG_0709.png','./IMG_0710.png',
@@ -17,7 +17,7 @@ const SHELL=[
   './css/08-fx-layout-polish.css?v=111',
   './css/09-windows.css?v=104',
   './css/10-notion-editor.css?v=89',
-  './css/11-ui-fixes.css?v=110',
+  './css/11-ui-fixes.css?v=135',
   './css/12-customizer.css?v=107',
   './css/13-reading.css?v=90',
   './css/14-shelves.css?v=128',
@@ -26,12 +26,12 @@ const SHELL=[
   './js/00-isolate.js?v=86',
   './js/01-core.js?v=106',
   './js/02-storage-sync.js?v=131',
-  './js/03-library-render.js?v=130',
+  './js/03-library-render.js?v=134',
   './js/04-import-export.js?v=127',
-  './js/05-reviews-insights.js?v=131',
+  './js/05-reviews-insights.js?v=134',
   './js/06-showcase-color-engine.js?v=86',
-  './js/06-showcase.js?v=133',
-  './js/07-settings-theme-data.js?v=128',
+  './js/06-showcase.js?v=134',
+  './js/07-settings-theme-data.js?v=135',
   './js/08-anilist-backup-reminder.js?v=106',
   './js/09-edit-form.js?v=106',
   './js/10-popup-behaviour.js?v=91',
@@ -59,8 +59,9 @@ const SHELL=[
   './js/31-landscapes.js?v=130',
   './js/20-fx-controls.js?v=130',
   './js/21-ui-pass.js?v=91',
-  './js/22-window-manager.js?v=130',
+  './js/22-window-manager.js?v=134',
   './js/23-notion-editor.js?v=106',
+  './js/01-motion.js?v=134',
   './js/24-scroll-flag.js?v=132',
   './js/25-showcase-add-tap.js?v=86',
   './js/26-cloud-sync.js?v=102',

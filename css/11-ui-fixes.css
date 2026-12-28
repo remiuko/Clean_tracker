@@ -245,8 +245,7 @@ dialog.stu[open],
 #au_dlg[open],
 #more.on,
 #more[open],
-.pop.on,
-.pop.open,
+#um_pop:not([hidden]),
 .scsb.on,
 #bk,
 #ud,
@@ -255,7 +254,7 @@ dialog.stu[open],
   color:var(--guard-text)!important;
   border-color:var(--guard-border)!important;
 }
-.pop:not(.on):not(.open):not([open]),
+#um_pop[hidden],
 #more[hidden]{
   display:none!important;
 }

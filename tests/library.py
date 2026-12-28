@@ -13,6 +13,26 @@ class Handler(SimpleHTTPRequestHandler):
         pass
 
 
+def profile_menu(page):
+    avatar = page.locator('#um_me')
+    menu = page.locator('#um_pop')
+    profile = menu.locator('[data-go=profile]')
+    avatar.tap()
+    menu.wait_for(state='visible')
+    avatar.tap()
+    menu.wait_for(state='hidden')
+    avatar.click()
+    profile.click()
+    page.wait_for_selector('#me #profile h2')
+    assert menu.is_hidden()
+    # Reselecting the current page does not fire hashchange.
+    avatar.tap()
+    profile.tap()
+    assert menu.is_hidden()
+    page.evaluate("location.hash=''")
+    page.wait_for_selector('#lib')
+
+
 def exercise(page):
     ev = page.evaluate
 
@@ -130,6 +150,22 @@ def interactions(page):
     page.mouse.move(bounds['x']-70,bounds['y']+15)
     page.mouse.up()
     assert size_button.evaluate("el=>!el.getAnimations().some(a=>a.effect.getKeyframes()[0].scale)")
+    # Retarget during maximise. The rendered rectangle and its velocity
+    # should remain continuous until the restore spring takes over.
+    assert size_button.evaluate("""button=>{
+        const dialog=button.closest('dialog');
+        button.click();
+        const animation=dialog.getAnimations()[0];
+        animation.pause();
+        animation.currentTime=52;
+        const before=dialog.getBoundingClientRect();
+        const speed=shelfMotion.sample(dialog)[2].velocity;
+        button.click();
+        const after=dialog.getBoundingClientRect();
+        return Math.abs(before.width-after.width)<1 && Math.abs(speed)>1 &&
+            shelfMotion.sample(dialog)[2].velocity===speed
+    }""")
+    page.wait_for_timeout(300)
     original = dialog.bounding_box()
     size_button.tap()
     page.wait_for_timeout(300)
@@ -291,6 +327,7 @@ if __name__ == "__main__":
         page.route("**/*", lambda r: r.continue_() if r.request.url.startswith(url) else r.abort())
         page.goto(url)
         page.wait_for_function("ready")
+        profile_menu(page)
         exercise(page)
         interactions(page)
         gestures(page)
