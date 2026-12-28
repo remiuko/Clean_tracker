@@ -10,19 +10,19 @@ import sys
 
 MODULES = ['constellation', 'title-links', 'visual-search', 'focal-worker',
            'wallpaper-light', 'panel-lights', 'visual-worker']
-MODELS = ['gemini-3.1-flash-lite', 'gemini-2.5-flash-lite', 'gemini-2.5-flash']
+DEFAULT_MODEL = 'gemini-3.1-flash-lite'
 
 
 def assignment(day):
     rows = json.loads(Path('assets/title-links.json').read_text())
     names = {row[0]: row[1] for row in rows}
-    linked = [r for r in rows if r[4]]
+    linked = [r for r in rows if any(i in names for i, _ in r[4])]
     row = linked[day % len(linked)]
     candidates = [(names[i], why) for i, why in row[4] if i in names]
     offset = day % len(candidates)
     module = 'js/' + MODULES[day % len(MODULES)] + '.js'
     source = Path(module).read_text()
-    start = ((day // len(MODULES)) * 4500) % max(1, len(source)) if len(source)>6000 else 0
+    start = ((day // len(MODULES)) * 4500) % max(1, len(source) - 5999)
     excerpt = source[start:start+6000]
     context = {'title': row[1], 'related': (candidates[offset:] + candidates[:offset])[:6],
                'module': module, 'excerpt': excerpt}
@@ -50,7 +50,7 @@ def run():
     key = os.environ.get('GEMINI_API_KEY')
     if not key:
         sys.exit('Missing Gemini_APIs Actions secret')
-    model = os.environ.get('GEMINI_MODEL') or MODELS[0]
+    model = os.environ.get('GEMINI_MODEL') or DEFAULT_MODEL
     if not re.fullmatch(r'gemini-[a-z0-9.-]+', model):
         sys.exit('Invalid model name')
     title, module, context = assignment(datetime.datetime.now(datetime.timezone.utc).date().toordinal())
