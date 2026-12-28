@@ -80,7 +80,7 @@ def check(page, url):
     assert ev("scU.size<=SC.S+2")
     ev("window.preloaded=predicted.url;scGo(1)")
     wait("SC.goal==null && SC.el[scMod(61,SC.S)]._f==='pic1'")
-    assert ev("SC.el[scMod(61,SC.S)].fl.src===preloaded")
+    assert ev("SC.el[scMod(61,SC.S)].art.src===preloaded")
     assert ev("""()=>{
         const p=createEffectPacer();
         let t=0;

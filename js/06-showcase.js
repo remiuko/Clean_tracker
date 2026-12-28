@@ -295,6 +295,26 @@ new IntersectionObserver(entries=>{
   else if(SC.built)scSettle()
 }).observe($('#sc_stage'));
 
+// The sortable strip is separate from the looping track. Keep its container
+// (and Sortable binding) but release the thumbnails when Manage closes.
+function renderShowcaseOrder(){
+  const order=$('#sc_order');
+  order.hidden=!SC.manage||SC.n<2;
+  order.replaceChildren();
+  if(order.hidden)return;
+  const fragment=document.createDocumentFragment();
+  SC.items.forEach(({id},j)=>{
+    const figure=document.createElement('figure'),image=new Image(),label=document.createElement('span');
+    figure.dataset.id=id;
+    image.loading='lazy';image.decoding='async';image.alt='';image.draggable=false;
+    image.src=covers[id+'t'];
+    label.textContent=j+1;
+    figure.append(image,label);
+    fragment.append(figure)
+  });
+  order.append(fragment)
+}
+
 function renderShowcase() {
 
   const el=$('#sc');
@@ -335,6 +355,7 @@ function renderShowcase() {
     if(!SC.n){
       $('#sc_track').replaceChildren();
       SC.el=null;
+      SC.uiK=null;
     }
     trimShowcase();
 
@@ -346,9 +367,7 @@ function renderShowcase() {
     SC.vel=0;
     SC.goal=null;
 
-    $('#sc_order').innerHTML=it.map((x,j) => `<figure data-id="${esc(x.id)}"><img loading="lazy" decoding="async" alt="" draggable="false" src="${esc(covers[x.id+'t'])}"><span>${j+1}</span></figure>`).join('');
-
-    $('#sc_order').hidden=!(SC.manage&&SC.n>1);
+    renderShowcaseOrder();
 
     SC.w=0;
     SC.cx=[];
@@ -401,17 +420,19 @@ const scKey=j => { const x=SC.items[j]; return covers[x.id+'m']? x.id+'m':x.id+'
 
 function scSet(el,a) {
   const n=SC.n,j=scMod(a,n),key=scKey(j),u=scUrl(key),w=SC.wd[j];
-  el._key=key;
   el.dataset.a=a;
   el.dataset.i=j;
-  el._u=u;
-  el._f=0;
+  // Moving an existing image from one end to the other only changes its
+  // logical position. Do not restart a decode or a playing GIF on wrap.
+  if(el._key!==key||el._u!==u){
+    el._key=key;
+    el._u=u;
+    el._f=0;
+    el.art.src=u
+  }
   el.style.width=w+'px';
   el.style.height=SC.AH+'px';
   el.style.margin=(-SC.AH/2)+'px 0 0 '+(-w/2)+'px';
-  el.sf.src=u;
-  el.fl.src=u;
-  el.fl.alt=''
 }
 
 /* a picture finished generating (or changed): swap it in without rebuilding anything */
@@ -423,8 +444,7 @@ function scRefresh() {
     if(u&&u!==el._u) {
       el._key=key;
       el._u=u;
-      el.sf.src=u;
-      el.fl.src=u
+      el.art.src=u
     }
   })
 }
@@ -445,18 +465,18 @@ function scLay() {
   SC.wd=SC.items.map(m => Math.round(Math.min(Math.min(2.6,Math.max(.6,m.w/m.h))*AH,W*.9)));
   const ws=[...SC.wd].sort((x,y) => x-y),med=ws[ws.length>>1]||AH*.7;
   SC.step=med*(1+k)/2+G;
-  const K=SC.n>1? Math.max(3,Math.min(9,Math.ceil((W/2)/(med*k+G))+2)):0,S=2*K+1;
+  const radius=Math.max(3,Math.min(9,Math.ceil((W/2)/(med*k+G))+2));
+  const S=Math.min(SC.n,2*radius+1);
 
-  if(!SC.built||K!==SC.K) {
-    SC.K=K;
+  if(!SC.built||S!==SC.S) {
+    SC.lo=null;
     SC.S=S;
     SC.centres=new Float64Array(S);
     SC.spans=new Float64Array(S);
-    tr.innerHTML=Array.from({ length: S },() => '<figure class="sci showcase-item"><img class="sf" alt="" draggable="false" decoding="async"><img class="fl" alt="" draggable="false" decoding="async"><i class="scd"></i></figure>').join('');
+    tr.innerHTML=Array.from({ length: S },() => '<figure class="sci showcase-item"><img class="sc-art" alt="" draggable="false" decoding="async"><i class="scd"></i></figure>').join('');
     SC.el=[...tr.children];
     SC.el.forEach(e => {
-      e.sf=e.querySelector('.sf');
-      e.fl=e.querySelector('.fl');
+      e.art=e.querySelector('.sc-art');
       e.dm=e.querySelector('.scd')
     });
     SC.built=true
@@ -471,26 +491,33 @@ function scLay() {
 function scPlace() {
   const n=SC.n,S=SC.S,els=SC.el;
   if(!n||!els||!S||!SC.wd||!SC.built) return;
-  const k=SC.k,G=SC.G,W=SC.w,K=SC.K,pos=SC.pos,f=Math.floor(pos),t=pos-f,a0=Math.round(pos);
-
-  for(let i=0;i<S;i++) {
-    const a=S>1? i+S*Math.round((pos-i)/S):a0;
-    if(SC.sa[i]!==a) {
-      SC.sa[i]=a;
-      scSet(els[i],a)
+  const k=SC.k,G=SC.G,W=SC.w,pos=SC.pos,f=Math.floor(pos),t=pos-f,a0=Math.round(pos);
+  // Consecutive logical positions map one-to-one to slots AND to items.
+  // For even sets the farthest item is equidistant at rest. Leave it on
+  // its current side until motion establishes the next direction.
+  let lo=Math.floor(pos-S/2)+1;
+  if(S%2===0&&t===0&&SC.lo===lo-1)lo--;
+  SC.lo=lo;
+  for(let a=lo;a<lo+S;a++){
+    const i=scMod(a,S);
+    if(SC.sa[i]!==a){
+      // A short ring always maps a slot to the same item, including negative laps.
+      if(S===n&&SC.sa[i]!=null)els[i].dataset.a=a;
+      else scSet(els[i],a);
+      SC.sa[i]=a
     }
   }
 
   // Reuse the slot buffers across frames, even after many wraps. Each
   // mixed-width card contributes its scaled half width to both neighbours.
-  const lo=a0-K,centres=SC.centres,spans=SC.spans;
+  const centres=SC.centres,spans=SC.spans;
   for(let i=0;i<S;i++){
     const focus=Math.max(0,1-Math.abs(lo+i-pos));
     spans[i]=SC.wd[scMod(lo+i,n)]*(k+(1-k)*focus)/2;
     if(i)centres[i]=centres[i-1]+spans[i-1]+spans[i]+G
   }
   const left=f-lo;
-  const centre=S===1?0:centres[left]+t*(centres[left+1]-centres[left]);
+  const centre=S===1||!t?centres[a0-lo]:centres[left]+t*(centres[left+1]-centres[left]);
   for(let i=0;i<S;i++){
     const a=lo+i,el=els[scMod(a,S)],d=Math.abs(a-pos),p=Math.max(0,1-d),s=k+(1-k)*p;
     const x=centres[i]-centre,hide=Math.abs(x)-spans[i]>W/2+12;
@@ -499,11 +526,17 @@ function scPlace() {
     if(el._hidden!==hide){el._hidden=hide;el.style.visibility=hide?'hidden':''}
     if(hide) continue;
     el.style.transform='translate3d('+x.toFixed(1)+'px,0,0) scale('+s.toFixed(4)+')';
+    // On a short odd strip the outermost card may change sides in view.
+    // Fade it through the seam without creating a second instance.
+    if(S===n&&S>1&&S%2){
+      const opacity=Math.min(1,(S/2-d)*4);
+      if(el._opacity!==opacity){el._opacity=opacity;el.style.opacity=opacity.toFixed(3)}
+    }
     const z=Math.max(0,60-Math.round(d*6));
     if(el._depth!==z){el._depth=z;el.style.zIndex=z}
     if(el._focus!==p) {
       el._focus=p;
-      el.fl.style.opacity=p.toFixed(3);
+      el.art.style.filter=p===1?'none':'blur('+((1-p)*3.2).toFixed(2)+'px)';
       el.dm.style.opacity=(1-p).toFixed(3)
     }
   }
@@ -583,6 +616,7 @@ function trimShowcase(){
     if(slot._f)keep.add(slot._f)
   }
   if(predicted)keep.add(predicted.item.id);
+  if($('#sc_view').open)keep.add($('#sc_vi').dataset.key);
   for(const [key,{u}] of scU){
     if(keep.has(key))continue;
     scU.delete(key);
@@ -651,7 +685,7 @@ function scFull() {
   SC.el.forEach(el => {
     if(el._f&&el!==act) {
       el._f=0;
-      el.fl.src=el._u
+      el.art.src=el._u
     }
   });
   if(!act||+act.dataset.a!==a) return;
@@ -663,7 +697,7 @@ function scFull() {
     if(!ok&&predicted===full)cancelPrediction();
     if(!ok||predicted!==full||!act.isConnected||+act.dataset.a!==a||Math.round(SC.pos)!==a||
        SC.drag||SC.goal!=null||SC.items[SC.i]!==m||covers[m.id]!==full.data)return;
-    act.fl.src=full.url;
+    act.art.src=full.url;
     act._f=m.id
   })
 }
@@ -1564,9 +1598,9 @@ async function scCopy(txt,done) {
     $('#sc').classList.toggle('mg',SC.manage);
     $('#sc_mt').hidden=!SC.manage;
     $('#sc_man').innerHTML=SC.manage? ICN.check+' Done':ICN.sliders+' Manage';
-    $('#sc_order').hidden=!(SC.manage&&SC.n>1);
+    renderShowcaseOrder();
     if(!SC.manage) $('#sc').classList.remove('zm');
-    SC.uiK='';
+    SC.uiK=null;
     scUi(Math.round(SC.pos))
   };
 
@@ -1655,9 +1689,20 @@ draggable: 'figure',animation: 150,delay: 150,delayOnTouchOnly: true,forceFallba
     if(!v.open) v.showModal()
   };
 
+  // Share the track's full-size URL while open, then release the viewer's
+  // reference so a hidden dialog never pins a previously visited image.
+  v.addEventListener('close',()=>{
+    if(v.open)return;
+    const im=$('#sc_vi');
+    im.removeAttribute('src');
+    delete im.dataset.key;
+    trimShowcase()
+  });
   window.scShow=() => {
-    const m=SC.items[SC.i%SC.n],d=covers[m.id]||covers[m.id+'t'],im=$('#sc_vi');
-    im.src=d;
+    const m=SC.items[SC.i%SC.n],im=$('#sc_vi');
+    const key=covers[m.id]?m.id:m.id+'t';
+    im.dataset.key=key;
+    im.src=scUrl(key);
     im.alt='';
     $('#sc_vc').textContent=(SC.i%SC.n+1)+' / '+SC.n;
     $('#sc_vb').classList.toggle('tall',m.w/m.h<.6)

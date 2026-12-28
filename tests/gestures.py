@@ -106,6 +106,53 @@ def check(page, url):
     ev("commits.length=0;scGo(1);scGo(1);scGo(-1)")
     wait("SC.goal==null && commits.length")
     assert ev("SC.pos===566 && commits.length===1")
+    # Only the Manage view needs the reorder strip. Short sets should move
+    # their original nodes around the ring without ever repeating an item.
+    ev("""()=>{
+      window.manifest=JSON.parse(covers.showcase);
+      window.showCount=n=>{
+        covers.showcase=JSON.stringify(manifest.slice(0,n));
+        renderShowcase();clearInterval(SC.t)
+      }
+    }""")
+    for count in [1,2,3,4,5,6,9,18]:
+        result = ev("""n=>{
+          showCount(n);
+          const nodes=[...sc_track.querySelectorAll('img')];
+          const ids=nodes.map(img=>img.parentElement.dataset.i);
+          if(nodes.length!==SC.S||nodes.length>n||sc_order.children.length)return 'extra images';
+          const saved=covers.showcase;
+          for(let step=-8*n;step<=8*n;step++){
+            SC.pos=step/4;scPlace();
+            const cards=[...sc_track.children],seen=cards.map(card=>card.dataset.i);
+            if(new Set(seen).size!==SC.S)return 'repeated image';
+            if(cards.some((card,i)=>card.querySelector('img')!==nodes[i]||
+              (SC.S===n&&seen[i]!==ids[i])||card.style.transform.includes('NaN')))return 'slot changed';
+            const focus=sc_track.querySelector('.on');
+            if(+focus.dataset.i!==scMod(Math.round(SC.pos),n))return 'wrong image';
+            if(step%4===0){
+              const r=focus.getBoundingClientRect(),outer=sc_track.getBoundingClientRect();
+              if(Math.abs(r.left+r.width/2-outer.left-outer.width/2)>1)return 'off centre'
+            }
+          }
+          scSettle();
+          if(covers.showcase!==saved)return 'changed saved items';
+          sc_man.click();
+          if(sc_order.children.length!==(n>1?n:0))return 'missing reorder cards';
+          sc_man.click();
+          return sc_order.children.length?'retained thumbnails':'ok'
+        }""",count)
+        assert result == 'ok', (count,result)
+    ev("showCount(2);SC.pos=1;scPlace();scSettle();scGo(1)")
+    wait('SC.pos===2 && SC.goal==null && SC.i===0')
+    ev("scGo(-1)")
+    wait('SC.pos===1 && SC.goal==null && SC.i===1')
+    ev("scOpen()")
+    wait("sc_vi.naturalWidth && sc_vi.src===scU.get('art1').u")
+    ev("sc_view.close()")
+    wait("!sc_vi.hasAttribute('src')")
+    ev("showCount(0)")
+    assert ev("!sc_track.children.length && !sc_order.children.length && !scU.size")
     assert not errors, errors
 
 
