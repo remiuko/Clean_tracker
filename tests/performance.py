@@ -135,6 +135,47 @@ def check_effects(page):
     page.wait_for_function(f"framesDrawn>{idle}")
 
 
+def check_wallpapers(page):
+    page.evaluate("""()=>{
+        localStorage.setItem('shelf.ui.match','on')
+        localStorage.setItem('shelf.ui.anim','off')
+        scApply({primary:'#346dee',secondary:'#8e43cb',accent:'#3ae2ee',highlight:'#ffeedd'})
+    }""")
+    for i,name in enumerate(['Bloom','Aurora','Glass','Fluid','Horizon','Prism'],17):
+        page.evaluate("id=>document.querySelector('[data-tp=\"'+id+'\"]').click()",i)
+        page.wait_for_function("pgbg.querySelector('canvas.fxcv')?.width>0")
+        assert page.evaluate("""name=>{
+            const gl=pgbg.querySelector('canvas.fxcv').getContext('webgl')
+            return gl.getError()===gl.NO_ERROR && fx_panel.getAttribute('aria-label')===name &&
+                fx_s.closest('label').style.display!=='none' &&
+                sc_backgrounds.querySelector('[aria-pressed=true]')===null &&
+                CSS.supports('background',SCT[SCP.tpl].css) && scExport().includes(SCT[SCP.tpl].css)
+        }""",name), name
+    page.evaluate("sc_studio.hidden=false;sc_studio.open=true")
+    page.wait_for_selector('.scsb.wmx-portal')
+    assert not page.locator('.scsb .sctabs strong').count()
+    assert page.locator('.scsb .sctabs svg').count()==18
+    page.locator('.sc-export summary').click()
+    assert page.locator('#sc_mock').is_visible() and page.locator('#sc_css').is_visible()
+    page.locator('.sc-export summary').click()
+    page.evaluate("fx_i.value=72;fx_i.dispatchEvent(new Event('input',{bubbles:true}))")
+    assert page.evaluate("fx_i_v.textContent")== '72%'
+    for width in [390,820]:
+        page.set_viewport_size(dict(width=width,height=844))
+        page.wait_for_timeout(250)
+        assert page.evaluate("""()=>{
+            const panel=document.querySelector('.scsb')
+            return panel.scrollWidth<=panel.clientWidth+1 &&
+                [...panel.querySelectorAll('[data-tp]')].every(b=>b.scrollWidth<=b.clientWidth+1)
+        }""")
+    page.set_viewport_size(dict(width=1280,height=720))
+    page.reload()
+    page.wait_for_function("ready")
+    assert page.evaluate('SCP.tpl')==22
+    assert page.evaluate('fx_i.value')=='72'
+    page.evaluate("localStorage.removeItem('shelf.ui.anim')")
+
+
 def check_landscapes(page):
     ev = page.evaluate
     page.reload()
@@ -356,7 +397,7 @@ if __name__ == '__main__':
     with ThreadingHTTPServer(('127.0.0.1', 0), handler) as server, sync_playwright() as pw:
         Thread(target=server.serve_forever, daemon=True).start()
         url = f'http://127.0.0.1:{server.server_port}/'
-        browser = pw.chromium.launch(executable_path=which('chromium'))
+        browser = pw.chromium.launch(executable_path=which('chromium'), args=['--enable-unsafe-swiftshader'])
         page = browser.new_page(service_workers='block')
         page.set_default_timeout(6000)
         errors = []
@@ -367,6 +408,7 @@ if __name__ == '__main__':
         check_sort(page)
         page.evaluate("scrollTo(0,0)")
         check_effects(page)
+        check_wallpapers(page)
         check_landscapes(page)
         assert not errors, errors
         browser.close()

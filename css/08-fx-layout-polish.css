@@ -111,24 +111,49 @@ html:not(.g1):not(.g2):not(.g3) #sc .scsb,#sc .scsb{position:absolute;left:0;top
 .find{position:relative}
 #more:not([hidden]){position:absolute;top:calc(100% + 6px);left:0;z-index:45;width:min(560px,100%);margin:0;padding:12px 14px;background:rgba(16,13,16,.96);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 44px rgba(0,0,0,.5)}
 #bk:not([hidden]),#ud:not([hidden]){position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));max-width:720px;margin:0 auto;z-index:40;box-shadow:0 12px 30px rgba(0,0,0,.45)}
-/* The effect choices form the palette window's header, inside its outer outline. */
-.scsb{box-sizing:border-box;min-width:360px!important;min-height:100px!important;padding:12px;gap:10px}
+/* The window can be resized independently of the page. */
+.scsb{box-sizing:border-box;container-type:inline-size;grid-template-columns:minmax(0,1fr);align-content:start;min-width:min(360px,calc(100vw - 16px))!important;min-height:100px!important;padding:12px;gap:10px}
+.scsb>.wmx-bar::after{content:"Palette";position:absolute;left:4px;font-size:15px;font-weight:600;pointer-events:none}
 .scsb>.sctabs{
-  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;
   width:100%;max-width:none;box-sizing:border-box;gap:3px;
-  margin:2px 0 5px;padding:4px;overflow:visible;
-  background:var(--well);border:1px solid var(--line);border-radius:10px;
+  margin:0;padding:0;overflow:visible;background:transparent;border:0;
 }
-.scsb>.sctabs strong{grid-column:1/-1;padding:4px 6px;color:var(--t2);font-size:11px;font-weight:600}
-.scsb>#sc_backgrounds{grid-template-columns:repeat(2,minmax(0,1fr))}
-.scsb>.sctabs button{min-width:0;padding:7px 4px;white-space:nowrap;font-size:11px;line-height:1.2}
+.scsb>#sc_backgrounds{grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line);border-radius:0;padding-top:8px}
+.scsb>.sctabs button{
+  display:flex;align-items:center;justify-content:flex-start;gap:8px;
+  min-width:0;min-height:36px;padding:6px 10px;border-radius:7px;
+  white-space:nowrap;font-size:12px;line-height:1.2
+}
+.scsb>.sctabs svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;opacity:.8}
 .scsb>.sctabs button[aria-pressed="true"]{background:var(--surf);color:var(--t1);box-shadow:inset 0 0 0 1px var(--line)}
-.scsb>.fxp{margin:0 0 2px}
+.scsb>.sctabs button[aria-pressed="true"] svg{opacity:1;color:var(--acc)}
+.scsb>.fxp{margin:0;padding:10px 12px;gap:6px}
 .scsb>.fxp .fxg{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-@media(max-width:560px){
-  .scsb>.fxp .fxg{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-  .scsb>.sctabs{gap:2px;padding:3px}
-  .scsb>.sctabs button{font-size:9px;padding:7px 0}
+.scsb>.fxp.landscape .fxg{grid-template-columns:1fr}
+.scsb .fxn:empty{display:none}
+.scsb .fxr input{min-width:0}
+.scsb .lsc-themes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:0;gap:5px}
+.scsb .lsc-themes button{font-size:12px;white-space:normal;line-height:1.2}
+.scsb .scpair{padding-right:6px}
+.scsb .lsc-themes button{padding:3px 4px}
+.scsb #sc_sw{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.scsb #sc_sw button{min-width:0;padding:8px}
+.scsb .sc-export{background:none;border:0}
+.scsb .sc-export summary{cursor:pointer;color:var(--t2);font-size:12px;padding:6px}
+.scsb .sc-export[open]{display:grid;gap:8px}
+@container(max-width:420px){
+  .scsb .lsc-themes button{font-size:11px}
+  .scsb>#sc_tabs button{flex-direction:column;justify-content:center;gap:4px;font-size:11px;padding:6px 0}
+  .scsb>.fxp .fxg{grid-template-columns:1fr;gap:3px}
+  .scsb .fxr{grid-template-columns:minmax(0,1fr) 46%;gap:10px;align-items:center}
+  .scsb .fxr input{height:30px}
+  .scsb #sc_sw button{padding:8px 2px;align-items:center}
+  .scsb #sc_sw button span{font-size:9px;letter-spacing:0}
+  .scsb #sc_sw button b{font-size:10px}
+  .scsb .scpair summary{padding:8px 5px}
+  .scsb .scpair .ed-warn{font-size:0;padding:0 5px}
+  .scsb .scpair .ed-warn::before{content:"!";font-size:10px}
 }
 
 /* Canvas effects (js/29-canvas-fx.js) sit inside #sc_bg or #pgbg. */

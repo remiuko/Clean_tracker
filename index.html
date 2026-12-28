@@ -67,7 +67,7 @@ if(/[?&]debug/.test(location.search)) (() => {
 <link rel="stylesheet" href="css/05-dialogs-anilist-auth.css?v=86">
 <link rel="stylesheet" href="css/06-studio-trackers.css?v=86">
 <link rel="stylesheet" href="css/07-glass.css?v=86">
-<link rel="stylesheet" href="css/08-fx-layout-polish.css?v=111">
+<link rel="stylesheet" href="css/08-fx-layout-polish.css?v=144">
 <link rel="stylesheet" href="css/09-windows.css?v=104">
 <link rel="stylesheet" href="css/10-notion-editor.css?v=89">
 <link rel="stylesheet" href="css/11-ui-fixes.css?v=135">
@@ -118,25 +118,31 @@ if(/[?&]debug/.test(location.search)) (() => {
     class="pd" style="--i:2;fill:#22c55e" cx="14.3" cy="7.3" r="1.6"/><circle
     class="pd" style="--i:3;fill:#3b82f6" cx="16.9" cy="11" r="1.6"/></svg></summary><div
     class="scsb"><div
-    class="sctabs" id="sc_tabs" role="group" aria-label="Effects"><strong>Effects</strong><button
-    data-tp="1">Gradient</button><button
-    data-tp="2">Silk</button><button
-    data-tp="12">Halo</button><button
-    data-tp="13" title="Signature Flow">Flow</button><button
-    data-tp="5">Sky</button><button
-    data-tp="6">Rain</button><button
-    data-tp="7">Topology</button><button
-    data-tp="8">Halo Ring</button><button
-    data-tp="14">Warp</button><button
-    data-tp="11">Lava</button></div>
+    class="sctabs" id="sc_tabs" role="group" aria-label="Effects"><button
+    data-tp="1"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 18L18 4M4 12L12 4M12 20L20 12M5 6L6 5M18 19L19 18"/></svg>Gradient</button><button
+    data-tp="2"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8Q6 3 12 8T21 8M3 13Q6 8 12 13T21 13M3 18Q6 13 12 18T21 18"/></svg>Silk</button><button
+    data-tp="12"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12a9 6 0 1 0 18 0a9 6 0 1 0-18 0M7 12a5 3 0 1 0 10 0a5 3 0 1 0-10 0"/></svg>Halo</button><button
+    data-tp="13" title="Signature Flow"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 7Q7 7 12 12T22 17M2 17C14 17 10 7 22 7M6 21L18 3"/></svg>Flow</button><button
+    data-tp="5"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18A4 4 0 0 1 6 10A6 6 0 0 1 18 10A4 4 0 0 1 18 18Z"/></svg>Sky</button><button
+    data-tp="6"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 4L3 13M14 4L6 20M20 4L12 20M21 13L18 20"/></svg>Rain</button><button
+    data-tp="7"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 19C1 8 11 1 17 4S21 18 14 20M8 18C5 10 14 4 16 10S13 17 12 14"/></svg>Topology</button><button
+    data-tp="8"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M7 12a5 5 0 1 0 10 0"/></svg>Halo Ring</button><button
+    data-tp="14"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3L8 8M16 8L21 3M3 21L8 16M16 16L21 21M12 7V3M12 17V21M3 12H7M17 12H21"/></svg>Warp</button><button
+    data-tp="11"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2Q14 8 10 12L7 8C-2 24 24 26 19 12Q17 6 12 2Z"/></svg>Lava</button>
+    <button data-tp="17"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 12C1 1 23 1 12 12C23 1 23 23 12 12C23 23 1 23 12 12C1 23 1 1 12 12Z"/></svg>Bloom</button>
+    <button data-tp="18"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 17L4 10M7 19L9 5M12 15L14 3M17 18L19 8M21 16L22 12"/></svg>Aurora</button>
+    <button data-tp="19"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8L13 3L21 7L11 12ZM3 12L11 16L21 11M3 16L11 20L21 15"/></svg>Glass</button>
+    <button data-tp="20"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2C9 7 5 10 5 14A7 7 0 1 0 19 14C19 10 15 7 12 2ZM9 14Q9 17 12 17"/></svg>Fluid</button>
+    <button data-tp="21"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 14H22M6 14A6 6 0 0 1 18 14M6 18H18M10 21H14"/></svg>Horizon</button>
+    <button data-tp="22"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3L2 20H22ZM12 3L14 20M2 20L13 13L22 20"/></svg>Prism</button>
+    </div>
     <div class="sctabs" id="sc_backgrounds" role="group" aria-label="Backgrounds">
-      <strong>Backgrounds</strong>
-      <button data-tp="15">Snowrise</button>
-      <button data-tp="16">Island</button>
+      <button data-tp="15"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 19L9 5L16 19ZM13 13L17 7L22 19H16M6 11L9 13L12 11"/></svg>Snowrise</button>
+      <button data-tp="16"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 20Q12 17 22 20M9 18Q14 12 12 7M4 10Q6 4 12 7Q17 3 21 9M7 3L12 7L17 12"/></svg>Island</button>
     </div><div
     class="scsw" id="sc_sw"></div><div
     class="scpair"><details
-    class="scrg" id="sc_rg"><summary>Pick colours from image</summary><div
+    class="scrg" id="sc_rg"><summary>Pick from image</summary><div
     class="rgui" id="rg_ui"><div
     class="rg-top"><span>Pick colours</span><button
     type="button" id="rg_done">Done</button></div><small
@@ -191,12 +197,11 @@ if(/[?&]debug/.test(location.search)) (() => {
     type="button" id="ed_rot">Rotate roles</button><label
     class="ed-cust">Custom<input
     type="color" id="ed_col" value="#888888" aria-label="Custom colour"></label><button
-    type="button" id="ed_reset">Reset</button></div></div></details></div><small
-    class="scpv">Preview: your background with sample text and a button on top. This is what Copy production CSS exports.</small><div
+    type="button" id="ed_reset">Reset</button></div></div></details></div><details class="sc-export"><summary>CSS preview and export</summary><div
     class="scm sctb" id="sc_mock" data-t="1"><nav><b>Brand</b><span>Work</span><span>About</span><span>Contact</span></nav><div><h3>Colour that follows the art</h3><p>A background tuned to the active image, with type that stays readable.</p><button
     class="cta" type="button">Get started</button></div></div><div
     class="scsa"><button
-    id="sc_css" type="button">Copy production CSS</button></div></div></details></section><dialog
+    id="sc_css" type="button">Copy production CSS</button></div></details></div></details></section><dialog
     id="sc_view" aria-label="Image viewer"><div
     id="sc_vb"><img
     id="sc_vi" alt=""></div><button
@@ -354,7 +359,7 @@ if('serviceWorker' in navigator) addEventListener('DOMContentLoaded',() => {
 <script defer src="js/03-library-render.js?v=136"></script>
 <script defer src="js/04-import-export.js?v=127"></script>
 <script defer src="js/05-reviews-insights.js?v=136"></script><script defer src="js/06-showcase-color-engine.js?v=86"></script>
-<script defer src="js/06-showcase.js?v=134"></script>
+<script defer src="js/06-showcase.js?v=144"></script>
 
 <script defer src="js/07-settings-theme-data.js?v=135"></script>
 <script defer src="js/26-cloud-sync.js?v=102"></script>
@@ -397,7 +402,7 @@ if('serviceWorker' in navigator) addEventListener('DOMContentLoaded',() => {
 <script defer src="js/29-canvas-fx.js?v=143"></script>
 <script defer src="js/30-full-backup.js?v=102"></script>
 <script defer src="js/31-landscapes.js?v=143"></script>
-<script defer src="js/20-fx-controls.js?v=143"></script>
+<script defer src="js/20-fx-controls.js?v=144"></script>
 <script type="module" src="js/28-codrops-rain.js?v=143"></script>
 
 <script defer src="js/21-ui-pass.js?v=91"></script>

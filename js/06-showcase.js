@@ -810,7 +810,7 @@ const scJ=(k,d) => {
   }
 };
 
-const SCP={ tpl: [1,2,5,6,7,8,11,12,13,14,15,16].includes(+scLs('sc.tpl'))? +scLs('sc.tpl'):1,pal: scJ('sc.pal2',{}),tok: null };
+const SCP={ tpl: [1,2,5,6,7,8,11,12,13,14,15,16,17,18,19,20,21,22].includes(+scLs('sc.tpl'))? +scLs('sc.tpl'):1,pal: scJ('sc.pal2',{}),tok: null };
 SCP.rg=scJ('sc.rg',{});
 SCP.ov=scJ('sc.ov',{});
 
@@ -907,6 +907,12 @@ const SCT={
   13: { css: 'linear-gradient(#020204,color-mix(in srgb,var(--color-primary) 42%,#000))' },
   14: { css: 'color-mix(in srgb,var(--bg-base) 20%,#000)' },
   11: { css: 'var(--bg-base)' },
+  17: { css: 'repeating-radial-gradient(ellipse at 55% 60%,var(--color-accent),var(--color-primary) 12%,var(--bg-base) 23%)' },
+  18: { css: 'radial-gradient(ellipse at 35% 70%,var(--color-accent),transparent 55%),linear-gradient(var(--bg-base),var(--color-secondary))' },
+  19: { css: 'repeating-linear-gradient(120deg,var(--color-primary),var(--color-secondary) 15%,var(--color-highlight) 17%)' },
+  20: { css: 'radial-gradient(ellipse at 30% 70%,var(--color-highlight),var(--color-secondary) 22%,var(--color-accent) 48%,var(--bg-base))' },
+  21: { css: 'linear-gradient(var(--color-primary),var(--color-highlight) 53%,var(--color-secondary) 54%,var(--bg-base) 70%,var(--color-primary))' },
+  22: { css: 'linear-gradient(135deg,var(--bg-base),var(--color-accent),var(--color-highlight),var(--color-secondary),var(--color-primary))' },
   15: { css: 'url("assets/snow-sunrise.webp") center/cover no-repeat' },
   16: { css: 'url("assets/kame-pastel.webp") center/cover no-repeat' }
 };
