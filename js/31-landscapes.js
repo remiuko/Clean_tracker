@@ -23,6 +23,32 @@ const SCENES=(() => {
   .lsc .lsc-stage img{object-position:35% 100%;-webkit-mask-image:none;mask-image:none}
   .lsc-fill{display:none}
 }
+/* Fit the whole painting inside either the page or the shorter Showcase.
+   Extend only the outer brushwork into the remaining space, never the sun. */
+.lsc-snow{container-type:size}
+#pgbg .lsc-snow{bottom:auto;height:100dvh}
+.lsc-snow .lsc-stage{inset:0;aspect-ratio:auto;width:auto}
+.lsc-snow .lsc-stage img{object-fit:contain;object-position:center;mask-image:none;-webkit-mask-image:none}
+.lsc-snow .lsc-fill{display:block;background-size:100% 100%}
+@supports (container-type:size){
+  .lsc-snow .lsc-fill{inset:0;background-size:0 0;filter:var(--f)}
+  .lsc-snow .lsc-fill::before,.lsc-snow .lsc-fill::after{
+    content:"";position:absolute;background-image:inherit;background-size:100% 700%;
+    left:-24px;right:-24px;height:calc(50% - 28.125cqw + 48px);
+    transform:scaleY(-1);filter:blur(10px)
+  }
+  .lsc-snow .lsc-fill::before{top:-24px;background-position:top}
+  .lsc-snow .lsc-fill::after{bottom:-24px;background-position:bottom}
+  @container (aspect-ratio > 16/9){
+    .lsc-snow .lsc-fill::before,.lsc-snow .lsc-fill::after{
+      top:-24px;bottom:-24px;height:auto;width:calc(50% - 800cqh / 9 + 48px);
+      transform:scaleX(-1);background-size:700% 100%
+    }
+    .lsc-snow .lsc-fill::before{right:auto;background-position:left}
+    .lsc-snow .lsc-fill::after{left:auto;background-position:right}
+  }
+  @container (aspect-ratio:16/9){.lsc-snow .lsc-fill{display:none}}
+}
 .sctb:is([data-t="15"],[data-t="16"])::before,.sctb:is([data-t="15"],[data-t="16"])>.wisp{display:none!important}
 .lsc{--f:brightness(var(--lb,1))}
 .lsc img,.lsc-fill{transition:filter .6s ease,opacity .46s cubic-bezier(.25,.1,.25,1)}
@@ -202,6 +228,7 @@ const SCENES=(() => {
       el.innerHTML='<div class="lsc-stage"><img class="foreground-layer" alt=""><img class="island-rider" alt=""></div>';
       host=h; h.prepend(el);
     }
+    el.classList.toggle('lsc-snow',scene===15);
     host.setAttribute('data-live','1');
     paint();
     el.style.setProperty('--lb',1-dim/100*.75);

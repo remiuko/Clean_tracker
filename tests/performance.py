@@ -163,6 +163,19 @@ def check_landscapes(page):
         page.wait_for_timeout(250)
         assert ev('sky().src') == src
         if scene == 15:
+            original_size = page.viewport_size
+            for width, height in [(1024,768), (390,844), (1440,640)]:
+                page.set_viewport_size(dict(width=width, height=height))
+                assert ev("""()=>{
+                    const layers = [sky(), pgbg.querySelector('.foreground-layer')]
+                    return layers.every(layer=>{
+                        const rect = layer.getBoundingClientRect()
+                        return getComputedStyle(layer).objectFit==='contain' &&
+                            rect.width===innerWidth && rect.height===innerHeight &&
+                            rect.top===0 && rect.left===0
+                    })
+                }"""), (width, height)
+            page.set_viewport_size(original_size)
             ev("preset('palette')")
             src = settled(src)
             assert src.startswith('blob:')
@@ -178,6 +191,7 @@ def check_landscapes(page):
                         Array.from(ctx.getImageData(x,y,1,1).data).slice(0,3))
                 }
             }""")
+            assert ev("getComputedStyle(sky()).objectFit==='contain'")
             cool=ev('snowSamples()')
             ev("scApply({primary:'#e14722',secondary:'#71232a',accent:'#38ddbb',highlight:'#ffdaae'});FX.sync()")
             src=settled(src)
@@ -190,6 +204,7 @@ def check_landscapes(page):
             ev("preset('sunrise')")
             src = settled(src)
     assert src.startswith('blob:')
+    assert ev("getComputedStyle(sky()).objectFit==='cover'")
     # The same untinted vector sits above the preset and all palette fades.
     ev("""()=>{
         window.rider=pgbg.querySelector('.island-rider');
