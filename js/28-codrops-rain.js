@@ -176,11 +176,22 @@ function watch(){
   for(const id of ['sc_bg','pgbg']){const e=document.getElementById(id);if(e)r.observe(e)}
 }
 function sync(v,animate=true,tokens){
+  clearTimeout(releaseTimer);
   if(motion!==!!animate||settings.s!==v?.s||settings.i!==v?.i){frozen=false;pause()}
   settings=Object.assign({},settings,v||{});
   palette=tokens;motion=!!animate;enabled=true;watch();later()
 }
-function stop(){enabled=false;cancelAnimationFrame(timer);timer=0;dispose()}
+// Retain Rain across quick previews, then release its texture canvases.
+let releaseTimer=0;
+function stop(){
+  if(!enabled)return;
+  enabled=false;cancelAnimationFrame(timer);timer=0;dispose();
+  releaseTimer=setTimeout(()=>{
+    if(enabled)return;
+    scrap();
+    for(const layer of [scene,previous,next])layer.width=layer.height=1;
+  },lightDevice?3000:15000)
+}
 addEventListener('shelf-motion-activity',()=>{if(renderActivity.suspended)pause();else later()});
 window.CODROPS_RAIN={sync,stop};
 if(window.FX)window.FX.sync();

@@ -2,7 +2,7 @@
    Bump VER on every release, including HTML-only changes. Update the ?v=
    suffix for every changed script or stylesheet in both index.html and SHELL. */
 
-const VER='clean-shelf-v144';
+const VER='clean-shelf-v145';
 
 const SHELL=[
   './index.html','./manifest.json','./IMG_0708.png','./IMG_0709.png','./IMG_0710.png',
@@ -22,6 +22,7 @@ const SHELL=[
   './css/13-reading.css?v=90',
   './css/14-shelves.css?v=128',
   './css/15-verdict.css?v=136',
+  './css/16-materials.css?v=145',
   // scripts (load order)
   './js/00-isolate.js?v=86',
   './js/01-core.js?v=106',
@@ -30,7 +31,7 @@ const SHELL=[
   './js/04-import-export.js?v=127',
   './js/05-reviews-insights.js?v=136',
   './js/06-showcase-color-engine.js?v=86',
-  './js/06-showcase.js?v=144',
+  './js/06-showcase.js?v=145',
   './js/07-settings-theme-data.js?v=135',
   './js/08-anilist-backup-reminder.js?v=106',
   './js/09-edit-form.js?v=106',
@@ -57,18 +58,18 @@ const SHELL=[
   './assets/island.webp',
   './assets/island-rider.svg',
   './assets/island-matte.webp',
-  './js/31-landscapes.js?v=143',
-  './js/20-fx-controls.js?v=144',
+  './js/31-landscapes.js?v=145',
+  './js/20-fx-controls.js?v=145',
   './js/21-ui-pass.js?v=91',
-  './js/22-window-manager.js?v=134',
+  './js/22-window-manager.js?v=145',
   './js/23-notion-editor.js?v=106',
   './js/01-motion.js?v=134',
-  './js/24-scroll-flag.js?v=142',
+  './js/24-scroll-flag.js?v=145',
   './js/25-showcase-add-tap.js?v=86',
   './js/26-cloud-sync.js?v=102',
   './js/27-customizer.js?v=107',
-  './js/28-codrops-rain.js?v=143',
-  './js/29-canvas-fx.js?v=143',
+  './js/28-codrops-rain.js?v=145',
+  './js/29-canvas-fx.js?v=145',
   './js/30-full-backup.js?v=102',
   './js/vendor/codrops-rain/raindrops.js',
   './js/vendor/codrops-rain/random.js',

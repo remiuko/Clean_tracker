@@ -40,13 +40,17 @@
     if (!owner || stack[stack.length-1] === owner) return;
     const old = stack.indexOf(owner);
     if (old >= 0) stack.splice(old, 1);
+    stack[stack.length-1]?.removeAttribute('data-front-window');
     stack.push(owner);
+    owner.setAttribute('data-front-window','');
     stack.forEach((node, i) => node.style.setProperty('z-index', String(STACK_BASE + i), 'important'));
   }
   function removeFromStack(el) {
     const i = stack.indexOf(el);
     if (i < 0) return;
     stack.splice(i, 1);
+    el.removeAttribute('data-front-window');
+    stack[stack.length-1]?.setAttribute('data-front-window','');
     if (el && el.style) el.style.removeProperty('z-index');
     stack.forEach((node, n) => node.style.setProperty('z-index', String(STACK_BASE + n), 'important'));
   }
@@ -293,12 +297,6 @@
       palette.style.setProperty('width', 'min(560px, calc(100vw - 32px))', 'important');
       palette.style.setProperty('max-height', 'min(72vh, 640px)', 'important');
       palette.style.setProperty('overflow', 'auto', 'important');
-      palette.style.setProperty('background', 'rgba(16,13,16,.95)', 'important');
-      palette.style.setProperty('-webkit-backdrop-filter', 'blur(22px)', 'important');
-      palette.style.setProperty('backdrop-filter', 'blur(22px)', 'important');
-      palette.style.setProperty('border', '1px solid var(--line)', 'important');
-      palette.style.setProperty('border-radius', '16px', 'important');
-      palette.style.setProperty('box-shadow', '0 18px 44px rgba(0,0,0,.5)', 'important');
       palette.style.setProperty('right', 'auto', 'important');
       palette.style.setProperty('bottom', 'auto', 'important');
       const width = Math.max(1, Math.min(560, vw() - 16));

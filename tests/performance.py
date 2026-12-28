@@ -126,6 +126,18 @@ def check_effects(page):
         CANVASFX.sync(14,{s:50},true,{})
     }""")
     page.wait_for_function("framesDrawn>2")
+    assert ev("""()=>{
+        const cv=pgbg.querySelector('.cfx')||sc_bg.querySelector('.cfx')
+        window.buffer=[cv.width,cv.height]
+        document.documentElement.classList.add('is-scrolling')
+        return cv.style.backgroundImage.includes('radial-gradient')
+    }""")
+    page.wait_for_timeout(180)
+    assert ev("""()=>{
+        const cv=document.querySelector('.cfx')
+        document.documentElement.classList.remove('is-scrolling')
+        return buffer[0]===cv.width && buffer[1]===cv.height
+    }""")
     ev("document.documentElement.classList.add('wmx-busy')")
     page.wait_for_function("renderActivity.paused")
     idle = ev("framesDrawn")
@@ -152,7 +164,16 @@ def check_wallpapers(page):
                 CSS.supports('background',SCT[SCP.tpl].css) && scExport().includes(SCT[SCP.tpl].css)
         }""",name), name
     page.evaluate("sc_studio.hidden=false;sc_studio.open=true")
-    page.wait_for_selector('.scsb.wmx-portal')
+    page.wait_for_selector('.scsb.wmx-portal[data-front-window]')
+    assert page.evaluate("""()=>{
+        const panel=document.querySelector('.scsb.wmx-portal')
+        const style=getComputedStyle(panel)
+        if(!style.backgroundImage.includes('radial-gradient'))return false
+        document.documentElement.classList.add('wmx-busy')
+        const cheap=style.backdropFilter==='none'
+        document.documentElement.classList.remove('wmx-busy')
+        return cheap && (lightDevice || style.backdropFilter.includes('blur'))
+    }""")
     assert not page.locator('.scsb .sctabs strong').count()
     assert page.locator('.scsb .sctabs svg').count()==18
     page.locator('.sc-export summary').click()
@@ -212,6 +233,31 @@ def check_landscapes(page):
             const style=getComputedStyle(el,'::after');
             return style.backgroundImage==='none' && style.backgroundColor==='rgba(0, 0, 0, 0)'
         })""")
+        # Motion is local to the artwork. Controls must not repeat grading.
+        ev("""()=>{
+            localStorage.setItem('shelf.ui.anim','on'); FX.sync()
+            window.changeMotion=(slider,value)=>{
+                slider.value=value
+                slider.dispatchEvent(new Event('input',{bubbles:true}))
+            }
+            window.track=()=>pgbg.querySelector('.lsc-motion i')?.getAnimations()[0]
+        }""")
+        page.wait_for_function("track()?.playState==='running'")
+        paints=ev('window.paints')
+        ev("window.firstTrack=track();changeMotion(fx_s,75);changeMotion(fx_i,65)")
+        page.wait_for_function("track()===firstTrack && track().playbackRate===1.5")
+        ev("document.documentElement.classList.add('is-scrolling')")
+        assert ev("track().playState==='running'")
+        ev("document.documentElement.classList.remove('is-scrolling');changeMotion(fx_s,0)")
+        assert not ev("track()")
+        ev("changeMotion(fx_s,50);changeMotion(fx_i,0)")
+        assert not ev("track()")
+        ev("changeMotion(fx_i,50);localStorage.removeItem('shelf.ui.anim');FX.sync()")
+        page.emulate_media(reduced_motion='reduce')
+        page.wait_for_function("!track()")
+        page.emulate_media(reduced_motion='no-preference')
+        page.wait_for_function("track()?.playState==='running'")
+        assert ev('window.paints')==paints and ev('sky().src')==src
         # Simulate collapsing browser chrome. Desktop Chromium changes all
         # viewport units together, so pin the host at the large viewport size.
         original_size = page.viewport_size
@@ -267,8 +313,18 @@ def check_landscapes(page):
             }""")
             assert ev("getComputedStyle(sky()).objectFit==='contain'")
             cool=ev('snowSamples()')
-            ev("scApply({primary:'#e14722',secondary:'#71232a',accent:'#38ddbb',highlight:'#ffdaae'});FX.sync()")
+            # Speculation must never change the visible wallpaper. Adopting
+            # a cached or in-flight prediction should only cost one grade.
+            count=ev('paints')
+            ev("window.future={primary:'#e14722',secondary:'#71232a',accent:'#38ddbb',highlight:'#ffdaae'}")
+            if ev('!lightDevice && !navigator.connection?.saveData'):
+                page.wait_for_function("!renderActivity.paused")
+                ev("FX.preload(future)")
+                page.wait_for_function(f"paints>{count}")
+                assert ev('sky().src')==src
+            ev("scApply(future);FX.sync()")
             src=settled(src)
+            assert ev('paints')==count+1
             warm=ev('snowSamples()')
             # Sky, both ridgelines, snow, sun core and foreground remain stable.
             for i in [0,1,2,3,4,7]:

@@ -157,8 +157,7 @@
   function lava(){
     x.clearRect(0,0,W,H);
     const r=44-vals.i*.22,dx=r*Math.sqrt(3),dy=r*1.5;
-    const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,pal[0]);g.addColorStop(.5,pal[2]);g.addColorStop(1,pal[3]);
-    x.fillStyle=g;x.fillRect(0,0,W,H);
+
     // Keep the antialias overlap at a fraction of one device pixel.
     const extent=r+.6/K;
     const corners=Array.from({length:6},(_,j)=>{
@@ -190,12 +189,22 @@
     13:[[.56,.55,.37,.29,2,.23],[.63,.43,.21,.12,3,.14]],
     14:[[.50,.50,.40,.48,2,.18],[.50,.50,.12,.14,3,.13]]
   };
+  // CSS caches these static fields behind the transparent moving strokes.
+  // No full-size offscreen texture, gradient creation or JS repaint per tick.
+  let litPalette=null;
   function paint(dt){
     if(W<=1||H<=1)return;
-    DRAW[type](dt);
-    for(const [u,v,rx,ry,role,strength] of lights[type]||[]){
-      wallpaperLight(x,W*u,H*v,W*rx,H*ry,cur[role],strength,'lighter');
+    if(litPalette!==pal){
+      const layers=lights[type].map(([u,v,rx,ry,role,strength])=>{
+        const rgb=pal[role].slice(4,-1);
+        return 'radial-gradient(ellipse '+rx*100+'% '+ry*100+'% at '+u*100+'% '+v*100+'%,rgba('+
+          rgb+','+strength+'),rgba('+rgb+','+strength*.32+') 42%,transparent)';
+      });
+      if(type===11)layers.push('linear-gradient(to bottom right,'+[pal[0],pal[2],pal[3]].join(',')+')');
+      cv.style.backgroundImage=layers.join(',');
+      litPalette=pal;
     }
+    DRAW[type](dt);
   }
   const pacer=createEffectPacer();
   function fit(){
@@ -232,7 +241,8 @@
     pacer.reset();
     if(raf)cancelAnimationFrame(raf);raf=0;
     if(ro)ro.disconnect();if(io)io.disconnect();
-    if(cv)cv.remove();host=cv=x=S=null;type=W=H=0;cur=goal=null;seen='';
+    if(cv){cv.remove();cv.width=cv.height=1}
+    litPalette=null;host=cv=x=S=null;type=W=H=0;cur=goal=null;seen='';
   }
   function sync(t,values,animate,tokens){
     if(!TYPES.includes(+t))return stop();
