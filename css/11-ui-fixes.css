@@ -248,8 +248,7 @@ dialog.stu[open],
 #um_pop:not([hidden]),
 .scsb.on,
 #bk,
-#ud,
-.vis{
+#ud{
   background-color:var(--guard-surface-strong)!important;
   color:var(--guard-text)!important;
   border-color:var(--guard-border)!important;

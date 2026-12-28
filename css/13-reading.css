@@ -19,8 +19,21 @@
 #dlg .ed-art,#dlg .ed-main{min-width:0}
 #dlg #frame{width:100%;margin:0 0 12px;aspect-ratio:5/7;height:auto;background:var(--well);border-radius:12px;overflow:hidden}
 #dlg #frame:has([hidden])::after{content:'No cover';display:grid;place-items:center;height:100%;font-size:13px;color:var(--t2)}
-#dlg #f label.addpic{display:flex;justify-content:center;font-size:13px;margin:0;padding:8px;gap:6px;border:1px solid var(--line);background:var(--well)}
-#dlg .addpic .plus{font-size:18px;width:22px;height:22px}
+#dlg .cover-actions{display:grid;gap:8px;min-width:0}
+#dlg #f .cover-actions :is(label.addpic,button){
+ display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;
+ box-sizing:border-box;width:100%;min-width:0;min-height:42px;padding:8px 5px;margin:0;
+ font-family:inherit;font-weight:600;font-size:13px;line-height:1.3;
+ border:1px solid #ffffff24;border-radius:10px;background:#ffffff09;color:#f1f5f9!important;
+ text-decoration:none;text-align:center
+}
+#dlg #f .cover-actions :is(label.addpic,button[aria-expanded=true]){background:#ffffff1c;border-color:#ffffff35}
+#dlg #f .cover-actions .ic{width:17px;height:17px}
+#dlg #f label.addpic{position:relative}
+#dlg #f label.addpic input{display:block;position:absolute;inset:0;width:100%;height:100%;padding:0;opacity:0;cursor:pointer}
+#dlg label.addpic:focus-within{outline:2px solid white;outline-offset:2px}
+#dlg #cover-options{margin:10px 0 0}
+#dlg #cover-options[hidden]{display:none}
 #dlg #picn:empty,#dlg #f_rn:empty{display:none}
 #dlg summary{margin:14px 0 6px;color:var(--t2);font-size:13px;text-align:center;cursor:pointer}
 #dlg #f .cvr{flex-wrap:wrap;gap:6px}
@@ -67,8 +80,10 @@ progress::-webkit-progress-value{background:var(--acc);border-radius:9px}
 @container (max-width:625px){
  #dlg .ed-grid{grid-template-columns:1fr;gap:18px;padding:16px}
  #dlg .ed-art{display:grid;grid-template-columns:76px 1fr;gap:4px 14px;align-items:center}
- #dlg #frame{grid-row:1/4;margin:0}
- #dlg .ed-art details[open]{grid-column:1/-1}
+ #dlg #frame{grid-row:1/3;margin:0}
+ #dlg .ed-art:has(#prev[hidden]){grid-template-columns:minmax(0,1fr)}
+ #dlg #cover-options{grid-column:1/-1}
+ #dlg .ed-art:has(#prev[hidden]) .cover-actions{grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr))}
  #dlg summary{margin:4px}
  #dlg #f>.bar,#dlg>header{padding:9px 13px;gap:5px}
  #dlg #ed-state{font-size:0;margin:0}
