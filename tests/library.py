@@ -13,6 +13,26 @@ class Handler(SimpleHTTPRequestHandler):
         pass
 
 
+def profile_menu(page):
+    avatar = page.locator('#um_me')
+    menu = page.locator('#um_pop')
+    profile = menu.locator('[data-go=profile]')
+    avatar.tap()
+    menu.wait_for(state='visible')
+    avatar.tap()
+    menu.wait_for(state='hidden')
+    avatar.click()
+    profile.click()
+    page.wait_for_selector('#me #profile h2')
+    assert menu.is_hidden()
+    # Reselecting the current page does not fire hashchange.
+    avatar.tap()
+    profile.tap()
+    assert menu.is_hidden()
+    page.evaluate("location.hash=''")
+    page.wait_for_selector('#lib')
+
+
 def exercise(page):
     ev = page.evaluate
 
@@ -307,6 +327,7 @@ if __name__ == "__main__":
         page.route("**/*", lambda r: r.continue_() if r.request.url.startswith(url) else r.abort())
         page.goto(url)
         page.wait_for_function("ready")
+        profile_menu(page)
         exercise(page)
         interactions(page)
         gestures(page)
