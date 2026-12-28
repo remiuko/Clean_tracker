@@ -26,8 +26,8 @@ def check(p):
     p.wait_for_selector('#constellation h2')
     p.wait_for_selector('.lc-node')
     p.click('#constellation summary')
-    graph=p.locator('#constellation details a')
-    assert graph.is_visible() and graph.get_attribute('href')=='https://remiuko.github.io/Title-graph-/?v=3'
+    graph=p.locator('#constellation details a').first
+    assert graph.is_visible() and graph.get_attribute('href')=='https://remiuko.github.io/Title-graph-/?v=6'
     assert graph.get_attribute('rel')=='noopener noreferrer'
     p.click('#constellation summary')
     assert p.locator('.lc-node').count()==3

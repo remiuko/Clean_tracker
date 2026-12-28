@@ -35,12 +35,48 @@ export function neighbours(rows,centre,backlog=false){
   return matches.sort((a,b)=>b.strength-a.strength||b.why.length-a.why.length||a.row.title.localeCompare(b.row.title)).slice(0,6);
 }
 
-const graphLink='<p><a href="https://remiuko.github.io/Title-graph-/?v=3" target="_blank" rel="noopener noreferrer"><u>Explore Title Graph ↗</u></a> · Explore manga and manhwa in a separate tab. Your shelf stays here.</p>';
+const graphUrl='https://remiuko.github.io/Title-graph-/?v=6';
+function attachGraph(host){
+  const area=document.createElement('p');
+  area.innerHTML=`<a href="${graphUrl}" target="_blank" rel="noopener noreferrer"><u>Explore Title Graph ↗</u></a> · Catalogue only`;
+  const parent=host.querySelector('details')||host;
+  parent.append(area);
+  if(!list.length)return;
+  const note=document.createElement('p');
+  note.textContent='Use all shelves in a new tab. Only titles, types, genres, scores and review tags are shared locally until refresh. ';
+  const link=document.createElement('a');
+  link.textContent='My titles + links ↗';
+  link.style.textDecoration='underline';
+  link.href=graphUrl;link.target='_blank';link.rel='noopener noreferrer';
+  link.onclick=e=>{
+    if(!window.BroadcastChannel||!crypto.randomUUID||location.origin!==new URL(graphUrl).origin){
+      e.preventDefault();note.textContent='Open the tracker and graph on the same GitHub Pages site in a current browser.';return;
+    }
+    const id=crypto.randomUUID();
+    const channel=new BroadcastChannel('title-graph-'+id);
+    link.href=graphUrl+'#shelf='+id;
+    const timer=setTimeout(()=>channel.close(),30000);
+    channel.onmessage=({data})=>{
+      if(data!=='ready-v1')return;
+      clearTimeout(timer);
+      const rows=list.map(m=>{
+        const reviews=revs(m);
+        const tags=k=>[...new Set(reviews.flatMap(r=>r[k]))];
+        return {title:m.title,type:m.typeOverride||autoType(m),genres:GS(m),score:avg(m),good:tags('good'),bad:tags('bad')};
+      });
+      channel.postMessage({version:1,rows});channel.close();
+      link.href=graphUrl;
+    };
+  };
+  note.append(link);parent.append(note);
+}
 
 export function renderMap(host){
+  const expanded=host.querySelector("details")?.open;
   const rows=shelfRows().sort((a,b)=>a.title.localeCompare(b.title));
   if(!rows.length){
-    host.innerHTML='<h2>Library Constellation</h2><p>Add titles to this shelf to explore their connections.</p>'+graphLink;
+    host.innerHTML='<h2>Library Constellation</h2><p>Add titles to this shelf to explore their connections.</p>';
+    attachGraph(host);
     return;
   }
   let centre=rows.find(r=>list[r.i]===host.selected)||
@@ -50,7 +86,9 @@ export function renderMap(host){
     <div class="lc-grid"><div class="lc-sky"></div><section>
     <div class="lc-tabs"><button>All titles</button><button>Backlog</button></div>
     <div class="lc-links" aria-live="polite"></div></section></div>
-    <details><summary>How connections work</summary><p>Choose a cover to centre it. Open a title using its name. Up to six matches appear clockwise from the top, strongest first. Each shared genre counts twice and each matching praise or criticism counts three times. We divide by the combined weight of all distinct tags and genres. Ratings within two points give a small boost, up to 0.15 for identical scores.</p>${graphLink}</details>`;
+    <details><summary>How connections work</summary><p>Choose a cover to centre it. Open a title using its name. Up to six matches appear clockwise from the top, strongest first. Each shared genre counts twice and each matching praise or criticism counts three times. We divide by the combined weight of all distinct tags and genres. Ratings within two points give a small boost, up to 0.15 for identical scores.</p></details>`;
+  attachGraph(host);
+  if(expanded)host.querySelector("details").open=true;
   const select=host.querySelector('select'),sky=host.querySelector('.lc-sky');
   const tabs=host.querySelectorAll('.lc-tabs button');
   function draw(){
