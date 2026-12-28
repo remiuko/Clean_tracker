@@ -90,13 +90,22 @@ function scopedList() { return window.TRK? list.filter(TRK.ok):list }
 // A title keeps its DOM node through filters, sorting and chapter updates.
 // Weak keys release the card when the underlying title is removed.
 const libraryCards=new WeakMap();
+// Virtualise the artwork, keeping the lightweight card in the grid so mixed
+// cover sizes, keyboard traversal and manual drag targets retain their positions.
 const coverLoader=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
   for(const {target:img,isIntersecting} of entries){
-    if(!isIntersecting||!img.isConnected)continue;
-    coverLoader.unobserve(img);
-    img.src=thumb({cover:img.dataset.th})
+    if(!img.isConnected)continue;
+    if(isIntersecting){
+      if(!img.hasAttribute('src'))img.src=thumb({cover:img.dataset.th})
+    }else img.removeAttribute('src')
   }
-},{rootMargin:'600px 0px'}):null;
+},{rootMargin:'900px 0px'}):null;
+
+function releaseCover(img){
+  if(!img||!coverLoader)return;
+  coverLoader.unobserve(img);
+  img.removeAttribute('src')
+}
 
 function renderLibraryCards(rows){
   const grid=$('#list'),quality=thSize(),layout=view==='rows';
@@ -111,6 +120,7 @@ function renderLibraryCards(rows){
         (layout?'<div>'+info+'</div>':info)+
         '<div class="nx-q"><button type="button" data-k="plus" title="Add a chapter" aria-label="Add a chapter">+1</button><button type="button" data-k="more" title="More actions" aria-label="More actions">⋯</button></div>';
       entry={card,layout,cv:card.firstElementChild};
+      card._title=m;
       libraryCards.set(m,entry)
     }
     const {card,cv}=entry;
@@ -147,7 +157,7 @@ function renderLibraryCards(rows){
     const art=covers[m.cover];
     if(entry.cover!==m.cover||entry.art!==art||entry.quality!==quality){
       const old=cv.firstElementChild;
-      coverLoader?.unobserve(old);
+      releaseCover(old);
       if(/^data:image\//.test(art)){
         const img=new Image();
         img.alt='';img.draggable=false;img.decoding='async';img.dataset.th=m.cover;
@@ -173,14 +183,15 @@ function renderLibraryCards(rows){
   for(const old of Array.from(grid.children)){
     if(keep.has(old))continue;
     const img=old.querySelector('img');
-    if(img)coverLoader?.unobserve(img);
+    if(libraryCards.get(old._title)?.card===old)libraryCards.delete(old._title);
+    releaseCover(img);
     old.remove()
   }
   if(!cards.length){grid.innerHTML='<p>No titles match. Clear the filters or add one.</p>';return}
   // On browsers with grid reading order, a sort can keep every connected
   // image in place. Keyboard and screen reader traversal follow the grid.
   // Manual sorting always uses real DOM order for Sortable.
-  const visual=cards.length>=80&&!sortOn()&&CSS.supports('reading-flow','grid-rows');
+  const visual=cards.length>=50&&!sortOn()&&CSS.supports('reading-flow','grid-rows');
   if(visual){
     grid.style.readingFlow='grid-rows';
     const added=document.createDocumentFragment();
@@ -320,6 +331,39 @@ function renderLibraryControl(selector,markup){
   control._markup=markup;
 }
 
+const libraryPageSize=60;
+let libraryPage=1,libraryFilter='',matchedTitles=[];
+function pagedTitles(rows,filter){
+  matchedTitles=rows;
+  if(filter!==libraryFilter){libraryFilter=filter;libraryPage=1}
+  // Manual sorting needs every drop target in the same list.
+  const pages=sortOn()?1:Math.ceil(rows.length/libraryPageSize);
+  libraryPage=Math.max(1,Math.min(libraryPage,pages));
+  const pager=$('#library-pages');
+  pager.hidden=pages<=1;
+  if(pager.hidden)return rows;
+  const buttons=[];
+  for(let n=1;n<=pages;n++){
+    if(pages>7&&n!==1&&n!==pages&&Math.abs(n-libraryPage)>1){
+      if(n===2||n===pages-1)buttons.push('<span aria-hidden="true">…</span>');
+      continue
+    }
+    buttons.push(`<button type="button" data-page="${n}" aria-label="Page ${n} of ${pages}"${n===libraryPage?' aria-current="page"':''}>${n}</button>`)
+  }
+  renderLibraryControl('#library-pages',buttons.join(''));
+  return rows.slice((libraryPage-1)*libraryPageSize,libraryPage*libraryPageSize)
+}
+
+$('#library-pages').onclick=e=>{
+  const target=+e.target.closest('[data-page]')?.dataset.page;
+  if(!target||target===libraryPage)return;
+  libraryPage=target;
+  draw();
+  const grid=$('#list');
+  grid.focus({preventScroll:true});
+  scrollBy({top:grid.getBoundingClientRect().top-$('#nav').offsetHeight-16,behavior:'instant'})
+};
+
 function draw() {
   titleNavigation.begin();
   const FL=[],tracker=[];
@@ -361,7 +405,8 @@ function draw() {
 
   [...$('#views').children].forEach(b => b.setAttribute('aria-pressed',b.dataset.v===view));
 
-  renderLibraryCards(v);
+  const filter=JSON.stringify([window.TRK?.cur(),q,min,nc,g,tab,onlyNew,rated,onlySel,so]);
+  renderLibraryCards(pagedTitles(v,filter));
   setupSort();
   insights(FL);
   page();
@@ -379,7 +424,7 @@ function selbar() {
   const allBm=n>0&&[...sel].every(i=>list[i]?.bm);
   const button=(id,label,attrs='')=>`<button type="button" data-sa="${id}" ${attrs}>${label}</button>`;
   const groups={
-    actions:[['shape','Cover shape ›'],['status','Status ›'],['genre','Edit genres'],['alg','AniList genres'],['all','Select all visible'],['bm',allBm?'Remove bookmarks':'Bookmark'],['trash','Delete…']],
+    actions:[['shape','Cover shape ›'],['status','Status ›'],['genre','Edit genres'],['alg','AniList genres'],['all','Select all matching'],['bm',allBm?'Remove bookmarks':'Bookmark'],['trash','Delete…']],
     status:TABS.map(x=>['set:'+x,L(x)]),
     shape:[['shape:portrait','Portrait'],['shape:landscape','Landscape'],['shape:','Use library default']]
   };
@@ -387,7 +432,7 @@ function selbar() {
   const submenu=selMenu&&selMenu!=='actions';
   const menu=askDel?`<span>Delete ${n} ${n===1?'title':'titles'}?</span>${button('yes','Delete')}${button('no','Keep')}`:
     selMenu?(submenu?button('back','‹ Actions'):'')+groups[selMenu].map(([k,l])=>button(k,l)).join(''):'';
-  b.innerHTML=button(n?'clear':'all',n?'Clear':'Select all')+
+  b.innerHTML=button(n?'clear':'all',n?'Clear':matchedTitles.length>libraryPageSize?'Select all ('+matchedTitles.length+')':'Select all')+
     button('show',`${onlySel?'Show all':'Show selected'} (${n})`,n?'':'disabled')+
     button('actions','Actions ⌃',`aria-expanded="${!!menu}" ${n?'':'disabled'}`)+
     (menu?`<div class="bulk-menu" role="group" aria-label="Selected titles">${menu}</div>`:'')
@@ -831,7 +876,7 @@ $('#selbar').onclick=e => {
   selMenu='';
   if(a!=='yes')askDel=false;
   if(a==='all'){
-    document.querySelectorAll('#list [data-open]').forEach(c=>sel.add(+c.dataset.open))
+    matchedTitles.forEach(({i})=>sel.add(i))
   }else if(a==='clear'){
     sel.clear();onlySel=false
   }else if(a.startsWith('shape:')){

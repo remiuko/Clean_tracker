@@ -58,7 +58,10 @@ def exercise(page):
     assert page.locator("#list article").count() == 40
     assert first.locator(".nx-q").is_hidden()
     ev("tab='';selOn=false;view='rows';draw()")
-    assert page.locator("#list article.row").count() == 80
+    assert page.locator("#list article.row").count() == 60
+    page.click('#library-pages [data-page="2"]')
+    assert page.locator("#list article.row").count() == 20
+    page.click('#library-pages [data-page="1"]')
     ev("for(let i=0;i<12;i++){list[i%3].read++;save()}")
     saved()
     reload()

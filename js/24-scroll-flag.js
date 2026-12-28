@@ -48,3 +48,33 @@ function effectScale(type,w,h){
   const limit=type===7||high?2:type===5?1:1.25;
   return Math.min(dpr,limit,2880/w,2880/h,Math.sqrt(budget/(w*h)));
 }
+
+// Sample every animation callback, including intentionally skipped paints.
+// Keep changes out of gestures and require sustained headroom to restore detail.
+function createEffectPacer(){
+  let level=0,last=0,elapsed=0,frames=0,slow=0,steady30=0,healthy=0;
+  function reset(){level=last=elapsed=frames=slow=steady30=healthy=0}
+  function sample(now,busy){
+    const gap=now-last;
+    last=now;
+    if(busy||gap>250||gap<=0){
+      elapsed=frames=slow=steady30=healthy=0;
+      return false
+    }
+    elapsed+=gap;
+    frames++;
+    if(gap>25)slow++;
+    steady30=Math.abs(gap-1000/30)<2?steady30+1:0;
+    if(elapsed<1200)return false;
+    const prior=level;
+    // A stable 30 Hz callback cadence is common in low power mode.
+    const limited=steady30>=24;
+    healthy=slow*12<frames||limited?healthy+1:0;
+    if(!limited&&slow*3>frames)level=Math.min(2,level+1);
+    else if(healthy>=4&&level){level--;healthy=0}
+    elapsed=frames=slow=steady30=0;
+    return level!==prior
+  }
+  return {sample,reset,get scale(){return [1,.85,.7][level]},
+    interval(ms){return level?Math.max(ms,level===1?32:48):ms}}
+}

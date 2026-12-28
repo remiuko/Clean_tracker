@@ -222,10 +222,11 @@ void main(){
     } catch(e) { ok=false }
     return ok
   }
+  const pacer=createEffectPacer();
   function fit() {
     if(!host||!cv) return;
     const w=host.clientWidth,h=host.clientHeight; if(!w||!h) return;
-    const scale=effectScale(curT,w,h);
+    const scale=effectScale(curT,w,h)*pacer.scale;
     const cw=Math.max(2,Math.round(w*scale)),ch=Math.max(2,Math.round(h*scale));
     if(cv.width!==cw||cv.height!==ch) { cv.width=cw; cv.height=ch; gl.viewport(0,0,cw,ch) }
   }
@@ -242,7 +243,9 @@ void main(){
     if(!host||!vis||renderActivity.suspended||!cs) return;
     const v=settings,m=v.s/50,moving=animate&&m>0;
     // Leave more frame time for card transforms during gestures and spring motion.
-    if(moving&&now-last<(renderActivity.scrolling||SC.drag||SC.goal!=null?32:curT>=15?30:15)){schedule();return}
+    const busy=renderActivity.scrolling||SC.drag||SC.goal!=null;
+    if(moving&&pacer.sample(now,busy))fit();
+    else if(moving&&now-last<pacer.interval(busy?32:curT>=15?30:15)){schedule();return}
     const dt=Math.max(.001,Math.min(.1,(now-last)/1000)); last=now;
     if(moving) T+=dt*m*(RATE[curT]||1)*(curT===5? gust(now):1);
     let fading=false; const k=1-Math.exp(-dt*11);
@@ -265,6 +268,7 @@ void main(){
     } catch(e) { bad[t]=String(e&&e.message||e); return null }
   }
   function detach() {
+    pacer.reset();
     if(raf) { cancelAnimationFrame(raf); raf=0 }
     if(host) { host.removeAttribute('data-live'); try { ro.unobserve(host); io.unobserve(host) } catch(_) { } if(cv) cv.remove(); host=null }
   }
@@ -300,9 +304,10 @@ void main(){
     const h=root.classList.contains('pgm')? document.getElementById('pgbg'):document.getElementById('sc_bg');
     if(!h) return detach();
     if(host!==h) { detach(); host=h; h.prepend(cv); h.setAttribute('data-live','1'); ro.observe(h); io.observe(h); vis=true }
-    if(curT!==tp) { gl.useProgram(progs[tp].pr); U=progs[tp].u; curT=tp }
+    if(curT!==tp) { pacer.reset(); gl.useProgram(progs[tp].pr); U=progs[tp].u; curT=tp }
     tgt=palette(t); if(!cs) cs=tgt.map(a => a.slice());
     settings=cur();animate=animOn();
+    if(!animate||!settings.s)pacer.reset();
     if(!raf) last=performance.now();
     fit(); schedule()
   }

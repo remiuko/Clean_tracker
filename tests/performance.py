@@ -18,7 +18,7 @@ def check_sort(page):
             status:i%2?'Reading':'Completed'
         }));
         so='read';draw();
-        window.firstCard=document.querySelector('#list article[data-open="0"]');
+        window.firstCard=document.querySelector('#list article[data-open="159"]');
         window.orderOfCards=()=>Array.from(document.querySelectorAll('#list article'))
           .sort((a,b)=>Number(a.style.order)-Number(b.style.order))
           .map(el=>Number(el.dataset.open));
@@ -30,12 +30,18 @@ def check_sort(page):
         byPosition.sort(([a],[b])=>a.y-b.y||a.x-b.x);
         return byPosition.every(([,index],i)=>index===159-i)
     }""")
-    assert ev("orderOfCards()") == list(reversed(range(160)))
+    assert ev("firstCard===document.querySelector('#list article[data-open=\"159\"]')")
+    def across_pages():
+        result = ev("orderOfCards()")
+        for n in range(2, page.locator('#library-pages button').count()+1):
+            page.click(f'#library-pages [data-page="{n}"]')
+            result += ev("orderOfCards()")
+        return result
+    assert across_pages() == list(reversed(range(160)))
     ev("so='score';draw()")
-    assert ev("orderOfCards()") == list(range(160))
-    assert ev("firstCard===document.querySelector('#list article[data-open=\"0\"]')")
+    assert across_pages() == list(range(160))
     ev("tab='Reading';draw()")
-    assert ev("orderOfCards()") == list(range(1, 160, 2))
+    assert across_pages() == list(range(1, 160, 2))
     ev("tab='';so='manual';draw()")
     assert ev("orderOfCards()") == list(range(160))
     assert ev("!document.querySelector('#list article[style*=order]')")
@@ -263,6 +269,7 @@ if __name__ == '__main__':
         page.goto(url)
         page.wait_for_function('ready')
         check_sort(page)
+        page.evaluate("scrollTo(0,0)")
         check_effects(page)
         check_landscapes(page)
         assert not errors, errors

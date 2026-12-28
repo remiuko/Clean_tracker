@@ -76,10 +76,13 @@ function tune(){
 // once, then drive its update() from elapsed time.
 let visible=false,last=0,frozen=false,scale=1;
 const canPaint=()=>enabled&&visible&&!renderActivity.suspended;
+const pacer=createEffectPacer();
 function frame(now){
   frameId=0;
   if(!fx||!canPaint())return;
-  if(now-last>=(renderActivity.scrolling||SC.drag||SC.goal!=null?32:16)){
+  const busy=renderActivity.scrolling||SC.drag||SC.goal!=null;
+  pacer.sample(now,busy);
+  if(now-last>=pacer.interval(busy?32:16)){
     // Keep drop speed consistent when scrolling halves the frame rate.
     const dt=last?Math.min(.075,(now-last)*.0018):.03;
     last=now;
@@ -105,6 +108,7 @@ const io=new IntersectionObserver(entries=>{
 /* The library is created once and then updated: rebuilding it on every colour change left a black screen */
 let size='',busy=false,again=false;
 function dispose(){
+  pacer.reset();
   cancelBlend();pause();io.disconnect();visible=false;
   canvas?.remove();host=null;key='';frozen=false
 }

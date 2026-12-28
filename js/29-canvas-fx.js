@@ -177,12 +177,14 @@
   const animated=()=>moving&&vals.s>0;
   const running=()=>host&&visible&&!renderActivity.suspended;
   const paint=dt=>{if(W>1&&H>1)DRAW[type](dt)};
+  const pacer=createEffectPacer();
   function fit(){
     if(!host)return false;
     const w=host.clientWidth,h=host.clientHeight;if(w<2||h<2)return false;
-    const k=effectScale(type,w,h),cw=Math.round(w*k),ch=Math.round(h*k);
+    const k=effectScale(type,w,h)*(type===7?1:pacer.scale),cw=Math.round(w*k),ch=Math.round(h*k);
     if(cw===cv.width&&ch===cv.height&&K===k&&W===(type===7?cw:w))return false;
-    cv.width=cw;cv.height=ch;K=k;S=null;
+    cv.width=cw;cv.height=ch;K=k;
+    if(type===7||W!==w||H!==h)S=null;
     // Topology has its own device-resolution mask. Other effects retain
     // CSS-space line widths, cell spacing and movement at every density.
     if(type===7){W=cw;H=ch}
@@ -191,7 +193,9 @@
   }
   function frame(now){
     raf=0;if(!running())return;
-    if(now-last<(renderActivity.scrolling||SC.drag||SC.goal!=null?48:32)){raf=requestAnimationFrame(frame);return}
+    const busy=renderActivity.scrolling||SC.drag||SC.goal!=null;
+    if(animated()&&pacer.sample(now,busy)&&type!==7)fit();
+    else if(now-last<pacer.interval(busy?48:32)){raf=requestAnimationFrame(frame);return}
     const sec=Math.min(.1,(now-(last||now-33))/1000),sp=animated()?vals.s/50:0;last=now;
     const fading=ease(sec);
     time+=sec*sp;
@@ -205,6 +209,7 @@
     raf=requestAnimationFrame(frame)
   }
   function stop(){
+    pacer.reset();
     if(raf)cancelAnimationFrame(raf);raf=0;
     if(ro)ro.disconnect();if(io)io.disconnect();
     if(cv)cv.remove();host=cv=x=S=null;type=W=H=0;cur=goal=null;seen='';
@@ -215,6 +220,7 @@
     if(!el)return stop();
     const density=vals.i;
     vals=Object.assign({s:50,i:50,d:0},values||{});moving=!!animate;
+    if(!animated())pacer.reset();
     if(host!==el||type!==+t){
       const keep=cur,was=goal,raw=seen;stop();cur=keep;goal=was;seen=raw;host=el;type=+t;visible=true;
       cv=document.createElement('canvas');cv.className='cfx';cv.setAttribute('aria-hidden','true');x=cv.getContext('2d');el.appendChild(cv);

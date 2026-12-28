@@ -73,7 +73,7 @@ if(/[?&]debug/.test(location.search)) (() => {
 <link rel="stylesheet" href="css/11-ui-fixes.css?v=110">
 <link rel="stylesheet" href="css/12-customizer.css?v=107">
 <link rel="stylesheet" href="css/13-reading.css?v=90">
-<link rel="stylesheet" href="css/14-shelves.css?v=125">
+<link rel="stylesheet" href="css/14-shelves.css?v=128">
 <link rel="stylesheet" href="css/15-verdict.css?v=108">
 <nav
     id="nav" aria-label="Main"><a
@@ -261,7 +261,8 @@ if(/[?&]debug/.test(location.search)) (() => {
 <section class="book-shelf" id="shelf-ranking" hidden></section>
 <section class="book-shelf" id="shelf-resume" hidden></section>
 <section class="book-shelf" id="shelf-nextUp" hidden></section>
-<div id="note" role="status"></div><div id="bk" hidden></div><div id="list"></div>
+<div id="note" role="status"></div><div id="bk" hidden></div><div id="list" tabindex="-1"></div>
+<nav id="library-pages" aria-label="Library pages" hidden></nav>
 <div
     class="seg" id="io" role="group" aria-label="Import and export"><button
     id="im">Import Comix / backup</button><button
@@ -344,14 +345,14 @@ if('serviceWorker' in navigator) addEventListener('load',() => {
 <script src="https://cdnjs.cloudflare.com/ajax/libs/fuse.js/7.0.0/fuse.min.js" crossorigin="anonymous" async></script>
 <script id="dragLibrary" src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js" crossorigin="anonymous" async></script>
 <script defer src="js/01-core.js?v=106"></script>
-<script defer src="js/24-scroll-flag.js?v=127"></script>
-<script defer src="js/02-storage-sync.js?v=127"></script>
-<script defer src="js/03-library-render.js?v=125"></script>
+<script defer src="js/24-scroll-flag.js?v=128"></script>
+<script defer src="js/02-storage-sync.js?v=128"></script>
+<script defer src="js/03-library-render.js?v=128"></script>
 <script defer src="js/04-import-export.js?v=127"></script>
 <script defer src="js/05-reviews-insights.js?v=127"></script><script defer src="js/06-showcase-color-engine.js?v=86"></script>
-<script defer src="js/06-showcase.js?v=127"></script>
+<script defer src="js/06-showcase.js?v=128"></script>
 
-<script defer src="js/07-settings-theme-data.js?v=127"></script>
+<script defer src="js/07-settings-theme-data.js?v=128"></script>
 <script defer src="js/26-cloud-sync.js?v=102"></script>
 
 <dialog
@@ -388,11 +389,11 @@ if('serviceWorker' in navigator) addEventListener('load',() => {
 
 <script defer src="js/19-glass-header.js?v=86"></script>
 
-<script defer src="js/29-canvas-fx.js?v=127"></script>
+<script defer src="js/29-canvas-fx.js?v=128"></script>
 <script defer src="js/30-full-backup.js?v=102"></script>
 <script defer src="js/31-landscapes.js?v=127"></script>
-<script defer src="js/20-fx-controls.js?v=127"></script>
-<script type="module" src="js/28-codrops-rain.js?v=127"></script>
+<script defer src="js/20-fx-controls.js?v=128"></script>
+<script type="module" src="js/28-codrops-rain.js?v=128"></script>
 
 <script defer src="js/21-ui-pass.js?v=91"></script>
 

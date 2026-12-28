@@ -17,7 +17,7 @@ const SECS={
  sc:['Showcase','#sc'],
  ranking:['Rankings','#shelf-ranking'],resume:['Continue reading','#shelf-resume'],nextUp:['Up next','#shelf-nextUp'],
  head:['Library heading & insights','.head,#ins'],folders:['Folders','#tabrow'],filters:['Advanced filters','.find'],
- sort:['Sort & view','.bar'],list:['Title list','#note,#ar_top,#list'],demo:['Demo & backup','#io']
+ sort:['Sort & view','.bar'],list:['Title list','#note,#ar_top,#list,#library-pages'],demo:['Demo & backup','#io']
 };
 const order=()=>{
  const keys=[...new Set(get('order','').split(','))].filter(k=>Object.hasOwn(SECS,k));

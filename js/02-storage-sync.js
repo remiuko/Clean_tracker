@@ -301,7 +301,7 @@ function checkLibraryThumb(event) {
   }
   delete covers[key];
   const original=thumb({cover:k});
-  document.querySelectorAll(`#lib img[data-th="${CSS.escape(k)}"]`).forEach(copy=>copy.src=original);
+  document.querySelectorAll(`#lib img[src][data-th="${CSS.escape(k)}"]`).forEach(copy=>copy.src=original);
   if(covRef) covRef.doc(key).delete().catch(()=>{});
 }
 for(const event of ['load','error']) $('#lib').addEventListener(event,checkLibraryThumb,true);
@@ -367,7 +367,7 @@ function nextThumb() {
         const key=k+'_th'+size;
         checkedThumbs.add(key);
         covers[key]=out;
-        if(size===thSize()) document.querySelectorAll(`img[data-th="${CSS.escape(k)}"]`).forEach(e => e.src=out);
+        if(size===thSize()) document.querySelectorAll(`img[src][data-th="${CSS.escape(k)}"]`).forEach(e => e.src=out);
         if(covRef) await covRef.doc(key).set({ d: out })
       } finally { c.width=c.height=0 }
     } catch(e) { /* Leave the original displayed if conversion fails. */ }
@@ -383,14 +383,14 @@ function nextThumb() {
 
 addEventListener('shelf-render-activity',nextThumb);
 
-async function putCover(k,d) {
+async function putCover(k,d,refresh=queueDraw) {
   covers[k]=d;
   try {
     if(covRef) await covRef.doc(k).set({ d }); else localStorage.setItem(KEY+'.c',JSON.stringify(covers))
   } catch(e) {
     warn('That cover couldn’t be saved.')
   }
-  queueDraw()
+  refresh()
 }
 
 const extra=m => String(m.gallery||'').split(',').filter(k => /^[\w-]+$/.test(k));
