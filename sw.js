@@ -2,7 +2,7 @@
    Bump VER on every release, including HTML-only changes. Update the ?v=
    suffix for every changed script or stylesheet in both index.html and SHELL. */
 
-const VER='clean-shelf-v142';
+const VER='clean-shelf-v143';
 
 const SHELL=[
   './index.html','./manifest.json','./IMG_0708.png','./IMG_0709.png','./IMG_0710.png',
@@ -45,7 +45,8 @@ const SHELL=[
   './js/18-webgl-sky.js?v=86',
   './js/19-glass-header.js?v=86',
   './assets/snow-fg-v2.webp',
-  './js/island-light.js?v=142',
+  './js/wallpaper-light.js?v=143',
+  './js/island-light.js?v=143',
   './assets/snow-sunrise.webp',
   './assets/snow-aurora.webp',
   './assets/kame-pastel.webp',
@@ -56,8 +57,8 @@ const SHELL=[
   './assets/island.webp',
   './assets/island-rider.svg',
   './assets/island-matte.webp',
-  './js/31-landscapes.js?v=142',
-  './js/20-fx-controls.js?v=142',
+  './js/31-landscapes.js?v=143',
+  './js/20-fx-controls.js?v=143',
   './js/21-ui-pass.js?v=91',
   './js/22-window-manager.js?v=134',
   './js/23-notion-editor.js?v=106',
@@ -66,8 +67,8 @@ const SHELL=[
   './js/25-showcase-add-tap.js?v=86',
   './js/26-cloud-sync.js?v=102',
   './js/27-customizer.js?v=107',
-  './js/28-codrops-rain.js?v=142',
-  './js/29-canvas-fx.js?v=142',
+  './js/28-codrops-rain.js?v=143',
+  './js/29-canvas-fx.js?v=143',
   './js/30-full-backup.js?v=102',
   './js/vendor/codrops-rain/raindrops.js',
   './js/vendor/codrops-rain/random.js',

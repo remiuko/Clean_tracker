@@ -1,3 +1,4 @@
+importScripts('wallpaper-light.js?v=143');
 /* Keep the open sky from the painted lighting study. Use the original Island
    brushwork to identify cloud density, light and shadow across every preset. */
 const clamp=x=>Math.max(0,Math.min(1,x));
@@ -385,6 +386,7 @@ self.onmessage=async ({data:{id,snow,preset,palette,frame,mask,sky,encoding}})=>
       out.imageSmoothingQuality='high';
       out.drawImage(canvas,0,0,output.width,output.height);
     }
+    if(!snow)islandLight(output.getContext('2d'));
     const blob=await output.convertToBlob({type:encoding,quality:.99});
     self.postMessage({id,blob});
   } catch(_) { self.postMessage({id,needsCanvas:true,study}); }

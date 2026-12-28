@@ -62,6 +62,19 @@ def check_sort(page):
 
 
 def check_effects(page):
+    assert page.evaluate("""()=>{
+        const c = document.createElement('canvas')
+        c.width=400; c.height=225
+        const ctx=c.getContext('2d')
+        ctx.fillStyle='rgb(30,40,50)'
+        ctx.fillRect(0,0,400,225)
+        islandLight(ctx)
+        const house=ctx.getImageData(150,166,1,1).data
+        const ocean=ctx.getImageData(309,175,1,1).data
+        return house.join()==='30,40,50,255' && ocean[2]>50 &&
+            ctx.globalCompositeOperation==='source-over' &&
+            ctx.globalAlpha===1 && ctx.getTransform().isIdentity
+    }""")
     # Instrument the engine interface so this test needs no CDN or GPU.
     page.route('**/raindrop-fx@*/bundle/index.js', lambda r: r.fulfill(
         content_type='text/javascript', headers={'Access-Control-Allow-Origin': '*'},
@@ -183,6 +196,10 @@ def check_landscapes(page):
             for width, height in [(1024,768), (390,844), (1440,640)]:
                 page.set_viewport_size(dict(width=width, height=height))
                 assert ev("""()=>{
+                    const glow=getComputedStyle(pgbg.querySelector('.lsc-stage'),'::after')
+                    if(Math.abs(parseFloat(glow.width)-Math.min(innerWidth,innerHeight*16/9))>1 ||
+                       Math.abs(parseFloat(glow.height)-Math.min(innerHeight,innerWidth*9/16))>1 ||
+                       glow.backgroundImage==='none') return false
                     const layers = [sky(), pgbg.querySelector('.foreground-layer')]
                     return layers.every(layer=>{
                         const rect = layer.getBoundingClientRect()
