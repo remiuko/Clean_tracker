@@ -25,6 +25,11 @@ def check(p):
     p.click('[data-gd=constellation]')
     p.wait_for_selector('#constellation h2')
     p.wait_for_selector('.lc-node')
+    p.click('#constellation summary')
+    graph=p.locator('#constellation details a')
+    assert graph.is_visible() and graph.get_attribute('href')=='https://remiuko.github.io/Title-graph-/'
+    assert graph.get_attribute('rel')=='noopener noreferrer'
+    p.click('#constellation summary')
     assert p.locator('.lc-node').count()==3
     p.wait_for_function("document.querySelector('.lc-node img')?.naturalWidth>0")
     assert 'Liked · Great art' in p.inner_text('.lc-links')
