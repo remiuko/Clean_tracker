@@ -33,6 +33,101 @@ def profile_menu(page):
     page.wait_for_selector('#lib')
 
 
+def profile_layout(page):
+    page.emulate_media(reduced_motion="reduce")
+    page.set_viewport_size(dict(width=1100, height=820))
+    page.evaluate("""()=>{
+        localStorage.setItem('shelf_wmx',JSON.stringify({um_dlg:{l:15,t:40,w:620,h:720}}));
+        localStorage.setItem('shelf.ui.mode','light');
+        location.hash='';
+    }""")
+    page.reload()
+    page.wait_for_function('ready')
+    page.evaluate("""()=>{
+        const ratings={art:7,story:7,characters:7,world:7};
+        list=['One','Two'].map((title,i)=>clean({
+            title,kind:TRK.def(),added:i+1,...ratings,
+            reviews:i?[{...ratings,ch:1}]:[
+                {...ratings,ch:4,story:8,text:'Long '.repeat(40),good:['Art']},
+                {...ratings,ch:5,bad:['Slow pacing']}
+            ]
+        }));
+        ARENA.import({eloVersion:2,series:{},log:Array.from({length:15},()=>({
+            aId:'a1',bId:'a2',pillar:'art',outcome:'A',scoreA:6,scoreB:7
+        }))});
+        draw();
+        document.querySelector('#ar_b').click();
+    }""")
+    page.wait_for_selector('#ar_dlg .ar_duel')
+    assert 'Diagnostics' not in page.locator('#ar_dlg').inner_text()
+    page.locator('#ar_dlg [data-o=CLOSE]').click()
+    page.evaluate("location.hash='me/settings'")
+    page.wait_for_selector('#me_body[data-tab=settings]')
+    assert page.locator('#me_body').evaluate("el=>getComputedStyle(el).backgroundColor!=='rgba(0, 0, 0, 0)'")
+    section = page.locator('#me_body .um-diagnostics')
+    assert not section.locator('div').inner_html()
+    section.locator('summary').tap()
+    section.locator('li').first.wait_for()
+    assert 'Top blended picks' in section.inner_text()
+    section.locator('summary').tap()
+    assert section.locator('div').is_hidden()
+    page.locator('#me [data-go=reviews]').tap()
+    cards = page.locator('#me_body article.review-card')
+    cards.first.wait_for()
+    assert cards.count() == 3 and cards.first.locator('a').get_attribute('href') == '#t-0'
+    assert cards.nth(1).locator('.no').inner_text() == 'Slow pacing'
+    assert cards.first.evaluate("el=>getComputedStyle(el).backgroundColor!=='rgba(0, 0, 0, 0)'")
+
+    # Import shares the Settings shell. It must not inherit or overwrite a saved size.
+    dialog = page.locator('#um_dlg')
+    page.locator('#um_set').tap()
+    assert dialog.bounding_box()['height'] == 720
+    dialog.locator('footer button').tap()
+    page.locator('#me [data-go=io]').tap()
+    assert dialog.locator('[data-window-size],.wmx-rz').count() == 0
+    assert dialog.locator('#iobox button:visible').count() == 4
+    before = dialog.bounding_box()
+    assert before['height'] < 400 and before['width'] < 450
+    assert abs(dialog.locator('footer').bounding_box()['y'] + dialog.locator('footer').bounding_box()['height']
+               - before['y'] - before['height']) < 3
+    page.keyboard.press('Alt+Shift+ArrowDown')
+    assert dialog.bounding_box() == before
+    dialog.locator('footer button').tap()
+    page.locator('#um_set').tap()
+    assert dialog.bounding_box()['height'] == 720
+    assert dialog.locator('[data-window-size]').is_visible()
+    dialog.locator('[data-pg=vis]').tap()
+    transparent = "el=>getComputedStyle(el).backgroundColor==='rgba(0, 0, 0, 0)'"
+    assert dialog.locator('.vis').evaluate(transparent)
+    dialog.locator('footer button').tap()
+
+    page.evaluate("location.hash=''")
+    page.locator('#nx_customize').tap()
+    groups = page.locator('#nx_customizer .nx-c-group')
+    groups.first.wait_for()
+    assert all(group.evaluate(transparent) for group in groups.all())
+    page.locator('#nx_customizer [data-nx-close]').tap()
+    page.set_viewport_size(dict(width=390, height=800))
+    page.locator('#add').tap()
+    actions = page.locator('#dlg .cover-actions')
+    toggle = actions.locator('button')
+    assert actions.locator('label').bounding_box()['y'] == toggle.bounding_box()['y']
+    assert actions.bounding_box()['height'] < 50
+    toggle.tap()
+    assert page.locator('#cover-options').is_visible()
+    toggle.tap()
+    assert page.locator('#cover-options').is_hidden()
+    with page.expect_file_chooser() as chooser:
+        actions.locator('label').tap()
+    chooser.value.set_files(str(Path(__file__).resolve().parents[1] / 'drop-color.png'))
+    page.wait_for_selector('#frame #prev:visible')
+    toggle.tap()
+    for width in (390, 320, 1024):
+        page.set_viewport_size(dict(width=width, height=800))
+        assert actions.evaluate('el=>el.scrollWidth<=el.clientWidth+1')
+        assert page.locator('#cover-options').evaluate('el=>el.scrollWidth<=el.clientWidth+1')
+
+
 def exercise(page):
     ev = page.evaluate
 
@@ -356,6 +451,7 @@ if __name__ == "__main__":
         interactions(page)
         gestures(page)
         title_page(page)
+        profile_layout(page)
         assert not errors, errors
         browser.close()
         server.shutdown()

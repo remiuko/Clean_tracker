@@ -22,6 +22,9 @@ function thumbIcon(tone){
   if(tone==='mixed')return '<span class="mixed-symbol" aria-hidden="true">≈</span>';
   return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path transform="rotate(${tone==='no'?180:0} 12 12)" d="M3 10h4v11H3zm4 0 5-8q4 0 2 7h5q3 0 2 4l-2 8H7"/></svg>`
 }
+function reviewTags(x){
+  return `<div class="review-tags">${['good','bad'].map(k=>x[k].map(t=>`<span class="${k==='good'?'yes':'no'}">${esc(t)}</span>`).join('')).join('')}</div>`
+}
 function ratingMark(value,suffix='/10'){
   const empty=value==null||value==='';
   return `<span class="rating-mark"><span aria-hidden="true">★</span> <b>${empty?'—':f1(value)}</b><span>${suffix}</span></span>`
@@ -195,7 +198,7 @@ function reviewsUI(m,stats) {
       </div>
       ${x.text?`<p>${esc(x.text)}</p>`:''}
       ${at.length?`<div class="review-photos">${at.map(k=>`<img src="${src({cover:k})}" alt="Review attachment">`).join('')}</div>`:''}
-      <div class="review-tags">${['good','bad'].map(k=>x[k].map(t=>`<span class="${k==='good'?'yes':'no'}">${esc(t)}</span>`).join('')).join('')}</div>
+      ${reviewTags(x)}
     </article>`
   };
   const ord=rvDesc?[...rest].reverse():rest;

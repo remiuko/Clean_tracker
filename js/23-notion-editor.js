@@ -95,10 +95,20 @@
     const latest=field('latest'),label=document.createElement('label');
     latest.type='number';latest.min='0';latest.step='any';
     label.append('Latest chapter',latest);meta.append(label);
-    const cover=document.createElement('details');
-    cover.innerHTML='<summary>Cover settings</summary>';
-    cover.append($('.cvp',form));
-    art.append($('#frame'),$('.addpic',form),$('#picn'),cover);
+    const cover=$('.cvp',form),actions=document.createElement('div');
+    cover.id='cover-options';
+    cover.hidden=true;
+    actions.className='cover-actions';
+    actions.innerHTML=`<button type="button" aria-controls="cover-options" aria-expanded="false">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>
+      Cover settings</button>`;
+    const toggle=actions.firstElementChild;
+    toggle.onclick=()=>{
+      cover.hidden=!cover.hidden;
+      toggle.setAttribute('aria-expanded',String(!cover.hidden));
+    };
+    actions.prepend($('.addpic',form));
+    art.append($('#frame'),actions,$('#picn'),cover);
     const old=field('title'),title=document.createElement('textarea');
     title.name='title';title.rows=1;title.required=true;title.placeholder=old.placeholder;
     title.value=m.title;title.setAttribute('aria-label','Title');

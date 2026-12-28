@@ -752,10 +752,6 @@ body[data-nx-insight-density="spacious"] .vw .nums>div {padding:14px 16px;}
   -webkit-backdrop-filter:blur(18px) saturate(130%)!important;
   backdrop-filter:blur(18px) saturate(130%)!important;
 }
-#nx_customizer .nx-c-content .nx-c-group {
-  background:rgba(15,19,26,.78)!important;
-  border-color:rgba(255,255,255,.08)!important;
-}
 
 
 /* Remove the outer accent/focus ring and the close-button highlight in Workspace. */

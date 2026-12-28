@@ -104,7 +104,9 @@
       }
     }
   }
-  const windowKey = el => isDlg(el) ? el.id : (el.id || (el.matches('.scsb') ? 'sc_palette' : el.matches('#more') ? 'advanced_filters' : ''));
+  // A compact dialog shares its shell with Settings, but never its saved bounds.
+  const fixedSize = el => el.hasAttribute('data-fixed-size');
+  const windowKey = el => isDlg(el) ? (fixedSize(el) ? '' : el.id) : (el.id || (el.matches('.scsb') ? 'sc_palette' : el.matches('#more') ? 'advanced_filters' : ''));
   function remember(el) {
     const key = windowKey(el);
     if (!key) return;
@@ -193,6 +195,7 @@
       title.replaceWith(head);
       head.append(title);
     }
+    if (fixedSize(el)) return;
     if (head) {
       let button = head.querySelector('[data-window-size]');
       if (!button) {
@@ -245,7 +248,14 @@
     settle(d);
     if (!d.classList.contains('wmx-on')) { d.classList.add('wmx-on'); watch(d) }
     bringToFront(d);
-    const s = S(d), g = d.id && saved[d.id];
+    const s = S(d), key = windowKey(d), g = key && saved[key];
+    if (s.key !== undefined && s.key !== key) {
+      s.props.forEach(k => d.style.removeProperty(k));
+      s.props.clear();
+      s.sized=false;
+      s.restore=s.base=s.preferred=null;
+    }
+    s.key=key;
     if (!s.preferred) {
       const r = d.getBoundingClientRect();
       s.preferred = validGeometry(g) ? { ...g } : { l: r.left, t: r.top, w: r.width, h: 0 };
@@ -260,7 +270,7 @@
       fitWindow(d);
     } else if (g) {
       if (!validGeometry(g)) {
-        delete saved[d.id]; persist();
+        delete saved[key]; persist();
       } else {
         s.sized = g.h > 0;
         const W = Math.min(g.w, vw() - 16), H = g.h > 0 ? Math.min(g.h, vh() - 16) : 0;
@@ -374,10 +384,10 @@
     if (t.closest('.wmx-bar')) return { el, mode: 'mv' };
     const r = el.getBoundingClientRect();
     const header = t.closest('header');
-    if (header?.parentElement === el && (e.pointerType === 'touch' || y >= r.top + 6 ||
+    if (header?.parentElement === el && (fixedSize(el) || e.pointerType === 'touch' || y >= r.top + 6 ||
         Math.abs(x - (r.left + r.right)/2) < 54)) return { el, mode: 'mv' };
     // Touch scrolling in content always wins over invisible edge handles.
-    if (e.pointerType === 'touch') return null;
+    if (fixedSize(el) || e.pointerType === 'touch') return null;
     const m = coarse() ? 12 : 7, c = coarse() ? 26 : 18;
     if (x >= r.left - out && x <= r.right + out && y >= r.top - out && y <= r.bottom + out) {
       const nearB = r.bottom - y < c, nearSide = (x - r.left < c) || (r.right - x < c);
@@ -624,7 +634,7 @@
       if(A?.el===d || P?.el===d)return;
       if(S(d).restore){fitWindow(d);return}
       const s = S(d), r = d.getBoundingClientRect();
-      const g = d.id && validGeometry(saved[d.id]) ? saved[d.id] : s.preferred;
+      const key = windowKey(d), g = key && validGeometry(saved[key]) ? saved[key] : s.preferred;
       const L = g && Number.isFinite(g.l) ? g.l : r.left;
       const T = g && Number.isFinite(g.t) ? g.t : r.top;
       const W = g && Number.isFinite(g.w) && g.w > 0 ? g.w : r.width;
@@ -663,6 +673,7 @@
     e.preventDefault();
     const r = d.getBoundingClientRect(), k = 24, ax = e.key === 'ArrowLeft' ? -k : e.key === 'ArrowRight' ? k : 0, ay = e.key === 'ArrowUp' ? -k : e.key === 'ArrowDown' ? k : 0;
     let L = r.left, T = r.top, W = r.width, H = r.height;
+    if (e.shiftKey && fixedSize(d)) return;
     if (e.shiftKey) { S(d).sized = true; W = Math.min(Math.max(Math.min(260, vw() - 16), W + ax), vw()); H = Math.min(Math.max(Math.min(160, vh() - 16), H + ay), vh()) }
     else { L += ax; T += ay }
     const c = clampRect(L, T, W, H,d); place(d, c.L, c.T, c.W, c.H); remember(d);
@@ -680,7 +691,7 @@
     return p && visible(p) ? p : null;
   };
   const pinchEligible = (t, el) => {
-    if (!(t instanceof Element) || !el || t.closest(IA + ',[data-no-window-pinch]')) return false;
+    if (!(t instanceof Element) || !el || fixedSize(el) || t.closest(IA + ',[data-no-window-pinch]')) return false;
     /* Preserve native two-finger scrolling inside scrollable panel/dialog content. */
     for (let n = t; n && n !== el; n = n.parentElement) {
       const cs = getComputedStyle(n);

@@ -81,11 +81,21 @@ function render(){const d=$('#ar_dlg');if(!d||!d.open)return;
  if(n<2)h+=`<p>Rate at least 2 titles (all four pillars) to start a Face-Off.</p>`;
  else if(!cur)h+=`<p>No eligible pairs right now.</p>`;
  else h+=`<div class="ar_q">Which title has better <b>${LBL[cur.p]}</b>?</div><div class="ar_duel">${card(cur.a,cur.p,'A')}${card(cur.b,cur.p,'B')}</div><div class="mut" style="text-align:center;margin-top:8px">Tap a cover for a clear pick, or choose Slightly / Strongly. ${sess?sess+' this session':''}</div><div class="ar_row"><button data-o="DRAW">Equal</button><button data-o="SKIP">Skip</button><button data-o="UNDO">Undo last</button></div>`;
- if(u){const R=ranks();h+=`<h3 style="margin-top:16px">Diagnostics</h3>`;
-  const dr=drift(),flag=PIL.filter(p=>dr[p]>=2&&pdu(p)>=MIN_P).map(p=>`${LBL[p]}: lower-scored titles won ${dr[p]} duels. Consider revisiting your rubric.`),g=gaps();
-  h+=(flag.concat(g).map(t=>`<p class="mut">• ${E(t)}</p>`).join(''))||`<p class="mut">No divergences flagged yet. Per-pillar flags unlock at ${MIN_P} duels each.</p>`;
-  h+=`<div class="mut" style="margin-top:8px">Top blended picks: ${E([...R].sort((x,y)=>y.blend-x.blend).slice(0,3).map(x=>x.m.title).join(' · '))}</div>`}
  h+=`<div class="ar_row"><button data-o="CLOSE">Close</button></div>`;d.innerHTML=h}
+// Compute the comparisons only when someone expands the Settings row.
+function diagnostics(){
+ if(!unlocked()){
+   const left=MIN_G-valid().length;
+   return `<p>Complete ${left} more ${left===1?'duel':'duels'} to unlock ranking diagnostics.</p>`;
+ }
+ const dr=drift();
+ const flags=PIL.filter(p=>dr[p]>=2&&pdu(p)>=MIN_P)
+   .map(p=>`${LBL[p]} · Lower-scored titles won ${dr[p]} duels.`).concat(gaps());
+ const picks=ranks().sort((x,y)=>y.blend-x.blend).slice(0,3);
+ return (picks.length?`<p><b>Top blended picks</b> ${picks.map(x=>E(x.m.title)).join(' · ')}</p>`:'')+
+   (flags.length?`<ul>${flags.map(t=>`<li>${E(t)}</li>`).join('')}</ul>`:
+     `<p>No differences flagged yet. Each category needs ${MIN_P} duels.</p>`);
+}
 function open(){const d=$('#ar_dlg');if(!cur)next();d.showModal();render()}
 function mount(){
  if($('#ar_b'))return;const add=$('#add');if(!add)return;
@@ -94,4 +104,4 @@ function mount(){
  d.onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.pick)duel(t.dataset.pick,'win');else if(t.dataset.s){const q=t.dataset.s.split(':');duel(q[0],q[1])}else if(t.dataset.o==='CLOSE')d.close();else if(t.dataset.o==='UNDO')undo();else if(t.dataset.o)duel(t.dataset.o)};
  const tp=document.createElement('div');tp.id='ar_top';tp.hidden=true;$('#list').before(tp);tp.onclick=e=>{if(e.target.closest('[data-open]'))open()}}
 mount();
-return{eloOf,unlocked,topPanel,ranked:items=>ranks(items.filter(isRated)).map(x=>x.m),export:()=>db,import:o=>{if(o&&o.eloVersion===2){db=o;persist()}}}})();
+return{eloOf,unlocked,diagnostics,topPanel,ranked:items=>ranks(items.filter(isRated)).map(x=>x.m),export:()=>db,import:o=>{if(o&&o.eloVersion===2){db=o;persist()}}}})();
