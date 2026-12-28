@@ -565,10 +565,10 @@ function scTick(now) {
   if(!SC.drag&&SC.goal!=null) {
     // Exact critically damped spring. One long frame and two shorter
     // frames covering the same time should land at the same position.
-    const w=10,offset=SC.pos-SC.goal,rate=SC.vel+w*offset,decay=Math.exp(-w*dt);
-    SC.pos=SC.goal+(offset+rate*dt)*decay;
-    SC.vel=(SC.vel-w*rate*dt)*decay;
-    if(Math.abs(SC.pos-SC.goal)<.0008&&Math.abs(SC.vel)<.01) {
+    const next=shelfMotion.step(SC.pos,SC.vel,SC.goal,10,dt);
+    SC.pos=next.value;
+    SC.vel=next.velocity;
+    if(shelfMotion.reduced.matches || (Math.abs(SC.pos-SC.goal)<.0008&&Math.abs(SC.vel)<.01)) {
       SC.pos=SC.goal;
       SC.vel=0;
       SC.goal=null
@@ -710,14 +710,12 @@ function scFull() {
   st.addEventListener('pointerdown',e => {
     if(!SC.step||SC.n<2||SC.dn||!e.isPrimary||e.button!==0||e.target.closest('[data-sc],.sccapbox'))return;
     suppressUntil=0;
-    SC.dn={x:e.clientX,y:e.clientY,id:e.pointerId,mv:false,samples:[]}
+    SC.dn={x:e.clientX,y:e.clientY,id:e.pointerId,mv:false,gesture:shelfMotion.gesture()}
   },{passive:true});
 
   function sample(d,e){
-    const t=e.timeStamp,s=d.samples;
     SC.pos=d.p0-(e.clientX-d.anchor)/SC.step;
-    while(s.length&&t-s[0].t>140)s.shift();
-    s.push({t,pos:SC.pos})
+    d.gesture.add(SC.pos,e.timeStamp)
   }
 
   st.addEventListener('pointermove',e => {
@@ -753,14 +751,10 @@ function scFull() {
     SC.dn=null;
     if(!d.mv)return;
     suppressUntil=performance.now()+60;
-    const s=d.samples,last=s[s.length-1];
     let v=0;
     // Cancellations and pauses settle locally, without a phantom fling.
     if(e.type==='pointerup'){
-      if(e.timeStamp-last.t<90&&s.length>1){
-        const first=s[0],dt=(last.t-first.t)/1000;
-        if(dt>.012)v=(last.pos-first.pos)/dt
-      }
+      v=d.gesture.speed(e.timeStamp);
       sample(d,e)
     }
     land(Math.max(-14,Math.min(14,v)))

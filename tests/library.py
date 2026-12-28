@@ -130,6 +130,22 @@ def interactions(page):
     page.mouse.move(bounds['x']-70,bounds['y']+15)
     page.mouse.up()
     assert size_button.evaluate("el=>!el.getAnimations().some(a=>a.effect.getKeyframes()[0].scale)")
+    # Retarget during maximise. The rendered rectangle and its velocity
+    # should remain continuous until the restore spring takes over.
+    assert size_button.evaluate("""button=>{
+        const dialog=button.closest('dialog');
+        button.click();
+        const animation=dialog.getAnimations()[0];
+        animation.pause();
+        animation.currentTime=52;
+        const before=dialog.getBoundingClientRect();
+        const speed=shelfMotion.sample(dialog)[2].velocity;
+        button.click();
+        const after=dialog.getBoundingClientRect();
+        return Math.abs(before.width-after.width)<1 && Math.abs(speed)>1 &&
+            shelfMotion.sample(dialog)[2].velocity===speed
+    }""")
+    page.wait_for_timeout(300)
     original = dialog.bounding_box()
     size_button.tap()
     page.wait_for_timeout(300)
