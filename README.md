@@ -12,3 +12,11 @@ For local testing, serve this repo and Colour-extraction-test as sibling directo
 Turn on **Atmosphere** in the Showcase palette window to automatically choose an effect, motion speed, intensity and backdrop dimming. Turn it off to return to your manual effect and sliders. The switch is saved in this browser. Animation settings still apply.
 
 The Focal worker measures brightness, contrast, colour temperature, vivid coverage and local detail in the trimmed image, then combines them with Focal's glow, band and accent signals. These are visual heuristics. The result is cached with each image and applied when the carousel settles. A custom palette keeps its colours even when Atmosphere chooses the effect.
+
+## Visual DNA
+
+Open a library cover's three-dot menu and choose **Find similar covers**. The search compares the original artwork across the active shelf, regardless of pagination and filters. Choose **All** first to include every shelf. The window shows up to 12 other titles. Select a match to open its title page.
+
+**Colour** compares hue and lightness distributions. **Composition** compares relative brightness and edge density in a 6 × 8 grid. **Overall** combines 55% colour with 45% composition. Percentages measure visual similarity under the selected mode. They do not predict ratings or identify subjects.
+
+Analysis runs locally on demand, using a worker where supported. Fingerprints are reused for unchanged titles during this session. Run `python tests/visual.py` with Chromium and Playwright to exercise the search.

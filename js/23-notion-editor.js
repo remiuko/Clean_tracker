@@ -237,7 +237,8 @@
     const m = list[i]; if (!m) return; menu.close();
     const el = document.createElement('div'); el.className = 'nx-menu'; el.setAttribute('role', 'menu');
     const it = (ic, t, a, extra = '', cls = '') => `<button type="button" role="menuitem" data-a="${a}" class="${cls}"><i>${ic}</i>${t}${extra ? `<span>${extra}</span>` : ''}</button>`;
-    el.innerHTML = it('↗', 'Open page', 'open') + it('✎', 'Title hub', 'edit', 'E') + '<hr>' +
+    el.innerHTML = it('↗', 'Open page', 'open') + it('✎', 'Title hub', 'edit', 'E') +
+      (/^data:image/.test(covers[m.cover]) ? it('◫', 'Find similar covers', 'visual') : '') + '<hr>' +
       it('+', 'Add a chapter', 'p1', 'Ch. ' + (num(m.read) + 1)) + it('-', 'Remove a chapter', 'm1') +
       it('⏭️', 'Mark caught up', 'up') + '<hr><h6>Status</h6>' +
       TABS.map(s => it(s === m.status ? '●' : '○', esc_(s), 's:' + s)).join('') + '<hr>' +
@@ -263,6 +264,7 @@
       const b = ev.target.closest('[data-a]'); if (!b) return;
       const a = b.dataset.a; menu.close();
       if (a === 'open') { location.hash = 't-' + i; return }
+      if (a === 'visual') { import('./visual-search.js?v=151').then(v=>v.findSimilar(m)).catch(()=>toast('Visual search unavailable')); return }
       if (a === 'edit') { open_(i); return }
       if (a === 'link') { window.open(m.link, '_blank', 'noopener'); return }
       if (a === 'dup') { const c = clean({ ...JSON.parse(JSON.stringify(m)), title: m.title + ' (copy)', added: Date.now(), updated: Date.now() }); list.splice(i + 1, 0, c); save(); toast('Duplicated'); return }

@@ -1,0 +1,24 @@
+#visualSearch[open]{display:flex;flex-direction:column;width:min(620px,95vw);height:min(720px,88dvh);padding:0;overflow:hidden;container-type:inline-size}
+#visualSearch header{display:flex;align-items:center;padding:14px 16px;gap:6px}
+#visualSearch h3{font-size:18px;margin:0 auto 0 0}
+#visualSearch .vs-close{border:0;font-size:21px;background:none;width:32px;padding:0}
+#visualSearch .vs-body{overflow:auto;overscroll-behavior:contain;min-height:0;padding:16px;flex:1}
+#visualSearch .vs-reference{display:flex;align-items:center;gap:15px;margin-bottom:16px}
+#visualSearch img{width:100%;aspect-ratio:5/7;object-fit:cover;border-radius:8px;display:block}
+#visualSearch .vs-reference img{width:75px}
+#visualSearch .vs-reference strong{display:block;font-size:17px;overflow-wrap:anywhere;line-height:1.35;margin:3px 0 10px}
+#visualSearch .vs-strip{display:flex;overflow:hidden;border-radius:5px;height:12px;width:145px;border:1px solid #fff3}
+#visualSearch .vs-strip i{flex:1}
+#visualSearch .vs-modes{display:flex;background:#0003;border-radius:10px;padding:3px}
+#visualSearch .vs-modes button{flex:auto;background:none;border:0;padding:9px 4px;font-size:13px;color:inherit;border-radius:8px}
+#visualSearch .vs-modes [aria-pressed=true]{background:#ffffff25;font-weight:600}
+#visualSearch small,#visualSearch .vs-progress{display:block;font-size:12px;line-height:1.45;color:#c6ccd7}
+#visualSearch .vs-hint{margin:8px 2px 17px}
+#visualSearch .vs-progress{font-weight:600;margin-bottom:9px}
+#visualSearch .vs-results{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 12px}
+#visualSearch .vs-results button{display:block;background:none;border:none;position:relative;padding:0;color:inherit;align-self:start;text-align:left;white-space:normal}
+#visualSearch .vs-results span{font-size:13px;margin-top:7px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35;overflow-wrap:anywhere}
+#visualSearch .vs-results b{position:absolute;right:6px;top:6px;font-size:11px;background:#101116de;color:white;border:1px solid #fff3;border-radius:6px;padding:3px 6px;font-variant-numeric:tabular-nums}
+#visualSearch .vs-results button:hover img{outline:2px solid #ffffffa6}
+@container(max-width:490px){#visualSearch .vs-results{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container(max-width:380px){#visualSearch .vs-results{grid-template-columns:repeat(2,minmax(0,1fr))}}

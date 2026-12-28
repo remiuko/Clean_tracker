@@ -2,7 +2,7 @@
    Bump VER on every release, including HTML-only changes. Update the ?v=
    suffix for every changed script or stylesheet in both index.html and SHELL. */
 
-const VER='clean-shelf-v150';
+const VER='clean-shelf-v151';
 
 const SHELL=[
   './js/atmosphere.js?v=150',
@@ -64,7 +64,8 @@ const SHELL=[
   './js/20-fx-controls.js?v=150',
   './js/21-ui-pass.js?v=91',
   './js/22-window-manager.js?v=146',
-  './js/23-notion-editor.js?v=146',
+  './js/visual-search.js?v=151','./js/visual-worker.js?v=151','./js/visual-dna.js?v=151','./css/visual-search.css?v=151',
+  './js/23-notion-editor.js?v=151',
   './js/01-motion.js?v=134',
   './js/24-scroll-flag.js?v=145',
   './js/25-showcase-add-tap.js?v=86',
