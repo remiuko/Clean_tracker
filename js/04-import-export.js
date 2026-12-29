@@ -145,6 +145,7 @@ function merge(inc) {
   const out=list.map(m => ({ ...m }));
   let up=0,add=0;
   const kept=[],seen=new Set();
+  let nextAdded=Math.max(Date.now(),out.reduce((t,m)=>Math.max(t,+m.added||0),0)+1);
   for(const n of inc) {
     const k=norm(n.title);
     if(!k) continue;
@@ -152,7 +153,7 @@ function merge(inc) {
     const m=(n.al&&out.find(o => String(o.al)===String(n.al)))||out.find(o => norm(o.title)===k&&(!n.al||!o.al))||out.find(o => /(\.\.\.|…)$/.test(o.title)&&k.startsWith(norm(o.title)))||out.find(o => norm(o.title)===k&&!seen.has(o));
 
     if(!m) {
-      const t=Date.now();
+      const t=nextAdded++;
       {
         const c=clean({ ...n,added: t,updated: t });
         out.push(c);
@@ -401,10 +402,10 @@ function revs(r) {
     return Number.isFinite(v)&&v>=0? v:''
   },tg=x => (Array.isArray(x)? x:[]).map(t => String(t).trim().slice(0,60)).filter(Boolean).slice(0,20);
 
-  return a.filter(x => x&&typeof x==='object').slice(0,300).map((x,i) => ({ id: typeof x.id==='string'&&/^[\w-]+$/.test(x.id)? x.id:'r'+i,t: n(x.t)||0,ch: n(x.ch),mode: MODES.includes(x.mode)? x.mode:MODES.includes(x.context)? x.context:'Reading',context: MODES.includes(x.context)? '':String(x.context||''),...Object.fromEntries(CATS.map(k => [k,n(x[k])===''? '':Math.min(10,n(x[k]))])),text: String(x.text||'').slice(0,5000),good: tg(x.good),bad: tg(x.bad),pinned: x.pinned===true||x.pinned==='true',attachments: (Array.isArray(x.attachments)? x.attachments:[]).filter(k => /^[\w-]+$/.test(k)).slice(0,12) })).filter(x => x.text.trim()||x.good.length||x.bad.length||x.attachments.length||CATS.some(k => x[k]!==''))
+  return a.filter(x => x&&typeof x==='object').slice(0,300).map((x,i) => ({ id: typeof x.id==='string'&&/^[\w-]+$/.test(x.id)? x.id:'r'+i,t: n(x.t)||0,ch: n(x.ch),mode: MODES.includes(x.mode)? x.mode:MODES.includes(x.context)? x.context:'Reading',context: MODES.includes(x.context)? '':String(x.context||''),...Object.fromEntries(CATS.map(k => [k,n(x[k])===''? '':Math.min(10,n(x[k]))])),text: String(x.text||'').slice(0,5000),good: tg(x.good),bad: tg(x.bad),pinned: x.pinned===true||x.pinned==='true',attachments: (Array.isArray(x.attachments)? x.attachments:[]).filter(k => /^[\w-]+$/.test(k)).slice(0,12) })).filter(x => x.context||x.pinned||x.text.trim()||x.good.length||x.bad.length||x.attachments.length||CATS.some(k => x[k]!==''))
 }
 
-const CN={ characters: 'Characters',art: 'Art',story: 'Story',world: 'Worldbuilding' },f1=v => v===null||v===''? '–':String(+(+v).toFixed(1)).replace(/\.0$/,''),when=t => +t? new Date(+t).toLocaleDateString('en-GB'):'';
+const CN={ characters: 'Characters',art: 'Art',story: 'Story',world: 'Worldbuilding' },f1=v => v===null||v===''? '–':String(+(+v).toFixed(2)).replace(/\.0$/,''),when=t => +t? new Date(+t).toLocaleDateString('en-GB'):'';
 
 let draft=null,armR=null,armD=false,prOn=false;
 

@@ -152,7 +152,7 @@ function reviewsUI(m,stats) {
 
   const SN={ characters: 'Chars',art: 'Art',story: 'Story',world: 'World' },clip='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>';
 
-  const tile=k => `<label><span class="sl">${SN[k]}</span><span class="vr"><b class="${d[k]===''? 'e':''}">${d[k]===''? '–':d[k]}</b><small>/10</small></span><i><u style="${barT(d[k])}"></u></i><select data-d="${k}" aria-label="${CN[k]}"><option value="">–</option>${Array.from({ length: 10 },(_,j) => j+1).map(v => `<option value="${v}" ${String(d[k])===String(v)? 'selected':''}>${v}</option>`).join('')}</select></label>`;
+  const tile=k => `<label><span class="sl">${SN[k]}</span><span class="vr"><b class="${d[k]===''? 'e':''}">${d[k]===''? '–':d[k]}</b><small>/10</small></span><i><u style="${barT(d[k])}"></u></i><select data-d="${k}" aria-label="${CN[k]}"><option value="">–</option>${Array.from({ length: 10 },(_,j) => j+1).map(v => `<option value="${v}" ${String(d[k])===String(v)? 'selected':''}>${v}</option>`).join('')}${d[k]!==''&&!Number.isInteger(+d[k])?`<option selected value="${+d[k]}">${+d[k]}</option>`:''}<option value="decimal">＋ Decimal…</option></select></label>`;
 
   const tagSel=k => !tagBank(k).length? `<button type="button" class="tagadd" data-rv="custom:${k}">＋ ${k==='good'? 'Positive':'Negative'}</button>`:`<select class="tag-select" data-tag="${k}" aria-label="Add ${k==='good'? 'positive':'negative'} tag"><option value="">＋ ${k==='good'? 'Positive':'Negative'}</option>${tagBank(k).map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('')}<option value="__custom">＋ Custom…</option></select>`;
 
@@ -325,7 +325,7 @@ function saveReviewDraft(m) {
 
 $('#page').addEventListener('input',e => {
   const k=e.target.dataset.d;
-  if(!k||!draft) return;
+  if(!k||!draft||CATS.includes(k)&&e.target.value==='decimal') return;
   draft[k]=e.target.value;
   if(CATS.includes(k)) paintOv()
 });
@@ -334,6 +334,15 @@ $('#page').addEventListener('change',async e => {
 
   const k=e.target.dataset.d;
   if(k&&draft) {
+    if(CATS.includes(k)&&e.target.value==='decimal'){
+      const raw=prompt('Enter a rating from 1 to 10, e.g. 8.75',String(draft[k]));
+      const value=raw?.trim().replace(',','.');
+      if(!/^\d+(?:\.\d{1,2})?$/.test(value)||+value<1||+value>10){
+        e.target.value=draft[k];if(raw!=null)alert('Use 1 to 10 with up to two decimal places.');return
+      }
+      if(!Array.from(e.target.options).some(o=>o.value===String(+value)))e.target.add(new Option(+value,+value),e.target.options.length-1)
+      e.target.value=+value
+    }
     draft[k]=e.target.value;
     if(CATS.includes(k)) {
       paintOv();

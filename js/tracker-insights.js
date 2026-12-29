@@ -30,7 +30,7 @@ export function openInsights(host) {
   const status = document.createElement("p");
   status.setAttribute("role", "status");
   status.textContent = "Opening Tracker Insights…";
-  const url = new URL("/Tracker-Insights/?embed=1&v=2", location.origin);
+  const url = new URL("/Tracker-Insights/?embed=1&v=4", location.origin);
   const channel = new MessageChannel();
   const port = channel.port1;
   function leave() {
@@ -48,7 +48,10 @@ export function openInsights(host) {
   }, 15000);
   addEventListener("hashchange", leave);
   port.onmessage = ({ data }) => {
-    if (data === "ready") port.postMessage(snapshot(list));
+    if (data === "ready") {
+      const items = list.filter((m) => m.title?.trim());
+      port.postMessage({ library: snapshot(items), clash: ARENA.race(items) });
+    }
     if (data === "rendered") {
       clearTimeout(timer);
       status.remove();

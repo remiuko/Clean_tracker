@@ -1,0 +1,218 @@
+(() => {
+  const KEY = "manhwa.ratingSlots.v1";
+  const scores = (r) => Object.fromEntries(CATS.map((k) => [k, r?.[k] ?? ""]));
+  const clear = scores();
+  const key = (m) => JSON.stringify([m.added, m.title]);
+  const read = () => JSON.parse(localStorage.getItem(KEY) || "[]");
+  function capture(name) {
+    const slots = read();
+    const titles = list.map((m) => ({
+      key: key(m),
+      scores: scores(m),
+      draft: m.reviewDraft
+        ? { id: m.reviewDraft.id, scores: scores(m.reviewDraft) }
+        : null,
+      reviews: m.reviews.map((r) => ({
+        id: r.id,
+        t: r.t,
+        ch: r.ch,
+        mode: r.mode,
+        scores: scores(r),
+        only: only(r),
+      })),
+    }));
+    const log = ARENA.export().log.map(
+      ({
+        id,
+        timestamp,
+        pillar,
+        aId,
+        bId,
+        scoreA,
+        scoreB,
+        outcome,
+        strength,
+      }) => ({
+        id,
+        timestamp,
+        pillar,
+        aId,
+        bId,
+        scoreA,
+        scoreB,
+        outcome,
+        strength,
+      }),
+    );
+    slots.unshift({ name, time: Date.now(), titles, log });
+    localStorage.setItem(KEY, JSON.stringify(slots));
+  }
+  function only(r) {
+    return !(
+      r.text?.trim() ||
+      r.good?.length ||
+      r.bad?.length ||
+      r.attachments?.length ||
+      r.context ||
+      r.pinned
+    );
+  }
+  function restore(m, slot) {
+    Object.assign(m, slot?.scores || clear);
+    if (m.reviewDraft && (!slot || slot.draft?.id === m.reviewDraft.id))
+      Object.assign(m.reviewDraft, slot?.draft?.scores || clear);
+    const saved = new Map(slot?.reviews.map((r) => [r.id, r]));
+    for (const r of m.reviews) {
+      const prev = saved.get(r.id);
+      if (prev) {
+        Object.assign(r, prev.scores);
+        saved.delete(r.id);
+      } else if (!slot) Object.assign(r, clear);
+    }
+    if (!slot) m.reviews = m.reviews.filter((r) => !only(r));
+    else
+      for (const r of saved.values())
+        if (r.only)
+          m.reviews.push({
+            id: r.id,
+            t: r.t,
+            ch: r.ch,
+            mode: r.mode,
+            ...r.scores,
+            text: "",
+            context: "",
+            good: [],
+            bad: [],
+            attachments: [],
+          });
+    m.reviews.sort((a, b) => b.t - a.t);
+    const latest = m.reviews.find((r) => avg(r) !== null);
+    if (latest) Object.assign(m, scores(latest));
+  }
+  const dialog = document.createElement("dialog");
+  dialog.id = "rating-saves";
+  dialog.style.cssText =
+    "width:min(94vw,490px);max-height:80svh;overflow:auto;padding:20px;background:var(--surf);color:var(--tx);border:1px solid var(--ln);border-radius:16px";
+  document.body.append(dialog);
+  function show() {
+    dialog.innerHTML =
+      '<h3>Rating saves</h3><p class="mut">Local to this browser. Each save includes all four scores, review scores and Clash history. Load either part separately. Loading matches titles by name and creation date and keeps newer reviews.</p><div class="ar_row"><button class="main" data-action="save">New save</button><button data-action="reset">Reset ratings</button><button data-action="clash">Reset Clash</button></div><p role="status"></p><div class="slots"></div><div class="ar_row"><button data-action="close">Done</button></div>';
+    for (const s of read()) {
+      const row = document.createElement("div");
+      row.style.cssText =
+        "border-top:1px solid var(--ln);padding:12px 0;overflow-wrap:anywhere";
+      row.innerHTML =
+        '<b></b><p class="mut"></p><div class="ar_row"><button data-action="load">Load ratings</button><button data-action="duels">Load Clash</button><button data-action="delete">Delete</button></div>';
+      row.dataset.time = s.time;
+      row.querySelector("b").textContent = s.name;
+      row.querySelector("p").textContent =
+        new Date(s.time).toLocaleString() +
+        " · " +
+        s.titles.length +
+        " titles · " +
+        s.log.length +
+        " match records";
+      dialog.querySelector(".slots").append(row);
+    }
+    if (!dialog.open) dialog.showModal();
+  }
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("[data-rating-saves]")) show();
+  });
+  let busy = false;
+  dialog.onclick = async (e) => {
+    const action = e.target.closest("button")?.dataset.action;
+    if (!action || busy) return;
+    if (action === "close") return dialog.close();
+    const status = dialog.querySelector("[role=status]");
+    const slots = read(),
+      slot = slots.find(
+        (s) => s.time === Number(e.target.closest("[data-time]")?.dataset.time),
+      );
+    if (!ready || writing || pending || SYNC.pe) {
+      status.textContent = "Wait for library changes to finish saving first.";
+      return;
+    }
+    busy = true;
+    try {
+      if (action === "delete") {
+        if (!confirm("Delete this save only?")) return;
+        localStorage.setItem(
+          KEY,
+          JSON.stringify(slots.filter((s) => s !== slot)),
+        );
+      } else if (action === "save") {
+        const name = prompt("Name this save", "Season " + (slots.length + 1));
+        if (!name?.trim()) return;
+        capture(name.trim().slice(0, 80));
+      } else {
+        const clash = action === "clash" || action === "duels";
+        const lookup = new Map(slot?.titles.map((t) => [t.key, t]));
+        const count = list.filter((m) => !slot || lookup.has(key(m))).length;
+        if (
+          !clash &&
+          (!count ||
+            new Set(list.map(key)).size !== list.length ||
+            (slot && lookup.size !== slot.titles.length))
+        )
+          throw Error(
+            "No matching titles or duplicate identities. Check your titles first.",
+          );
+        if (
+          !confirm(
+            (clash
+              ? slot
+                ? "Replace Clash history with this save?"
+                : "Reset Clash results and rankings only?"
+              : slot
+                ? "Restore scores for " + count + " matched titles?"
+                : "Clear all four ratings on " +
+                  count +
+                  " titles, including review and draft scores? Score-only reviews move to the recovery save. Notes, tags, progress and Clash history stay.") +
+              " A recovery save will be made first.",
+          )
+        )
+          return;
+        capture(
+          "Before " +
+            (slot
+              ? "loading " + slot.name
+              : clash
+                ? "Clash reset"
+                : "ratings reset"),
+        );
+        if (clash) {
+          ARENA.import({
+            eloVersion: 2,
+            series: {},
+            log: slot?.log || [],
+            unlockedOnce: false,
+          });
+        } else {
+          const next = structuredClone(list);
+          for (const m of next)
+            if (!slot || lookup.has(key(m))) restore(m, lookup.get(key(m)));
+          const rows = next.map((m) => JSON.stringify(m));
+          if (ref) await ref.write(rows);
+          else if (canSave)
+            localStorage.setItem("manhwaShelf.v1", "[" + rows.join(",") + "]");
+          else throw Error("Storage unavailable.");
+          list = next;
+          draft = null;
+          statsCache = null;
+        }
+        draw();
+      }
+      show();
+      dialog.querySelector("[role=status]").textContent =
+        "Saved on this device.";
+    } catch (error) {
+      status.textContent =
+        error.name === "QuotaExceededError"
+          ? "Storage full. Export a full backup and free space first."
+          : error.message || "Could not save changes.";
+    } finally {
+      busy = false;
+    }
+  };
+})();

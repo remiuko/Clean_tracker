@@ -60,7 +60,7 @@ const me=el('section','me');me.hidden=true;me.innerHTML='<div id="me_hd"></div><
 const dp=el('section','dp');dp.hidden=true;dp.innerHTML='<div class="dp-grid"><aside id="dp_nav" class="snav"></aside><div id="dp_main"><div id="dp_body"></div></div></div>';$('main').append(dp);
 const DT=[['insights','Insights',ICN.chart],['dashboard','Tracker Insights',ICN.trend],['genome','Taste Genome',ICN.feather],['constellation','Title Graph','<svg viewBox="0 0 24 24"><circle cx="5" cy="16" r="3"/><circle cx="12" cy="5" r="3"/><circle cx="20" cy="15" r="2"/><path d="M7 14l4-6m3-1 5 6M8 16l10-1"/></svg>'],['analytics','Analytics',ICN.pie],['trends','Trends',ICN.trend]];
 const views={
-  dashboard:()=>import('./tracker-insights.js?v=160').then(m=>m.openInsights),
+  dashboard:()=>import('./tracker-insights.js?v=161').then(m=>m.openInsights),
   genome:()=>import('./taste-genome.js?v=154').then(m=>m.renderGenome),
   constellation:()=>import('./constellation.js?v=158').then(m=>m.renderMap)
 };
@@ -112,7 +112,7 @@ arrangeHome();$('#um_me').textContent=initials();setScm()}
 const MOON='<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/></svg>',SUN='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
 const row=(a,title,sub,val='',ic='')=>`<button class="um-row" ${a}>${ic? `<span class="um-ri">${ic}</span>`:''}<span class="um-rt"><b>${title}</b><small>${sub}</small></span><em>${val} ›</em></button>`;
 const seg=(k,cur,list)=>`<div class="um-seg">${list.map(([v,l])=>`<button data-set="${k}:${v}" class="${v===cur?'on':''}">${l}</button>`).join('')}</div>`;
-const diagnostics=`<details class="um-diagnostics">
+const diagnostics=`<button type="button" data-rating-saves class="um-row"><span class="um-ri">${ICN.chart}</span><span class="um-rt"><b>Rating saves</b><small>Save, load or reset ratings and Clash</small></span></button><details class="um-diagnostics">
   <summary class="um-row"><span class="um-ri">${ICN.trend}</span>
     <span class="um-rt"><b>Face-Off diagnostics</b><small>Compare your ratings with duel results</small></span>
     <span class="um-chevron" aria-hidden="true"></span>
