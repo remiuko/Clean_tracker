@@ -98,7 +98,9 @@
   document.body.append(dialog);
   function show() {
     dialog.innerHTML =
-      '<h3>Rating saves</h3><p class="mut">Local to this browser. Each save includes all four scores, review scores and Clash history. Load either part separately. Loading matches titles by name and creation date and keeps newer reviews.</p><div class="ar_row"><button class="main" data-action="save">New save</button><button data-action="reset">Reset ratings</button><button data-action="clash">Reset Clash</button></div><p role="status"></p><div class="slots"></div><div class="ar_row"><button data-action="close">Done</button></div>';
+      '<h3>Rating saves</h3><p class="mut">Local to this browser. Each save includes all four scores, review scores and Clash history. Load either part separately. Loading matches titles by name and creation date and keeps newer reviews.</p><div class="ar_row"><button class="main" data-action="save">New save</button><button data-action="reset">Reset ratings</button><button data-action="clash">Reset rankings</button></div><p role="status"></p><div class="slots"></div><div class="ar_row"><button data-action="close">Done</button></div>';
+    dialog.querySelector('[data-action="clash"]').disabled =
+      !ARENA.export().log.length;
     for (const s of read()) {
       const row = document.createElement("div");
       row.style.cssText =
@@ -120,23 +122,31 @@
   }
   document.addEventListener("click", (e) => {
     if (e.target.closest("[data-rating-saves]")) show();
+    if (e.target.closest("#ar_top [data-reset-rankings]"))
+      handleAction("clash", e.target, true);
   });
   let busy = false;
-  dialog.onclick = async (e) => {
-    const action = e.target.closest("button")?.dataset.action;
+  dialog.onclick = (e) =>
+    handleAction(e.target.closest("button")?.dataset.action, e.target);
+  async function handleAction(action, target, direct = false) {
     if (!action || busy) return;
     if (action === "close") return dialog.close();
-    const status = dialog.querySelector("[role=status]");
-    const slots = read(),
-      slot = slots.find(
-        (s) => s.time === Number(e.target.closest("[data-time]")?.dataset.time),
-      );
+    const report = (message) => {
+      if (direct) warn(message);
+      else dialog.querySelector("[role=status]").textContent = message;
+    };
+
     if (!ready || writing || pending || SYNC.pe) {
-      status.textContent = "Wait for library changes to finish saving first.";
+      report("Wait for library changes to finish saving first.");
       return;
     }
     busy = true;
     try {
+      const slots = read();
+      const slot = slots.find(
+        (s) => s.time === Number(target.closest("[data-time]")?.dataset.time),
+      );
+      if (action === "clash" && !ARENA.export().log.length) return;
       if (action === "delete") {
         if (!confirm("Delete this save only?")) return;
         localStorage.setItem(
@@ -165,7 +175,7 @@
             (clash
               ? slot
                 ? "Replace Clash history with this save?"
-                : "Reset Clash results and rankings only?"
+                : "Reset rankings for all titles? This clears Clash history and returns every title to 1,500 points. Rankings unlock again after 15 duels. Your personal ratings, reviews and progress stay unchanged."
               : slot
                 ? "Restore scores for " + count + " matched titles?"
                 : "Clear all four ratings on " +
@@ -180,7 +190,7 @@
             (slot
               ? "loading " + slot.name
               : clash
-                ? "Clash reset"
+                ? "rankings reset"
                 : "ratings reset"),
         );
         if (clash) {
@@ -205,16 +215,20 @@
         }
         draw();
       }
-      show();
-      dialog.querySelector("[role=status]").textContent =
-        "Saved on this device.";
+      if (!direct) show();
+      report(
+        action === "clash"
+          ? "Rankings reset. Restore from Settings → Rating saves → Load Clash."
+          : "Saved on this device.",
+      );
     } catch (error) {
-      status.textContent =
+      report(
         error.name === "QuotaExceededError"
           ? "Storage full. Export a full backup and free space first."
-          : error.message || "Could not save changes.";
+          : error.message || "Could not save changes.",
+      );
     } finally {
       busy = false;
     }
-  };
+  }
 })();
