@@ -34,7 +34,7 @@ export function openInsights(host) {
   const status = document.createElement("p");
   status.setAttribute("role", "status");
   status.textContent = "Opening Tracker Insights…";
-  const url = new URL("/Tracker-Insights/?embed=1&v=5", location.origin);
+  const url = new URL("/Tracker-Insights/?embed=1&v=7", location.origin);
   const channel = new MessageChannel();
   const port = channel.port1;
   function leave() {

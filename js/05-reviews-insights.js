@@ -102,8 +102,7 @@ function closeReviewMenu(){
   menu.hidden=true;
   menu.previousElementSibling.setAttribute('aria-expanded','false');
   const del=menu.querySelector('.dng');
-  if(del)del.innerHTML='<i>×</i>Delete';
-  armR=null
+  if(del){delete del.dataset.confirm;del.innerHTML='<i>×</i>Delete'}
 }
 document.addEventListener('pointerdown',e=>{
   if(!e.target.closest('.review-more,.rating-toggle,.review-popup'))closeReviewMenu()
@@ -136,7 +135,6 @@ $('#page').addEventListener('click',e=>{
     const menu=b.nextElementSibling,open=menu.hidden;
     closeReviewMenu();
     if(!open)return;
-    armR=null;
     b.setAttribute('aria-expanded','true');
     menu.hidden=false;
     menu.showPopover?.();
@@ -418,10 +416,47 @@ $('#page').addEventListener('change',async e => {
 
 $('#page').addEventListener('click',e => {
   const b=e.target.closest('[data-rv]');
-  if(!b||!draft) return;
+  if(!b) return;
   const [a,x,y]=b.dataset.rv.split(':'),m=list[cur()];
   if(!m) return;
 
+  // Posted reviews act independently of the new-review composer.
+  if(b.closest('.review-menu')){
+    const review=m.reviews.find(q=>q.id===x);
+    if(!review||!ready)return;
+    if(a==='del'&&!b.dataset.confirm){
+      b.dataset.confirm='true';
+      b.textContent='Confirm delete';
+      return
+    }
+    closeReviewMenu();
+    if(a==='ed'){
+      draft={...blank(cur()),...review,good:[...review.good],bad:[...review.bad],attachments:[...(review.attachments||[])]};
+      armD=false;
+      page();
+      const input=$('#page [data-d=text]');
+      input?.focus({preventScroll:true});
+      input?.scrollIntoView({block:'center'})
+    }else if(a==='pin'){
+      const pin=!review.pinned;
+      m.reviews.forEach(q=>q.pinned=q===review&&pin);
+      m.updated=Date.now();
+      save();
+      const card=$('#page [data-review="'+x+'"]');
+      card?.scrollIntoView({block:'nearest'});
+      card?.focus({preventScroll:true})
+    }else if(a==='del'){
+      m.reviews.splice(m.reviews.indexOf(review),1);
+      if(m.reviewDraft?.id===x)m.reviewDraft=null;
+      if(draft?.id===x){
+        draft={...reviewDraft(m),i:cur()};
+        cmpOpen=armD=false
+      }
+      fin(m)
+    }
+    return
+  }
+  if(!draft)return;
   if(a==='attach') {
     $('#reviewFiles').click()
   }
@@ -471,35 +506,6 @@ $('#page').addEventListener('click',e => {
     cmpOpen=false;
     page()
   }
-  else if(a==='ed') {
-    const r=m.reviews.find(q => q.id===x);
-    if(r) {
-      draft={ ...blank(cur()),...r,good: [...r.good],bad: [...r.bad],attachments: [...(r.attachments||[])] };
-      page();
-      $('#page [data-d=text]').scrollIntoView({ block: 'center' })
-    }
-  }
-  else if(a==='pin') {
-    const r=m.reviews.find(q => q.id===x);
-    if(r&&ready) {
-      const was=!!r.pinned;
-      m.reviews.forEach(q => q.pinned=false);
-      r.pinned=!was;
-      save();
-      page()
-    }
-  }
-  else if(a==='del') {
-    if(armR!==x) {
-      armR=x;
-      b.textContent='Confirm delete';
-      return
-    }
-    armR=null;
-    if(!ready) return;
-    m.reviews=m.reviews.filter(q => q.id!==x);
-    fin(m)
-  }
   else if(a==='post') {
     if(!ready) return;
     const d=draft,r={ id: d.id||'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t: d.id? d.t:Date.now(),...reviewPosition(d,m),mode: d.mode||'Reading',context: d.context||'',...Object.fromEntries(CATS.map(k => [k,d[k]===''? '':Math.min(10,Math.max(1,+d[k]||1))])),text: d.text.trim(),good: d.good,bad: d.bad,attachments: d.attachments||[],pinned: d.id? !!((m.reviews.find(q => q.id===d.id)||{}).pinned):false };
@@ -511,8 +517,8 @@ $('#page').addEventListener('click',e => {
     }
 
     m.reviews=d.id? m.reviews.map(q => q.id===d.id? r:q):[r,...m.reviews];
-    m.reviewDraft=null;
-    draft={ ...blank(cur()),i: cur() };
+    if(!d.id||m.reviewDraft?.id===d.id)m.reviewDraft=null;
+    draft={ ...reviewDraft(m),i: cur() };
     cmpOpen=false;
     fin(m)
   }
