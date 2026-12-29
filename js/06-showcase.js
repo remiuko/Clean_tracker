@@ -1184,9 +1184,13 @@ function scTheme(m){
   apply(scCustom(id)||SCP.pal[id]);
   scPalette(m).then(()=>apply(scCustom(id)||SCP.pal[id])).catch(scUpdatePanel);
 }
+// The background picker is also the registry of scenes that require artwork.
+function scNeedsArtwork(n) {
+  return !!document.querySelector(`#sc_backgrounds [data-tp="${Number(n)}"]`);
+}
 function scSetTpl(n,fade) {
   // Keep the online preference intact while temporarily showing Sky.
-  const fallback=!navigator.onLine&&(n===15||n===16);
+  const fallback=!navigator.onLine&&scNeedsArtwork(n);
   if(fallback)n=5;
   SCP.tpl=n;
   if(n===5&&window.skyBake) skyBake();
@@ -1333,7 +1337,7 @@ async function scCopy(txt,done) {
       b.title=b.disabled?'Available online':'';
     }
     const choice=scAtmos.scene?.tpl||scAtmos.manual;
-    if(choice===15||choice===16)scSetTpl(choice,false);
+    if(scNeedsArtwork(choice))scSetTpl(choice,false);
   }
   addEventListener('online',updateConnection);
   addEventListener('offline',updateConnection);

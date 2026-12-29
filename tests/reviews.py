@@ -25,6 +25,15 @@ def check(browser, width):
 
     page.locator("[data-studio=view]").tap()
 
+    search = page.locator('#reviews .studio-tools input')
+    pick = page.get_by_label('Filter reviews')
+    search.fill('missing')
+    pick.select_option('pinned')
+    page.locator('[data-reset-reviews]').tap()
+    assert search.input_value() == pick.input_value() == ''
+    assert page.locator('[data-clear-title]').inner_text().startswith('One')
+    assert page.locator('.review-card').count() == 2
+
     def act(text, action):
         row = page.locator('.review-card').filter(has_text=text)
         row.locator('.review-more').tap()

@@ -186,7 +186,7 @@ const reviewStudio = (() => {
         (items.length > limit
           ? "<button data-more-reviews>Show more</button>"
           : "") ||
-      `<p class="studio-empty">${query || filter ? "No matching reviews." : tab === "drafts" ? "No saved drafts." : tab === "reassess" ? "Nothing due for reassessment." : "No reviews yet. Choose New review to get started."}</p>`;
+      `<p class="studio-empty">${query || filter ? 'No matching reviews. <button type="button" data-reset-reviews>Reset</button>' : tab === "drafts" ? "No saved drafts." : tab === "reassess" ? "Nothing due for reassessment." : "No reviews yet. Choose New review to get started."}</p>`;
   }
   function render(node) {
     host = node;
@@ -262,6 +262,16 @@ const reviewStudio = (() => {
     if ("moreReviews" in d) {
       limit += 30;
       return refresh();
+    }
+    if ("resetReviews" in d) {
+      query = filter = "";
+      limit = 30;
+      const search = host.querySelector(".studio-tools input");
+      search.value = "";
+      host.querySelector('[aria-label="Filter reviews"]').value = "";
+      refresh();
+      search.focus();
+      return;
     }
     if (d.reviewTab) {
       tab = d.reviewTab;

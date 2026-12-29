@@ -60,8 +60,23 @@ def check(page, url):
     assert page.reload().from_service_worker
     page.wait_for_function("ready && list.length===80 && document.querySelectorAll('#list article').length===42")
     assert page.evaluate("SCP.tpl===5 && scLs('sc.tpl')==='16'")
+    # A future background should get the same fallback without another ID list.
+    assert page.evaluate("""()=>{
+        const menu=document.querySelector('#sc_backgrounds');
+        const buttons=[...menu.querySelectorAll('[data-tp]')];
+        if(!buttons.length || !buttons.every(b=>b.disabled))return false;
+        const future=document.createElement('button');
+        future.dataset.tp='999';
+        menu.append(future);
+        try {
+            return [...buttons,future].every(b=>{
+                scSetTpl(+b.dataset.tp,false);
+                return SCP.tpl===5 && scLs('sc.tpl')==='16';
+            });
+        } finally { future.remove() }
+    }""")
     paths = page.evaluate("async()=> (await (await caches.open((await caches.keys()).find(k=>k.startsWith('clean-shelf-')))).keys()).map(r=>r.url)")
-    assert not any('.webp' in url or '/codrops-rain/' in url for url in paths)
+    assert not any(any(ext in url for ext in ('.webp','.jpg','.jpeg','/codrops-rain/')) for url in paths)
     assert any('raindrop-fx@1.0.8/bundle/index.js' in url for url in paths)
     page.evaluate("scApply({primary:'#346dee',secondary:'#8e43cb',accent:'#3ae2ee',highlight:'#ffeedd'})")
     page.context.set_offline(False)

@@ -304,9 +304,11 @@ html:not(.pgm) #page .hd.title-hero:not(.lay-col) {background:transparent!import
 #reviews .studio-tabs{border-bottom:1px solid var(--line);margin:12px 0 16px}
 #reviews .studio-tabs button{background:none;box-shadow:none;border:0;border-radius:0;padding:12px 5px;color:var(--t2);border-bottom:2px solid transparent}
 #reviews .studio-tabs [aria-pressed=true]{color:var(--acc);border-color:currentColor}
+#reviews .studio-tools{gap:6px}
+#reviews .studio-empty button{margin-inline-start:6px;padding:7px 12px;color:var(--acc)}
 #reviews .studio-tools input{flex:1 1 210px;min-width:0}
-#reviews .studio-tools select{width:auto;min-width:0;max-width:100%}
-#reviews .studio-tools :is(input,select),#review-editor input[type=search]{padding:10px 12px;background:var(--tile);color:var(--t1);border:1px solid var(--line);border-radius:10px}
+#reviews .studio-tools select{font-size:13px;width:auto;min-width:0;max-width:100%}
+#reviews .studio-tools :is(input,select),#review-editor input[type=search]{padding:8px 10px;min-height:36px;background:var(--tile);color:var(--t1);border:1px solid var(--line);border-radius:10px}
 #reviews .studio-context:not(:empty){margin-top:16px;color:var(--t2)}
 .studio-context details{flex:1 1 220px}
 .studio-context summary,#review-editor summary{cursor:pointer;padding:10px 0}
