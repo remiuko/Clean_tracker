@@ -15,7 +15,11 @@ export function snapshot(items) {
       read: m.read,
       readAt: m.readAt,
       ...scores(m),
-      reviews: (m.reviews || []).map((r) => ({ ...point(r), ...scores(r) })),
+      reviews: (m.reviews || []).map((r) => ({
+        ...point(r),
+        ...(r.coverage ? { coverage: r.coverage } : {}),
+        ...scores(r),
+      })),
       journal: (m.journal || []).map(point),
     }));
 }
@@ -30,7 +34,7 @@ export function openInsights(host) {
   const status = document.createElement("p");
   status.setAttribute("role", "status");
   status.textContent = "Opening Tracker Insights…";
-  const url = new URL("/Tracker-Insights/?embed=1&v=4", location.origin);
+  const url = new URL("/Tracker-Insights/?embed=1&v=5", location.origin);
   const channel = new MessageChannel();
   const port = channel.port1;
   function leave() {

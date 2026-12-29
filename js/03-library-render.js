@@ -540,11 +540,11 @@ function titleInsights(m) {
   const tg=tc('good')+tc('bad');
 
   const tl=P.map((x,i) => {
-    const d=i? o[i]-o[i-1]:null,c=d===null||Math.abs(d)<.05? '#64748B':d>0? '#22C55E':'#EF4444',lb=x.context||(x.ch!==''&&x.ch!=null? 'Ch. '+x.ch:when(x.t)||'Review '+(i+1));
+    const d=i? o[i]-o[i-1]:null,c=d===null||Math.abs(d)<.05? '#64748B':d>0? '#22C55E':'#EF4444',lb=x.context||x.coverage||(x.ch!==''&&x.ch!=null? 'Ch. '+x.ch:when(x.t)||'Review '+(i+1));
     return `<li style="--c:${c}"><b>${f1(o[i])}</b><span>${esc(lb)}</span>${d===null? '':`<span class="${cl(d)}">${sg(d)}</span>`}</li>`
   }).join('');
 
-  const label=i=>P[i].ch!==''&&P[i].ch!=null?'Ch. '+P[i].ch:'Review '+(i+1);
+  const label=i=>P[i].coverage||(P[i].ch!==''&&P[i].ch!=null?'Ch. '+P[i].ch:'Review '+(i+1));
   let shift=0;
   for(let i=1;i<o.length;i++){
     if(Math.abs(o[i]-o[i-1])>(shift?Math.abs(o[shift]-o[shift-1]):.049))shift=i;

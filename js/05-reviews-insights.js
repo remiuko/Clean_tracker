@@ -1,3 +1,31 @@
+// Review coverage is independent of the library's reading position.
+function parseCoverage(raw) {
+  const s=raw.trim().replace(/^ch(?:apters?)?\.?\s*(?=\d)/i,'');
+  if(!s || s.length>60)return null;
+  const match=/^(\d+(?:\.\d+)?)\s*(?:[-–—]\s*(\d+(?:\.\d+)?))?$/.exec(s);
+  if(!match)return /^[\d.\s+–—-]+$/.test(s)?null:s;
+  const a=+match[1],b=match[2]===undefined?a:+match[2];
+  if(a>b||b>Number.MAX_SAFE_INTEGER)return null;
+  return a===b?'Ch. '+a:'Ch. '+a+'–'+b;
+}
+function coverageOptions(d,m) {
+  const recent=list.flatMap(t=>t.reviews||[]).filter(r=>r.coverage).sort((a,b)=>b.t-a.t);
+  const names=new Set(['First half','Second half','Whole title',...recent.map(r=>r.coverage)]);
+  const options=[...names].slice(0,15);
+  if(d.coverage&&!options.includes(d.coverage))options.push(d.coverage);
+  const current=m.read===''?'Current chapter':'Current chapter · '+m.read;
+  return '<option value="">'+esc(current)+'</option>'+
+    (d.id&&d.ch!==''&&!d.coverage?'<option selected value="original">Recorded chapter · '+esc(String(d.ch))+'</option>':'')+
+    options.map(name=>'<option value="scope:'+esc(name)+'" '+(d.coverage===name?'selected':'')+'>'+esc(name)+'</option>').join('')+
+    '<option value="custom">＋ Chapter, range or custom…</option>';
+}
+function reviewPosition(d,m){
+  if(d.coverage){
+    const one=/^Ch\. (\d+(?:\.\d+)?)$/.exec(d.coverage);
+    return {coverage:d.coverage,ch:one?+one[1]:''}
+  }
+  return {ch:d.id&&d.ch!==''?Math.max(0,+d.ch||0):(+m.read||0)}
+}
 /* Manhwa shelf - Reviews UI, journey, archetypes, overview */
 const verdictNames={yes:'Recommended',mixed:'Mixed',no:'Not recommended'};
 function recommendation(score){
@@ -160,6 +188,7 @@ function reviewsUI(m,stats) {
 
   const composer=`<div class="reviewbox"><h3>${d.id? 'Edit review':'Write a review'}</h3>
  <div class="rs">${CATS.map(tile).join('')}<div class="st" aria-label="Overall rating"><div class="so"><span class="sl">Overall rating</span><span class="vr"><b id="dov">${avg(d)===null? '–':f1(avg(d))}</b><small>/10</small></span></div><i><u id="dob" style="${barT(avg(d))}"></u></i><p class="ov-n">Auto-average of the scores you set. Pillars left blank are skipped.</p></div></div>
+ <label style="display:flex;align-items:center;gap:12px;margin:12px 0">Covers<select class="tag-select" style="flex:1;min-width:0;max-width:320px" aria-label="Review coverage" data-coverage>${coverageOptions(d,m)}</select></label>
  <div class="rmeta"><select data-d="mode" aria-label="Mode"><option ${d.mode==='Reading'? 'selected':''}>Reading</option><option ${d.mode==='Finished'? 'selected':''}>Finished</option><option ${d.mode==='Re-reading'? 'selected':''}>Re-reading</option></select><input data-d="context" value="${esc(d.context)}" placeholder="Context, e.g. Tournament arc" aria-label="Context"></div>
  <textarea data-d="text" rows="3" placeholder="Your thoughts at this point in the story…">${esc(d.text)}</textarea>
  <div class="tags">${chips('good')}${chips('bad')}${tagSel('good')}${tagSel('bad')}</div>
@@ -175,7 +204,7 @@ function reviewsUI(m,stats) {
   const row=x=>{
     const tone=recommendation(avg(x)),at=x.attachments||[];
     const chapter=x.ch!==''&&x.ch!=null?+x.ch:null;
-    const progress=chapter===null?'':`Ch. ${chapter}`;
+    const progress=x.coverage|| (chapter===null?'':`Ch. ${chapter}`);
     const completed=x.mode==='Finished'||(+m.total>0&&chapter>=+m.total);
     const id=esc(x.id);
     return `<article class="review-card" data-review="${id}" data-tone="${tone}" data-completed="${completed}" tabindex="-1">
@@ -192,7 +221,7 @@ function reviewsUI(m,stats) {
       <div class="review-meta">
         ${tone?`<span class="rec ${tone}">${thumbIcon(tone)} ${verdictNames[tone]}</span>`:''}
         ${ratingDetails(x,'Overall rating')}
-        ${progress?`<span>${progress}</span>`:''}
+        ${progress?`<span>${esc(progress)}</span>`:''}
         <span class="review-mode">${esc(x.mode||'Reading')}</span>
         ${x.context?`<span>${esc(x.context)}</span>`:''}
       </div>
@@ -209,7 +238,7 @@ function reviewsUI(m,stats) {
     <button data-complete-only aria-pressed="false">Completed only</button>
   </div>`:'';
 
-  const comp=cmpOpen||!!d.id,hasDraft=!!(m.reviewDraft||(!d.id&&(d.text.trim()||d.context.trim()||d.good.length||d.bad.length||CATS.some(q => d[q]!==''))));
+  const comp=cmpOpen||!!d.id,hasDraft=!!(m.reviewDraft||(!d.id&&(d.coverage||d.text.trim()||d.context.trim()||d.good.length||d.bad.length||CATS.some(q => d[q]!==''))));
 
   const side=`<button class="sx-a" data-ai="compose">${comp? (d.id? 'Cancel':'Close'):hasDraft? 'Resume draft':'Write review'}</button>`;
 
@@ -331,6 +360,22 @@ $('#page').addEventListener('input',e => {
 });
 
 $('#page').addEventListener('change',async e => {
+  if(e.target.matches('[data-coverage]')&&draft){
+    const select=e.target,value=select.value;
+    let coverage=value.slice(6);
+    if(value==='custom'){
+      const input=prompt('Review a chapter, range or section. For example 42, 0–200 or First half.',draft.coverage||'');
+      coverage=input===null?null:parseCoverage(input);
+      if(input!==null&&!coverage)alert('Use a non-negative chapter, an ascending range or a label up to 60 characters.');
+    }
+    if(coverage!==null&&value!=='original'){
+      draft.coverage=coverage;
+      draft.ch='';
+    }
+    select.innerHTML=coverageOptions(draft,list[cur()]);
+    return
+  }
+
 
   const k=e.target.dataset.d;
   if(k&&draft) {
@@ -398,7 +443,7 @@ $('#page').addEventListener('click',e => {
     page()
   }
   else if(a==='discard') {
-    const has=draft.text.trim()||draft.context.trim()||draft.good.length||draft.bad.length||draft.attachments.length||draft.id||m.reviewDraft||CATS.some(q => draft[q]!=='');
+    const has=draft.coverage||draft.text.trim()||draft.context.trim()||draft.good.length||draft.bad.length||draft.attachments.length||draft.id||m.reviewDraft||CATS.some(q => draft[q]!=='');
     if(has&&!armD) {
       armD=true;
       page();
@@ -457,7 +502,7 @@ $('#page').addEventListener('click',e => {
   }
   else if(a==='post') {
     if(!ready) return;
-    const d=draft,r={ id: d.id||'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t: d.id? d.t:Date.now(),ch: d.id&&d.ch!==''? Math.max(0,+d.ch||0):(+m.read||0),mode: d.mode||'Reading',context: d.context||'',...Object.fromEntries(CATS.map(k => [k,d[k]===''? '':Math.min(10,Math.max(1,+d[k]||1))])),text: d.text.trim(),good: d.good,bad: d.bad,attachments: d.attachments||[],pinned: d.id? !!((m.reviews.find(q => q.id===d.id)||{}).pinned):false };
+    const d=draft,r={ id: d.id||'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t: d.id? d.t:Date.now(),...reviewPosition(d,m),mode: d.mode||'Reading',context: d.context||'',...Object.fromEntries(CATS.map(k => [k,d[k]===''? '':Math.min(10,Math.max(1,+d[k]||1))])),text: d.text.trim(),good: d.good,bad: d.bad,attachments: d.attachments||[],pinned: d.id? !!((m.reviews.find(q => q.id===d.id)||{}).pinned):false };
 
     if(!(r.text||r.good.length||r.bad.length||r.attachments.length||CATS.some(k => r[k]!==''))) {
       warn('Add a rating, a note, a tag or an attachment first.');
@@ -475,6 +520,7 @@ $('#page').addEventListener('click',e => {
 });
 
 $('#page').addEventListener('change',async e => {
+
 
   if(e.target.id!=='reviewFiles'||!e.target.files.length) return;
 

@@ -60,7 +60,7 @@ const me=el('section','me');me.hidden=true;me.innerHTML='<div id="me_hd"></div><
 const dp=el('section','dp');dp.hidden=true;dp.innerHTML='<div class="dp-grid"><aside id="dp_nav" class="snav"></aside><div id="dp_main"><div id="dp_body"></div></div></div>';$('main').append(dp);
 const DT=[['insights','Insights',ICN.chart],['dashboard','Tracker Insights',ICN.trend],['genome','Taste Genome',ICN.feather],['constellation','Title Graph','<svg viewBox="0 0 24 24"><circle cx="5" cy="16" r="3"/><circle cx="12" cy="5" r="3"/><circle cx="20" cy="15" r="2"/><path d="M7 14l4-6m3-1 5 6M8 16l10-1"/></svg>'],['analytics','Analytics',ICN.pie],['trends','Trends',ICN.trend]];
 const views={
-  dashboard:()=>import('./tracker-insights.js?v=161').then(m=>m.openInsights),
+  dashboard:()=>import('./tracker-insights.js?v=162').then(m=>m.openInsights),
   genome:()=>import('./taste-genome.js?v=154').then(m=>m.renderGenome),
   constellation:()=>import('./constellation.js?v=158').then(m=>m.renderMap)
 };
@@ -153,7 +153,7 @@ function profileReviews(count){
    const score=avg(x);
    return `<article class="review-card">
      <header><a href="#t-${i}">${esc(m.title)}</a>${score!==null?ratingMark(score):''}</header>
-     <div class="review-meta">${[x.ch!==''?'Ch. '+x.ch:'',x.mode,when(x.t)].filter(Boolean).join(' · ')}</div>
+     <div class="review-meta">${[esc(x.coverage)||(x.ch!==''?'Ch. '+x.ch:''),x.mode,when(x.t)].filter(Boolean).join(' · ')}</div>
      ${x.text?`<p>${esc(x.text)}</p>`:''}
      ${reviewTags(x)}
    </article>`;
