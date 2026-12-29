@@ -1,13 +1,13 @@
 /* Manhwa shelf - Effect sliders, Animate setting, live WebGL sky */
 /* FX: per-effect sliders (speed, intensity, backdrop dim), the Animate setting, and a live WebGL sky */
 const FX=(() => {
-  const KEY='shelf.fx.v1',DEF={ s: 50,i: 50,d: 0 },NAMES={ 17:'Bloom',18:'Aurora',19:'Glass',20:'Fluid',21:'Horizon',22:'Prism', 1: 'Gradient',2: 'Silk',12: 'Halo',13: 'Signature Flow',5: 'Sky',6: 'Rain',7: 'Topology',8: 'Halo Ring',14: 'Warp',11: 'Lava flow',15:'Snowrise',16:'Island' },
-    INT={ 17:'Fold depth',18:'Radiance',19:'Refraction',20:'Relief',21:'Ridge height',22:'Dispersion', 1: 'Colour spread',2: 'Fold depth',12: 'Glow strength',13: 'Ribbon count',5: 'Cloud cover & shear',6: 'Rain density',7: 'Line density',8: 'Glow strength',14: 'Star density',11: 'Cell density',15:'Shimmer',16:'Shimmer' },
-    SPD={ 17:'Unfold speed',18:'Drift speed',19:'Drift speed',20:'Flow speed',21:'Breeze speed',22:'Shift speed', 1: 'Flow speed',2: 'Flow speed',12: 'Swirl speed',13: 'Flow speed',5: 'Wind speed',6: 'Rain speed',7: 'Flow speed',8: 'Swirl speed',14: 'Warp speed',11: 'Wave speed',15:'Pulse speed',16:'Ripple speed' },
+  const KEY='shelf.fx.v1',DEF={ s: 50,i: 50,d: 0 },NAMES={ 20:'Fluid',26:'Starwater',27:'Embers',28:'Caustics',29:'Eclipse',13: 'Signature Flow',5: 'Sky',6: 'Rain',7: 'Topology',8: 'Halo Ring',14: 'Warp',11: 'Lava flow',16:'Island',23:'Shrine Bay',24:'Sky Arch',25:'Lantern Ridge',30:'Bamboo Rain',31:'Conservatory',32:'Tide Pool',33:'Astral Blade',34:'Sculpture Dunes',35:'Ice Vault',36:'Spirit Archive',37:'Obsidian Glass' },
+    INT={ 20:'Relief',26:'Ripple shimmer',27:'Ember density',28:'Web contrast',29:'Corona glow',13: 'Ribbon count',5: 'Cloud cover & shear',6: 'Rain density',7: 'Line density',8: 'Glow strength',14: 'Star density',11: 'Cell density',16:'Shimmer',23:'Water shimmer',24:'Arch glow',25:'Aurora & glow',30:'Lantern & mist',31:'Candle & stars',32:'Pool shimmer',33:'Moon & wind',34:'Crest glow',35:'Ice glow',36:'Stars & lantern',37:'Rim glow' },
+    SPD={ 20:'Flow speed',26:'Ripple speed',27:'Drift speed',28:'Flow speed',29:'Corona speed',13: 'Flow speed',5: 'Wind speed',6: 'Rain speed',7: 'Flow speed',8: 'Swirl speed',14: 'Warp speed',11: 'Wave speed',16:'Ripple speed',23:'Ripple speed',24:'Drift speed',25:'Twinkle speed',30:'Mist drift',31:'Twinkle speed',32:'Ripple speed',33:'Wind drift',34:'Light drift',35:'Shimmer speed',36:'Twinkle speed',37:'Rim drift' },
     root=document.documentElement,mq=window.matchMedia? matchMedia('(prefers-reduced-motion:reduce)'):null;
   const rd=(k,d) => { try { const v=localStorage.getItem(k); return v==null? d:v } catch(_) { return d } };
   let vals={}; try { vals=JSON.parse(rd(KEY,'{}'))||{} } catch(_) { vals={} }
-  const tpl=() => (typeof SCP!=='undefined'&&SCP.tpl)||1;
+  const tpl=() => (typeof SCP!=='undefined'&&SCP.tpl)||13;
   const cur=() => scAtmos.scene||Object.assign({},DEF,vals[tpl()]||{});
   const reduced=() => !!(mq&&mq.matches),animOn=() => { const v=rd('shelf.ui.anim',null); return v==='on'||(v===null&&!reduced()) };  /* an explicit choice wins over the device's Reduce Motion; with no choice, Reduce Motion keeps it still */
   const save=() => { try { localStorage.setItem(KEY,JSON.stringify(vals)) } catch(_) { } };
@@ -140,76 +140,7 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(h21
 float fbm(vec2 p){float a=0.5,s=0.0;for(int i=0;i<5;i++){s+=a*vn(p);p=RM*p;a*=0.5;}return s;}
 ${finish}
 `;
-  const SH_G=COMMON+`float bw(vec2 q,vec2 c,float sg){vec2 d=q-c;return exp(-dot(d,d)/(sg*sg));}
-void main(){
- vec2 p=gl_FragCoord.xy/uRes.xy;float asp=uRes.x/uRes.y;
- float t=uTime*0.12;float I=clamp(uIntensity,0.0,2.0);
- vec2 q=vec2(p.x*asp,p.y);
- q+=0.07*vec2(fbm(q*1.1+t*0.5),fbm(q*1.1+5.0-t*0.4))-0.035;
- float sg=0.20+0.11*I;
- vec2 c0=vec2(asp*(0.18+0.12*sin(t*1.1)),0.25+0.15*cos(t*0.9));
- vec2 c1=vec2(asp*(0.82+0.10*cos(t*0.8)),0.20+0.12*sin(t*1.3));
- vec2 c2=vec2(asp*(0.66+0.15*sin(t*0.7+1.0)),0.86+0.08*cos(t*1.1));
- vec2 c3=vec2(asp*(0.14+0.10*cos(t*1.2+2.0)),0.82+0.10*sin(t*0.6));
- vec2 c4=vec2(asp*(0.50+0.20*sin(t*0.5+3.0)),0.52+0.20*cos(t*0.7+1.0));
- vec3 col=mix(uZenith*0.50,uZenith*0.80,p.y);
- col=mix(col,uHorizon,bw(q,c3,sg)*1.0);
- col=mix(col,uMid,bw(q,c0,sg*1.1)*1.0);
- col=mix(col,uCloudLit,bw(q,c1,sg*1.15)*1.0);
- col=mix(col,mix(uSun,uCloudLit,0.45),bw(q,c2,sg)*0.95);
- col=mix(col,mix(uMid,uHorizon,0.5),bw(q,c4,sg*0.8)*0.55);
- col+=mix(uSun,uCloudLit,.32)*(.17*bw(q,c1,sg*.62)+.09*bw(q,c4,sg));
- col*=1.0-0.22*dot(p-0.5,p-0.5)*2.0;
- gl_FragColor=vec4(fin(col,gl_FragCoord.xy),1.0);}`;
-  const SH_S=COMMON+`float fold(vec2 q,float t,float k){
- q+=0.38*vec2(sin(q.y*1.25+t*0.21),cos(q.x*1.05-t*0.17));
- q+=0.2*vec2(sin(q.y*2.6-t*0.29+1.3),cos(q.x*2.2+t*0.23));
- float h=0.6*sin(q.x*1.8+q.y*0.9+t*0.12)+0.4*sin(q.x*0.7-q.y*2.0-t*0.09);
- h+=0.12*sin((q.x+q.y)*6.5+sin(q.x*3.0)*1.8);
- return h*k;}
-void main(){
- vec2 p=gl_FragCoord.xy/uRes.xy;float asp=uRes.x/uRes.y;
- vec2 q=(p-0.5)*vec2(asp,1.0)*1.8;float t=uTime*0.6;float I=clamp(uIntensity,0.0,2.0);
- float k=0.55+0.5*I,e=clamp(2.7/uRes.y,0.002,0.012);
- float h=fold(q,t,k),hx=fold(q+vec2(e,0.0),t,k),hy=fold(q+vec2(0.0,e),t,k);
- vec3 n=normalize(vec3(-(hx-h)/e*0.55,-(hy-h)/e*0.55,1.0));
- vec3 L=normalize(vec3(-0.45,0.55,0.7));vec3 H=normalize(L+vec3(0.0,0.0,1.0));
- float dif=clamp(dot(n,L)*0.5+0.5,0.0,1.0);
- float nh=max(dot(n,H),0.0);float sp1=pow(nh,18.0),sp2=pow(nh,120.0);
- float ao=smoothstep(-0.9,0.6,h);
- vec3 col=mix(uZenith*0.55,uMid,smoothstep(0.1,0.9,dif));
- col=mix(col,uCloudLit,smoothstep(0.55,1.0,dif)*0.55)*(0.45+0.75*ao);
- col+=uCloudLit*sp1*0.35+uSun*sp2*0.9+uHorizon*0.22*pow(1.0-n.z,1.5);
- // Diffuse sheen surrounding the specular thread.
- col+=mix(uMid,uSun,.5)*(.18*pow(nh,5.0)+.085*(1.0-n.z));
- col*=1.0-0.7*dot(p-0.5,p-0.5);
- gl_FragColor=vec4(fin(col,gl_FragCoord.xy),1.0);}`;
-  // Nested, twisting bands with a bright inner fold and a diffuse outer glow.
-  const SH_H=COMMON+`void main(){
- vec2 q=(gl_FragCoord.xy-uRes*.5)/min(uRes.x,uRes.y);
- // Spread the halo around the centre card on wide stages.
- q.x/=clamp(uRes.x/uRes.y*.82,1.0,3.4);
- float t=uTime*.32;
- float a=atan(q.y,q.x+.00001);
- float r=length(q);
- vec3 col=mix(uZenith,uMid,.5+.5*sin(a+t))*.26;
- for(int i=0;i<3;i++){
-   float f=float(i);
-   float b=a+t*.7+f*.84;
-   float wave=sin(2.0*b-t)+.55*cos(3.0*b+t);
-   float rim=.155+.071*f+.037*wave;
-   float width=.105+.065*sin(b+t+f);
-   float d=r-rim;
-   float band=smoothstep(-.01,.006,d)*(1.0-smoothstep(width-.012,width+.008,d));
-   float shine=.5+.5*cos(b*2.0+t+1.4);
-   vec3 hue=mix(uCloudLit,uMid,.5+.5*sin(b*2.0));
-   hue=mix(hue,uSun,shine*.8);
-   float edge=exp(-abs(d)*75.0)*shine;
-   float glow=exp(-abs(d)*11.0);
-   col+=.085*uIntensity*uCloudLit*shine*exp(-abs(d-width)*25.0);
-   col+=(.35+.65*uIntensity)*(hue*(band*(.48+.45*shine)+.31*glow)+edge*uSun*1.25)/(1.0+f*.9);
- }
- gl_FragColor=vec4(fin(col,gl_FragCoord.xy),1.0);}`;
+
 
   // Wallpaper collection. Work in height units to keep geometry undistorted.
   // One fullscreen pass per scene, sharing the existing clock and colour fade.
@@ -229,61 +160,7 @@ void main(){
   const end=`
  gl_FragColor=vec4(fin(col,gl_FragCoord.xy),1.);
 }`;
-  const bloom=studio+`
- p*=max(.82,.65*uRes.y/uRes.x);
- col+=.34*uZenith*exp(-2.*dot(p,p));
- for(int i=0;i<8;i++){
-   float j=float(i),phase=j*1.78+.26*sin(t+j);
-   vec2 q=turn(phase)*(p-vec2(.07,-.06));
-   float size=1.-j*.097;
-   q.x-=size*.135;
-   q.y*=1.16;
-   float r=length(q),a=atan(q.y,q.x+.00001);
-   float fold=sin(3.*a+t*.55+j+.8*sin(a*2.+j));
-   float radius=size*(.37+.09*cos(2.*a+j)+(.04+.045*k)*fold);
-   float d=radius-r;
-   float l=.5+.5*cos(a+phase-.9+fold*1.4);
-   vec3 pigment=mix(tint(.5+.5*fold),uCloudLit,.18+.44*l);
-   vec3 petal=pigment*(.26+1.05*l)*(.52+.48*bell(d*5.));
-   petal+=mix(uSun,pigment,.38)*(.26*bell(d*27.)+.54*bell(d*180.))*(.22+l);
-   col*=1.-.29*bell(d*13.);
-   col=mix(col,petal,.88*smoothstep(-px,px,d));
- }
-`+end;
-  const aurora=studio+`
- col+=.28*uMid*(1.-uv.y);
- for(int i=0;i<3;i++){
-   float j=float(i),x=p.x+.22*j;
-   float u=x*4.+j*2.+.53*sin(t*.65+j);
-   float curve=.14*sin(u+.78*sin(u*1.73+t*.46))+.11*x;
-   float h=p.y+.26-.135*j-curve;
-   float strand=x+.029*sin(u*3.+t)+.13*h;
-   float ray=.72+.2*sin(94.*strand+u*3.+t)+.08*sin(177.*strand-t+u);
-   float fall=exp(-max(h,0.)*(5.+ray*2.))*smoothstep(-.04,.026,h);
-   vec3 curtain=mix(uCloudLit,tint(j*.5),smoothstep(-.02,.22,h));
-   col+=curtain*(ray*fall+.23*bell(h*8.))*(.32+.48*k);
-   col+=uSun*.11*bell(h*42.)*ray;
- }
- vec2 cell=p*96.;
- float star=h21(floor(cell));
- col+=uSun*step(.979,star)*bell(length(fract(cell)-.5)*10.)*(.37+.22*sin(t*3.+star*410.));
-`+end;
-  const glass=studio+`
- vec2 q=turn(.53+.07*sin(t))*p;
- col+=mix(uCloudLit,uZenith,uv.y)*.64*bell((q.x+.18)*2.6)+.35*uMid*uv.x;
- for(int i=0;i<5;i++){
-   float j=float(i);
-   vec2 v=q-vec2((j-2.)*.216,.12*sin(t+j*1.3));
-   vec2 b=abs(v)-vec2(.115,.32);
-   float d=length(max(b,0.))+min(max(b.x,b.y),0.)-.048;
-   float bend=exp(-abs(d)*23.);
-   float lens=v.x*(1.+bend*3.*k);
-   vec3 refractCol=mix(tint(.5+.45*sin(lens*13.+j)),uCloudLit,.54*bell((v.y+lens)*4.));
-   vec3 pane=mix(col,refractCol,.55)+uSun*(.14+.28*bell((v.y+.16+lens)*8.));
-   pane+=uSun*(.26*bend+.88*bell(d*190.))*(.65+.35*sin(v.y*14.+j));
-   col=mix(col*(1.-.32*bend),pane,1.-smoothstep(-px,px,d));
- }
-`+end;
+
   const fluid=studio+`
  vec2 q=turn(.43)*p*4.;
  float a=q.x+1.45*sin(q.y+t*.63),b=q.y*1.6+sin(a+t*.55);
@@ -298,39 +175,227 @@ void main(){
  col+=uSun*(.48*bell((line-.51)*6.)+.56*bell((line-.65)*23.)+.14*bell((line+.68)*8.));
  col+=uCloudLit*.52*pow(1.-n.z,2.);
 `+end;
-  const horizon=studio+`
- float x=p.x,water=.31;
- float y=abs(uv.y-water);
- float ripple=sin(y*245.+3.*sin(x*17.+t)+t*2.);
- if(uv.y<water)y=y*.54+.006*ripple;
- vec2 delta=vec2(x-.17,y-.32-.027*sin(t*.48));
- col=mix(uSun*.94,tint(.32),smoothstep(0.,.73,y));
- col+=uSun*(.52*exp(-length(delta)*7.)+1.-smoothstep(.044,.044+px,length(delta)));
- for(int i=0;i<5;i++){
-   float j=float(i),u=x*(4.+j)+j*2.34;
-   float ridge=(.18-.036*j)+(.56+.44*k)*(.055*sin(u)+.024*sin(2.5*u)+.012*sin(4.3*u));
-   vec3 hill=mix(mix(uSun,uCloudLit,.42),ground(),.26+.17*j);
-   hill+=.14*uSun*bell((y-ridge+.09)*16.+.22*sin(t+x*6.));
-   col=mix(col,hill,1.-smoothstep(ridge-px,ridge+px,y));
+
+  const starwater=COMMON+`
+uniform sampler2D uTex;
+uniform float uTexReady;
+vec2 droplet(vec2 suv,vec2 c,float t,float period,float delay,float maxR,out float glint){
+ vec2 d=(suv-c)*vec2(1.,1.62);
+ float r=length(d);
+ float age=fract((t+delay)/period)*period;
+ float speed=maxR/period;
+ float front=age*speed;
+ float dist=r-front;
+ // Smooth onset, natural radial damping, quiet fade back into mirror stillness
+ float life=smoothstep(0.,.14,age)*exp(-age*.36)*(1.-smoothstep(period*.76,period,age));
+ // Asymmetric tight capillary wavelet packet: crisp front, delicate trailing rings
+ float back=dist<0.?dist*22.:dist*38.;
+ float env=exp(-back*back)*life;
+ float phase=dist*(168.-age*6.);
+ float wave=sin(phase)*env;
+ float slope=cos(phase)*env;
+ // Thin luminous edge only on the tight tilted crest facing the viewer
+ glint=max(0.,slope)*smoothstep(.002,.04,abs(env));
+ return (d/max(r,.001))*wave;
+}
+void main(){
+ vec2 uv=gl_FragCoord.xy/uRes.xy;
+ float imgAsp=1376./768.;
+ float scrAsp=uRes.x/max(1.,uRes.y);
+ // Cover-fit cleanly across portrait, tablet, desktop, and ultrawide
+ vec2 suv=uv;
+ if(scrAsp>imgAsp){
+  float s=imgAsp/scrAsp;
+  suv.y=(uv.y-.5)*s+.5;
+ }else{
+  float s=scrAsp/imgAsp;
+  suv.x=(uv.x-.5)*s+.5;
  }
- if(uv.y<water){
-   col=mix(col,tint(.62),.44+y);
-   col+=uSun*(.28+.2*ripple)*bell((x-.17)*8.)*exp(-y*4.);
+ if(uTexReady<.5){
+  vec3 fallback=mix(uHorizon*.20,uZenith*.14,uv.y);
+  gl_FragColor=vec4(fin(fallback,gl_FragCoord.xy),1.);
+  return;
  }
-`+end;
-  const prism=studio+`
- vec2 q=turn(.68+.14*sin(t*.46))*p;
- float u=q.y+.19*sin(q.x*3.+t*.46)+.04*sin(q.x*7.-t*.36);
- vec3 spectrum=.5+.5*cos(u*10.+vec3(.1,2.2,4.3)+t*.36);
- vec3 hue=mix(tint(.5+.5*sin(u*7.)),spectrum,.14+.21*k);
- col+=hue*(.42+.8*bell(u*3.));
- col+=uCloudLit*.47*bell((u+.19)*9.)+uSun*.67*bell((u-.074)*12.);
- col+=uSun*.23*bell((q.x-.17)*5.)*bell(u*4.);
-`+end;
-  const SH={ 17:bloom,18:aurora,19:glass,20:fluid,21:horizon,22:prism, 1: SH_G,2: SH_S,5: FS,12: SH_H };
+ float t=uTime*.92;
+ float k=clamp(uIntensity,0.,2.);
+ // Four staggered real-water droplet ripples across the mirror pool (no static baked rings!)
+ float g1=0.,g2=0.,g3=0.,g4=0.;
+ vec2 disp=vec2(0.);
+ disp+=droplet(suv,vec2(.32,.36),t,6.8,0.6,.46,g1);
+ disp+=droplet(suv,vec2(.68,.56),t,7.8,3.2,.50,g2);
+ disp+=droplet(suv,vec2(.48,.72),t,8.4,5.4,.44,g3);
+ disp+=droplet(suv,vec2(.58,.24),t,9.2,1.9,.42,g4);
+ float crest=clamp(g1+g2+g3+g4,0.,1.4);
+ // Subtle calm surface micro-drift keeps even resting water softly liquid
+ vec2 drift=vec2(sin(suv.y*11.+t*.55),cos(suv.x*9.-t*.48))*.00065;
+ // True optical refraction bending real stars and Milky Way dust along every passing ring
+ vec2 warp=(disp*.0072+drift)*k;
+ vec2 sampleUv=clamp(suv+warp,vec2(.001),vec2(.999));
+ vec3 raw=texture2D(uTex,sampleUv).rgb;
+ // Tiny chromatic sparkle on crisp steep crests for glassy realism
+ float edgeDisp=length(disp);
+ float rCh=texture2D(uTex,clamp(sampleUv+disp*.0014*k,vec2(.001),vec2(.999))).r;
+ float bCh=texture2D(uTex,clamp(sampleUv-disp*.0014*k,vec2(.001),vec2(.999))).b;
+ vec3 refracted=mix(raw,vec3(rCh,raw.g,bCh),smoothstep(.04,.35,edgeDisp)*.75);
+ float lum=dot(refracted,vec3(.299,.587,.114));
+ // Natural gentle twinkling across real pinpoint stars
+ vec2 cell=floor(suv*vec2(160.,90.));
+ float hs=h21(cell);
+ float twWave=.5+.5*sin(t*(2.4+2.2*hs)+hs*62.83);
+ float twinkle=smoothstep(.36,.82,lum)*twWave*twWave*(.35+.28*k);
+ // Luminance-preserving 5-role Showcase palette grading keeping deep night water black-glass crisp
+ vec3 deepWater=mix(uHorizon*.15,uZenith*.13,.5);
+ vec3 skyMid=mix(uZenith*.60,uMid*.92,.58);
+ vec3 nebulaHi=mix(uMid,uCloudLit,.62);
+ vec3 starHi=mix(uCloudLit,uSun,.68);
+ vec3 graded=mix(deepWater,skyMid,smoothstep(.04,.24,lum));
+ graded=mix(graded,nebulaHi,smoothstep(.20,.50,lum));
+ graded=mix(graded,starHi,smoothstep(.46,.80,lum));
+ graded=mix(graded,mix(uSun,vec3(1.),.68),smoothstep(.76,1.,lum));
+ vec3 col=mix(graded,refracted,.08);
+ // Hairline reflected starlight riding the ripple crests—stronger over the Milky Way, quiet over black water
+ vec3 rimHue=mix(uCloudLit,uSun,.58);
+ col+=rimHue*crest*(.12+.18*k)*(.32+1.35*smoothstep(.04,.46,lum));
+ col+=mix(uCloudLit,vec3(1.),.72)*twinkle*.42;
+ // Preserve crisp obsidian water contrast
+ col*=mix(.74,1.06,smoothstep(.04,.52,lum));
+ gl_FragColor=vec4(fin(col,gl_FragCoord.xy),1.);
+}`;
+  const embers=COMMON+`
+vec3 sparkLayer(vec2 p,float t,float scale,float speed,float density,float sz,float blur){
+ vec2 q=p*scale;
+ q.y-=t*speed;
+ q.x+=sin(q.y*.42+t*.35)*.45;
+ vec2 id=floor(q),f=fract(q)-.5;
+ float h=h21(id);
+ if(h<1.-density)return vec3(0.);
+ float h2=h21(id+19.3),h3=h21(id+43.7);
+ float sway=.22*sin(t*(1.4+h2*1.8)+h*31.);
+ vec2 o=vec2((h2-.5)*.55+sway,(h3-.5)*.55);
+ vec2 d=f-o;
+ // Slight vertical stretch hints at upward rising speed
+ d.y*=.68;
+ float r=length(d);
+ float heat=clamp(1.-h*.65,0.,1.);
+ float pulse=.55+.45*sin(t*(2.8+h3*3.4)+h*91.);
+ float core=exp(-r*r/(sz*sz));
+ float halo=exp(-r*r/(sz*sz*blur*blur))*.42;
+ vec3 c=mix(uMid,uCloudLit,heat);
+ c=mix(c,uSun,smoothstep(.35,.95,core)*heat);
+ c=mix(c,vec3(1.),smoothstep(.78,.99,core)*.55);
+ return c*(core*1.15+halo)*pulse;
+}
+void main(){
+ vec2 uv=gl_FragCoord.xy/uRes.xy;
+ vec2 p=(uv-.5)*vec2(uRes.x/max(1.,uRes.y),1.);
+ float t=uTime*.78;
+ float k=clamp(uIntensity,0.,2.);
+ // Smoldering dusk base with gentle rising heat haze
+ float haze=fbm(vec2(p.x*1.8+sin(p.y*2.-t*.35)*.25,p.y*2.2-t*.42));
+ vec3 col=mix(uHorizon*.22,uZenith*.16,uv.y);
+ float warmBed=exp(-uv.y*2.6);
+ col+=mix(uZenith,uMid,.55)*warmBed*(.28+.32*haze);
+ col+=uCloudLit*smoothstep(.35,.92,haze)*warmBed*.22*(.5+.5*k);
+ // Three depth layers of drifting embers
+ float dens=clamp(.22+.24*k,.10,.62);
+ float fadeY=smoothstep(.0,.12,uv.y)*(1.-smoothstep(.72,1.08,uv.y));
+ vec3 sp=vec3(0.);
+ sp+=sparkLayer(p+vec2(2.1,0.),t,6.5,1.15,dens*.75,.075,4.2)*.55;
+ sp+=sparkLayer(p+vec2(9.4,3.7),t,11.5,1.75,dens,.052,3.4)*.88;
+ sp+=sparkLayer(p+vec2(5.2,7.1),t,19.0,2.55,dens*.85,.042,2.8)*1.05;
+ col+=sp*mix(.38,1.,fadeY)*(.65+.55*k);
+ col*=1.-.28*dot(p,p);
+ gl_FragColor=vec4(fin(col,gl_FragCoord.xy),1.);
+}`;
+  const caustics=COMMON+`
+float causticWeb(vec2 uv,float t){
+ vec2 p=mod(uv*6.2831853,6.2831853)-250.;
+ vec2 i=p;
+ float c=1.0;
+ float inten=.0048;
+ for(int n=0;n<4;n++){
+  float tt=t*(1.-(3.2/float(n+1)));
+  i=p+vec2(cos(tt-i.x)+sin(tt+i.y),sin(tt-i.y)+cos(tt+i.x));
+  float dx=max(abs(sin(i.x+tt)),.0001);
+  float dy=max(abs(cos(i.y+tt)),.0001);
+  c+=1./max(.0001,length(vec2(p.x*inten/dx,p.y*inten/dy)));
+ }
+ c/=4.;
+ c=1.17-pow(max(0.,c),1.4);
+ return clamp(pow(max(0.,abs(c)),8.),0.,1.);
+}
+void main(){
+ vec2 uv=gl_FragCoord.xy/uRes.xy;
+ float asp=uRes.x/max(1.,uRes.y);
+ vec2 q=vec2(uv.x*asp,uv.y)*.92;
+ float t=uTime*.32;
+ float k=clamp(uIntensity,0.,2.);
+ // Dual-layer optical caustic web with slight chromatic edge split
+ float w=causticWeb(q+vec2(.02*t,-.012*t),t);
+ float wR=causticWeb(q+vec2(.02*t+.006,-.012*t),t);
+ float wB=causticWeb(q+vec2(.02*t-.006,-.012*t),t);
+ float w2=causticWeb(q*1.55+vec2(-.018*t,.015*t)+vec2(3.1,1.7),t*.82);
+ vec3 waterBase=mix(uHorizon*.28,uZenith*.55,smoothstep(0.,1.,uv.y));
+ waterBase=mix(waterBase,uMid*.72,fbm(q*1.4+t*.12)*.42);
+ vec3 webHue=mix(uCloudLit,uSun,.52);
+ vec3 col=waterBase;
+ vec3 dispWeb=vec3(wR,w,wB);
+ col+=mix(uMid,uCloudLit,.65)*w2*(.26+.28*k);
+ col+=mix(webHue,vec3(1.),.35)*dispWeb*(.45+.58*k);
+ // Subtle surface depth falloff keeping edges calm and legible
+ col*=mix(.72,1.08,smoothstep(.0,.85,uv.y));
+ col*=1.-.22*dot(uv-.5,uv-.5)*2.;
+ gl_FragColor=vec4(fin(col,gl_FragCoord.xy),1.);
+}`;
+  const eclipse=COMMON+`
+void main(){
+ vec2 uv=gl_FragCoord.xy/uRes.xy;
+ float asp=uRes.x/max(1.,uRes.y);
+ vec2 p=(uv-.5)*vec2(asp,1.);
+ float t=uTime*.35;
+ float k=clamp(uIntensity,0.,2.);
+ float r=length(p);
+ float ang=atan(p.y,p.x+.00001);
+ float R=.225;
+ // Faint deep-space starfield outside the eclipse corona
+ vec2 cell=floor(p*78.);
+ float h=h21(cell);
+ float st=step(.982,h)*exp(-dot(fract(p*78.)-.5,fract(p*78.)-.5)*18.)*(.5+.5*sin(t*3.+h*88.))*smoothstep(R+.04,R+.26,r);
+ // Radial solar wind streamers rotating softly around the eclipsed disc
+ vec2 polar=vec2(cos(ang*2.+t*.08),sin(ang*2.+t*.08))*1.45;
+ float stream1=fbm(polar+vec2(r*2.8-t*.22,t*.10));
+ float stream2=fbm(vec2(cos(ang*4.-t*.11),sin(ang*4.-t*.11))*1.8+r*2.2-t*.16);
+ float rays=.55+.45*stream1*1.35+.32*stream2;
+ float dr=max(0.,r-R);
+ float corona=exp(-dr*(4.2-1.1*min(k,1.4)))*rays;
+ float innerRim=exp(-dr*38.);
+ // Diamond-ring highlight sweeping gracefully near upper-right rim
+ float beadAng=.72+.18*sin(t*.42);
+ float da=ang-beadAng;
+ float sa=sin(da*.5);
+ float arc=exp(-sa*sa*18.);
+ float flare=exp(-dr*14.)*arc*(.55+.55*k);
+ vec2 bp=p-vec2(cos(beadAng),sin(beadAng))*R;
+ float bead=exp(-dot(bp,bp)*950.);
+ // Palette-driven corona fading cleanly into obsidian space
+ vec3 col=mix(uHorizon*.12,uZenith*.16,.55)+mix(uCloudLit,vec3(1.),.6)*st*.75;
+ vec3 corHue=mix(uZenith,uMid,smoothstep(0.,.35,dr));
+ corHue=mix(corHue,uCloudLit,clamp(rays*.62,0.,1.));
+ col+=corHue*corona*(.68+.52*k);
+ col+=mix(uCloudLit,uSun,.68)*(innerRim*(.75+.45*k)+flare*.85);
+ col+=mix(uSun,vec3(1.),.72)*bead*1.65;
+ // Clean obsidian moon shadow disc with soft anti-aliased silhouette
+ float px=1.6/max(1.,uRes.y);
+ float disc=1.-smoothstep(R-px,R+px,r);
+ vec3 moonBody=uHorizon*.035;
+ col=mix(col,moonBody,disc);
+ gl_FragColor=vec4(fin(col,gl_FragCoord.xy),1.);
+}`;
+  const SH={ 20:fluid,26:starwater,27:embers,28:caustics,29:eclipse,5: FS };
   const RATE={ 5: 1.47 };
-  const UN=['uRes','uTime','uIntensity','uDim','uZenith','uMid','uCloudLit','uSun','uHorizon'];
+  const UN=['uRes','uTime','uIntensity','uDim','uZenith','uMid','uCloudLit','uSun','uHorizon','uTex','uTexReady'];
   let cv,gl,U,vsh,ok=null,curT=0,progs={},bad={},gone=false,ro,io,host=null,raf=0,last=0,T=0,vis=true,cs=null,tgt=null,origSync=null;
+  let starTex=null,starTexReady=false,starTexLoading=false;
   const cc=document.createElement('canvas').getContext('2d');
   const rgb=c => { cc.fillStyle='#000'; cc.fillStyle=c; const h=cc.fillStyle; return [1,3,5].map(i => parseInt(h.substr(i,2),16)/255) };
   const tokens=() => {
@@ -351,7 +416,7 @@ void main(){
       const b=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,b);
       gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
       gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
-      cv.addEventListener('webglcontextlost',e => { e.preventDefault(); gone=true; detach(); if(origSync&&window.GLSKY) { GLSKY.sync=origSync; origSync() } });
+      cv.addEventListener('webglcontextlost',e => { e.preventDefault(); gone=true; starTex=null; starTexReady=false; starTexLoading=false; detach(); if(origSync&&window.GLSKY) { GLSKY.sync=origSync; origSync() } });
       ro=new ResizeObserver(() => { fit(); schedule() });
       io=new IntersectionObserver(es => { vis=es[es.length-1].isIntersecting; if(vis) schedule() });
       addEventListener('shelf-motion-activity',()=>{if(!renderActivity.suspended){last=performance.now();schedule()}});
@@ -359,6 +424,33 @@ void main(){
       ok=true
     } catch(e) { ok=false }
     return ok
+  }
+  function ensureStarTex() {
+    if(!gl||starTex||starTexLoading) return;
+    starTexLoading=true;
+    const t=gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D,t);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([4,6,14,255]));
+    starTex=t;
+    const img=new Image();
+    img.onload=() => {
+      if(!gl||gone||starTex!==t) return;
+      gl.bindTexture(gl.TEXTURE_2D,starTex);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+      starTexReady=true;
+      starTexLoading=false;
+      schedule();
+    };
+    img.onerror=() => {
+      if(starTex===t)starTexLoading=false;
+    };
+    img.src='assets/starwater.jpg?v=2';
   }
   const pacer=createEffectPacer();
   function fit() {
@@ -372,6 +464,13 @@ void main(){
     gl.uniform2f(U.uRes,cv.width,cv.height); gl.uniform1f(U.uTime,T+7.5);
     gl.uniform1f(U.uIntensity,v.i/50); gl.uniform1f(U.uDim,v.d/100*.75);
     gl.uniform3fv(U.uZenith,cs[0]); gl.uniform3fv(U.uMid,cs[1]); gl.uniform3fv(U.uCloudLit,cs[2]); gl.uniform3fv(U.uSun,cs[3]); gl.uniform3fv(U.uHorizon,cs[4]);
+    if(U.uTex) {
+      ensureStarTex();
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D,starTex);
+      gl.uniform1i(U.uTex,0);
+      gl.uniform1f(U.uTexReady,starTexReady?1:0);
+    }
     gl.drawArrays(gl.TRIANGLE_STRIP,0,4)
   }
   const gust=n => { const q=n/1000; return 1+.2*Math.sin(q*.13)+.1*Math.sin(q*.31+1.7)+.05*Math.sin(q*.77+.4) };  /* wind is never perfectly steady */
@@ -383,7 +482,7 @@ void main(){
     // Leave more frame time for card transforms during gestures and spring motion.
     const busy=renderActivity.scrolling||SC.drag||SC.goal!=null;
     if(moving&&pacer.sample(now,busy))fit();
-    else if(moving&&now-last<pacer.interval(busy?32:curT>=15?30:15)){schedule();return}
+    else if(moving&&now-last<pacer.interval(busy?32:curT>=15&&curT<26?30:15)){schedule();return}
     const dt=Math.max(.001,Math.min(.1,(now-last)/1000)); last=now;
     if(moving) T+=dt*m*(RATE[curT]||1)*(curT===5? gust(now):1);
     let fading=false; const k=1-Math.exp(-dt*11);
@@ -411,13 +510,18 @@ void main(){
     if(host) { host.removeAttribute('data-live'); try { ro.unobserve(host); io.unobserve(host) } catch(_) { } if(cv){cv.remove();cv.width=cv.height=1} host=null }
   }
 
-  const isLandscape=t=>t===15||t===16;
+  const isLandscape=t=>t===16||t===23||t===24||t===25||t===30||t===31||t===32||t===33||t===34||t===35||t===36||t===37;
   const roles=t=>['--color-primary','--color-secondary','--color-accent','--color-highlight','--bg-base'].map(key=>rgb(t[key]));
   function preload(p){
     if(p&&isLandscape(tpl()))window.SCENES.preload(roles(scTokens(p)));
   }
   function useSky() {
     const tp=tpl();
+    // Release the full-size texture on switching effects or losing connectivity.
+    if(tp!==26&&starTex){
+      gl.deleteTexture(starTex);
+      starTex=null;starTexReady=false;starTexLoading=false;
+    }
     if((tp<7||tp>=15)&&window.CANVASFX) window.CANVASFX.stop();
     if(tp===6) {
       window.SCENES.stop();

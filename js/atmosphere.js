@@ -28,14 +28,14 @@ export function atmosphere(pixels,w,rect,decision){
   const neutral=colour/mass<.035&&vivid/mass<.0008;
   // Template IDs correspond to the existing effect picker.
   let tpl,reason;
-  if(neutral){tpl=19;reason='Monochrome tones'}
-  else if(band>.3&&band>=focus*.85){tpl=21;reason='Horizontal light band'}
-  else if(light<.44&&focus>.25){tpl=12;reason='Isolated light on dark tones'}
+  if(neutral){tpl=7;reason='Monochrome tones'}
+  else if(band>.3&&band>=focus*.85){tpl=5;reason='Horizontal light band'}
+  else if(light<.44&&focus>.25){tpl=8;reason='Isolated light on dark tones'}
   else if(warmth>.42&&light<.48){tpl=11;reason='Deep warm tones'}
-  else if(warmth<-.32){tpl=18;reason='Cool colour range'}
-  else if(light>.68||decision.profile==='uniform'){tpl=22;reason='Soft, even light'}
+  else if(warmth<-.32){tpl=26;reason='Cool colour range'}
+  else if(light>.68||decision.profile==='uniform'){tpl=13;reason='Soft, even light'}
   else if(energy>.55){tpl=20;reason='Fine detail and contrast'}
-  else{tpl=17;reason='Layered colour fields'}
+  else{tpl=13;reason='Layered colour fields'}
   const s=Math.round((neutral?14:23)+energy*(neutral?13:37)+focus*8);
   const i=Math.round(27+contrast*28+focus*16+energy*10);
   const d=Math.round(5+light*28+(1-contrast)*6);

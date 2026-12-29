@@ -55,7 +55,7 @@ const avg=m => {
   return a.length? a.reduce((x,y) => x+y,0)/a.length:null
 };
 
-let onlyNew=false,trR=12,selMenu='',tab='',rated=false,so='score',view='grid',insOn=false,selOn=false,onlySel=false,askDel=false,sel=new Set();
+let onlyNew=false,pickNext=false,trR=12,selMenu='',tab='',rated=false,so='score',view='grid',insOn=false,selOn=false,onlySel=false,askDel=false,sel=new Set();
 try {
   view=localStorage.getItem(KEY+'.v')||view
 } catch(e) { }
@@ -84,6 +84,11 @@ const btn=(a,k,on,t) => `<button data-${a}="${k}" aria-pressed="${on}">${t}</but
  * Redraws the library view using the current filters and sort.
  */
 const behind=m => +m.latest>(+m.read||0)&&m.status!=='Completed';
+const lastTouch=m => Math.max(+m.readAt||0,+m.updated||0,+m.added||0);
+const isStale=m => {
+  const lastRead=+m.readAt||+m.added||+m.updated;
+  return m.status==='Reading'&&lastRead>0&&Date.now()-lastRead>=30*864e5;
+};
 
 function scopedList() { return window.TRK? list.filter(TRK.ok):list }
 
@@ -117,8 +122,9 @@ function renderLibraryCards(rows){
       const card=document.createElement('article');
       const info='<div class="meta"><span class="ch"></span><span class="tile" title="Score"></span></div><h2><a></a></h2>';
       card.innerHTML='<div class="cv"><span class="ph"></span><div class="bd"></div></div>'+
-        (layout?'<div>'+info+'</div>':info)+
+        (layout?'<div>'+info+'</div><div class="row-step" role="group" aria-label="Chapter stepper"><button type="button" data-step="-1" aria-label="Previous chapter" title="Previous chapter">−</button><span></span><button type="button" data-step="1" aria-label="Next chapter" title="Next chapter">+</button></div>':info)+
         '<div class="nx-q"><button type="button" data-k="plus" title="Add a chapter" aria-label="Add a chapter">+1</button><button type="button" data-k="more" title="More actions" aria-label="More actions">⋯</button></div>';
+      card.tabIndex=0;
       entry={card,layout,cv:card.firstElementChild};
       card._title=m;
       libraryCards.set(m,entry)
@@ -150,6 +156,8 @@ function renderLibraryCards(rows){
     if(entry.read!==m.read||entry.total!==m.total||entry.latest!==m.latest||entry.rel!==m.rel){
       const latest=+m.latest,left=latest-(+m.read||0);
       card.querySelector('.ch').textContent='Ch. '+prog(m);
+      const stepVal=card.querySelector('.row-step span');
+      if(stepVal)stepVal.textContent=m.read!==''&&m.read!=null?m.read:0;
       cv.querySelector('.bd').innerHTML=(m.rel?`<span class="rl" style="--d:${RC[m.rel]}">${esc(m.rel)}</span>`:'')+
         (latest>0?(left<=0?'<span class="ok">Up to date</span>':`<span>${left} new</span>`):'');
       entry.read=m.read;entry.total=m.total;entry.latest=m.latest;entry.rel=m.rel
@@ -187,7 +195,15 @@ function renderLibraryCards(rows){
     releaseCover(img);
     old.remove()
   }
-  if(!cards.length){grid.innerHTML='<p>No titles match. Clear the filters or add one.</p>';return}
+  if(!cards.length){
+    const filtered=!!($('#q').value.trim()||$('#min').value||$('#nc').checked||$('#stale')?.checked||$('#fg').value||tab||onlyNew||pickNext||rated);
+    grid.innerHTML=`<div class="lib-empty"><p>${filtered?'No titles match your current filters.':'Your shelf is empty. Add your first title to get started.'}</p><div class="lib-empty-act">${filtered?'<button type="button" data-clear-filters>Clear filters</button>':''}<button type="button" class="main" data-empty-add>Add title</button></div></div>`;
+    const cf=grid.querySelector('[data-clear-filters]');
+    if(cf)cf.onclick=clearAllFilters;
+    const ea=grid.querySelector('[data-empty-add]');
+    if(ea)ea.onclick=()=>($('#al_b')||$('#add'))?.click();
+    return
+  }
   // On browsers with grid reading order, a sort can keep every connected
   // image in place. Keyboard and screen reader traversal follow the grid.
   // Manual sorting always uses real DOM order for Sortable.
@@ -386,7 +402,7 @@ function draw() {
     FL.push(m);
     tracker.push({m,i,a:avg(m)});
   });
-  const q=$('#q').value.toLowerCase(),min=$('#min').value,nc=$('#nc').checked;
+  const q=$('#q').value.toLowerCase(),min=$('#min').value,nc=$('#nc').checked,stale=!!$('#stale')?.checked;
 
   const genres=[...new Set(FL.flatMap(GS))].sort(),g=genres.includes($('#fg').value)? $('#fg').value:'';
 
@@ -397,7 +413,7 @@ function draw() {
   $('#fs').value=tab;
 
   const hits=fuzzy(q,() => list.map(m => m.title));
-  let v=tracker.filter(x => selOn&&onlySel?sel.has(x.i):(!tab||x.m.status===tab)&&(!onlyNew||behind(x.m))&&(!rated||x.a!==null)&&(!hits||hits.has(x.i))&&(!g||GS(x.m).includes(g))&&(!nc||!/^data:image\//.test(covers[x.m.cover]))&&(!min||(min==='none'? x.a===null:x.a!==null&&x.a>=+min)));
+  let v=tracker.filter(x => selOn&&onlySel?sel.has(x.i):(!tab||x.m.status===tab)&&(!onlyNew||behind(x.m))&&(!pickNext||(x.m.status==='Reading'&&behind(x.m)))&&(!stale||isStale(x.m))&&(!rated||x.a!==null)&&(!hits||hits.has(x.i))&&(!g||GS(x.m).includes(g))&&(!nc||!/^data:image\//.test(covers[x.m.cover]))&&(!min||(min==='none'? x.a===null:x.a!==null&&x.a>=+min)));
 
   renderShelves(tracker,v,q);
   const useElo=so==='elo'&&window.ARENA&&ARENA.unlocked();
@@ -405,13 +421,18 @@ function draw() {
     const t=+m.latest>0? +m.latest:+m.total;
     return m.status==='Completed'||!(t>0)? 1e9:Math.max(0,t-(+m.read||0))
   };
-  v.sort((x,y) => od==='manual'? x.i-y.i:od==='title'? x.m.title.localeCompare(y.m.title):od==='score'? (y.a??-1)-(x.a??-1):od==='elo'? (useElo?ARENA.eloOf(y.m)-ARENA.eloOf(x.m):(y.a??-1)-(x.a??-1)):od==='left'? rem(x.m)-rem(y.m):od==='read'? (+y.m.read||0)-(+x.m.read||0):(+y.m[od]||0)-(+x.m[od]||0)||(od==='added'? y.i-x.i:0));
+  if(pickNext){
+    v.sort((x,y)=>lastTouch(y.m)-lastTouch(x.m));
+  }else{
+    v.sort((x,y) => od==='manual'? x.i-y.i:od==='title'? x.m.title.localeCompare(y.m.title):od==='score'? (y.a??-1)-(x.a??-1):od==='elo'? (useElo?ARENA.eloOf(y.m)-ARENA.eloOf(x.m):(y.a??-1)-(x.a??-1)):od==='left'? rem(x.m)-rem(y.m):od==='read'? (+y.m.read||0)-(+x.m.read||0):(+y.m[od]||0)-(+x.m[od]||0)||(od==='added'? y.i-x.i:0));
+  }
 
   if(hits&&od!=='manual') v.sort((x,y) => hits.get(x.i)-hits.get(y.i));
 
   renderLibraryStats(FL,tracker);
 
-  renderLibraryControl('#tabs',btn('t','',!tab,'All')+TABS.map(s => btn('t',s,tab===s,L(s))).join('')+`<button data-r="1" class="rt" aria-pressed="${rated}">★ Rated</button><button data-n="1" class="rt" aria-pressed="${onlyNew}" title="Titles with chapters you haven’t read">● New chapters${FL.some(behind)? ' ('+FL.filter(behind).length+')':''}</button>`);
+  const pickCount=FL.filter(m=>m.status==='Reading'&&behind(m)).length;
+  renderLibraryControl('#tabs',btn('t','',!tab,'All')+TABS.map(s => btn('t',s,tab===s,L(s))).join('')+`<button data-r="1" class="rt" aria-pressed="${rated}">★ Rated</button><button data-n="1" class="rt" aria-pressed="${onlyNew}" title="Titles with chapters you haven’t read">● New chapters${FL.some(behind)? ' ('+FL.filter(behind).length+')':''}</button><button data-p="1" class="rt" aria-pressed="${pickNext}" title="Reading titles with unread chapters, most recently updated first">↻ Pick up next${pickCount?' ('+pickCount+')':''}</button>`);
 
   $('#shown').textContent=(v.length===FL.length? FL.length+' titles':v.length+' of '+FL.length+' titles')+(sortOn()&&window.Sortable? ' · drag to reorder (long-press on touch)':'');
 
@@ -419,7 +440,14 @@ function draw() {
 
   [...$('#views').children].forEach(b => b.setAttribute('aria-pressed',b.dataset.v===view));
 
-  const filter=JSON.stringify([window.TRK?.cur(),q,min,nc,g,tab,onlyNew,rated,onlySel,so]);
+  const fbBtn=$('#fb');
+  if(fbBtn){
+    const advCount=(g?1:0)+(min?1:0)+(nc?1:0)+(stale?1:0);
+    fbBtn.dataset.active=advCount?'true':'false';
+    fbBtn.innerHTML='≡ Advanced filters'+(advCount?` <span class="fb-cnt">${advCount}</span>`:'');
+  }
+
+  const filter=JSON.stringify([window.TRK?.cur(),q,min,nc,stale,g,tab,onlyNew,pickNext,rated,onlySel,so]);
   renderLibraryCards(pagedTitles(v,filter));
   setupSort();
   insights(FL);
@@ -748,25 +776,34 @@ $('#f').addEventListener('click',e => {
   reframe()
 });
 
-function open_(i,section='') {
+function open_(i,section='',manual=false) {
   if(!ready) return;
   editing=i;
+  const dlgEl=$('#dlg');
+  dlgEl.classList.toggle('manual-add',!!manual);
   const m=i===null? clean({}):list[i];
 
   const inp=(k,l,x='type="number" min="0" step="any"') => `<label>${l}<input name="${k}" value="${esc(m[k])}" ${x}></label>`;
 
   pic=[];
 
-  $('#f').innerHTML=`<label>Title<div class="tsw"><input name="title" value="${esc(m.title)}" required autocomplete="off" placeholder="Type to search ${window.TRK&&(editing===null? TRK.nov():TRK.nov(m))? 'novels':'AniList'}"><span class="tsi" aria-hidden="true">⌕</span><div id="ts_res" hidden></div></div></label><input type="hidden" name="genre" value="${esc(m.genre)}"><input type="hidden" name="al" value="${esc(m.al||'')}"><input type="hidden" name="mal" value="${esc(m.mal||'')}"><input type="hidden" name="latest" value="${esc(m.latest)}"><div id="frame"><img id="prev" alt="Cover preview, drag to reposition" draggable="false" style="${look(m)}" ${src(m)? `src="${src(m)}"`:'hidden'}></div><input type="hidden" name="pos" value="${xy(m.pos).join(' ')}"><input type="hidden" name="fit" value="${m.fit==='contain'? 'contain':'cover'}"><div class="cvp"><div class="cvr"><small>Drag the preview to reposition</small><button type="button" id="rs" class="ghost">Reset</button></div><div class="cvr"><span>Cover size</span><div class="seg" role="group" aria-label="Cover size"><button type="button" data-fit="cover" aria-pressed="${m.fit==='contain'? 'false':'true'}">Fill</button><button type="button" data-fit="contain" aria-pressed="${m.fit==='contain'? 'true':'false'}">Fit</button></div></div><div class="zrow"><div class="cvr"><span>Zoom</span><b id="zv"></b></div><input type="range" class="zr" name="zoom" min="1" max="3" step="0.05" value="${zoomOf(m)}" aria-label="Zoom"></div><div class="cvr"><span>Cover quality</span><div class="seg" role="group" aria-label="Cover quality"><button type="button" data-cq="standard" title="Up to about 400 KB" aria-pressed="${cq()==='high'? 'false':'true'}">Standard</button><button type="button" data-cq="high" title="Up to about 800 KB" aria-pressed="${cq()==='high'? 'true':'false'}">High</button></div></div></div><label class="addpic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8M3 17l5-5 5 5 4-4 4 4M19 2v6m-3-3h6"/><circle cx="9" cy="8" r="1"/></svg><span>${src(m)? 'Add images':'Add cover'}</span><input type="file" id="pic" accept="image/*" multiple></label><small id="picn"></small><div class="two"><label>Status<select name="status">${TABS.map(s => `<option value="${s}" ${s===m.status? 'selected':''}>${L(s)}</option>`).join('')}</select></label><label>Release<select name="rel"><option value="">Unknown</option>${RELS.map(r => `<option value="${r}" ${r===m.rel? 'selected':''}>${r}</option>`).join('')}</select></label></div><div class="two">${inp('read','Chapters read')}${inp('total','Total chapters')}</div><label>Link (where you read it)<input name="link" type="url" inputmode="url" autocomplete="off" placeholder="Paste a page link" value="${esc(m.link||'')}"></label><small id="f_rn"></small>
+  $('#f').innerHTML=`<label>Title<div class="tsw"><input name="title" value="${esc(m.title)}" required autocomplete="off" placeholder="${manual?'Enter title':'Type to search '+(window.TRK&&(editing===null? TRK.nov():TRK.nov(m))? 'novels':'AniList')}"><span class="tsi" aria-hidden="true">⌕</span><div id="ts_res" hidden></div></div></label><input type="hidden" name="genre" value="${esc(m.genre)}"><input type="hidden" name="al" value="${esc(m.al||'')}"><input type="hidden" name="mal" value="${esc(m.mal||'')}"><input type="hidden" name="latest" value="${esc(m.latest)}"><div id="frame"><img id="prev" alt="Cover preview, drag to reposition" draggable="false" style="${look(m)}" ${src(m)? `src="${src(m)}"`:'hidden'}></div><input type="hidden" name="pos" value="${xy(m.pos).join(' ')}"><input type="hidden" name="fit" value="${m.fit==='contain'? 'contain':'cover'}"><div class="cvp"><div class="cvr"><small>Drag the preview to reposition</small><button type="button" id="rs" class="ghost">Reset</button></div><div class="cvr"><span>Cover size</span><div class="seg" role="group" aria-label="Cover size"><button type="button" data-fit="cover" aria-pressed="${m.fit==='contain'? 'false':'true'}">Fill</button><button type="button" data-fit="contain" aria-pressed="${m.fit==='contain'? 'true':'false'}">Fit</button></div></div><div class="zrow"><div class="cvr"><span>Zoom</span><b id="zv"></b></div><input type="range" class="zr" name="zoom" min="1" max="3" step="0.05" value="${zoomOf(m)}" aria-label="Zoom"></div><div class="cvr"><span>Cover quality</span><div class="seg" role="group" aria-label="Cover quality"><button type="button" data-cq="standard" title="Up to about 400 KB" aria-pressed="${cq()==='high'? 'false':'true'}">Standard</button><button type="button" data-cq="high" title="Up to about 800 KB" aria-pressed="${cq()==='high'? 'true':'false'}">High</button></div></div></div><label class="addpic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8M3 17l5-5 5 5 4-4 4 4M19 2v6m-3-3h6"/><circle cx="9" cy="8" r="1"/></svg><span>${src(m)? 'Add images':'Add cover'}</span><input type="file" id="pic" accept="image/*" multiple></label><small id="picn"></small><div class="two"><label>Status<select name="status">${TABS.map(s => `<option value="${s}" ${s===m.status? 'selected':''}>${L(s)}</option>`).join('')}</select></label><label>Release<select name="rel"><option value="">Unknown</option>${RELS.map(r => `<option value="${r}" ${r===m.rel? 'selected':''}>${r}</option>`).join('')}</select></label></div><div class="two">${inp('read','Chapters read')}${inp('total','Total chapters')}</div><label>Link (where you read it)<input name="link" type="url" inputmode="url" autocomplete="off" placeholder="Paste a page link" value="${esc(m.link||'')}"></label><small id="f_rn"></small>
 <div class="bar"><button class="main" value="save">Save title</button><button value="x" formnovalidate>Cancel</button>${i===null? '':'<button type="button" id="del">Delete</button>'}</div>`;
 
-  $('#dlg').returnValue='';
+  dlgEl.returnValue='';
   window.setupTitleEditor(m,section);
-  $('#dlg').showModal();
+  dlgEl.showModal();
   window.sizeEditorTitle()
 }
+window.openManualAdd=(prefill='') => {
+  open_(null,'',true);
+  const t=$('#f [name=title]');
+  if(t&&prefill) { t.value=prefill; window.sizeEditorTitle(); }
+  if(t&&!matchMedia('(pointer:coarse)').matches) t.focus();
+};
 
 $('#dlg').onclose=() => {
+  $('#dlg').classList.remove('manual-add');
   if($('#dlg').returnValue!=='save') return;
   const fd=Object.fromEntries(new FormData($('#f')));
   const prior=list[editing]||{},m=clean({ ...prior,...fd });
@@ -806,13 +843,14 @@ $('#f').addEventListener('change',e => {
   } catch(_) { }
 });
 
-$('#f').onchange=async e => {
-  if(e.target.id!=='pic'||!e.target.files.length) return;
-  const files=[...e.target.files],target=pic,save_=$('#f button.main')||$('#f button[value=save]');
+async function prepareCoverFiles(files) {
+  const imgs=[...files].filter(f=>!f.type||f.type.startsWith('image/'));
+  if(!imgs.length) return;
+  const target=pic,save_=$('#f button.main')||$('#f button[value=save]');
   if(save_) save_.disabled=true;
   $('#picn').textContent='Preparing images…';
 
-  for(const f of files) {
+  for(const f of imgs) {
     try {
       target.push(await shrink(f))
     } catch(x) {
@@ -820,14 +858,40 @@ $('#f').onchange=async e => {
     }
   }
 
+  if(target!==pic)return;
   if(save_) save_.disabled=false;
   $('#picn').textContent=target.length? target.length+(target.length===1?' image':' images')+' ready':'Couldn’t prepare this image. Try a JPEG or PNG.';
-  if(target[0]) $('#f .addpic span').textContent='Add images';
+  if(target[0]) { const sp=$('#f .addpic span'); if(sp) sp.textContent='Add images' }
   if(target[0]&&$('#prev').hidden) {
     $('#prev').src=target[0];
     $('#prev').hidden=false
   }
+}
+
+$('#f').onchange=async e => {
+  if(e.target.id!=='pic'||!e.target.files.length) return;
+  await prepareCoverFiles(e.target.files)
 };
+
+/* Drag-and-drop cover upload onto #frame */
+(()=>{
+  const f=$('#f');
+  if(!f)return;
+  const hit=e=>e.target.closest?.('#frame');
+  f.addEventListener('dragover',e=>{
+    const fr=hit(e);if(!fr)return;
+    e.preventDefault();fr.classList.add('drag-over')
+  });
+  f.addEventListener('dragleave',e=>{
+    const fr=hit(e);if(!fr)return;
+    if(!fr.contains(e.relatedTarget))fr.classList.remove('drag-over')
+  });
+  f.addEventListener('drop',e=>{
+    const fr=hit(e);if(!fr)return;
+    e.preventDefault();fr.classList.remove('drag-over');
+    if(e.dataTransfer?.files?.length)prepareCoverFiles(e.dataTransfer.files)
+  });
+})();
 
 $('#f').onclick=e => {
   if(e.target.id==='del') {
@@ -836,14 +900,31 @@ $('#f').onclick=e => {
       e.target.textContent='Tap again to delete';
       return
     }
-    list.splice(editing,1);
+    const idx=editing,removed=list[idx];
+    list.splice(idx,1);
     leave();
     $('#dlg').close();
-    save()
+    save();
+    if(removed&&window.nxToast){
+      window.nxToast('Deleted “'+removed.title+'”',()=>{
+        list.splice(Math.min(idx,list.length),0,removed);
+        save()
+      })
+    }
   }
 };
 
 $('#list').onclick=e => {
+  const step=e.target.closest('.row-step button[data-step]');
+  if(step&&!selOn){
+    e.preventDefault();e.stopPropagation();
+    const row=step.closest('[data-open]'),i=row?+row.dataset.open:-1,d=+step.dataset.step;
+    if(i>=0&&list[i]){
+      if(window.nxBumpChapter)window.nxBumpChapter(i,d);
+      else{list[i].read=Math.max(0,(+list[i].read||0)+d);list[i].readAt=Date.now();save()}
+    }
+    return
+  }
   const c=e.target.closest('[data-open]');
   if(c) {
     e.preventDefault();
@@ -1069,11 +1150,25 @@ $('#fs').onchange=e => {
   tab=e.target.value;
   draw()
 };
+function clearAllFilters(){
+  tab='';onlyNew=false;pickNext=false;rated=false;
+  $('#q').value='';$('#fg').value='';$('#min').value='';$('#nc').checked=false;
+  const st=$('#stale');if(st)st.checked=false;
+  draw()
+}
 ['q','min','nc','fg'].forEach(id => $('#'+id).oninput=draw);
+if($('#stale'))$('#stale').oninput=draw;
+if($('#more_clr'))$('#more_clr').onclick=clearAllFilters;
 
 $('#tabs').onclick=e => {
   if(e.target.closest('[data-n]')) {
     onlyNew=!onlyNew;
+    draw();
+    return
+  }
+  if(e.target.closest('[data-p]')) {
+    pickNext=!pickNext;
+    if(pickNext)tab='';
     draw();
     return
   }
@@ -1084,14 +1179,39 @@ $('#tabs').onclick=e => {
   }
   const b=e.target.closest('[data-t]');
   if(b) {
-    changeSegment(b,'data-t',()=>{tab=b.dataset.t})
+    changeSegment(b,'data-t',()=>{tab=b.dataset.t;pickNext=false})
   }
 };
+
+/* Arrow-key navigation across library cards (← ↑ ↓ →, Enter to open, + to bump chapter) */
+addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||selOn||document.querySelector('dialog[open]'))return;
+  if(e.defaultPrevented||e.target.closest?.('input,textarea,select,button,a,summary,[contenteditable],.nx-menu,#nx_k,[role=menu]'))return;
+  if($('#lib')?.hidden||!$('#page')?.hidden)return;
+  const key=e.key;
+  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter','+','='].includes(key))return;
+  const grid=$('#list');if(!grid)return;
+  const cards=[...grid.querySelectorAll('article[data-open]')];if(!cards.length)return;
+  if(grid.style.readingFlow==='grid-rows')cards.sort((a,b)=>Number(a.style.order)-Number(b.style.order));
+  const active=document.activeElement?.closest?.('#list article[data-open]');
+  if(key==='Enter'){if(active){e.preventDefault();location.hash='t-'+active.dataset.open}return}
+  if(key==='+'||key==='='){
+    if(active){e.preventDefault();const i=+active.dataset.open;if(window.nxBumpChapter)window.nxBumpChapter(i,1)}
+    return
+  }
+  e.preventDefault();
+  if(!active){cards[0].focus({preventScroll:true});cards[0].scrollIntoView({block:'nearest'});return}
+  const idx=cards.indexOf(active);
+  const cols=Math.max(1,getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length);
+  const delta=key==='ArrowLeft'?-1:key==='ArrowRight'?1:key==='ArrowUp'?-cols:cols;
+  const next=cards[Math.max(0,Math.min(cards.length-1,idx+delta))];
+  if(next){next.focus({preventScroll:true});next.scrollIntoView({block:'nearest'})}
+});
 
 $('#sorts').onclick=e => {
   const b=e.target.closest('[data-s]');
   if(b) {
-    changeSegment(b,'data-s',()=>{so=b.dataset.s})
+    changeSegment(b,'data-s',()=>{so=b.dataset.s;pickNext=false})
   }
 };
 
@@ -1110,6 +1230,23 @@ $('#fb').onclick=() => {
   const h=$('#more').hidden=!$('#more').hidden;
   $('#fb').setAttribute('aria-expanded',!h)
 };
+
+/* Discreet Back-to-top button */
+(()=>{
+  if(document.getElementById('btt'))return;
+  const b=document.createElement('button');
+  b.id='btt';b.type='button';b.setAttribute('aria-label','Back to top');b.title='Back to top';
+  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+  b.onclick=()=>{
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    scrollTo({top:0,behavior:reduced?'auto':'smooth'});
+  };
+  document.body.append(b);
+  let queued=0;
+  const sync=()=>{queued=0;b.classList.toggle('on',scrollY>560)};
+  addEventListener('scroll',()=>{if(!queued)queued=requestAnimationFrame(sync)},{passive:true});
+  sync();
+})();
 
 
 

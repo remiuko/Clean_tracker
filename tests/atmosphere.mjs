@@ -10,10 +10,10 @@ function scene(rgb,cues={}){
     {cues:{glow:0,accent:0,band:0,...cues}});
 }
 const grey=scene([128,128,128]);
-assert.equal(grey.tpl,19);
+assert.equal(grey.tpl,7);
 assert.equal(grey.light,50);
-assert.equal(scene([28,35,60],{glow:.8}).tpl,12);
+assert.equal(scene([28,35,60],{glow:.8}).tpl,8);
 assert.equal(scene([128,38,22]).tpl,11);
-assert.equal(scene([28,80,165]).tpl,18);
-assert.equal(scene([218,123,182],{band:.9}).tpl,21);
+assert.equal(scene([28,80,165]).tpl,26);
+assert.equal(scene([218,123,182],{band:.9}).tpl,5);
 assert.ok(scene([255,255,255]).d>scene([0,0,0]).d);

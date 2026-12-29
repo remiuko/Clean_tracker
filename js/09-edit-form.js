@@ -77,7 +77,7 @@ F.addEventListener('input',e => {
     FX=null;
     clearTimeout(tm);
     const q=e.target.value.trim();
-    if(q.length<2) { hide(); return }
+    if(F.closest('.manual-add')||q.length<2) { hide(); return }
     tm=setTimeout(() => search(q),350)
   } else if(n==='zoom') zsync();
   else if(n==='read') { relCheck(); ensureFX() }

@@ -322,8 +322,156 @@ function cleanSky(image){
     }
   }
 }
+function gradeCustom(image,palette,kind){
+  const {data,width:w,height:h}=image;
+  const [primary,secondary,accent,highlight,base]=palette.map(c=>c.map(v=>255*v));
+  const white=mix(highlight,[255,255,255],.78);
+  const darkBase=mix(base,secondary,.32);
+  const skyRamp=ramp([
+    [0,darkBase],
+    [52,secondary],
+    [118,primary],
+    [176,mix(primary,accent,.48)],
+    [224,highlight],
+    [255,white]
+  ]);
+  const glowRamp=ramp([
+    [0,primary],
+    [120,accent],
+    [205,mix(accent,highlight,.55)],
+    [255,white]
+  ]);
+  for(let y=0;y<h;y++){
+    const v=y/h;
+    for(let x=0;x<w;x++){
+      const u=x/w,i=(y*w+x)*4;
+      const r=data[i],g=data[i+1],b=data[i+2];
+      const l=.299*r+.587*g+.114*b;
+      const k=Math.min(255,Math.round(l))*3;
+      // Preserve crisp dark silhouettes (rocks, pines, torii, stone arch) while
+      // grading clouds, sky, mist, horizon light and water reflections richly.
+      let strength=smooth(18,92,l)*.82;
+      let glow=0;
+      if(kind==='shrine'){
+        const water=smooth(.57,.66,v);
+        strength=Math.max(strength*(1-.14*water),smooth(28,110,l)*.72*water);
+        // Softly steer the glowing horizon break and bay shimmer toward accent
+        const dH=((u-.60)/.24)**2+((v-.56)/.15)**2;
+        glow=(1-smooth(.08,1,dH))*smooth(140,235,l)*.65;
+        // Keep the small cliffside lanterns softly radiant
+        const dL1=((u-.155)/.04)**2+((v-.755)/.06)**2;
+        const dL2=((u-.275)/.04)**2+((v-.785)/.06)**2;
+        if((dL1<1||dL2<1)&&l>115) strength*=.25;
+      }else if(kind==='arch'){
+        const dA=((u-.80)/.24)**2+((v-.44)/.22)**2;
+        glow=(1-smooth(.06,1,dA))*smooth(150,240,l)*.72;
+        // Keep mossy cliff edge darker and crisper
+        if(u>.56&&v>.58) strength*=smooth(25,130,l)*.55;
+      }else if(kind==='lantern'){
+        // Accent-rich aurora ribbons across the upper sky
+        const aurora=(1-smooth(.42,.66,v))*smooth(68,185,l);
+        glow=aurora*.85;
+        strength=smooth(14,82,l)*.78;
+        // Keep the glowing paper lantern warm and crisp
+        const dL=((u-.222)/.048)**2+((v-.68)/.085)**2;
+        if(dL<1&&l>120) strength*=.18;
+      }else if(kind==='bamboo'){
+        // Grade twilight mist, canopy light, and wet stone reflections while keeping the lantern warm
+        const mist=smooth(.20,.65,l);
+        glow=mist*(1-smooth(.55,.85,Math.abs(u-.5)*2))*.52;
+        strength=smooth(12,86,l)*.78;
+        const dL=((u-.692)/.055)**2+((v-.615)/.11)**2;
+        if(dL<1&&l>115) strength*=.15;
+      }else if(kind==='conservatory'){
+        // Grade starry indigo sky, cloud sea, and crepuscular rays while keeping amber windows glowing
+        const cloudSea=smooth(.55,.78,v);
+        glow=(1-smooth(.25,.55,v))*smooth(80,220,l)*.55+cloudSea*smooth(90,220,l)*.48;
+        strength=smooth(14,92,l)*.78;
+        if(u>.52&&u<.94&&v>.42&&v<.68&&l>125) strength*=.16;
+      }else if(kind==='tidepool'){
+        // Grade sky, cumulus clouds, horizon break, and tide-pool reflections while keeping basalt crisp
+        const dH=((u-.345)/.26)**2+((v-.475)/.18)**2;
+        const pool=smooth(.56,.68,v)*smooth(38,140,l);
+        glow=(1-smooth(.06,1,dH))*smooth(135,240,l)*.68+pool*.42;
+        strength=smooth(16,90,l)*.82;
+      }else if(kind==='astral'){
+        // Grade luminous moon, mirror water path, and sweeping wind trail while keeping blade silhouette crisp
+        const moon=((u-.735)/.16)**2+((v-.495)/.22)**2;
+        const path=smooth(.54,.68,v)*smooth(65,195,l);
+        glow=(1-smooth(.08,1,moon))*smooth(88,225,l)*.82+path*.52;
+        strength=smooth(14,76,l)*.86;
+      }else if(kind==='dunes'){
+        // Full silky tonal curve across minimalist dunes while keeping micro-ripple texture razor crisp
+        glow=smooth(78,195,l)*.78;
+        strength=smooth(10,72,l)*.88;
+      }else if(kind==='icecave'){
+        // Grade crystalline ice arches and mirror floor reflection while keeping outer cavern deep obsidian
+        const arch=((u-.485)/.24)**2+((v-.36)/.26)**2;
+        const pool=smooth(.64,.78,v)*smooth(24,140,l);
+        glow=(1-smooth(.08,1,arch))*smooth(62,210,l)*.76+pool*.58;
+        strength=smooth(10,76,l)*.86;
+      }else if(kind==='archive'){
+        // Grade celestial oculus, arched star portal, shafts, and mirror floor while keeping the warm railing lantern
+        const oculus=((u-.505)/.17)**2+((v-.21)/.17)**2;
+        const portal=((u-.505)/.14)**2+((v-.56)/.22)**2;
+        const floor=smooth(.74,.86,v)*smooth(40,165,l);
+        glow=(1-smooth(.08,1,oculus))*smooth(62,210,l)*.76+(1-smooth(.08,1,portal))*smooth(68,215,l)*.78+floor*.46;
+        strength=smooth(12,80,l)*.82;
+        const dLan=((u-.786)/.042)**2+((v-.828)/.075)**2;
+        if(dLan<1&&l>115) strength*=.12;
+      }else if(kind==='obsidian'){
+        // Preserve deep velvet void while tinting frosted smoked-glass ribbons and pearlescent rim light
+        glow=smooth(55,195,l)*.82;
+        strength=smooth(16,74,l)*.86;
+      }
+      if(strength<=.002&&glow<=.002) continue;
+      for(let j=0;j<3;j++){
+        const target=skyRamp[k+j]+glow*(glowRamp[k+j]-skyRamp[k+j]);
+        // Preserve original local luminance contrast so brushwork stays crisp
+        const value=luma(skyRamp.subarray(k,k+3));
+        const blended=target+(l-value)*.32;
+        data[i+j]+=strength*(blended-data[i+j]);
+      }
+    }
+  }
+}
+async function bitmapFile(file) {
+  const response=await fetch('../assets/'+file);
+  if(!response.ok) throw Error('Missing painting');
+  return createImageBitmap(await response.blob());
+}
 let cached;
-self.onmessage=async ({data:{id,snow,preset,palette,frame,mask,sky,encoding}})=>{
+self.onmessage=async ({data:{id,snow,kind,file,preset,palette,frame,mask,sky,encoding}})=>{
+  if(kind){
+    if(frame){
+      if(palette) gradeCustom(frame,palette,kind);
+      self.postMessage({id,frame},[frame.data.buffer]); return;
+    }
+    try{
+      if(typeof OffscreenCanvas==='undefined'||typeof createImageBitmap==='undefined'){
+        self.postMessage({id,needsCanvas:true,study:file}); return;
+      }
+      if(cached?.base!==file){
+        cached?.painting?.close();
+        cached=null;
+        const art=await bitmapFile(file);
+        const canvas=new OffscreenCanvas(art.width,art.height);
+        const ctx=canvas.getContext('2d',{willReadFrequently:true});
+        ctx.drawImage(art,0,0);
+        art.close();
+        const original=ctx.getImageData(0,0,canvas.width,canvas.height);
+        cached={base:file,canvas,ctx,original};
+      }
+      const {canvas,ctx,original}=cached;
+      const img=cached.frame??=new ImageData(canvas.width,canvas.height);
+      img.data.set(original.data);
+      if(palette) gradeCustom(img,palette,kind);
+      ctx.putImageData(img,0,0);
+      const blob=await canvas.convertToBlob({type:encoding,quality:.94});
+      self.postMessage({id,blob});
+    }catch(_){ self.postMessage({id,needsCanvas:true,study:file}); }
+    return;
+  }
   const study=snow?'snow-sunrise':palette?paintedSky(palette):preset;
   if(frame) {
     cleanSky(frame);

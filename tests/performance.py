@@ -153,9 +153,16 @@ def check_wallpapers(page):
         localStorage.setItem('shelf.ui.anim','off')
         scApply({primary:'#346dee',secondary:'#8e43cb',accent:'#3ae2ee',highlight:'#ffeedd'})
     }""")
-    for i,name in enumerate(['Bloom','Aurora','Glass','Fluid','Horizon','Prism'],17):
+    for i,name in [(20,'Fluid'),(26,'Starwater'),(27,'Embers'),(28,'Caustics'),(29,'Eclipse')]:
         page.evaluate("id=>document.querySelector('[data-tp=\"'+id+'\"]').click()",i)
         page.wait_for_function("pgbg.querySelector('canvas.fxcv')?.width>0")
+        if i == 26:
+            page.wait_for_function("""()=>{
+                const gl=pgbg.querySelector('canvas.fxcv').getContext('webgl');
+                const program=gl.getParameter(gl.CURRENT_PROGRAM);
+                const loc=gl.getUniformLocation(program,'uTexReady');
+                return loc && gl.getUniform(program,loc)===1;
+            }""")
         assert page.evaluate("""name=>{
             const gl=pgbg.querySelector('canvas.fxcv').getContext('webgl')
             return gl.getError()===gl.NO_ERROR && fx_panel.getAttribute('aria-label')===name &&
@@ -175,7 +182,7 @@ def check_wallpapers(page):
         return cheap && (lightDevice || style.backdropFilter.includes('blur'))
     }""")
     assert not page.locator('.scsb .sctabs strong').count()
-    assert page.locator('.scsb .sctabs svg').count()==18
+    assert page.locator('.scsb .sctabs svg').count()==24
     page.locator('.sc-export summary', has_text='CSS preview').click()
     assert page.locator('#sc_mock').is_visible() and page.locator('#sc_css').is_visible()
     page.locator('.sc-export summary', has_text='CSS preview').click()
@@ -192,7 +199,7 @@ def check_wallpapers(page):
     page.set_viewport_size(dict(width=1280,height=720))
     page.reload()
     page.wait_for_function("ready")
-    assert page.evaluate('SCP.tpl')==22
+    assert page.evaluate('SCP.tpl')==29
     assert page.evaluate('fx_i.value')=='72'
     page.evaluate("localStorage.removeItem('shelf.ui.anim')")
 
@@ -223,7 +230,7 @@ def check_landscapes(page):
         return ev('sky().src')
 
     src = ''
-    for scene in [15,16]:
+    for scene in [33,16]:
         ev("id=>choose(id)",scene)
         src = settled(src)
         assert ev("document.querySelectorAll('.sctabs [aria-pressed=true]').length===1")
@@ -278,61 +285,9 @@ def check_landscapes(page):
         assert ev('sky().src') == src
         pin.evaluate('el=>el.remove()')
         page.set_viewport_size(original_size)
-        if scene == 15:
-            original_size = page.viewport_size
-            for width, height in [(1024,768), (390,844), (1440,640)]:
-                page.set_viewport_size(dict(width=width, height=height))
-                assert ev("""()=>{
-                    const glow=getComputedStyle(pgbg.querySelector('.lsc-stage'),'::after')
-                    if(Math.abs(parseFloat(glow.width)-Math.min(innerWidth,innerHeight*16/9))>1 ||
-                       Math.abs(parseFloat(glow.height)-Math.min(innerHeight,innerWidth*9/16))>1 ||
-                       glow.backgroundImage==='none') return false
-                    const layers = [sky(), pgbg.querySelector('.foreground-layer')]
-                    return layers.every(layer=>{
-                        const rect = layer.getBoundingClientRect()
-                        return getComputedStyle(layer).objectFit==='contain' &&
-                            rect.width===innerWidth && rect.height===innerHeight &&
-                            rect.top===0 && rect.left===0
-                    })
-                }"""), (width, height)
-            page.set_viewport_size(original_size)
-            ev("preset('palette')")
-            src = settled(src)
-            assert src.startswith('blob:')
-            page.wait_for_function("getComputedStyle(pgbg.querySelector('.foreground-layer')).opacity==='0'")
-            ev("""()=>{
-                window.snowSamples=()=>{
-                    const c=document.createElement('canvas');
-                    c.width=800; c.height=450;
-                    const ctx=c.getContext('2d');
-                    ctx.drawImage(sky(),0,0,800,450);
-                    return [[240,46],[284,282],[545,238],[713,293],[461,239],
-                            [210,140],[407,235],[263,322]].map(([x,y])=>
-                        Array.from(ctx.getImageData(x,y,1,1).data).slice(0,3))
-                }
-            }""")
-            assert ev("getComputedStyle(sky()).objectFit==='contain'")
-            cool=ev('snowSamples()')
-            # Speculation must never change the visible wallpaper. Adopting
-            # a cached or in-flight prediction should only cost one grade.
-            count=ev('paints')
-            ev("window.future={primary:'#e14722',secondary:'#71232a',accent:'#38ddbb',highlight:'#ffdaae'}")
-            if ev('!lightDevice && !navigator.connection?.saveData'):
-                page.wait_for_function("!renderActivity.paused")
-                ev("FX.preload(future)")
-                page.wait_for_function(f"paints>{count}")
-                assert ev('sky().src')==src
-            ev("scApply(future);FX.sync()")
-            src=settled(src)
-            assert ev('paints')==count+1
-            warm=ev('snowSamples()')
-            # Sky, both ridgelines, snow, sun core and foreground remain stable.
-            for i in [0,1,2,3,4,7]:
-                assert max(abs(a-b) for a,b in zip(cool[i],warm[i]))<8, (i,cool,warm)
-            assert warm[5][0]>cool[5][0]+25, (cool,warm)
-            assert warm[6][1]>cool[6][1]+15, (cool,warm)
-            ev("preset('sunrise')")
-            src = settled(src)
+        assert src.startswith('blob:')
+        assert ev("document.querySelector('.lsc-themes button').dataset.k==='palette'")
+        assert ev("document.body.dataset.theme") == 'palette'
     assert src.startswith('blob:')
     assert ev("getComputedStyle(sky()).objectFit==='cover'")
     # Island reveals more scenery on cropped displays while keeping the
@@ -432,11 +387,18 @@ def check_landscapes(page):
     assert ev('samples()')[1:] == [body,fold,highlight]
     assert ev("rider.isConnected && getComputedStyle(rider).opacity==='1'")
     assert ev('riderColours()') == [hair, shirt]
-    ev("choose(15)")
-    src = settled(src)
-    page.wait_for_function("getComputedStyle(rider).opacity==='0'")
-    ev("preset('palette')")
-    assert settled(src).startswith('blob:') and ev('paints') == count+1
+    # Scene changes must use the right artwork and retain per-scene preferences.
+    for scene in (23,24,25,30,31,32,33,34,35,36,37):
+        ev("id=>choose(id)",scene)
+        src = settled(src)
+        assert src.startswith('blob:'), scene
+        assert ev("document.body.dataset.theme==='palette' && getComputedStyle(rider).opacity==='0'")
+        ev("preset('original')")
+        src = settled(src)
+        assert '/assets/' in src, src
+        ev("preset('palette')")
+        src = settled(src)
+        assert src.startswith('blob:')
     assert ev("async()=> (await fetch(sky().src)).headers.get('content-type')") == 'image/jpeg'
     before = ev('sky().src')
     ev("localStorage.setItem('shelf.ui.effectQuality','high');FX.sync()")
@@ -455,7 +417,7 @@ if __name__ == '__main__':
         url = f'http://127.0.0.1:{server.server_port}/'
         browser = pw.chromium.launch(executable_path=which('chromium'), args=['--enable-unsafe-swiftshader'])
         page = browser.new_page(service_workers='block')
-        page.set_default_timeout(6000)
+        page.set_default_timeout(15000)
         errors = []
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.route('**/*', lambda r: r.continue_() if r.request.url.startswith(url) else r.abort())

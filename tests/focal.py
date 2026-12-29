@@ -25,19 +25,19 @@ def check(p):
         assert max(channels) - min(channels) <= 3, grey
     p.click('#sc_studio>summary')
     p.wait_for_function("!SC.drag && SC.goal==null && SCP.cur?.focal")
-    p.click('#sc_tabs [data-tp="2"]')
+    p.click('#sc_tabs [data-tp="20"]')
     p.locator('#fx_s').fill('37')
     p.click('#sceneAuto')
     p.wait_for_function('scAtmos.scene && document.querySelector("#fx_s").disabled')
     assert not p.is_visible('#sc_tabs')
     p.evaluate('scTo(1);scTo(2);scTo(3)')
-    p.wait_for_function('SC.i===3 && SC.goal==null && SCP.tpl===19 && scAtmos.scene===SCP.pal[scCurrent().id].focal.scene')
+    p.wait_for_function('SC.i===3 && SC.goal==null && SCP.tpl===7 && scAtmos.scene===SCP.pal[scCurrent().id].focal.scene')
     assert 'Monochrome' in p.inner_text('#sceneInfo')
     p.evaluate('scTo(0)')
     p.wait_for_function('SC.i===0 && SC.goal==null && scAtmos.scene===SCP.pal[scCurrent().id].focal.scene')
-    assert p.evaluate('SCP.tpl!==19')
+    assert p.evaluate('SCP.tpl!==7')
     p.click('#sceneAuto')
-    assert p.evaluate('SCP.tpl===2 && !scAtmos.scene')
+    assert p.evaluate('SCP.tpl===20 && !scAtmos.scene')
     assert p.input_value('#fx_s')=='37'
     with p.context.expect_page() as popup:p.click('#focalOpen')
     q=popup.value

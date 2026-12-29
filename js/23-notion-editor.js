@@ -5,12 +5,29 @@
   if (!dlg || !form) return;
   const esc_ = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let tt = 0;
-  const toast = msg => {
+  const toast = (msg, undoFn) => {
     let t = $('.nx-toast');
     if (!t) { t = document.createElement('div'); t.className = 'nx-toast'; t.setAttribute('role', 'status'); document.body.append(t) }
-    t.textContent = msg; t.classList.add('on');
-    clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 1500);
+    t.textContent = '';
+    const s = document.createElement('span');
+    s.textContent = msg;
+    t.append(s);
+    if (typeof undoFn === 'function') {
+      t.classList.add('has-undo');
+      const u = document.createElement('button');
+      u.type = 'button';
+      u.className = 'nx-undo';
+      u.textContent = 'Undo';
+      u.onclick = () => { clearTimeout(tt); t.classList.remove('on', 'has-undo'); undoFn() };
+      t.append(u);
+    } else {
+      t.classList.remove('has-undo');
+    }
+    t.classList.add('on');
+    clearTimeout(tt);
+    tt = setTimeout(() => t.classList.remove('on', 'has-undo'), typeof undoFn === 'function' ? 4500 : 1500);
   };
+  window.nxToast = toast;
   const fire = (el, type) => el.dispatchEvent(new Event(type, { bubbles: true }));
   const num = v => { const n = parseFloat(v); return isFinite(n) ? n : 0 };
 
@@ -57,6 +74,7 @@
   }
   window.setupTitleEditor=(m,section)=>{
     const fresh=editing===null;
+    dlg.classList.toggle('is-add',fresh);
     const opening=section==='journal'||section==='insights'?section:'details';
     $('.ed-close',header).title=fresh?'Cancel':'Save and close';
     $('#ed-heading').textContent=fresh?'Add title':'Title hub';
@@ -76,10 +94,10 @@
       </section>
       <section data-pane="insights"></section>
       <section data-pane="details"><div class="ed-fields ed-meta"></div>
-        <label>Synopsis<textarea name="desc" rows="4" placeholder="Add a short description">${esc_(m.desc)}</textarea></label>
-        <h4>Reading history</h4>
-        <div class="ed-fields"><label>Started<input type="date" name="startedOn" value="${esc_(m.startedOn)}"></label>
-        <label>Finished<input type="date" name="finishedOn" value="${esc_(m.finishedOn)}"></label></div>
+        <label class="ed-wide">Synopsis<textarea name="desc" rows="2" placeholder="Short description (optional)">${esc_(m.desc)}</textarea></label>
+        <div class="ed-history"><h4>Reading history</h4>
+        <div class="ed-fields ed-dates"><label>Started<input type="date" name="startedOn" value="${esc_(m.startedOn)}"></label>
+        <label>Finished<input type="date" name="finishedOn" value="${esc_(m.finishedOn)}"></label></div></div>
       </section></div></div>`;
     const art=$('.ed-art',body),meta=$('.ed-meta',body),details=$('[data-pane=details]',body);
     if(!fresh){
@@ -110,16 +128,40 @@
     actions.prepend($('.addpic',form));
     art.append($('#frame'),actions,$('#picn'),cover);
     const old=field('title'),title=document.createElement('textarea');
-    title.name='title';title.rows=1;title.required=true;title.placeholder=old.placeholder;
+    const manual=dlg.classList.contains('manual-add');
+    title.name='title';title.rows=1;title.required=true;title.placeholder=manual?'Enter title':old.placeholder;
     title.value=m.title;title.setAttribute('aria-label','Title');
     old.replaceWith(title);
+    if(manual){
+      const back=document.createElement('button');
+      back.type='button';back.id='manual-back';
+      back.textContent='← Back to search';
+      back.onclick=()=>{
+        const typed=title.value.trim();
+        dlg.returnValue='';dlg.close();
+        $('#al_q').value=typed;
+        $('#al_b').click();
+      };
+      $('.ed-title',body).append(back)
+    }
     $('.ed-title',body).append($('.tsw',form));
     title.closest('.tsw').querySelector('.tsi')?.remove();
     for(const name of ['status','rel','read','total'])meta.append(field(name).closest('label'));
-    const genre=field('genre'),genreLabel=document.createElement('label');
-    genre.type='text';genreLabel.append('Genres',genre);
+    const genre=field('genre'),genreLabel=document.createElement('label'),linkLabel=field('link').closest('label');
+    genre.type='text';genre.placeholder='Action, Fantasy, Drama';genreLabel.className='ed-wide';genreLabel.append('Genres',genre);
+    linkLabel.className='ed-wide';
     details.insertBefore(genreLabel,meta.nextSibling);
-    details.insertBefore(field('link').closest('label'),genreLabel.nextSibling);
+    if(fresh){
+      const more=document.createElement('details');
+      more.className='ed-more';
+      more.innerHTML='<summary>More options <span>Link &amp; dates</span></summary><div class="ed-more-body"></div>';
+      const moreBody=$('.ed-more-body',more);
+      moreBody.append(linkLabel,$('.ed-dates',details));
+      $('.ed-history',details)?.remove();
+      details.append(more);
+    }else{
+      details.insertBefore(linkLabel,genreLabel.nextSibling);
+    }
     meta.after($('#f_rn'));
     if(!fresh){
       meta.nextElementSibling.hidden=true;
@@ -227,10 +269,20 @@
   });
 
   /* ---------------- 3. Main page: quick buttons and a right-click menu on every card ---------------- */
+  const snap = m => ({ read: m.read, readAt: m.readAt, status: m.status, doneAt: m.doneAt, updated: m.updated });
+  const restore = (m, prev) => { Object.assign(m, prev); save(); toast('Undone') };
   const act = {
     plus: (m, d) => { let n = Math.max(0, num(m.read) + d); if (d > 0 && num(m.total) > 0) n = Math.min(n, Math.max(num(m.total), num(m.read))); m.read = n; touch(m, 'read') },
     up: m => { const g = num(m.latest) || num(m.total); if (g) { m.read = g; touch(m, 'read') } },
     status: (m, s) => { m.status = s; m.doneAt = s === 'Completed' ? (m.read !== '' ? m.read : m.total) : ''; touch(m) }
+  };
+  window.nxBumpChapter = (i, d) => {
+    const m = list[i]; if (!m) return;
+    const prev = snap(m);
+    act.plus(m, d);
+    if (m.read === prev.read) return;
+    save();
+    toast('Ch. ' + m.read, () => restore(m, prev));
   };
   const menu = { el: null, close() { if (this.el) { this.el.remove(); this.el = null } } };
   function openMenu(i, x, y, preview=false) {
@@ -268,9 +320,13 @@
       if (a === 'edit') { open_(i); return }
       if (a === 'link') { const url=readingUrl(m.link); if(url)window.open(url.href, '_blank', 'noopener,noreferrer'); return }
       if (a === 'dup') { const c = clean({ ...JSON.parse(JSON.stringify(m)), title: m.title + ' (copy)', added: Date.now(), updated: Date.now() }); list.splice(i + 1, 0, c); save(); toast('Duplicated'); return }
-      if (a === 'p1') act.plus(m, 1); else if (a === 'm1') act.plus(m, -1); else if (a === 'up') act.up(m);
-      else if (a.startsWith('s:')) act.status(m, a.slice(2));
-      save(); toast('Updated');
+      const prev = snap(m);
+      let label = 'Updated';
+      if (a === 'p1') { act.plus(m, 1); label = 'Ch. ' + m.read }
+      else if (a === 'm1') { act.plus(m, -1); label = 'Ch. ' + m.read }
+      else if (a === 'up') { act.up(m); label = 'Caught up · Ch. ' + m.read }
+      else if (a.startsWith('s:')) { act.status(m, a.slice(2)); label = 'Moved to ' + a.slice(2) }
+      save(); toast(label, () => restore(m, prev));
     };
     (el.querySelector('button') || el).focus && el.querySelector('button').focus({preventScroll:true});
   }
@@ -330,7 +386,7 @@
       e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
       const c = b.closest('[data-open]'), i = +c.dataset.open, m = list[i];
       if (b.dataset.k === 'more') { const r = b.getBoundingClientRect(); openMenu(i, r.left, r.bottom + 4); return }
-      if (m) { act.plus(m, 1); save(); toast('Ch. ' + m.read) }
+      if (m) { const prev = snap(m); act.plus(m, 1); if (m.read !== prev.read) { save(); toast('Ch. ' + m.read, () => restore(m, prev)) } }
     }, true);
 
   }
@@ -338,12 +394,16 @@
   /* ---------------- 4. Command palette: Ctrl/⌘ + K ---------------- */
   let K = null, ki = 0, items = [];
   const actions = [
-    ['+', 'Add a title', '#add'], ['✎', 'Customise workspace', '#nx_customize'], ['⚙', 'Settings', '#um_set'], ['☑', 'Select titles', '#sel_b'], ['⟳', 'Sync now', '#sync_b'],
+    ['+', 'Add a title', '#al_b'], ['◈', 'Palette & effects', '#sc_studio > summary'], ['✎', 'Customise workspace', '#nx_customize'], ['⚙', 'Settings', '#um_set'], ['☑', 'Select titles', '#sel_b'], ['⟳', 'Sync now', '#sync_b'],
     ['⌂', 'Go to Library', '[data-nav=lib]'], ['▥', 'Go to Analytics', '[data-nav=an]'], ['↗', 'Go to Trends', '[data-nav=trends]'], ['☺', 'Go to Profile', '[data-nav=profile]']
   ];
   function paintK() {
     const q = $('input', K).value.trim().toLowerCase();
-    const ts = (window.list || list).map((m, i) => ({ m, i })).filter(x => !q || x.m.title.toLowerCase().includes(q)).slice(0, q ? 8 : 5);
+    const ts = list.map((m, i) => ({ m, i })).filter(x => {
+      if (!q) return true;
+      if (String(x.m.title || '').toLowerCase().includes(q)) return true;
+      return Array.isArray(x.m.genre) ? x.m.genre.join(' ').toLowerCase().includes(q) : String(x.m.genre || '').toLowerCase().includes(q);
+    }).slice(0, q ? 8 : 5);
     const as = actions.filter(a => (!q || a[1].toLowerCase().includes(q)) && $(a[2]));
     items = [...ts.map(x => ({ t: 'title', ...x })), ...as.map(a => ({ t: 'act', a }))];
     ki = Math.min(ki, Math.max(0, items.length - 1));
@@ -362,7 +422,7 @@
     if (document.querySelector('dialog[open]')) return;
     if (!K) {
       K = document.createElement('div'); K.id = 'nx_k'; K.hidden = true;
-      K.innerHTML = '<div class="box" role="dialog" aria-label="Quick find"><input type="search" placeholder="Jump to a title or run an action…" aria-label="Quick find" autocomplete="off"><div class="res"></div></div>';
+      K.innerHTML = '<div class="box" role="dialog" aria-label="Quick find"><input type="search" placeholder="Search titles, genres, or actions…" aria-label="Quick find" autocomplete="off"><div class="res"></div><div class="k-foot"><span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span><span><kbd>Enter</kbd> Open</span><span><kbd>Esc</kbd> Close</span></div></div>';
       document.body.append(K);
       K.addEventListener('pointerdown', e => { if (e.target === K) closeK() });
       $('input', K).addEventListener('input', () => { ki = 0; paintK() });

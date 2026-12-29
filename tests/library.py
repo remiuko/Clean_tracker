@@ -447,6 +447,51 @@ def title_page(page):
     assert ev('[list[0].read,list[0].goalChapter,list[0].journal[0].text]') == [47,80,'Remember this']
 
 
+def studio_controls(page):
+    page.evaluate("location.hash=''")
+    page.reload()
+    page.wait_for_function('ready')
+    page.evaluate("""()=>{
+        list=[0,1,2].map(i=>clean({title:'Book '+i,kind:TRK.def(),status:'Reading',
+            genre:i?'Drama':'Thriller',read:10,latest:i===2?10:12,
+            readAt:i?Date.now():1,added:1,updated:Date.now()}));
+        save()
+    }""")
+    page.locator('#tabs [data-p]').tap()
+    assert page.locator('#list article').count() == 2
+    page.locator('#fb').tap()
+    page.locator('#stale').check()
+    assert page.locator('#list article').count() == 1
+    assert page.locator('#fb .fb-cnt').inner_text() == '1'
+    page.locator('#more_clr').tap()
+    assert page.locator('#list article').count() == 3
+    page.evaluate("if(!more.hidden)fb.click()")
+    page.locator('#views [data-v=rows]').tap()
+    page.locator('.row-step [data-step="1"]').first.tap()
+    assert page.evaluate('list[0].read') == 11
+    page.locator('.nx-undo').tap()
+    assert page.evaluate('list[0].read') == 10
+    page.keyboard.press('Control+k')
+    search = page.locator('#nx_k input')
+    search.fill('thriller')
+    assert 'Book 0' in page.locator('#nx_k .res').inner_text()
+    search.fill('add a title')
+    page.keyboard.press('Enter')
+    page.locator('#al_q').fill('Custom title')
+    page.locator('#al_manual').tap()
+    assert page.locator('#f [name=title]').input_value() == 'Custom title'
+    page.locator('#dlg .ed-more summary').tap()
+    assert page.locator('#dlg [name=link]').is_visible()
+    page.locator('#dlg [value=save]').tap()
+    page.wait_for_function("list.at(-1).title==='Custom title'")
+    page.evaluate('open_(3)')
+    page.locator('#del').tap()
+    page.locator('#del').tap()
+    assert page.evaluate('list.length') == 3
+    page.locator('.nx-undo').tap()
+    assert page.evaluate('list[3].title') == 'Custom title'
+
+
 if __name__ == "__main__":
     handler = partial(Handler, directory=str(Path(__file__).resolve().parents[1]))
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright() as pw:
@@ -466,6 +511,7 @@ if __name__ == "__main__":
         gestures(page)
         title_page(page)
         profile_layout(page)
+        studio_controls(page)
         assert not errors, errors
         browser.close()
         server.shutdown()

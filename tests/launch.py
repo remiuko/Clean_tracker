@@ -63,7 +63,7 @@ def check(page, url):
     # A future background should get the same fallback without another ID list.
     assert page.evaluate("""()=>{
         const menu=document.querySelector('#sc_backgrounds');
-        const buttons=[...menu.querySelectorAll('[data-tp]')];
+        const buttons=[...menu.querySelectorAll('[data-tp]'),document.querySelector('#sc_tabs [data-tp="26"]')];
         if(!buttons.length || !buttons.every(b=>b.disabled))return false;
         const future=document.createElement('button');
         future.dataset.tp='999';

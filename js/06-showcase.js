@@ -680,7 +680,7 @@ function scSettle(){
     trimShowcase()
   };
   predictTimer=setTimeout(()=>{
-    if(window.requestIdleCallback)requestIdleCallback(warm);
+    if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:1200});
     else warm()
   },220)
 }
@@ -817,7 +817,8 @@ const scJ=(k,d) => {
   }
 };
 
-const SCP={ tpl: [1,2,5,6,7,8,11,12,13,14,15,16,17,18,19,20,21,22].includes(+scLs('sc.tpl'))? +scLs('sc.tpl'):1,pal: scJ('sc.pal2',{}),tok: null };
+const SC_VALID_TPL=[5,6,7,8,11,13,14,16,20,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37];
+const SCP={ tpl: SC_VALID_TPL.includes(+scLs('sc.tpl'))? +scLs('sc.tpl'):13,pal: scJ('sc.pal2',{}),tok: null };
 SCP.rg=scJ('sc.rg',{});
 SCP.ov=scJ('sc.ov',{});
 
@@ -926,12 +927,12 @@ function scReadPreferences(){
   const value=JSON.stringify(settings);
   let key=0;
   for(let i=0;i<value.length;i++)key=Math.imul(key,31)+value.charCodeAt(i)|0;
-  return {settings,key:'12-at1-'+key};
+  return {settings,key:'12-at2-'+key};
 }
 let scPrefs=scReadPreferences();
 function scRunWorker(src,settings){
   clearTimeout(scIdle);
-  const worker=scWorker??=new Worker('./js/focal-worker.js?v=152',{type:'module'});
+  const worker=scWorker??=new Worker('./js/focal-worker.js?v=166',{type:'module'});
   return new Promise((resolve,reject)=>{
     const timer=setTimeout(fail,30000);
     function fail(){
@@ -1058,24 +1059,30 @@ const SKY_KF='@keyframes scsky{from{background-position:34% 45%,38% 45%,0 0,66% 
 
 
 const SCT={
-  1: { css: 'radial-gradient(at 18% 22%,var(--color-primary) 0,transparent 55%),radial-gradient(at 82% 18%,var(--color-secondary) 0,transparent 52%),radial-gradient(at 70% 88%,var(--color-accent) 0,transparent 55%),radial-gradient(at 8% 85%,var(--color-secondary) 0,transparent 50%),var(--bg-base)' },
-  2: { css: 'linear-gradient(118deg,var(--bg-base) 0%,var(--color-primary) 16%,color-mix(in srgb,var(--color-accent) 75%,var(--color-primary)) 31%,var(--color-primary) 44%,var(--color-secondary) 60%,color-mix(in srgb,var(--color-highlight) 40%,var(--color-secondary)) 68%,var(--color-primary) 80%,var(--bg-base) 100%)' },
   5: { css: 'var(--sk-stars,url("'+SKY_STARS+'")),var(--sk-rim,url("'+SKY_RIM+'")),radial-gradient(circle min(60vmax,430px) at 27% 70%,#fff 0,color-mix(in srgb,var(--color-highlight) 90%,#fff) 2.5%,color-mix(in srgb,var(--color-highlight) 70%,transparent) 7%,color-mix(in srgb,var(--color-highlight) 35%,transparent) 22%,transparent 46%),var(--sk-shade,url("'+SKY_SHADE+'")),radial-gradient(ellipse 60% 60% at 82% 22%,color-mix(in srgb,var(--color-primary) 90%,#000) 0,transparent 70%),linear-gradient(180deg,color-mix(in srgb,var(--color-primary) 85%,#000) 0%,var(--color-primary) 30%,color-mix(in srgb,var(--color-primary) 60%,var(--color-accent)) 55%,var(--color-accent) 80%,color-mix(in srgb,var(--color-accent) 80%,#000) 100%)',x: 'background-size:cover,cover,auto,cover,auto,auto;background-repeat:no-repeat;background-position:34% 45%,38% 45%,0 0,66% 45%,0 0,0 0;background-blend-mode:screen,screen,normal,multiply,normal,normal;animation:scsky 90s ease-in-out infinite alternate;' },
   6: { css: 'linear-gradient(180deg,color-mix(in srgb,var(--color-primary) 48%,#07111d) 0%,color-mix(in srgb,var(--color-secondary) 55%,#101b29) 52%,color-mix(in srgb,var(--bg-base) 82%,#03080f) 100%)',x: 'background-size:100% 100%;background-repeat:no-repeat;background-position:center;' },
   7: { css: 'var(--bg-base)' },
   8: { css: 'var(--bg-base)' },
-  12: { css: 'radial-gradient(circle,var(--bg-base) 18%,var(--color-highlight) 25%,var(--color-accent) 32%,var(--bg-base) 50%)' },
   13: { css: 'linear-gradient(#020204,color-mix(in srgb,var(--color-primary) 42%,#000))' },
   14: { css: 'color-mix(in srgb,var(--bg-base) 20%,#000)' },
   11: { css: 'var(--bg-base)' },
-  17: { css: 'repeating-radial-gradient(ellipse at 55% 60%,var(--color-accent),var(--color-primary) 12%,var(--bg-base) 23%)' },
-  18: { css: 'radial-gradient(ellipse at 35% 70%,var(--color-accent),transparent 55%),linear-gradient(var(--bg-base),var(--color-secondary))' },
-  19: { css: 'repeating-linear-gradient(120deg,var(--color-primary),var(--color-secondary) 15%,var(--color-highlight) 17%)' },
   20: { css: 'radial-gradient(ellipse at 30% 70%,var(--color-highlight),var(--color-secondary) 22%,var(--color-accent) 48%,var(--bg-base))' },
-  21: { css: 'linear-gradient(var(--color-primary),var(--color-highlight) 53%,var(--color-secondary) 54%,var(--bg-base) 70%,var(--color-primary))' },
-  22: { css: 'linear-gradient(135deg,var(--bg-base),var(--color-accent),var(--color-highlight),var(--color-secondary),var(--color-primary))' },
-  15: { css: 'url("assets/snow-sunrise.webp") center/cover no-repeat' },
-  16: { css: 'url("assets/kame-pastel.webp") center/cover no-repeat' }
+  26: { css: 'url("assets/starwater.jpg?v=2") center/cover no-repeat' },
+  16: { css: 'url("assets/kame-pastel.webp") center/cover no-repeat' },
+  23: { css: 'url("assets/shrine-bay.jpg") center/cover no-repeat' },
+  24: { css: 'url("assets/sky-arch.jpg") center/cover no-repeat' },
+  25: { css: 'url("assets/lantern-ridge.jpg") center/cover no-repeat' },
+  27: { css: 'radial-gradient(ellipse at 50% 95%,color-mix(in srgb,var(--color-accent) 42%,transparent),transparent 58%),linear-gradient(180deg,color-mix(in srgb,var(--bg-base) 88%,#000),color-mix(in srgb,var(--color-primary) 35%,#090507))' },
+  28: { css: 'radial-gradient(ellipse at 45% 40%,color-mix(in srgb,var(--color-accent) 32%,transparent),transparent 60%),linear-gradient(160deg,color-mix(in srgb,var(--color-primary) 65%,#04121b),color-mix(in srgb,var(--bg-base) 88%,#000))' },
+  29: { css: 'radial-gradient(circle at 50% 50%,#030306 16%,color-mix(in srgb,var(--color-highlight) 58%,transparent) 18%,color-mix(in srgb,var(--color-accent) 42%,transparent) 26%,color-mix(in srgb,var(--color-primary) 24%,transparent) 42%,var(--bg-base) 68%)' },
+  30: { css: 'url("assets/bamboo-rain.jpg") center/cover no-repeat' },
+  31: { css: 'url("assets/conservatory.jpg") center/cover no-repeat' },
+  32: { css: 'url("assets/tide-pool.jpg") center/cover no-repeat' },
+  33: { css: 'url("assets/astral-blade.webp") center/cover no-repeat' },
+  34: { css: 'url("assets/desert-dunes.webp") center/cover no-repeat' },
+  35: { css: 'url("assets/glacial-ice.webp") center/cover no-repeat' },
+  36: { css: 'url("assets/spirit-archive.webp") center/cover no-repeat' },
+  37: { css: 'url("assets/obsidian-glass.webp") center/cover no-repeat' }
 };
 
 (() => {
@@ -1134,7 +1141,8 @@ function scApply(p) {
   if(p) scApplyPalette(p);
   if(scAtmos.enabled){
     scAtmos.scene=SCP.pal[scCurrent()?.id]?.focal?.scene||null;
-    const effect=scAtmos.scene?.tpl||scAtmos.manual;
+    const raw=scAtmos.scene?.tpl;
+    const effect=SC_VALID_TPL.includes(raw)?raw:scAtmos.manual;
     if(effect!==SCP.tpl)return scSetTpl(effect,false);
   }
   scNotify()
@@ -1186,7 +1194,8 @@ function scTheme(m){
 }
 // The background picker is also the registry of scenes that require artwork.
 function scNeedsArtwork(n) {
-  return !!document.querySelector(`#sc_backgrounds [data-tp="${Number(n)}"]`);
+  const id=Number(n);
+  return !!document.querySelector(`#sc_backgrounds [data-tp="${id}"],#sc_tabs [data-artwork][data-tp="${id}"]`);
 }
 function scSetTpl(n,fade) {
   // Keep the online preference intact while temporarily showing Sky.
@@ -1332,11 +1341,11 @@ async function scCopy(txt,done) {
     else {scNotify();scTheme(scCurrent())}
   };
   function updateConnection(){
-    for(const b of document.querySelectorAll('#sc_backgrounds [data-tp]')){
+    for(const b of document.querySelectorAll('#sc_backgrounds [data-tp],#sc_tabs [data-artwork]')){
       b.disabled=!navigator.onLine;
       b.title=b.disabled?'Available online':'';
     }
-    const choice=scAtmos.scene?.tpl||scAtmos.manual;
+    const choice=SC_VALID_TPL.includes(scAtmos.scene?.tpl)?scAtmos.scene.tpl:scAtmos.manual;
     if(scNeedsArtwork(choice))scSetTpl(choice,false);
   }
   addEventListener('online',updateConnection);

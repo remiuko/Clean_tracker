@@ -23,6 +23,13 @@ $('#f').addEventListener('click',e => {
     n.textContent=!all.length? 'AniList has no genres listed for that title.':add.length? 'Added '+add.join(', ')+'. Press Save title to keep it.':'This title already has all of AniList’s genres.'
   })
 });
+$('#al_manual').onclick=()=>{
+  if(gm||!ready)return;
+  const title=$('#al_q').value.trim();
+  dlg.close();
+  window.openManualAdd(title);
+};
+dlg.addEventListener('close',()=>{gm=null});
 $('#al_b').onclick=() => { gm=null; dlg.querySelector('h3').textContent='Find on AniList'; res.innerHTML='<p>Pick a result to add it with its cover, genres and chapter count.</p>'; dlg.showModal(); if(!matchMedia('(pointer:coarse)').matches) $('#al_q').focus() };
 dlg.addEventListener('click',e => { if(e.target===dlg||e.target.closest('[data-alx]')) dlg.close() });
 $('#al_f').onsubmit=async e => {
@@ -84,8 +91,8 @@ $('#xj').addEventListener('click',() => { p('last',Date.now()); p('chg',0); p('s
 setTimeout(show,1500);
 /* ---- smart collections: saved filter combinations shown as chips ---- */
 const sk='shelf.ui.smart',sl=() => { try { return JSON.parse(localStorage.getItem(sk)||'[]') } catch(_) { return [] } },ss=a => { try { localStorage.setItem(sk,JSON.stringify(a)) } catch(_) { } };
-const cur=() => ({ tab,rated,onlyNew,so,min: $('#min').value,g: $('#fg').value,nc: $('#nc').checked,q: $('#q').value.trim() });
-const same=(a,b) => ['tab','rated','onlyNew','so','min','g','nc','q'].every(k => (a[k]||false)===(b[k]||false));
+const cur=() => ({ tab,rated,onlyNew,pickNext,stale:$('#stale').checked,so,min: $('#min').value,g: $('#fg').value,nc: $('#nc').checked,q: $('#q').value.trim() });
+const same=(a,b) => ['tab','rated','onlyNew','pickNext','stale','so','min','g','nc','q'].every(k => (a[k]||false)===(b[k]||false));
 const svb=$('#sv');
 function renderSv() {
   const c=cur(),a=sl();
@@ -108,7 +115,7 @@ svb.onclick=e => {
   } else if(b.dataset.srm) { a.splice(+b.dataset.srm,1); ss(a); renderSv() }
   else if(b.dataset.ap) {
     const v=a[+b.dataset.ap];
-    tab=v.tab||'';rated=!!v.rated;onlyNew=!!v.onlyNew;so=v.so||so;
+    tab=v.tab||'';rated=!!v.rated;onlyNew=!!v.onlyNew;pickNext=!!v.pickNext;$('#stale').checked=!!v.stale;so=v.so||so;
     $('#min').value=v.min||'';$('#fg').value=v.g||'';$('#nc').checked=!!v.nc;$('#q').value=v.q||'';
     draw()
   }

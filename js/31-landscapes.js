@@ -2,12 +2,23 @@
 const SCENES=(() => {
   /* The first preset is the default. */
   const SET={
-    15:{fg:'snow-fg-v2',presets:{sunrise:['Rose sunrise','snow-sunrise'],aurora:['Aurora','snow-aurora'],palette:['Follow palette','snow-sunrise']}},
-    16:{presets:{pastel:['Pastel','kame-pastel'],magenta:['Magenta','kame-magenta'],crimson:['Crimson','kame-crimson'],
-      emerald:['Emerald aurora','kame-emerald'],night:['Night aurora','kame-night'],palette:['Follow palette','kame-pastel']}}
+    16:{presets:{palette:['Follow palette','kame-pastel'],pastel:['Pastel','kame-pastel'],magenta:['Magenta','kame-magenta'],crimson:['Crimson','kame-crimson'],
+      emerald:['Emerald aurora','kame-emerald'],night:['Night aurora','kame-night']}},
+    23:{kind:'shrine',ext:'jpg',presets:{palette:['Follow palette','shrine-bay'],original:['Original','shrine-bay']}},
+    24:{kind:'arch',ext:'jpg',presets:{palette:['Follow palette','sky-arch'],original:['Original','sky-arch']}},
+    25:{kind:'lantern',ext:'jpg',presets:{palette:['Follow palette','lantern-ridge'],original:['Original','lantern-ridge']}},
+    30:{kind:'bamboo',ext:'jpg',presets:{palette:['Follow palette','bamboo-rain'],original:['Original','bamboo-rain']}},
+    31:{kind:'conservatory',ext:'jpg',presets:{palette:['Follow palette','conservatory'],original:['Original','conservatory']}},
+    32:{kind:'tidepool',ext:'jpg',presets:{palette:['Follow palette','tide-pool'],original:['Original','tide-pool']}},
+    33:{kind:'astral',ext:'webp',presets:{palette:['Follow palette','astral-blade'],original:['Original','astral-blade']}},
+    34:{kind:'dunes',ext:'webp',presets:{palette:['Follow palette','desert-dunes'],original:['Original','desert-dunes']}},
+    35:{kind:'icecave',ext:'webp',presets:{palette:['Follow palette','glacial-ice'],original:['Original','glacial-ice']}},
+    36:{kind:'archive',ext:'webp',presets:{palette:['Follow palette','spirit-archive'],original:['Original','spirit-archive']}},
+    37:{kind:'obsidian',ext:'webp',presets:{palette:['Follow palette','obsidian-glass'],original:['Original','obsidian-glass']}}
   };
-  const KEY='shelf.scene.v2';
-  let el=null,host=null,scene=15,saved={};
+  const fileOf=(id,key)=>SET[id].presets[key][1]+'.'+(SET[id].ext||'webp');
+  const KEY='shelf.scene.v3';
+  let el=null,host=null,scene=16,saved={};
   try { saved=JSON.parse(localStorage.getItem(KEY))||{} } catch(_) { }
   const theme=() => SET[scene].presets[saved[scene]]? saved[scene]:Object.keys(SET[scene].presets)[0];
 
@@ -29,13 +40,13 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
 /* Back off Island by up to 10% where cover would crop the painting.
    Keep the shoreline anchored and all layers in the same frame. */
 @supports (width:1cqw) {
-    .lsc:not(.lsc-snow){--scene-height:max(90cqh,100cqw * 941 / 1672)}
+    .lsc:not(.lsc-snow):not(.lsc-custom){--scene-height:max(90cqh,100cqw * 941 / 1672)}
     @container (1/1 <= aspect-ratio < 1672/941){
-      .lsc:not(.lsc-snow) .lsc-stage{
+      .lsc:not(.lsc-snow):not(.lsc-custom) .lsc-stage{
         top:auto;height:var(--scene-height);
         mask-image:linear-gradient(transparent,#000 min(16px,100cqh - 100%))
       }
-      .lsc:not(.lsc-snow) .lsc-fill{
+      .lsc:not(.lsc-snow):not(.lsc-custom) .lsc-fill{
         display:block;inset:auto 0 calc(var(--scene-height) - 22px);
         height:calc(100% - var(--scene-height) + 44px);
         background-size:auto var(--scene-height);background-position:35% top;
@@ -43,12 +54,12 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
       }
     }
     @container (aspect-ratio > 1672/941){
-      .lsc:not(.lsc-snow) .lsc-stage{
+      .lsc:not(.lsc-snow):not(.lsc-custom) .lsc-stage{
         inset:0;margin:auto;aspect-ratio:auto;width:max(90%,100cqh * 1672 / 941);
         --fade:min(4%,50cqw - 50%);
         mask-image:linear-gradient(to right,transparent,#000 var(--fade),#000 calc(100% - var(--fade)),transparent)
       }
-      .lsc:not(.lsc-snow) .lsc-fill{display:block;background-position:center bottom}
+      .lsc:not(.lsc-snow):not(.lsc-custom) .lsc-fill{display:block;background-position:center bottom}
     }
 }
 /* Fit the whole painting inside either the page or the shorter Showcase.
@@ -85,13 +96,20 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
   }
   @container (aspect-ratio:16/9){.lsc-snow .lsc-fill{display:none}}
 }
-.sctb:is([data-t="15"],[data-t="16"])::before,.sctb:is([data-t="15"],[data-t="16"])>.wisp{display:none!important}
+.lsc-custom .lsc-stage{inset:0;width:auto;aspect-ratio:auto}
+.lsc-custom .lsc-stage img{object-fit:cover;object-position:center;mask-image:none;-webkit-mask-image:none}
+.lsc-custom .lsc-fill{display:none}
+.sctb:is([data-t="16"],[data-t="23"],[data-t="24"],[data-t="25"],[data-t="30"],[data-t="31"],[data-t="32"],[data-t="33"],[data-t="34"],[data-t="35"],[data-t="36"],[data-t="37"])::before,.sctb:is([data-t="16"],[data-t="23"],[data-t="24"],[data-t="25"],[data-t="30"],[data-t="31"],[data-t="32"],[data-t="33"],[data-t="34"],[data-t="35"],[data-t="36"],[data-t="37"])>.wisp{display:none!important}
 .lsc-motion{position:absolute;inset:0;container-type:size;overflow:hidden;pointer-events:none}
 .lsc-motion>div{position:absolute;inset:0}
 @supports(width:1cqw){
   .lsc-snow .lsc-motion>div{margin:auto;width:min(100%,177.77778cqh);height:min(100%,56.25cqw)}
-  .lsc:not(.lsc-snow) .lsc-motion>div{
+  .lsc:not(.lsc-snow):not(.lsc-custom) .lsc-motion>div{
     inset:auto auto 0 35%;transform:translateX(-35%);
+    width:max(100%,177.77778cqh);height:max(100%,56.25cqw)
+  }
+  .lsc-custom .lsc-motion>div{
+    inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);
     width:max(100%,177.77778cqh);height:max(100%,56.25cqw)
   }
 }
@@ -160,12 +178,12 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
         theme()==='aurora'?'107,255,237':'255,155,104';
       stage.style.setProperty('--sun-light','rgba('+glow+',.32)');
     }
-    const snow=scene===15,overlay=snow&&theme()!=='palette';
+    const snow=scene===15,custom=!!SET[scene].kind,overlay=snow&&theme()!=='palette';
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
       if(!img.isConnected) return;
       img.style.opacity=fill.style.opacity=1;
       fg.style.opacity=overlay?'1':'0';
-      rider.style.opacity=snow?'0':'1';
+      rider.style.opacity=snow||custom?'0':'1';
       setTimeout(()=>{
         while(img.previousElementSibling) release(img.previousElementSibling);
         while(fill.previousElementSibling) fill.previousElementSibling.remove();
@@ -182,11 +200,11 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
     const version=job;
     warmTimer=setTimeout(()=>{
       if(version!==job||!el||!inView||busy||pending||renderActivity.paused||SC.drag||SC.goal!=null)return;
-      const src='assets/'+SET[scene].presets.palette[1]+'.webp';
+      const file=fileOf(scene,'palette'),src='assets/'+file;
       const encoding=highEffectQuality()?'image/png':'image/jpeg';
       const key=src+encoding+JSON.stringify(palette);
       if(active===key||recent.has(key))return;
-      pending={id:0,key,src,encoding,palette,snow:scene===15};
+      pending={id:0,key,src,file,encoding,palette,snow:scene===15,kind:SET[scene].kind||''};
       dispatch();
     },500);
   }
@@ -203,7 +221,7 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
     const task=pending; pending=null;
     try {
       if(!worker) {
-        worker=new Worker('js/island-light.js?v=143');
+        worker=new Worker('js/island-light.js?v=166');
       }
       // Older Safari can still run the same colour pass in a worker if the
       // page handles decoding and encoding with an ordinary canvas.
@@ -219,6 +237,13 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
       worker.onmessage=async ({data:{id,blob,needsCanvas,study,frame}})=>{
         try {
           if(needsCanvas&&id===job&&task.palette) {
+            if(task.kind){
+              const art=await canvasOf('assets/'+task.file);
+              if(current!==worker) return;
+              canvas=art;
+              current.postMessage({...task,frame:art.img},[art.img.data.buffer]);
+              return;
+            }
             const names=task.snow?['snow-sunrise']:['island','island-matte','kame-'+study];
             const [art,mask,sky]=await Promise.all(names.map(name=>task.snow?canvasOf('assets/'+name+'.webp'):canvasOf('assets/'+name+'.webp',1672,941)));
             if(current!==worker) return;
@@ -240,7 +265,7 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
               ctx.imageSmoothingQuality='high';
               ctx.drawImage(canvas.c,0,0,output.width,output.height);
             }
-            if(!task.snow)islandLight(output.getContext('2d'));
+            if(!task.snow&&!task.kind)islandLight(output.getContext('2d'));
             blob=await new Promise(done=>output.toBlob(done,task.encoding,.99));
           }
           if(current===worker){
@@ -264,8 +289,8 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
     document.querySelectorAll('.lsc-themes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===t));
     if(!el) return;
     const palette=t==='palette'?colours:null;
-    const src='assets/'+SET[scene].presets[t][1]+'.webp';
-    // High quality keeps the graded pixels lossless. Native Snowrise presets
+    const file=fileOf(scene,t),src='assets/'+file,kind=SET[scene].kind||'';
+    // High quality keeps the graded pixels lossless. Native presets
     // use the original file directly in either mode.
     const encoding=highEffectQuality()&&(palette||scene===16)?'image/png':'image/jpeg';
     const key=src+encoding+JSON.stringify(palette);
@@ -273,7 +298,7 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
     active=key;
     const id=++job,snow=scene===15;
     pending=null;
-    if(!snow) {
+    if(!snow&&!kind) {
       const rider=el.querySelector('.island-rider');
       if(!rider.src)rider.src='assets/island-rider.svg';
     }
@@ -282,7 +307,8 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
       if(!fg.src) fg.src='assets/'+SET[15].fg+'.webp';
       show(id,src);return
     }
-    const task={id,src,key,snow,encoding,preset:SET[scene].presets[t][1].slice(5),palette};
+    if(kind&&!palette) { show(id,src);return }
+    const task={id,src,file,key,snow,kind,encoding,preset:kind?'':SET[scene].presets[t][1].slice(5),palette};
     if(recent.has(key)){present(task,recent.get(key));return}
     pending=task;
     dispatch();
@@ -346,12 +372,13 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
         });
         observer.observe(motion);
       }
-      function light(x,y,w,h,colour,seconds,phase,alpha,travel,stretch){
+      function light(x,y,w,h,colour,seconds,phase,alpha,travel,stretch,role){
         const spot=document.createElement('i');
         spot.style.cssText='left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+
           '%';
         spot.style.background='radial-gradient(ellipse closest-side,var(--light),transparent)';
         spot.dataset.colour=colour;
+        if(role!=null)spot.dataset.role=String(role);
         art.append(spot);
         const pose=(opacity,dx,scale)=>({opacity,transform:'translate('+(-50+dx)+'%,-50%) scaleX('+scale+')'});
         tracks.push(spot.animate([pose(0,-travel,.55),pose(alpha,0,stretch),pose(0,travel,.65)],
@@ -365,6 +392,109 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
           if(lightDevice&&i%2)continue;
           light(x,y,.55,.98,'#ffffff',3.4+i*.49,(i*.37)%1,1,0,1);
         }
+      }else if(scene===23){
+        // Horizon break glow, bay shimmer path, and cliffside stone lanterns.
+        light(63.5,55.5,24,18,'#ffe8c8',7.5,.1,.36,0,1.05,2);
+        light(15.5,74.5,4.2,7.2,'#ffcb7d',4.1,.2,.55,0,1);
+        light(27.5,76.5,4.4,7.5,'#ffcb7d',4.7,.65,.58,0,1);
+        for(let i=0;i<(lightDevice?6:11);i++){
+          const x=59+(i*3.1)%11,y=64+(i*1.6)%15;
+          light(x,y,4+i%3,.55+i%2*.22,'#fff2de',3.4+i%5*.48,(i*.31)%1,.62,18,1.25,3);
+        }
+        for(const [i,[x,y]] of [[36,66.5],[47,65],[79.5,65.5],[97,76]].entries()){
+          light(x,y,.65,1.1,'#ffe9b8',3.8+i*.55,(i*.41)%1,.8,0,1);
+        }
+      }else if(scene===24){
+        // Backlit arch glow, soft rays, and drifting sunlight across cloud tops.
+        light(84,45,28,32,'#fff0c2',7.2,0,.38,0,1.08,2);
+        light(77,48,14,22,'#fff6dc',6.8,.4,.32,0,1.04,3);
+        light(68,18,22,10,'#e8f4ff',9.5,.25,.22,12,1.15,3);
+        light(86,26,18,14,'#fff4d6',8.4,.7,.26,10,1.1,2);
+        for(const [i,[x,y,w,h]] of [[32,62,18,5],[52,56,16,4],[18,78,22,6],[46,74,14,4]].entries()){
+          if(lightDevice&&i%2)continue;
+          light(x,y,w,h,'#fff2d9',8+i*1.1,(i*.33)%1,.24,10,1.12,3);
+        }
+      }else if(scene===25){
+        // Warm paper lantern halo, drifting aurora bands, and twinkling stars.
+        light(22.3,68.5,8.5,14.5,'#ffcf85',4.4,.1,.52,0,1.02);
+        light(22.3,73.5,14,6,'#ffca80',5.2,.35,.22,0,1);
+        for(const [i,[x,y,w,h,c]] of [[46,39,26,14,'#b8ffe9'],[62,27,28,16,'#a3fff0'],[78,22,26,18,'#9be7ff'],[88,35,20,12,'#c7fff3']].entries()){
+          if(lightDevice&&i===3)continue;
+          light(x,y,w,h,c,9.5+i*1.4,(i*.29)%1,.18,9,1.14,i%2?3:2);
+        }
+        light(63,79,22,6,'#dbe8ff',8.5,.5,.18,8,1.1,3);
+        for(const [i,[x,y]] of [[5.2,11.8],[14.8,12.5],[26.5,5.5],[38.9,7.9],[47.2,12.8],[55.5,7.2],[64.8,4],[80.6,17.2],[91.5,14.8],[95,21.5]].entries()){
+          if(lightDevice&&i%2)continue;
+          light(x,y,.58,1.02,'#ffffff',3.1+i*.43,(i*.37)%1,.95,0,1);
+        }
+      }else if(scene===30){
+        // Warm wooden lantern halo, wet stone bounce, and drifting twilight bamboo mist.
+        light(69.2,61.5,8.2,13.5,'#ffcb7e',4.2,.1,.58,0,1.02);
+        light(65,80,18,7.5,'#ffc576',5.2,.35,.28,0,1.05);
+        light(49.5,24,22,16,'#ffd9a8',8.2,.2,.28,6,1.08,2);
+        light(49,54,28,18,'#cce6ff',9.4,.4,.22,12,1.16,3);
+        light(50,68,24,14,'#d5ecff',8.6,.7,.20,10,1.14,3);
+        for(const [i,[x,y,w,h]] of [[49,78,12,2.5],[48,88,16,3],[52,72,9,1.8]].entries()){
+          light(x,y,w,h,'#e6f2ff',4.5+i*.8,(i*.35)%1,.32,12,1.2,3);
+        }
+      }else if(scene===31){
+        // Crescent moon halo, warm candlelit conservatory windows, cloud-sea glow, and stars.
+        light(21.8,17.8,12,18,'#d9eeff',6.8,.15,.44,0,1.04,3);
+        light(28,68,30,12,'#ffcfa8',8.5,.3,.30,8,1.12,2);
+        for(const [i,[x,y]] of [[57,56],[66,56],[78,57],[89,57]].entries()){
+          light(x,y,7.5,12,'#ffcc80',3.8+i*.6,(i*.29)%1,.42,0,1);
+        }
+        for(const [i,[x,y]] of [[9.5,5.5],[16.8,3.8],[29.8,9.2],[35.5,5.5],[43.2,12],[51.2,4.8],[58.5,7.5]].entries()){
+          if(lightDevice&&i%2)continue;
+          light(x,y,.58,1.02,'#ffffff',3.2+i*.46,(i*.37)%1,.95,0,1);
+        }
+      }else if(scene===32){
+        // Glowing horizon break, sunlit cumulus rim, and shimmering glass tide pools.
+        light(34.5,47.5,26,16,'#ffe8c8',7.4,.1,.38,0,1.06,2);
+        light(68,31,24,18,'#fff0df',8.8,.35,.26,6,1.08,3);
+        for(const [i,[x,y,w,h]] of [[44,79,14,2.8],[59,75,11,2.2],[34,65,12,2.1],[22,69,10,1.9],[11,58,11,1.8],[48,56,14,1.9]].entries()){
+          if(lightDevice&&i%2)continue;
+          light(x,y,w,h,'#fff3e2',3.6+i*.52,(i*.31)%1,.50,15,1.22,3);
+        }
+      }else if(scene===33){
+        // Colossal moon halo, mirror-water path shimmer, and drifting wind-mote petals along the arc.
+        light(73.5,49.5,26,34,'#e4f0ff',7.6,.1,.32,0,1.06,3);
+        light(74,62,22,5.5,'#e8f3ff',5.4,.35,.32,12,1.16,3);
+        light(69,77,18,4.2,'#dcedff',6.2,.5,.26,10,1.14,2);
+        light(64,88,16,3.8,'#d4e6ff',6.8,.7,.22,12,1.15,3);
+        for(const [i,[x,y]] of [[17,25],[29,34],[42,41],[55,56],[89,26],[95,39]].entries()){
+          if(lightDevice&&i%2)continue;
+          light(x,y,1.1,1.6,'#ffffff',4.2+i*.58,(i*.33)%1,.78,16,1.22,3);
+        }
+      }else if(scene===34){
+        // Minimalist breathing sheen sweeping softly along the sculptural dune ridge.
+        light(59,36,28,22,'#fff2e2',8.8,.15,.20,10,1.08,3);
+        light(55,66,26,20,'#e8f0ff',9.6,.55,.16,12,1.10,2);
+      }else if(scene===35){
+        // Translucent glacial archway glow, glassy meltwater mirror reflection, and subtle crystal glints.
+        light(48.5,36.5,28,24,'#c9f0ff',7.4,.1,.30,0,1.06,3);
+        light(48.5,79,28,16,'#bfe9ff',8.2,.45,.26,8,1.10,2);
+        for(const [i,[x,y,w,h]] of [[48,74,16,2.2],[38,84,12,1.9],[60,86,12,1.9]].entries()){
+          if(lightDevice&&i===2)continue;
+          light(x,y,w,h,'#e6faff',4.2+i*.7,(i*.33)%1,.36,14,1.2,3);
+        }
+      }else if(scene===36){
+        // Constellation dome & portal star twinkle, drifting light shafts, polished floor glow, and warm railing lantern.
+        light(78.6,82.8,7.4,11.5,'#ffcf82',4.0,.08,.60,0,1.03);
+        light(80,91,14,6,'#ffca7a',5.0,.3,.24,0,1.02);
+        light(50.5,56,24,28,'#d4eaff',7.6,.15,.26,0,1.06,3);
+        light(36,40,14,26,'#c8e2ff',8.6,.35,.18,8,1.10,2);
+        light(64,40,14,26,'#c8e2ff',9.2,.65,.18,8,1.10,3);
+        light(50,86,28,8,'#d6ecff',6.8,.4,.22,10,1.12,3);
+        for(const [i,[x,y]] of [[43,14],[48,22],[56,16],[60,25],[46,48],[53,53],[49,64],[55,44]].entries()){
+          if(lightDevice&&i%2)continue;
+          light(x,y,.65,1.05,'#ffffff',3.1+i*.44,(i*.37)%1,.92,0,1);
+        }
+      }else if(scene===37){
+        // Refined slow grazing sheen gliding along the frosted smoked-glass ribbons.
+        light(62,56,28,18,'#dce8ff',8.6,.15,.22,12,1.10,3);
+        light(85,72,22,20,'#e8e6ff',9.4,.45,.20,10,1.08,2);
+        light(24,24,22,18,'#d4e4ff',10.2,.7,.16,10,1.08,3);
       }else{
         // Only open stretches of sea, clear of the shoreline and rider.
         for(let i=0;i<16;i+=lightDevice?2:1){
@@ -375,13 +505,16 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
         light(43,94,28,3.5,'#fff1cd',6,.3,.56,9,1);
       }
     }
-    const brightness=String(strength/100*(1-dim/100*.75));
+    const hexOf=c=>'#'+c.map(v=>Math.round(Math.max(0,Math.min(1,v))*255).toString(16).padStart(2,'0')).join('');
+    const live=theme()==='palette'&&colours&&SET[scene].kind;
+    const brightness=String(strength/100*(1-dim/100*.75))+(live?'|'+hexOf(colours[2])+hexOf(colours[3]):'');
     if(motion.dataset.brightness!==brightness){
       motion.dataset.brightness=brightness;
+      const alphaHex=Math.round(255*(strength/100*(1-dim/100*.75))).toString(16).padStart(2,'0');
       for(const a of tracks){
         const spot=a.effect.target;
-        spot.style.setProperty('--light',
-          spot.dataset.colour+Math.round(255*brightness).toString(16).padStart(2,'0'));
+        const base=live&&spot.dataset.role!=null?hexOf(colours[+spot.dataset.role]):spot.dataset.colour;
+        spot.style.setProperty('--light',base+alphaHex);
       }
     }
     playback();
@@ -406,6 +539,7 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
       host=h; h.prepend(el);
     }
     el.classList.toggle('lsc-snow',scene===15);
+    el.classList.toggle('lsc-custom',!!SET[scene].kind);
     host.setAttribute('data-live','1');
     paint();
     el.style.setProperty('--lb',1-dim/100*.75);

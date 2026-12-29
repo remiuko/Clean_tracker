@@ -1,5 +1,5 @@
 import {panelLights} from './panel-lights.js?v=152';
-import {atmosphere} from './atmosphere.js?v=150';
+import {atmosphere} from './atmosphere.js?v=166';
 // Shared with the dashboard on the same GitHub Pages origin.
 import {analyse,preferences} from '../../Colour-extraction-test/focal_palette.js?v=10';
 import {makeTheme} from '../../Colour-extraction-test/theme.js?v=12';

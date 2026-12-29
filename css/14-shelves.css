@@ -39,27 +39,27 @@ html[data-nx-clear-menu=true] #list .nx-q [data-k=more]{background:transparent!i
 #list:not(.rows) article:is([data-shape=landscape],html[data-nx-cover-ratio=landscape] article:not([data-shape=portrait]))>h2{order:-1;font-size:clamp(14px,1.6cqw,21px)!important}
 #list .pick .ck{z-index:3}
 /* Selection bar */
-#selbar:not([hidden]){display:grid;grid-template-columns:1fr auto 1fr;width:min(440px,calc(100vw - 20px));gap:4px;padding:6px;background:var(--surf);border:1px solid var(--line);box-shadow:0 6px 30px #0007;border-radius:16px;z-index:1000}
-#selbar button[data-sa]{display:block;background:transparent;color:var(--t1);padding:0 8px;height:42px;width:100%;font-size:13px;border-radius:10px;box-shadow:none;border:0;white-space:nowrap}
-#selbar button[data-sa=show]{background:var(--well);color:var(--acc)}
-#selbar button[data-sa]:hover:not(:disabled){background:color-mix(in srgb,var(--acc) 15%,var(--surf))}
-#selbar .bulk-menu{position:absolute;right:0;bottom:calc(100% + 8px);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 30px #0006;background:var(--surf);padding:7px;max-height:58dvh;overflow:auto;min-width:200px}
-#selbar .bulk-menu button{text-align:left;padding-inline:14px}
-#selbar .bulk-menu span{display:block;padding:8px 14px}
+#selbar:not([hidden]){display:grid;grid-template-columns:1fr auto 1fr;width:min(400px,calc(100vw - 24px));gap:4px;padding:5px;background:rgba(20,24,33,.92);-webkit-backdrop-filter:blur(18px) saturate(125%);backdrop-filter:blur(18px) saturate(125%);border:1px solid var(--pane-line,var(--line));box-shadow:0 14px 40px #0008;border-radius:14px;z-index:1000}
+#selbar button[data-sa]{display:block;background:transparent;color:var(--t1);padding:0 8px;height:36px;width:100%;font-size:13px;font-weight:500;border-radius:9px;box-shadow:none;border:0;white-space:nowrap;transition:background .12s}
+#selbar button[data-sa=show]{background:rgba(255,255,255,.08);color:var(--acc)}
+#selbar button[data-sa]:hover:not(:disabled){background:color-mix(in srgb,var(--acc) 18%,transparent)}
+#selbar .bulk-menu{position:absolute;right:0;bottom:calc(100% + 8px);border:1px solid var(--pane-line,var(--line));border-radius:12px;box-shadow:0 16px 44px #0009;background:rgba(20,24,33,.95);-webkit-backdrop-filter:blur(18px) saturate(125%);backdrop-filter:blur(18px) saturate(125%);padding:5px;max-height:58dvh;overflow:auto;min-width:196px}
+#selbar .bulk-menu button{text-align:left;padding:7px 10px;border-radius:7px;font-size:13px}
+#selbar .bulk-menu span{display:block;padding:7px 10px;font-size:13px}
 #selbar button:is([data-sa=trash],[data-sa=yes]){color:#ff8383}
-body.selecting #nx_customize{display:none!important}
-body.selecting #list{padding-bottom:95px}
+body.selecting #nx_customize,body.selecting #btt{display:none!important}
+body.selecting #list{padding-bottom:88px}
 @media(max-width:390px){#selbar button[data-sa]{font-size:12px;padding-inline:4px}}
 
 /* Tracker shelves use consistent portrait thumbnails for easy comparison. */
-.book-shelf{margin:0 0 clamp(24px,3vw,42px);min-width:0;container-type:inline-size}
+.book-shelf{margin:0 0 clamp(18px,2.4vw,30px);min-width:0;container-type:inline-size}
 .book-shelf[hidden]{display:none!important}
-.shelf-heading{display:flex;align-items:center;gap:8px;margin-bottom:14px}
-.shelf-heading h2{font-size:clamp(18px,2cqw,24px);font-weight:650;letter-spacing:-.025em;margin:0}
+.shelf-heading{display:flex;align-items:center;gap:7px;margin-bottom:10px}
+.shelf-heading h2{font-size:clamp(15px,1.5cqw,18px);font-weight:650;letter-spacing:-.02em;margin:0}
 .shelf-heading small{font-size:12px;color:var(--t2)}
-#lib .shelf-heading>button{width:35px;height:35px;padding:0;border:1px solid var(--line);border-radius:9px;background:var(--surf);color:var(--t1);font-size:22px;line-height:1}
+#lib .shelf-heading>button{width:30px;height:30px;padding:0;border:1px solid var(--pane-line,var(--line));border-radius:8px;background:rgba(20,24,33,.72);color:var(--t1);font-size:17px;line-height:1}
 .shelf-heading button:first-of-type{margin-left:auto}
-.shelf-heading button:disabled{opacity:.4;cursor:default}
+.shelf-heading button:disabled{opacity:.38;cursor:default}
 .shelf-strip{display:grid;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;scrollbar-width:none}
 .shelf-strip::-webkit-scrollbar{display:none}
 /* The track occupies one library column. Its cards overflow into the scrolling strip. */
@@ -67,15 +67,15 @@ body.selecting #list{padding-bottom:95px}
 .shelf-item{flex:0 0 100%;display:block;min-width:0;scroll-snap-align:start;color:var(--t1);text-decoration:none}
 .shelf-item:focus-visible{outline-offset:-2px}
 .shelf-art{display:grid;place-items:center;position:relative;overflow:hidden;border-radius:var(--nx-radius,8px);aspect-ratio:257/362;background:linear-gradient(155deg,color-mix(in srgb,var(--acc) 16%,var(--surf)),var(--well))}
-.shelf-art>span{font-size:48px;color:var(--t2);font-weight:700}
+.shelf-art>span{font-size:32px;color:var(--t2);font-weight:700}
 .shelf-art img{position:absolute;inset:0;width:100%;height:100%;transition:filter .18s}
-.shelf-item:hover img{filter:brightness(1.12)}
-.shelf-art b,.shelf-art i{position:absolute;padding:6px 11px;top:9px;left:9px;border-radius:30px;color:white;background:#090b12e6;font-size:14px;font-variant-numeric:tabular-nums}
-.shelf-art i{inset:auto 9px 9px auto;width:42px;aspect-ratio:1;display:grid;place-items:center;padding:0;border:3px solid transparent;font-size:11px;font-style:normal;font-weight:600;background:linear-gradient(#141621,#141621) padding-box,conic-gradient(var(--acc) var(--progress),#333749 0) border-box}
-.shelf-meta{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;margin:10px 0 6px;font-size:12px;color:var(--t2);font-variant-numeric:tabular-nums}
+.shelf-item:hover img{filter:brightness(1.1)}
+.shelf-art b,.shelf-art i{position:absolute;padding:3px 7px;top:7px;left:7px;border-radius:7px;color:white;background:#090b12dc;border:1px solid rgba(255,255,255,.12);font-size:11.5px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums}
+.shelf-art i{inset:auto 7px 7px auto;width:34px;aspect-ratio:1;display:grid;place-items:center;padding:0;border:2.5px solid transparent;border-radius:999px;font-size:10px;font-style:normal;font-weight:600;background:linear-gradient(#12151f,#12151f) padding-box,conic-gradient(var(--acc) var(--progress),#333749 0) border-box}
+.shelf-meta{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:3px;margin:7px 0 3px;font-size:11.5px;color:var(--t2);font-variant-numeric:tabular-nums}
 .shelf-meta strong{font-weight:500}
 #shelf-ranking strong{color:#ffcb69}
-.shelf-item h3{margin:0;text-align:center;font-size:clamp(14px,1.5cqw,17px);font-weight:600;line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.shelf-item h3{margin:0;text-align:center;font-size:clamp(12.5px,1.2cqw,13.5px);font-weight:550;line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 :is(html[data-nx-cover-ratio=landscape] .shelf-item:not([data-shape=portrait]),.shelf-item[data-shape=landscape]) .shelf-art{aspect-ratio:5/4}
 @container(min-width:640px){
  :is(html[data-nx-cover-ratio=landscape] .shelf-item:not([data-shape=portrait]),.shelf-item[data-shape=landscape]){flex-basis:calc(200% + var(--library-column-gap))}
@@ -100,12 +100,12 @@ body.selecting #list{padding-bottom:95px}
 
 #library-pages:not([hidden]){
   display:flex;align-items:center;justify-content:center;flex-wrap:wrap;
-  gap:4px;margin:clamp(28px,5vw,64px) auto;padding:0;color:var(--t2,#a4a5aa);
+  gap:4px;margin:clamp(20px,3.5vw,40px) auto;padding:0;color:var(--t2,#a4a5aa);
 }
 #library-pages button{
-  min-width:44px;height:44px;padding:0 9px;border:0;border-radius:7px;
-  background:transparent;color:inherit;box-shadow:none;font-size:15px;font-weight:600;
+  min-width:36px;height:36px;padding:0 8px;border:0;border-radius:8px;
+  background:transparent;color:inherit;box-shadow:none;font-size:13px;font-weight:600;
   font-variant-numeric:tabular-nums;text-shadow:0 1px 4px #0008;
 }
-#library-pages button[aria-current],#library-pages button:hover{background:#292c32;color:#fff}
+#library-pages button[aria-current],#library-pages button:hover{background:rgba(255,255,255,.12);color:#fff}
 #list:focus{outline:none}
