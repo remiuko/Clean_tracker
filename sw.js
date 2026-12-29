@@ -2,7 +2,7 @@
    Bump VER on every release, including HTML-only changes. Update the ?v=
    suffix for every changed script or stylesheet in both index.html and SHELL. */
 
-const VER='clean-shelf-v159';
+const VER='clean-shelf-v160';
 
 const SHELL=[
   './js/atmosphere.js?v=150',
@@ -37,7 +37,7 @@ const SHELL=[
   './js/05-reviews-insights.js?v=146',
   './js/06-showcase-color-engine.js?v=147',
   './js/06-showcase.js?v=159',
-  './js/07-settings-theme-data.js?v=158',
+  './js/07-settings-theme-data.js?v=160',
   './js/08-anilist-backup-reminder.js?v=106',
   './js/09-edit-form.js?v=106',
   './js/10-popup-behaviour.js?v=91',
@@ -165,6 +165,8 @@ async function asset(req) {
 
 self.addEventListener('fetch',e => {
   const req=e.request,url=new URL(req.url);
+  // Sibling dashboards manage their own navigation and assets.
+  if(url.origin===location.origin && !url.href.startsWith(self.registration.scope))return;
   if(req.method!=='GET'||url.pathname.startsWith('/.netlify/')) return;
   // Sky is procedural and Rain ships locally. Leave landscape paintings to
   // normal browser caching, without adding them to the offline installation.
