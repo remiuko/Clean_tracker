@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - uses: actions/setup-node@v6
@@ -30,7 +30,7 @@ jobs:
           npm ci --omit=dev --ignore-scripts
           npm test
           zip -qr ../release.zip host.json package.json src node_modules
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: functions
           path: release.zip
@@ -44,7 +44,7 @@ jobs:
       id-token: write
       contents: read
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: functions
       - name: Login to Azure
@@ -61,7 +61,7 @@ jobs:
           sku: flexconsumption
       - name: Check deployed API
         run: |
-          host=$(az functionapp show -g clean-tracker-rg -n Cleantracker-fu --query defaultHostName -o tsv)
+          host=cleantracker-fu-ambhdvc9dpg9atef.uksouth-01.azurewebsites.net
           echo "Checking https://$host/api/health"
           for i in {1..8}; do
             if curl -fsS --max-time 15 "https://$host/api/health" | jq -es 'length == 1 and (.[0] | .service == "clean-tracker" and .status == "ok" and .version == 1)'; then
