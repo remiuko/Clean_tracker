@@ -281,7 +281,10 @@ const idb=CT_DB;   // Clean Tracker's own database, see js/00-isolate.js
 const run=async (mode,f) => {
   const db=await idb;
   return new Promise((ok,no) => {
-    const t=db.transaction('d',mode),q=f(t.objectStore('d'));
+    const t=db.transaction('d',mode);
+    let q;
+    try { q=f(t.objectStore('d')) }
+    catch(error){ t.abort(); no(error); return }
     t.oncomplete=() => ok(q.result);
     t.onerror=t.onabort=() => no(t.error)
   })
@@ -331,14 +334,14 @@ if('serviceWorker' in navigator) addEventListener('DOMContentLoaded',() => {
 <script defer src="js/01-core.js?v=106"></script>
 <script defer src="js/01-motion.js?v=134"></script>
 <script defer src="js/24-scroll-flag.js?v=145"></script>
-<script defer src="js/02-storage-sync.js?v=131"></script>
-<script defer src="js/03-library-render.js?v=158"></script>
+<script defer src="js/02-storage-sync.js?v=159"></script>
+<script defer src="js/03-library-render.js?v=159"></script>
 <script defer src="js/04-import-export.js?v=127"></script>
 <script defer src="js/05-reviews-insights.js?v=146"></script><script defer src="js/06-showcase-color-engine.js?v=147"></script>
-<script defer src="js/06-showcase.js?v=152"></script>
+<script defer src="js/06-showcase.js?v=159"></script>
 
 <script defer src="js/07-settings-theme-data.js?v=158"></script>
-<script defer src="js/26-cloud-sync.js?v=102"></script>
+<script defer src="js/26-cloud-sync.js?v=159"></script>
 
 <dialog
     id="dp_dlg" aria-label="Find duplicates"><header><h3>Find duplicates</h3><button
@@ -376,16 +379,16 @@ if('serviceWorker' in navigator) addEventListener('DOMContentLoaded',() => {
 
 <script defer src="js/wallpaper-light.js?v=143"></script>
 <script defer src="js/29-canvas-fx.js?v=145"></script>
-<script defer src="js/30-full-backup.js?v=102"></script>
+<script defer src="js/30-full-backup.js?v=159"></script>
 <script defer src="js/31-landscapes.js?v=145"></script>
 <script defer src="js/20-fx-controls.js?v=150"></script>
-<script type="module" src="js/28-codrops-rain.js?v=145"></script>
+<script type="module" src="js/28-codrops-rain.js?v=159"></script>
 
 <script defer src="js/21-ui-pass.js?v=91"></script>
 
 <script defer src="js/22-window-manager.js?v=146"></script>
 
-<script defer src="js/23-notion-editor.js?v=151"></script>
+<script defer src="js/23-notion-editor.js?v=159"></script>
 
 
 <script defer src="js/25-showcase-add-tap.js?v=86"></script>

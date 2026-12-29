@@ -1,7 +1,7 @@
 /* Manhwa shelf - Rain effect, powered by raindrop-fx by SardineFish (MIT licence)
  * https://github.com/SardineFish/raindrop-fx
  * Keeps the window.CODROPS_RAIN name so 20-fx-controls.js needs no changes. */
-const LIB='https://cdn.jsdelivr.net/npm/raindrop-fx@1.0.8/bundle/index.js';
+const LIB=new URL('./vendor/raindrop-fx@1.0.8/bundle/index.js',import.meta.url).href;
 let loading=null,fx=null,canvas=null,host=null,key='',settings={s:50,i:50,d:0},motion=true,frameId=0,freeze=0,timer=0;
 const load=()=>loading||(loading=new Promise((ok,no)=>{const s=document.createElement('script');s.src=LIB;s.crossOrigin='anonymous';s.onload=()=>ok(window.RaindropFX);s.onerror=()=>{s.remove();loading=null;no(new Error('raindrop-fx did not download'))};document.head.appendChild(s)}));
 const target=()=>document.getElementById(document.documentElement.classList.contains('pgm')?'pgbg':'sc_bg');

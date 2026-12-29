@@ -242,7 +242,7 @@
       it('+', 'Add a chapter', 'p1', 'Ch. ' + (num(m.read) + 1)) + it('-', 'Remove a chapter', 'm1') +
       it('⏭️', 'Mark caught up', 'up') + '<hr><h6>Status</h6>' +
       TABS.map(s => it(s === m.status ? '●' : '○', esc_(s), 's:' + s)).join('') + '<hr>' +
-      it('⧉', 'Duplicate', 'dup') + (m.link ? it('🔗', 'Open reading link', 'link') : '');
+      it('⧉', 'Duplicate', 'dup') + (readingUrl(m.link) ? it('🔗', 'Open reading link', 'link') : '');
     if(preview){
       const header=document.createElement('div');
       header.className='cover-preview';
@@ -266,7 +266,7 @@
       if (a === 'open') { location.hash = 't-' + i; return }
       if (a === 'visual') { import('./visual-search.js?v=151').then(v=>v.findSimilar(m)).catch(()=>toast('Visual search unavailable')); return }
       if (a === 'edit') { open_(i); return }
-      if (a === 'link') { window.open(m.link, '_blank', 'noopener'); return }
+      if (a === 'link') { const url=readingUrl(m.link); if(url)window.open(url.href, '_blank', 'noopener,noreferrer'); return }
       if (a === 'dup') { const c = clean({ ...JSON.parse(JSON.stringify(m)), title: m.title + ' (copy)', added: Date.now(), updated: Date.now() }); list.splice(i + 1, 0, c); save(); toast('Duplicated'); return }
       if (a === 'p1') act.plus(m, 1); else if (a === 'm1') act.plus(m, -1); else if (a === 'up') act.up(m);
       else if (a.startsWith('s:')) act.status(m, a.slice(2));

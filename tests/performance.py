@@ -176,9 +176,9 @@ def check_wallpapers(page):
     }""")
     assert not page.locator('.scsb .sctabs strong').count()
     assert page.locator('.scsb .sctabs svg').count()==18
-    page.locator('.sc-export summary').click()
+    page.locator('.sc-export summary', has_text='CSS preview').click()
     assert page.locator('#sc_mock').is_visible() and page.locator('#sc_css').is_visible()
-    page.locator('.sc-export summary').click()
+    page.locator('.sc-export summary', has_text='CSS preview').click()
     page.evaluate("fx_i.value=72;fx_i.dispatchEvent(new Event('input',{bubbles:true}))")
     assert page.evaluate("fx_i_v.textContent")== '72%'
     for width in [390,820]:

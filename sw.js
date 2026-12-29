@@ -2,7 +2,7 @@
    Bump VER on every release, including HTML-only changes. Update the ?v=
    suffix for every changed script or stylesheet in both index.html and SHELL. */
 
-const VER='clean-shelf-v158';
+const VER='clean-shelf-v159';
 
 const SHELL=[
   './js/atmosphere.js?v=150',
@@ -31,12 +31,12 @@ const SHELL=[
   // scripts (load order)
   './js/00-isolate.js?v=86',
   './js/01-core.js?v=106',
-  './js/02-storage-sync.js?v=131',
-  './js/03-library-render.js?v=158',
+  './js/02-storage-sync.js?v=159',
+  './js/03-library-render.js?v=159',
   './js/04-import-export.js?v=127',
   './js/05-reviews-insights.js?v=146',
   './js/06-showcase-color-engine.js?v=147',
-  './js/06-showcase.js?v=152',
+  './js/06-showcase.js?v=159',
   './js/07-settings-theme-data.js?v=158',
   './js/08-anilist-backup-reminder.js?v=106',
   './js/09-edit-form.js?v=106',
@@ -50,46 +50,30 @@ const SHELL=[
   './js/17-match-showcase.js?v=106',
   './js/18-webgl-sky.js?v=86',
   './js/19-glass-header.js?v=86',
-  './assets/snow-fg-v2.webp',
   './js/wallpaper-light.js?v=143',
   './js/island-light.js?v=143',
-  './assets/snow-sunrise.webp',
-  './assets/snow-aurora.webp',
-  './assets/kame-pastel.webp',
-  './assets/kame-magenta.webp',
-  './assets/kame-crimson.webp',
-  './assets/kame-emerald.webp',
-  './assets/kame-night.webp',
-  './assets/island.webp',
   './assets/island-rider.svg',
-  './assets/island-matte.webp',
   './js/31-landscapes.js?v=145',
   './js/20-fx-controls.js?v=150',
   './js/21-ui-pass.js?v=91',
   './js/22-window-manager.js?v=146',
   './js/visual-search.js?v=151','./js/visual-worker.js?v=151','./js/visual-dna.js?v=151','./css/visual-search.css?v=151',
-  './js/23-notion-editor.js?v=151',
+  './js/23-notion-editor.js?v=159',
   './js/01-motion.js?v=134',
   './js/24-scroll-flag.js?v=145',
   './js/25-showcase-add-tap.js?v=86',
-  './js/26-cloud-sync.js?v=102',
+  './js/26-cloud-sync.js?v=159',
   './js/27-customizer.js?v=107',
-  './js/28-codrops-rain.js?v=145',
+  './js/28-codrops-rain.js?v=159',
   './js/29-canvas-fx.js?v=145',
-  './js/30-full-backup.js?v=102',
-  './js/vendor/codrops-rain/raindrops.js',
-  './js/vendor/codrops-rain/random.js',
-  './js/vendor/codrops-rain/times.js',
-  './js/vendor/codrops-rain/create-canvas.js',
-  './assets/codrops-rain/drop-alpha.png',
-  './assets/codrops-rain/drop-color.png'
+  './js/30-full-backup.js?v=159',
+  './js/vendor/raindrop-fx@1.0.8/bundle/index.js'
 ];
 
 const LIBS=[
   'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/fuse.js/7.0.0/fuse.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js',
-  'https://cdn.jsdelivr.net/npm/raindrop-fx@1.0.8/bundle/index.js'
+  'https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js'
 ];
 
 const HOSTS=['cdnjs.cloudflare.com','cdn.jsdelivr.net','fonts.googleapis.com','fonts.gstatic.com'];
@@ -182,6 +166,9 @@ async function asset(req) {
 self.addEventListener('fetch',e => {
   const req=e.request,url=new URL(req.url);
   if(req.method!=='GET'||url.pathname.startsWith('/.netlify/')) return;
+  // Sky is procedural and Rain ships locally. Leave landscape paintings to
+  // normal browser caching, without adding them to the offline installation.
+  if(url.origin===location.origin && /\/assets\/(snow-|kame-|island[.-]).*\.webp$/.test(url.pathname))return;
   if(req.mode==='navigate') { e.respondWith(page(req)); return }
   if(url.origin===location.origin||HOSTS.includes(url.hostname)) e.respondWith(asset(req));
 });

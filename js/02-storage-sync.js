@@ -46,9 +46,10 @@ const libraryStore=(()=>{
   const base='data/users/me/shelf',meta=base+'/revision',prefix=base+'/edits/';
   const range=()=>IDBKeyRange.bound(prefix,prefix+'\uffff');
   let previous=null,revision=0,edits=0;
-  async function read(){
+  async function read(include){
     let changes,version;
     const data=await run('readonly',store=>{
+      include?.(store);
       changes=store.getAll(range());
       version=store.get(meta);
       return store.get(base)
@@ -99,7 +100,7 @@ const libraryStore=(()=>{
     revision=next;
     edits=full?0:edits+changed.length
   }
-  return {read,replace,load,write}
+  return {read,replace,load,write,isCurrent:version=>revision===version}
 })();
 
 let ready=false,ref=null,dl_=null,pending=false,writing=false;

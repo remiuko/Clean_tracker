@@ -571,10 +571,17 @@ function rankTitles(source){
   return source.filter(x=>x.a!==null).sort((x,y)=>y.a-x.a||x.m.title.localeCompare(y.m.title))
 }
 
+function readingUrl(link){
+  if(typeof link!=='string')return null;
+  try {
+    const url=new URL(link);
+    return ['https:','http:'].includes(url.protocol)&&url.hostname?url:null;
+  } catch { return null }
+}
+
 function readingSite(link){
-  let url;
-  try { url=new URL(link) } catch { return '' }
-  if(!['https:','http:'].includes(url.protocol))return '';
+  const url=readingUrl(link);
+  if(!url)return '';
   const host=url.hostname.replace(/^www\./,'');
   const labels={'anilist.co':'al','myanimelist.net':'mal','mangaupdates.com':'mu',
     'mangadex.org':'md','mangabaka.org':'mb'};

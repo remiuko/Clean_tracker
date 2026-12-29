@@ -1185,9 +1185,12 @@ function scTheme(m){
   scPalette(m).then(()=>apply(scCustom(id)||SCP.pal[id])).catch(scUpdatePanel);
 }
 function scSetTpl(n,fade) {
+  // Keep the online preference intact while temporarily showing Sky.
+  const fallback=!navigator.onLine&&(n===15||n===16);
+  if(fallback)n=5;
   SCP.tpl=n;
   if(n===5&&window.skyBake) skyBake();
-  if(!scAtmos.enabled){scAtmos.manual=n;scLs('sc.tpl',String(n))}
+  if(!scAtmos.enabled&&!fallback){scAtmos.manual=n;scLs('sc.tpl',String(n))}
   for(const e of [$('#sc_bg'),$('#sc_mock')]) {
     e.dataset.t=n;
     if(fade&&e.animate) e.animate([{ opacity: .15 },{ opacity: 1 }],{ duration: 800,easing: 'ease' })
@@ -1324,13 +1327,24 @@ async function scCopy(txt,done) {
     if(!scAtmos.enabled)scSetTpl(scAtmos.manual,false);
     else {scNotify();scTheme(scCurrent())}
   };
+  function updateConnection(){
+    for(const b of document.querySelectorAll('#sc_backgrounds [data-tp]')){
+      b.disabled=!navigator.onLine;
+      b.title=b.disabled?'Available online':'';
+    }
+    const choice=scAtmos.scene?.tpl||scAtmos.manual;
+    if(choice===15||choice===16)scSetTpl(choice,false);
+  }
+  addEventListener('online',updateConnection);
+  addEventListener('offline',updateConnection);
   scSetTpl(SCP.tpl,false);
+  if(!navigator.onLine)updateConnection();
   const last=scJ('sc.last',null);
   if(last&&last.primary) scApply(last);
 
   $('#sc_backgrounds').onclick=$('#sc_tabs').onclick=e => {
     const b=e.target.closest('[data-tp]');
-    if(b&&+b.dataset.tp!==SCP.tpl) scSetTpl(+b.dataset.tp,true)
+    if(b&&!b.disabled&&(+b.dataset.tp!==SCP.tpl||(!scAtmos.enabled&&scAtmos.manual!==SCP.tpl))) scSetTpl(+b.dataset.tp,true)
   };
 
   $('#sc_sw').onclick=e => {

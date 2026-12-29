@@ -3,31 +3,52 @@
 (() => {
   // The library and pictures live in the browser database (see `run` in index.html); settings in localStorage.
   // Cloud sign-in details are deliberately never written into a backup.
-  const ours=k => /^(manhwaShelf\.|manhwa\.|shelf[._])/.test(k)&&!k.startsWith('shelf.cloud.')&&k!==KEY+'.c';
+  const ours=k => /^(manhwaShelf\.|manhwa\.|shelf[._])/.test(k)&&!k.startsWith('shelf.cloud.')&&k!==KEY&&k!==KEY+'.c';
   const LIB='data/users/me/shelf',COV=LIB+'/covers/';
 
+  function settings(){
+    return Object.fromEntries(Object.keys(localStorage)
+      .filter(k=>k.startsWith('ct.')).map(k=>k.slice(3)).filter(ours)
+      .map(k=>[k,localStorage.getItem(k)]));
+  }
+
   async function build() {
+    // Preserve the current tab for recovery after a failed or queued save.
+    const current=structuredClone(list),local=settings(),memory={...covers};
+    const recovering=!ref||writing||pending||SYNC.pe;
     const range=IDBKeyRange.bound(COV,COV+'\uffff');
-    const [keys,vals]=await Promise.all([run('readonly',o => o.getAllKeys(range)),run('readonly',o => o.getAll(range))]);
-    const pictures=Object.fromEntries(keys.map((k,i) => [k.slice(COV.length),vals[i]?.d]));
-    const local=Object.fromEntries(Object.keys(localStorage).filter(k => k.startsWith('ct.')).map(k => k.slice(3)).filter(ours).map(k => [k,localStorage.getItem(k)]));
-    return { app: 'clean-tracker',type: 'full-backup',version: 1,made: new Date().toISOString(),library: structuredClone(list),covers: { ...covers,...pictures },local };
+    let keys,values;
+    const snapshot=await libraryStore.read(store=>{
+      keys=store.getAllKeys(range);
+      values=store.getAll(range);
+    });
+    const pictures=Object.fromEntries(keys.result.map((k,i)=>[k.slice(COV.length),values.result[i]?.d]));
+    const newer=!recovering&&!libraryStore.isCurrent(snapshot.version)&&Array.isArray(snapshot.items);
+    return {app:'clean-tracker',type:'full-backup',version:1,made:new Date().toISOString(),
+      library:newer?snapshot.items:current,covers:newer?{...memory,...pictures}:{...pictures,...memory},local};
+  }
+
+  function replaceSettings(next){
+    for(const k of Object.keys(settings()))if(localStorage.getItem(k)!==next[k])localStorage.removeItem(k);
+    for(const [k,v] of Object.entries(next))localStorage.setItem(k,v);
   }
 
   async function restore(data) {
     if(!data||data.type!=='full-backup'||data.version!==1||!Array.isArray(data.library)||!data.covers||!data.local) throw new Error('not a full backup');
-    const keys=Object.keys(data.local).filter(k => ours(k)&&typeof data.local[k]==='string');
-    const before=keys.map(k => [k,localStorage.getItem(k)]);
+    if(typeof data.local!=='object'||Array.isArray(data.local)||typeof data.covers!=='object'||Array.isArray(data.covers)||
+       data.library.some(m=>!m||typeof m!=='object'||Array.isArray(m)))throw Error('Invalid backup');
+    const next=Object.fromEntries(Object.entries(data.local).filter(([k])=>ours(k)));
+    if(Object.values(next).some(v=>typeof v!=='string'))throw Error('Invalid settings');
+    const before=settings();
     try {
-      for(const k of keys) localStorage.setItem(k,data.local[k]);
+      replaceSettings(next);
       // one transaction, so the library and pictures are written completely or not at all
       await run('readwrite',o => {
         for(const [k,d] of Object.entries(data.covers)) if(typeof d==='string') o.put({ d },COV+k);   // pictures not in the file are kept
         return libraryStore.replace(o,data.library);
       });
     } catch(e) {
-      for(const [k,v] of before) if(v===null) localStorage.removeItem(k);
-      for(const [k,v] of before) if(v!==null) localStorage.setItem(k,v);
+      replaceSettings(before);
       throw e;
     }
   }

@@ -1,5 +1,27 @@
 /* Shelf cloud sync (Supabase). Local-first: IndexedDB stays the app's store. Syncs titles and covers. */
 (() => {
+  // Never initialise the shared Supabase client, even with a stored session.
+  const paused=true;
+  if(paused){
+    window.cloudPanel=el=>{
+      const panel=document.createElement('section');
+      panel.id='cl_box';
+      panel.innerHTML='<h3>Cloud sync</h3><p role="status">Cloud sync is paused. Your library stays on this device.</p>';
+      if(localStorage.getItem('shelf.cloud.session')){
+        const out=document.createElement('button');
+        out.type='button';
+        out.textContent='Sign out on this device';
+        out.onclick=()=>{
+          localStorage.removeItem('shelf.cloud.session');
+          localStorage.removeItem('shelf.cloud.meta');
+          out.remove();
+        };
+        panel.append(out);
+      }
+      el.append(panel);
+    };
+    return;
+  }
   const URL_='https://puryxaeqlbyetblezbir.supabase.co',PUB='sb_publishable_CzMcFAo-DSJ7G0i6uWspxQ_sTj6HdvX';
   const LIB='data/users/me/shelf',COV=LIB+'/covers/',SES='shelf.cloud.session',META='shelf.cloud.meta';
   const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(_){return null}};
