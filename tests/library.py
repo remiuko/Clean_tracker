@@ -260,13 +260,15 @@ def interactions(page):
         return Math.abs(before.width-after.width)<1 && Math.abs(speed)>1 &&
             shelfMotion.sample(dialog)[2].velocity===speed
     }""")
-    page.wait_for_timeout(300)
+    def await_geometry():
+        dialog.evaluate("el=>Promise.allSettled(el.getAnimations().map(a=>a.finished))")
+    await_geometry()
     original = dialog.bounding_box()
     size_button.tap()
-    page.wait_for_timeout(300)
+    await_geometry()
     assert abs(dialog.bounding_box()['width']-1084)<2
     size_button.tap()
-    page.wait_for_timeout(300)
+    await_geometry()
     assert abs(dialog.bounding_box()['width']-original['width'])<2
     header = dialog.locator(':scope > header').bounding_box()
     x, y = header['x']+100, header['y']+header['height']/2
@@ -331,10 +333,21 @@ def gestures(page):
     x, y = hero['x']+6, hero['y']+34
     drag(x, y, 60, 0)
     assert ev("location.hash==='#t-1'")
-    ev("cmpOpen=true;page()")
-    drag(x, y, 265, 0)
-    assert ev("location.hash==='#t-1'")
-    ev("cmpOpen=false;page()")
+    # The composer now lives in Reviews. A swipe must not lose an active draft.
+    page.locator('#page [data-studio=write]').tap()
+    editor = page.locator('#review-editor')
+    editor.locator('[data-d=text]').fill('Keep this review')
+    rect = editor.bounding_box()
+    drag(rect['x']+42, rect['y']+108, 265, 0)
+    assert ev("location.hash==='#data/reviews'")
+    assert editor.locator('[data-d=text]').input_value() == 'Keep this review'
+    editor.locator('[data-rv=draft]').tap()
+    page.go_back()
+    page.wait_for_selector('#page .title-hero')
+    ev("scrollTo(0,0)")
+    page.wait_for_timeout(400)
+    hero = page.locator('#page .title-hero').bounding_box()
+    x, y = hero['x']+6, hero['y']+34
     drag(x, y, 265, 0)
     assert ev("!location.hash")
     assert ev("""() => {
@@ -383,7 +396,8 @@ def title_page(page):
     page.wait_for_function("!SYNC.al && !writing && list[0].mediaType==='Manga'")
     assert ev('list.map(autoType)') == ['Manga','Manhwa','Manhua','Novel','Unknown']
     ev("location.hash='t-0'")
-    page.wait_for_selector('.reader-verdict')
+    page.wait_for_selector('#page .review-summary')
+    assert not page.locator('#page .reader-verdict,#page .reviewbox,#page .review-card').count()
     assert page.locator('#page .type-group span').inner_text() == 'Manga'
     assert not page.locator('.plan-summary,.journal-preview').count()
     assert page.locator('#page .review-list .rvch').is_visible()

@@ -88,13 +88,6 @@ function verdictUI(m,s){
   </aside>`
 }
 
-function filterReviews(feed){
-  const kind=feed.querySelector('[data-filter-review][aria-pressed=true]')?.dataset.filterReview||'all';
-  const done=feed.querySelector('[data-complete-only]')?.getAttribute('aria-pressed')==='true';
-  const rows=[...feed.querySelectorAll('.review-card')];
-  for(const r of rows)r.hidden=(kind!=='all'&&r.dataset.tone!==kind)||(done&&r.dataset.completed!=='true');
-  feed.querySelector('.no-results').hidden=!rows.length||rows.some(r=>!r.hidden);
-}
 function closeReviewMenu(){
   const menu=$('.review-popup:not([hidden])');
   if(!menu)return;
@@ -116,7 +109,7 @@ addEventListener('keydown',e=>{
   }
 },true);
 addEventListener('scroll',()=>{
-  if($('#page').hidden)return;
+  if($('#page').hidden&&location.hash!=='#data/reviews')return;
   const menu=$('.review-popup:not([hidden])');
   if(menu&&Math.abs(menu.previousElementSibling.getBoundingClientRect().top-menu.anchorTop)>1)closeReviewMenu()
 },true);
@@ -126,11 +119,10 @@ document.addEventListener('focusin',e=>{
   const menu=$('.review-popup:not([hidden])');
   if(menu&&!menu.contains(e.target)&&e.target!==menu.previousElementSibling)closeReviewMenu()
 });
-$('#page').addEventListener('click',e=>{
+document.addEventListener('click',e=>{
   const b=e.target.closest('button');
   if(!b)return;
-  const feed=$('#page .review-feed');
-  if(!feed)return;
+  if(!b.closest('#page,#reviews'))return;
   if(b.matches('.rating-toggle,.review-more')){
     const menu=b.nextElementSibling,open=menu.hidden;
     closeReviewMenu();
@@ -146,36 +138,24 @@ $('#page').addEventListener('click',e=>{
     menu.style.top=Math.max(8,Math.min(top,innerHeight-menu.offsetHeight-8))+'px';
     revealMenu(menu,r.left+r.width/2,top===above?r.top:r.bottom);
     [...menu.querySelectorAll('button')].find(x=>x.offsetWidth)?.focus({preventScroll:true})
-  }else if(b.matches('[data-filter-review],[data-complete-only],[data-jump]')){
-    if(b.hasAttribute('data-complete-only'))b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));
-    else if(b.dataset.jump!=='verdict'){
-      for(const f of feed.querySelectorAll('[data-filter-review]'))f.setAttribute('aria-pressed',String(f.dataset.filterReview===(b.dataset.filterReview||'all')));
-      if(b.dataset.jump)feed.querySelector('[data-complete-only]')?.setAttribute('aria-pressed','false')
-    }
-    filterReviews(feed);
-    if(b.dataset.jump){
-      const target=b.dataset.jump==='verdict'?feed.querySelector('.reader-verdict'):b.dataset.jump==='all'?feed.querySelector('.review-filters'):feed.querySelector('[data-review="'+b.dataset.jump.slice(7)+'"]');
-      target?.scrollIntoView({block:'start'});
-      target?.focus({preventScroll:true})
-    }
   }
 });
 
-/**
- * Builds the review section of a title page.
- *
- * Args:
- *   m (Object): Title record.
- *
- * Returns:
- *   string: HTML.
- */
-function reviewsUI(m,stats) {
+function reviewsUI(m){
+  const n=m.reviews.length;
+  const last=[...m.reviews].sort((a,b)=>b.t-a.t)[0];
+  const scope=last?.coverage||(last?.ch!=null&&last.ch!==''?'Ch. '+last.ch:'');
+  return `<section class="review-feed review-summary"><div class="review-list">
+    <div class="feed-head"><h3>${n} review${n===1?'':'s'}</h3>
+    <button data-studio="write">${m.reviewDraft?'Resume draft':'Review title'}</button>
+    <button data-studio="view">View reviews →</button></div>
+    <div class="review-pillars">${CATS.map(k=>`<span>${CN[k]} <b>${m[k]===''?'—':f1(m[k])}</b></span>`).join('')}</div>
+    ${last?`<small class="rvch">Last reviewed ${esc([scope,when(last.t)].filter(Boolean).join(' · '))}</small>`:''}
+  </div></section>`
+}
 
-  const i=cur();
-  if(!draft||draft.i!==i) draft={ ...reviewDraft(m),i };
+function composeReview(m){
   const d=draft;
-
   const SN={ characters: 'Chars',art: 'Art',story: 'Story',world: 'World' },clip='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>';
 
   const tile=k => `<label><span class="sl">${SN[k]}</span><span class="vr"><b class="${d[k]===''? 'e':''}">${d[k]===''? '–':d[k]}</b><small>/10</small></span><i><u style="${barT(d[k])}"></u></i><select data-d="${k}" aria-label="${CN[k]}"><option value="">–</option>${Array.from({ length: 10 },(_,j) => j+1).map(v => `<option value="${v}" ${String(d[k])===String(v)? 'selected':''}>${v}</option>`).join('')}${d[k]!==''&&!Number.isInteger(+d[k])?`<option selected value="${+d[k]}">${+d[k]}</option>`:''}<option value="decimal">＋ Decimal…</option></select></label>`;
@@ -194,20 +174,19 @@ function reviewsUI(m,stats) {
  <input type="file" id="reviewFiles" accept="image/*" multiple hidden>
  <div class="ract"><button type="button" data-rv="draft">Save draft</button><button type="button" data-rv="discard">${armD? 'Tap again':'Discard'}</button><button type="button" data-rv="attach">${clip}Attach</button>${d.id? '<button type="button" data-rv="cancel">Cancel</button>':''}<button type="button" class="post" data-rv="post">${d.id? 'Save':'Post'}</button></div></div>`;
 
-  const all=[...m.reviews].sort((a,b)=>a.t-b.t||(+a.ch||0)-(+b.ch||0)),n=all.length;
-  const pin=all.find(x=>x.pinned),rest=all.filter(x=>x!==pin);
-  let name='You';
-  try{name=localStorage.getItem('shelf.ui.name')||name}catch{}
-  const initials=$('#um_me')?.textContent||name[0];
-  const row=x=>{
+  return composer
+}
+
+function reviewRow(m,x,index){
     const tone=recommendation(avg(x)),at=x.attachments||[];
     const chapter=x.ch!==''&&x.ch!=null?+x.ch:null;
     const progress=x.coverage|| (chapter===null?'':`Ch. ${chapter}`);
     const completed=x.mode==='Finished'||(+m.total>0&&chapter>=+m.total);
     const id=esc(x.id);
-    return `<article class="review-card" data-review="${id}" data-tone="${tone}" data-completed="${completed}" tabindex="-1">
-      <div class="review-by"><span class="monogram">${esc(initials)}</span>
-        <div><strong>${esc(name)}</strong><small title="${esc(when(x.t))}">${esc(ago(x.t)||when(x.t))}</small></div>
+    return `<article class="review-card" data-book="${index}" data-review="${id}" data-tone="${tone}" data-completed="${completed}" tabindex="-1">
+      <div class="review-by">
+        <button class="review-title" data-title-index="${index}">${esc(m.title)}</button>
+        <small>${esc(when(x.t))}</small>
         ${x.pinned?'<span class="pinned">Pinned</span>':''}
         <button class="review-more" aria-label="Review actions" aria-expanded="false">⋯</button>
         <div class="nx-menu review-popup review-menu" popover="manual" hidden>
@@ -223,29 +202,10 @@ function reviewsUI(m,stats) {
         <span class="review-mode">${esc(x.mode||'Reading')}</span>
         ${x.context?`<span>${esc(x.context)}</span>`:''}
       </div>
-      ${x.text?`<p>${esc(x.text)}</p>`:''}
+      ${x.text.length>300?`<details class="full-review"><summary>${esc(x.text.slice(0,155))}…</summary><p>${esc(x.text)}</p></details>`:x.text?`<p>${esc(x.text)}</p>`:''}
       ${at.length?`<div class="review-photos">${at.map(k=>`<img src="${src({cover:k})}" alt="Review attachment">`).join('')}</div>`:''}
       ${reviewTags(x)}
     </article>`
-  };
-  const ord=rvDesc?[...rest].reverse():rest;
-  const tb=rest.length>1?`<button class="feed-sort" data-ai="order">${rvDesc?'Newest first':'Oldest first'} ⇅</button>`:'';
-  const full=n?(pin?row(pin):'')+ord.map(row).join(''):'<p class="empty">No reviews yet. Write your first impressions at this chapter.</p>';
-  const filters=n?`<div class="review-filters" role="group" aria-label="Filter reviews">
-    ${Object.entries({all:'All',...verdictNames}).map(([k,v])=>`<button data-filter-review="${k}" aria-pressed="${k==='all'}">${v} <span>${k==='all'?n:stats.counts[k]}</span></button>`).join('')}
-    <button data-complete-only aria-pressed="false">Completed only</button>
-  </div>`:'';
-
-  const comp=cmpOpen||!!d.id,hasDraft=!!(m.reviewDraft||(!d.id&&(d.coverage||d.text.trim()||d.context.trim()||d.good.length||d.bad.length||CATS.some(q => d[q]!==''))));
-
-  const side=`<button class="sx-a" data-ai="compose">${comp? (d.id? 'Cancel':'Close'):hasDraft? 'Resume draft':'Write review'}</button>`;
-
-  return `<section class="review-feed" aria-label="Reviews"><div class="review-list">
-    <div class="feed-head"><h3>${n} ${n===1?'review':'reviews'}</h3>${tb}${side}</div>
-    ${revBox(m)}
-        ${comp?composer:''}${filters}${full}<p class="no-results" hidden>No reviews match these filters.</p>
-    </div>${verdictUI(m,stats)}</section>`
-
 }
 
 const LV=v => v<6? 'L':v<7.5? 'M':'H',LW={ L: 'rough',M: 'decent',H: 'great' };
@@ -350,14 +310,14 @@ function saveReviewDraft(m) {
   warn('Review draft saved.')
 }
 
-$('#page').addEventListener('input',e => {
+reviewStudio.on('input',e => {
   const k=e.target.dataset.d;
   if(!k||!draft||CATS.includes(k)&&e.target.value==='decimal') return;
   draft[k]=e.target.value;
   if(CATS.includes(k)) paintOv()
 });
 
-$('#page').addEventListener('change',async e => {
+reviewStudio.on('change',async e => {
   if(e.target.matches('[data-coverage]')&&draft){
     const select=e.target,value=select.value;
     let coverage=value.slice(6);
@@ -370,7 +330,7 @@ $('#page').addEventListener('change',async e => {
       draft.coverage=coverage;
       draft.ch='';
     }
-    select.innerHTML=coverageOptions(draft,list[cur()]);
+    select.innerHTML=coverageOptions(draft,list[reviewStudio.index()]);
     return
   }
 
@@ -409,15 +369,15 @@ $('#page').addEventListener('change',async e => {
       }
     }
     if(t&&t!=='__custom'&&!draft[tg].some(x => x.toLowerCase()===t.toLowerCase())) draft[tg].push(t);
-    page()
+    reviewStudio.paint()
   }
 
 });
 
-$('#page').addEventListener('click',e => {
+reviewStudio.on('click',e => {
   const b=e.target.closest('[data-rv]');
   if(!b) return;
-  const [a,x,y]=b.dataset.rv.split(':'),m=list[cur()];
+  const [a,x,y]=b.dataset.rv.split(':'),m=list[b.closest('[data-book]')?.dataset.book??reviewStudio.index()];
   if(!m) return;
 
   // Posted reviews act independently of the new-review composer.
@@ -431,27 +391,15 @@ $('#page').addEventListener('click',e => {
     }
     closeReviewMenu();
     if(a==='ed'){
-      draft={...blank(cur()),...review,good:[...review.good],bad:[...review.bad],attachments:[...(review.attachments||[])]};
-      armD=false;
-      page();
-      const input=$('#page [data-d=text]');
-      input?.focus({preventScroll:true});
-      input?.scrollIntoView({block:'center'})
+      reviewStudio.open(m,review)
     }else if(a==='pin'){
       const pin=!review.pinned;
       m.reviews.forEach(q=>q.pinned=q===review&&pin);
       m.updated=Date.now();
       save();
-      const card=$('#page [data-review="'+x+'"]');
-      card?.scrollIntoView({block:'nearest'});
-      card?.focus({preventScroll:true})
     }else if(a==='del'){
       m.reviews.splice(m.reviews.indexOf(review),1);
       if(m.reviewDraft?.id===x)m.reviewDraft=null;
-      if(draft?.id===x){
-        draft={...reviewDraft(m),i:cur()};
-        cmpOpen=armD=false
-      }
       fin(m)
     }
     return
@@ -467,44 +415,37 @@ $('#page').addEventListener('click',e => {
       saveTag(x,t);
       if(!draft[x].some(q => q.toLowerCase()===t.toLowerCase())) draft[x].push(t)
     }
-    page()
+    reviewStudio.paint()
   }
   else if(a==='unattach') {
     draft.attachments.splice(+x,1);
-    page()
+    reviewStudio.paint()
   }
   else if(a==='draft') {
     saveReviewDraft(m);
-    page()
+    reviewStudio.finish()
   }
   else if(a==='discard') {
     const has=draft.coverage||draft.text.trim()||draft.context.trim()||draft.good.length||draft.bad.length||draft.attachments.length||draft.id||m.reviewDraft||CATS.some(q => draft[q]!=='');
     if(has&&!armD) {
       armD=true;
-      page();
+      reviewStudio.paint();
       setTimeout(() => {
         if(armD) {
           armD=false;
-          page()
+          reviewStudio.paint()
         }
       },3000);
       return
     }
     armD=false;
     m.reviewDraft=null;
-    draft=blank(cur());
-    cmpOpen=false;
-    save();
-    page()
+    reviewStudio.finish();
+    save()
   }
   else if(a==='rm') {
     draft[x].splice(+y,1);
-    page()
-  }
-  else if(a==='cancel') {
-    draft={ ...blank(cur()),i: cur() };
-    cmpOpen=false;
-    page()
+    reviewStudio.paint()
   }
   else if(a==='post') {
     if(!ready) return;
@@ -518,31 +459,32 @@ $('#page').addEventListener('click',e => {
 
     m.reviews=d.id? m.reviews.map(q => q.id===d.id? r:q):[r,...m.reviews];
     if(!d.id||m.reviewDraft?.id===d.id)m.reviewDraft=null;
-    draft={ ...reviewDraft(m),i: cur() };
-    cmpOpen=false;
+    reviewStudio.posted(r);
     fin(m)
   }
 
 });
 
-$('#page').addEventListener('change',async e => {
+reviewStudio.on('change',async e => {
 
 
   if(e.target.id!=='reviewFiles'||!e.target.files.length) return;
 
+  const current=draft;
   const files=[...e.target.files].slice(0,Math.max(0,12-draft.attachments.length));
 
   for(const file of files) {
     try {
       const data=await shrink(file),key='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
       await putCover(key,data);
-      draft.attachments.push(key)
+      if(current!==draft)return;
+      current.attachments.push(key)
     } catch(err) {
       warn('One attachment could not be added.')
     }
   }
 
-  page();
+  reviewStudio.paint();
   e.target.value='';
 
 });

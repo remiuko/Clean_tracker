@@ -11,7 +11,7 @@ from library import Handler
 def check(browser, width):
     page = browser.new_page(has_touch=True, viewport={'width': width, 'height': 810})
     errors = []
-    page.on('pageerror', lambda e: errors.append(e))
+    page.on('pageerror', lambda e: errors.append(e) or print(e.stack))
     page.set_default_timeout(5000)
     page.goto(url, wait_until='domcontentloaded')
     page.wait_for_function('ready')
@@ -22,6 +22,8 @@ def check(browser, width):
         ]})];
         save(); location.hash='t-0'
     }""")
+
+    page.locator("[data-studio=view]").tap()
 
     def act(text, action):
         row = page.locator('.review-card').filter(has_text=text)
@@ -46,6 +48,7 @@ def check(browser, width):
     assert page.locator('.review-card').count() == 2
     assert 'First half' in page.locator('.review-card').filter(has_text='Updated').inner_text()
     act('Updated', 'ed')
+    page.locator('[data-rv=cancel]').tap()
     act('Updated', 'del')
     page.keyboard.press('Escape')
     act('Updated', 'del')
@@ -55,6 +58,34 @@ def check(browser, width):
     reload()
     assert page.evaluate('list[0].reviews.map(r=>r.text)') == ['Earlier post']
     assert page.evaluate('list[0].read') == 30
+    page.locator('[data-review-tab=reassess]').tap()
+    page.locator('[data-write]').tap()
+    assert page.locator('[data-d=text]').input_value() == ''
+    page.locator('[data-d=text]').fill('New assessment')
+    page.locator('[data-d=art]').select_option('9')
+    page.locator('#reviewFiles').set_input_files(Path(__file__).resolve().parents[1] / 'drop-alpha.png')
+    page.wait_for_selector('#review-editor .atts img')
+    page.locator('[data-rv=draft]').tap()
+    reload()
+    page.locator('[data-review-tab=drafts]').tap()
+    page.locator('[data-write]').tap()
+    assert page.locator('[data-d=text]').input_value() == 'New assessment'
+    page.locator('[data-rv=post]').tap()
+    assert 'Art 7 → 9' in page.locator('.studio-result').inner_text()
+    page.locator('[data-review-tab=all]').tap()
+    reload()
+    assert page.evaluate('list[0].reviews.map(r=>r.text)') == ['New assessment','Earlier post']
+    assert page.evaluate('list[0].reviewDraft') is None
+    page.wait_for_function("document.querySelector('.review-photos img')?.naturalWidth > 0")
+    page.locator('[data-new-review]').tap()
+    page.locator('#review-editor input[type=search]').fill('one')
+    page.locator('#review-editor [data-write]').tap()
+    page.locator('[data-close-review]').tap()
+    page.evaluate("location.hash='t-0'")
+    page.locator('[data-studio=write]').tap()
+    page.wait_for_selector('#review-editor .reviewbox')
+    page.locator('[data-close-review]').tap()
+    assert page.evaluate('document.body.scrollWidth<=innerWidth')
     assert not errors, errors
     page.close()
     print(width, 'passed')

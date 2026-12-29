@@ -58,8 +58,9 @@ const pop=el('div','um_pop','pop');pop.hidden=true;document.body.append(pop);
 const me=el('section','me');me.hidden=true;me.innerHTML='<div id="me_hd"></div><aside class="snav"></aside><div><div id="me_body"></div></div>';$('main').append(me);
 /* One Data page: Insights, Analytics and Trends share a sidebar, with the headline numbers on top. */
 const dp=el('section','dp');dp.hidden=true;dp.innerHTML='<div class="dp-grid"><aside id="dp_nav" class="snav"></aside><div id="dp_main"><div id="dp_body"></div></div></div>';$('main').append(dp);
-const DT=[['insights','Insights',ICN.chart],['dashboard','Tracker Insights',ICN.trend],['genome','Taste Genome',ICN.feather],['constellation','Title Graph','<svg viewBox="0 0 24 24"><circle cx="5" cy="16" r="3"/><circle cx="12" cy="5" r="3"/><circle cx="20" cy="15" r="2"/><path d="M7 14l4-6m3-1 5 6M8 16l10-1"/></svg>'],['analytics','Analytics',ICN.pie],['trends','Trends',ICN.trend]];
+const DT=[['insights','Insights',ICN.chart],['reviews','Reviews',MI.reviews],['dashboard','Tracker Insights',ICN.trend],['genome','Taste Genome',ICN.feather],['constellation','Title Graph','<svg viewBox="0 0 24 24"><circle cx="5" cy="16" r="3"/><circle cx="12" cy="5" r="3"/><circle cx="20" cy="15" r="2"/><path d="M7 14l4-6m3-1 5 6M8 16l10-1"/></svg>'],['analytics','Analytics',ICN.pie],['trends','Trends',ICN.trend]];
 const views={
+  reviews:async()=>reviewStudio.render,
   dashboard:()=>import('./tracker-insights.js?v=164').then(m=>m.openInsights),
   genome:()=>import('./taste-genome.js?v=154').then(m=>m.renderGenome),
   constellation:()=>import('./constellation.js?v=158').then(m=>m.renderMap)
@@ -207,5 +208,6 @@ dlg.addEventListener('close',()=>{ov.classList.remove('on');if(dlg.contains(box)
 me.addEventListener('change',e=>{if(e.target.id==='um_name'){put('name',e.target.value);look_()}if(e.target.dataset.add){const c=cols();c[e.target.dataset.add].t.push(e.target.value);saveCols(c);show()}});
 addEventListener('hashchange',()=>{pop.hidden=true;dlg.close();if(/^#data\//.test(location.hash)){insOn=true;dpOn=true}else if(dpOn){insOn=false;dpOn=false}draw();show();if(/^#(trends|profile|me\/|t-)/.test(location.hash))scrollTo(0,0)});
 const orig=page;page=function(){orig();const key=location.hash.slice(6);if(panels.has(key)){refreshPanel(key);$('#ins').hidden=true}if(/^#me\//.test(location.hash))['#lib','#page','#trends'].forEach(s=>$(s).hidden=true);if(/^#data\//.test(location.hash)){$('#lib').hidden=$('#page').hidden=true;$('#trends').hidden=!/^#data\/trends/.test(location.hash)}};
-look_();if(/^#data\//.test(location.hash)){insOn=true;dpOn=true}setTimeout(show,800);
+look_();if(/^#data\//.test(location.hash)){insOn=true;dpOn=true}const initialView=setTimeout(show,800);
+addEventListener('hashchange',()=>clearTimeout(initialView),{once:true});
 })();
