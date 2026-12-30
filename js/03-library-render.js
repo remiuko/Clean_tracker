@@ -450,7 +450,7 @@ function draw() {
   if(fbBtn){
     const advCount=(g?1:0)+(min?1:0)+(nc?1:0)+(stale?1:0);
     fbBtn.dataset.active=advCount?'true':'false';
-    fbBtn.innerHTML='≡ Advanced filters'+(advCount?` <span class="fb-cnt">${advCount}</span>`:'');
+    fbBtn.innerHTML='<span class="filter-menu-mark">≡ </span><span class="filter-long">Advanced </span>filters'+(advCount?` <span class="fb-cnt">${advCount}</span>`:'');
   }
 
   const filter=JSON.stringify([window.TRK?.cur(),q,min,nc,stale,g,tab,onlyNew,pickNext,rated,onlySel,so]);

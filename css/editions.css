@@ -1812,10 +1812,7 @@ html[data-painted]:not(.pgm) #lib #sc_hint {
   pointer-events: none;
 }
 @layer window-material {
-  html:is([data-skin='folio'], [data-skin='ukiyoe'], [data-skin='apex'], [data-skin='transit'])
-    #lib
-    #tabrow
-    #tabs {
+  html:is([data-skin='folio'], [data-skin='ukiyoe'], [data-skin='transit']) #lib #tabrow #tabs {
     display: flex;
     align-items: center;
     gap: 0 !important;
@@ -2011,60 +2008,13 @@ html[data-painted]:not(.pgm) #lib #sc_hint {
         center/contain no-repeat;
     }
   }
-
-  /* The track bends around the controls. The start line and end kerbs
-     scroll with the actual filter buttons. */
-  html[data-skin='apex'] #lib #tabrow #tabs {
-    padding: 0 23px 0 15px !important;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 68' preserveAspectRatio='none'%3E%3Cpath d='M35 7H865a27 27 0 0 1 0 54H598q-9 0-16-4l-10-5q-5-3-13-3H380q-8 0-13 3l-10 5q-7 4-16 4H35A27 27 0 0 1 35 7Z' stroke='%23556070' fill='none' stroke-width='3'/%3E%3Cpath d='M38 2H863M860 66H735M82 66H36' stroke='%23e2613b' stroke-dasharray='9 5' stroke-width='2'/%3E%3C/svg%3E")
-      center/100% 100% no-repeat local !important;
-    &::before {
-      content: '';
-      height: 68px;
-      width: clamp(104px, 10vw, 125px);
-      background: url('../assets/themes/apex-car.webp') center/100% auto no-repeat;
-    }
-    & button {
-      height: 37px;
-      margin-top: -4px !important;
-      font:
-        700 italic 13px 'Barlow Condensed',
-        system-ui,
-        sans-serif !important;
-      letter-spacing: 0.025em;
-      text-transform: uppercase;
-      isolation: isolate;
-    }
-    & button::before {
-      content: '';
-      inset: 4px 2px;
-      transform: skewX(-13deg);
-      z-index: -1;
-      border-radius: 3px;
-    }
-    & button[aria-pressed='true']::before {
-      background: var(--acc);
-    }
-    & button[aria-pressed='true'] {
-      color: var(--bg) !important;
-    }
-    &::after {
-      content: '';
-      width: 12px;
-      height: 24px;
-      background: repeating-conic-gradient(var(--t1) 0 25%, transparent 0 50%) center/8px 8px;
-    }
-  }
 }
 
 /* The five reading states share the first row on small screens. The
    secondary controls and the illustration form the second row. */
 @layer window-material {
   @media (max-width: 960px) {
-    html:is([data-skin='folio'], [data-skin='ukiyoe'], [data-skin='apex'], [data-skin='transit'])
-      #lib
-      #tabrow
-      #tabs {
+    html:is([data-skin='folio'], [data-skin='ukiyoe'], [data-skin='transit']) #lib #tabrow #tabs {
       width: min(100%, 660px) !important;
       flex-wrap: wrap !important;
       & button {
@@ -2159,32 +2109,9 @@ html[data-painted]:not(.pgm) #lib #sc_hint {
         background-size: 23px 64px;
       }
     }
-    html[data-skin='apex'] #lib #tabrow #tabs {
-      padding: 2px 8px !important;
-      border: 2px solid #556070 !important;
-      border-radius: 23px !important;
-      background:
-        repeating-linear-gradient(90deg, #df592e 0 8px, transparent 8px 12px) center top/88% 2px no-repeat,
-        repeating-linear-gradient(90deg, #df592e 0 8px, transparent 8px 12px) center bottom/88% 2px no-repeat !important;
-      & button {
-        margin-top: 0 !important;
-        height: 39px;
-        font-size: clamp(10px, 2.7vw, 13px) !important;
-      }
-      &::after {
-        height: 19px;
-        margin-right: 5px;
-      }
-      &::before {
-        height: 39px;
-      }
-    }
   }
   @media (max-width: 580px) {
-    html:is([data-skin='folio'], [data-skin='ukiyoe'], [data-skin='apex'], [data-skin='transit'])
-      #lib
-      #tabrow
-      #tabs {
+    html:is([data-skin='folio'], [data-skin='ukiyoe'], [data-skin='transit']) #lib #tabrow #tabs {
       & .filter-long {
         position: absolute;
         width: 1px;
@@ -2202,22 +2129,205 @@ html[data-painted]:not(.pgm) #lib #sc_hint {
       }
     }
   }
-  @media (max-width: 360px) {
-    html[data-skin='apex'] #lib #tabrow #tabs button[data-t] {
-      text-transform: capitalize;
-      letter-spacing: 0;
-    }
-    html[data-skin='apex'] #lib #tabrow #tabs button::before {
-      inset: 6px 0;
-    }
-  }
   @media (max-width: 440px) {
-    html:is([data-skin='folio'], [data-skin='ukiyoe'], [data-skin='apex'], [data-skin='transit'])
+    html:is([data-skin='folio'], [data-skin='ukiyoe'], [data-skin='transit'])
       #lib
       #tabrow
       #tabs
       .filter-icon {
       display: none;
+    }
+  }
+}
+
+/* Jeddah Corniche, rotated from Tomislav Bacinger's f1-circuits (sa-2021).
+   Each marker sits on the route. Labels stay horizontal outside the bends.
+   https://github.com/bacinger/f1-circuits
+Copyright (c) 2019-2025 Tomislav Bacinger
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+*/
+@layer window-material {
+  html[data-skin='apex'] body #lib {
+    --circuit-width: min(100% - 44px, 1100px);
+    --track-height: clamp(52px, 7vw, 82px);
+    --label-height: 39px;
+    & #fb .filter-menu-mark {
+      display: none;
+    }
+    & #fb {
+      text-transform: uppercase !important;
+    }
+    & #tabrow {
+      margin-block: 0 !important;
+    }
+    & #tabrow #tabs {
+      position: relative;
+      width: var(--circuit-width) !important;
+      height: calc(var(--track-height) + 2 * var(--label-height));
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow: visible !important;
+      border: none !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-6 -6 1012 112' preserveAspectRatio='none' fill='none' stroke-linejoin='round'><path d='M231 79 385 55 387 53 388 51 386 42 387 39 389 37 392 36 396 36 407 38 433 48 436 49 444 50 465 50 533 48 546 48 551 47 557 38 561 34 565 31 576 28 585 26 597 27 605 29 610 32 621 39 627 42 634 44 645 45 663 43 672 40 675 38 681 32 685 30 688 28 697 27 731 31 739 33 747 40 750 45 753 56 755 60 762 64 777 68 789 71 805 77 815 82 833 86 845 88 858 89 912 93 981 97 986 97 992 94 996 90 1000 84 1000 78 998 74 995 69 987 65 976 62 966 61 957 62 935 69 925 73 910 75 901 76 888 76 878 75 867 72 856 68 846 63 835 57 824 52 812 49 803 48 797 47 792 45 788 41 786 37 784 26 778 19 772 15 766 13 755 10 743 9 734 8 724 7 714 7 700 9 675 16 656 20 640 21 626 21 613 19 605 18 587 16 582 16 574 16 559 18 549 21 539 24 523 30 510 34 498 36 479 38 465 38 450 37 436 35 424 33 408 29 402 27 397 25 392 24 387 25 381 27 377 30 368 37 362 40 354 42 324 44 317 43 309 40 298 34 262 14 250 9 237 4 227 2 219 1 198 0 177 2 164 3 152 5 137 7 120 11 100 17 89 21 76 27 60 35 44 47 31 58 5 81 0 87 1 92 3 96 9 100 15 100 53 97 132 93 162 90 188 86 231 79Z' stroke='%236e7d90' stroke-width='4' vector-effect='non-scaling-stroke'/><path d='M965 61L976 62 987 65 995 69 1000 78 1000 84 996 90 986 97 950 95M356 41L377 30 392 24 402 27 424 33M60 35L31 58 5 81 0 87 3 96 9 100 53 97' stroke='%23f47635' stroke-width='4' vector-effect='non-scaling-stroke'/></svg>")
+        center / 100% var(--track-height) no-repeat !important;
+      & .segment-indicator,
+      & .filter-icon {
+        display: none;
+      }
+      & [data-t=''] {
+        --x: 6%;
+        --depth: 0.38;
+      }
+      & [data-t='Reading'] {
+        --x: 21%;
+        --depth: 0.055;
+      }
+      & [data-t='Backlog'] {
+        --x: 42%;
+        --depth: 0.34;
+      }
+      & [data-t='Completed'] {
+        --x: 64%;
+        --depth: 0.24;
+      }
+      & [data-t='Dropped'] {
+        --x: 89%;
+        --depth: 0.73;
+      }
+      & [data-r] {
+        --x: 87%;
+        --depth: 0.14;
+      }
+      & [data-n] {
+        --x: 64%;
+        --depth: 0.55;
+      }
+      & [data-p] {
+        --x: 36%;
+        --depth: 0.42;
+      }
+    }
+    /* Leave Advanced filters in its own section when the user separates
+       these sections or hides folders in either customisation menu. */
+    &:where(body:not(.nx-hide-folders) #lib) #tabrow:not(.um-hide) + .find {
+      position: relative;
+      width: var(--circuit-width);
+      margin-top: 0 !important;
+      overflow: visible;
+      & #fb {
+        --x: 14%;
+        --depth: 0.12;
+        bottom: 100% !important;
+      }
+    }
+    & #tabrow #tabs button,
+    &:where(body:not(.nx-hide-folders) #lib) #tabrow:not(.um-hide) + .find #fb {
+      position: absolute !important;
+      left: var(--x);
+      transform: translateX(-50%) !important;
+      margin: 0 !important;
+      height: var(--label-height) !important;
+      min-width: 32px;
+      padding: 0 8px !important;
+      white-space: nowrap;
+      border: none !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      color: var(--t2) !important;
+      font:
+        italic 700 clamp(12px, 1.2vw, 15px)/1 'Barlow Condensed',
+        system-ui,
+        sans-serif !important;
+      text-transform: uppercase;
+      overflow: visible !important;
+      --pin: calc(var(--track-height) * var(--depth));
+      --ink: #8191a6;
+      &::before,
+      &::after {
+        content: '';
+        pointer-events: none;
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--ink);
+      }
+      &::before {
+        width: 1px;
+        height: calc(var(--pin) + 3px);
+        opacity: 0.7;
+      }
+      &::after {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        box-shadow: 0 0 0 2px var(--bg);
+      }
+      &[data-t] {
+        top: 0;
+        &::before {
+          bottom: calc(-1 * var(--pin));
+        }
+        &::after {
+          top: calc(100% + var(--pin) - 3.5px);
+        }
+      }
+      &:not([data-t]) {
+        bottom: 0;
+        &::before {
+          top: calc(-1 * var(--pin));
+        }
+        &::after {
+          bottom: calc(100% + var(--pin) - 3.5px);
+        }
+      }
+      &:is([aria-pressed='true'], [aria-expanded='true'], [data-active='true'], :hover, :focus-visible) {
+        color: var(--acc) !important;
+        --ink: var(--acc);
+        &::after {
+          box-shadow:
+            0 0 0 2px var(--bg),
+            0 0 0 3px var(--ink);
+        }
+      }
+    }
+  }
+  @media (max-width: 680px) {
+    html[data-skin='apex'] body #lib #tabrow #tabs button,
+    html[data-skin='apex'] body #lib #tabrow:not(.um-hide) + .find #fb {
+      padding-inline: 1px !important;
+      font-size: clamp(10px, 2.9vw, 12px) !important;
+      text-transform: none;
+      & .filter-long {
+        position: absolute;
+        clip-path: inset(50%);
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+      }
+      &:is([data-p], #fb) {
+        text-transform: capitalize !important;
+      }
     }
   }
 }

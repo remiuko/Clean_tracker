@@ -40,7 +40,17 @@ def check(page, url):
             button.tap()
             assert button.get_attribute('aria-pressed') == 'true', name
             assert page.locator('html').get_attribute('data-mode') == mode
-            if name in ('Folio', 'Transit', 'Ukiyo-e', 'Apex 07'):
+            if name == 'Apex 07':
+                assert page.locator('#tabs').evaluate('''el => {
+                    const box = el.getBoundingClientRect();
+                    const controls = [...el.querySelectorAll('button'), document.querySelector('#fb')];
+                    const rects = controls.map(b => b.getBoundingClientRect());
+                    return getComputedStyle(el).backgroundImage.includes('image/svg+xml')
+                        && rects.every(r => r.top >= box.top-1 && r.bottom <= box.bottom+1)
+                        && rects.slice(1,5).every((r,i) => r.left >= rects[i].right)
+                        && rects.slice(6).every((r,i) => r.right <= rects[i+5].left);
+                }'''), (name, width)
+            if name in ('Folio', 'Transit', 'Ukiyo-e'):
                 assert page.locator('#tabs').evaluate("""async el => {
                     const img = new Image();
                     img.src = getComputedStyle(el, '::before').backgroundImage.slice(5,-2);
@@ -124,6 +134,8 @@ def check(page, url):
             button.tap()
             assert button.get_attribute('aria-pressed') == 'true', name
         page.locator('#tabs [data-r]').tap()
+    page.locator('#fb').tap()
+    assert page.locator('#more').is_visible()
     assert not errors, errors
 
 
