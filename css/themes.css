@@ -258,6 +258,18 @@ html[data-skin='main'] {
   --skin-card-radius: 11px;
 }
 @layer window-material {
+  /* Keep the normal tint while allowing the shared motion and contrast overrides. */
+  @media not all and (prefers-reduced-transparency: reduce) {
+    @media (prefers-contrast: no-preference) and (forced-colors: none) {
+      html[data-skin='main']:not(.wmx-busy, .light-device) {
+        --pane-fill: color-mix(in srgb, var(--surf) 88%, transparent);
+        --pane-filter: blur(22px) saturate(1.25);
+      }
+      html[data-skin='main'][data-mode='light']:not(.wmx-busy, .light-device) {
+        --pane-fill: rgb(255 255 255 / 0.92);
+      }
+    }
+  }
   html[data-skin='main']
     :where(
       dialog[open]:not(#lb),
@@ -266,9 +278,9 @@ html[data-skin='main'] {
       #more:not([hidden]),
       #nx_customizer[open]
     ) {
-    background: color-mix(in srgb, var(--surf) 88%, transparent) !important;
-    backdrop-filter: blur(22px) saturate(1.25) !important;
-    -webkit-backdrop-filter: blur(22px) saturate(1.25) !important;
+    background: var(--pane-fill) !important;
+    backdrop-filter: var(--pane-filter) !important;
+    -webkit-backdrop-filter: var(--pane-filter) !important;
     border: 1px solid color-mix(in srgb, var(--t1) 13%, transparent) !important;
   }
   html[data-skin='main'][data-mode='light']
@@ -279,7 +291,6 @@ html[data-skin='main'] {
       #more:not([hidden]),
       #nx_customizer[open]
     ) {
-    background: rgb(255 255 255 / 0.92) !important;
     border: 1px solid rgb(15 23 42 / 0.1) !important;
   }
   html[data-skin='main'] :where(dialog[open]:not(#lb), #um_dlg) > header {

@@ -61,5 +61,29 @@ with sync_playwright() as pw:
         if(!SYNC.pe||failedSave.library.at(-1)?.title!=='Unsaved')return false;
         return disk.library[0]?.title==='New revision' && recovery.library.at(-1)?.title==='Unsaved'
     }""")
+    # A lost localStorage marker must never replay an older library on top
+    # of the committed revision, nor import stale incremental records.
+    page.evaluate("""async()=>{
+        localStorage.setItem('shelf.ui.theme','GitHub');
+        localStorage.removeItem('ct.migrated');
+        await new Promise((resolve,reject)=>{
+            const request=indexedDB.open('manhwa-shelf');
+            request.onerror=()=>reject(request.error);
+            request.onsuccess=()=>{
+                const db=request.result, tx=db.transaction('d','readwrite');
+                tx.objectStore('d').put({items:[{title:'Stale title'}]},'data/users/me/shelf');
+                tx.objectStore('d').put('stale','legacy-only');
+                tx.oncomplete=()=>{db.close();resolve()};
+                tx.onabort=()=>reject(tx.error);
+            };
+        });
+    }""")
+    page.add_init_script("localStorage.setItem('shelf.ui.theme','Folio')")
+    page.reload()
+    page.wait_for_function('ready')
+    assert page.evaluate("list.map(m=>m.title)") == ['New revision']
+    assert page.evaluate("localStorage.getItem('shelf.ui.theme')") == 'GitHub'
+    assert page.evaluate("localStorage.getItem('ct.migrated')") == '1'
+    assert page.evaluate("async()=> (await run('readonly',s=>s.get('legacy-only')))===undefined")
     assert not calls, calls
     browser.close()

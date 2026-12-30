@@ -11,7 +11,7 @@
     for(const k of Object.keys(localStorage)) {
       // not copied: cloud sign-in (both apps would sync into one online library) and the unused pre-database library
       if(!ours(k)||k.startsWith('shelf.cloud.')||k==='manhwaShelf.v1'||k==='manhwaShelf.v1.c') continue;
-      set.call(localStorage,P+k,get.call(localStorage,k));
+      if(get.call(localStorage,P+k)===null) set.call(localStorage,P+k,get.call(localStorage,k));
     }
   } catch(e) { copyError=e }
 
@@ -38,10 +38,18 @@
     await done(read);
     old.close();
     const write=db.transaction('d','readwrite'),to=write.objectStore('d');
-    keys.result.forEach((k,i) => to.put(vals.result[i],k));
-    const count=to.count();
-    await done(write);                       // all entries or none
-    if(count.result<keys.result.length) throw new Error('copy incomplete');
+    // The localStorage marker can disappear while IndexedDB survives.
+    // Inspect the destination inside the same transaction as the copy, so
+    // two tabs cannot both import a stale snapshot over an active library.
+    const existing=to.getAllKeys();
+    existing.onsuccess=() => {
+      const present=new Set(existing.result);
+      if(present.has('data/users/me/shelf')) return;
+      for(const [i,k] of keys.result.entries()) {
+        if(!present.has(k)) to.put(vals.result[i],k);
+      }
+    };
+    await done(write); // only mark a fully committed migration
     set.call(localStorage,DONE,'1');
     return db;
   })();

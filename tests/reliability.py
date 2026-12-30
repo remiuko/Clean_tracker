@@ -1,0 +1,23 @@
+"""Local release checks. Run serially so rendering tests have the GPU to themselves."""
+from pathlib import Path
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def check(*args):
+    print('+', *args, flush=True)
+    result = subprocess.run(args, cwd=ROOT)
+    if result.returncode:
+        sys.exit(result.returncode)
+
+
+if __name__ == '__main__':
+    for script in ['server.js', 'sw.js', *sorted(ROOT.glob('js/*.js'))]:
+        check('node', '--check', script)
+    check('node', '--test', *sorted(ROOT.glob('tests/*.mjs')))
+    check('npm', '--prefix', '_api', 'test')
+    check(sys.executable, '-B', '.github/test_gemini.py')
+    for suite in ('protection', 'launch', 'library', 'performance'):
+        check(sys.executable, f'tests/{suite}.py')
