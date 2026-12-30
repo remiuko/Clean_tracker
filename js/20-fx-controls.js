@@ -38,7 +38,7 @@ vec3 fin(vec3 c,vec2 fc){
  return clamp(c*(1.0-uDim)+d/255.0,0.0,1.0);
 }`;
   const FS=`precision highp float;
-uniform vec2 uRes;uniform float uTime;uniform float uIntensity;uniform float uDim;
+uniform vec2 uRes;uniform float uTime;uniform float uWindOffset;uniform float uIntensity;uniform float uDim;
 uniform vec3 uZenith;uniform vec3 uMid;uniform vec3 uCloudLit;uniform vec3 uSun;uniform vec3 uHorizon;
 ${finish}
 const mat2 M2=mat2(1.6,1.2,-1.2,1.6);
@@ -75,7 +75,8 @@ void main(){
  float tt=uTime-7.5;float I=clamp(uIntensity,0.0,2.0);float ob=clamp(uDim/0.75,0.0,1.0);
  float shear=0.12+0.30*I;
  vec2 wLow=wd(0.10)*0.55,wMid=wd(0.10+shear),dH=wd(0.10+2.0*shear),wHi=dH*1.8;
- float k0=0.0147;vec2 aM=wMid*tt*k0;
+ vec2 drift=vec2(tt+uWindOffset,tt)*0.0147;
+ float k0=0.0147;vec2 aM=wMid*drift;
  float e0=0.6;float evo=e0+tt*0.0045*(0.6+0.4*I);  /* slow growth and decay, far slower than the wind */
  vec2 rise=vec2(0.0,0.5)*tt*k0*(0.6+0.4*I);        /* billows climb faster than they spread */
  float cs=1.1;
@@ -96,10 +97,10 @@ void main(){
  float f4s=0.0;uv=st0+ld*0.07*cs;w=0.7;                             /* same cloud body, sampled a step toward the sun */
  for(int i=0;i<4;i++){f4s+=w*noise2(uv);uv=M2*uv+evo;w*=0.6;}
  f*=r+f;
- float c=0.0;float t2=evo*2.0;uv=(uv0-mix(wLow,wMid,0.6)*tt*k0-rise)*cs*2.0-q+e0*2.0;w=0.4;
+ float c=0.0;float t2=evo*2.0;uv=(uv0-mix(wLow,wMid,0.6)*drift-rise)*cs*2.0-q+e0*2.0;w=0.4;
  for(int i=0;i<7;i++){c+=w*noise2(uv)*(i>=5?detail:1.0);uv=M2*uv+t2;w*=0.6;}
  float c1=0.0;float t3=evo*3.0;float kst=clamp(1.0-0.38*I,0.3,1.0);
- uv=strch(uv0-wHi*tt*k0,dH,kst)*cs*3.0-q+e0*3.0;w=0.4;   /* high wisps: fastest, stretched along the wind by shear */
+ uv=strch(uv0-wHi*drift,dH,kst)*cs*3.0-q+e0*3.0;w=0.4;   /* high wisps: fastest, stretched along the wind by shear */
  for(int i=0;i<7;i++){c1+=abs(w*noise2(uv))*(i>=5?detail:1.0);uv=M2*uv+t3;w*=0.6;}
  c+=c1;
  float cover=-0.12+(uIntensity-1.0)*0.2+0.04*sin(tt*0.011+1.0);  /* cover breathes as cloud forms and dissipates */
@@ -393,7 +394,7 @@ void main(){
 }`;
   const SH={ 20:fluid,26:starwater,27:embers,28:caustics,29:eclipse,5: FS };
   const RATE={ 5: 1.47 };
-  const UN=['uRes','uTime','uIntensity','uDim','uZenith','uMid','uCloudLit','uSun','uHorizon','uTex','uTexReady'];
+  const UN=['uWindOffset','uRes','uTime','uIntensity','uDim','uZenith','uMid','uCloudLit','uSun','uHorizon','uTex','uTexReady'];
   let cv,gl,U,vsh,ok=null,curT=0,progs={},bad={},gone=false,ro,io,host=null,raf=0,last=0,T=0,vis=true,cs=null,tgt=null,origSync=null;
   let starTex=null,starTexReady=false,starTexLoading=false;
   const cc=document.createElement('canvas').getContext('2d');
@@ -460,7 +461,9 @@ void main(){
     const cw=Math.max(2,Math.round(w*scale)),ch=Math.max(2,Math.round(h*scale));
     if(cv.width!==cw||cv.height!==ch) { cv.width=cw; cv.height=ch; gl.viewport(0,0,cw,ch) }
   }
+  let windOffset=0;
   function draw(v) {
+    if(U.uWindOffset) gl.uniform1f(U.uWindOffset,windOffset);
     gl.uniform2f(U.uRes,cv.width,cv.height); gl.uniform1f(U.uTime,T+7.5);
     gl.uniform1f(U.uIntensity,v.i/50); gl.uniform1f(U.uDim,v.d/100*.75);
     gl.uniform3fv(U.uZenith,cs[0]); gl.uniform3fv(U.uMid,cs[1]); gl.uniform3fv(U.uCloudLit,cs[2]); gl.uniform3fv(U.uSun,cs[3]); gl.uniform3fv(U.uHorizon,cs[4]);
@@ -484,7 +487,12 @@ void main(){
     if(moving&&pacer.sample(now,busy))fit();
     else if(moving&&now-last<pacer.interval(busy?32:curT>=15&&curT<26?30:15)){schedule();return}
     const dt=Math.max(.001,Math.min(.1,(now-last)/1000)); last=now;
-    if(moving) T+=dt*m*(RATE[curT]||1)*(curT===5? gust(now):1);
+    if(moving) {
+      const advance=dt*m*(RATE[curT]||1)*(curT===5? gust(now):1);
+      // Integrate the horizontal component so reversing the wind never jumps the sky.
+      if(curT===5) windOffset+=advance*((window.showcaseWeather?.drift??1)-1);
+      T+=advance;
+    }
     let fading=false; const k=1-Math.exp(-dt*11);
     for(let i=0;i<5;i++) for(let j=0;j<3;j++) { const d=tgt[i][j]-cs[i][j]; if(Math.abs(d)>.002) { cs[i][j]+=d*k; fading=true } else cs[i][j]=tgt[i][j] }
     draw(v);
@@ -593,7 +601,16 @@ void main(){
       const t=tpl(); vals[t]=Object.assign({},DEF,vals[t]||{},{ [k]: +e.target.value }); save(); sync()
     });
   }
-  function sync() { build(); applyCss(); useSky(); label() }
+  function sync() {
+    build(); applyCss(); useSky(); label();
+    window.showcaseWeather?.sync({
+      host:document.getElementById(root.classList.contains('pgm')?'pgbg':'sc_bg'),
+      animate:animOn(),accent:tokens()?.['--color-accent'],gust,
+      scale:(w,h)=>effectScale(13,w,h),
+      suspended:()=>renderActivity.suspended,
+      busy:()=>renderActivity.scrolling||SC.drag||SC.goal!=null
+    });
+  }
   mq?.addEventListener('change',sync);
   return { sync,animOn,preload }
 })();

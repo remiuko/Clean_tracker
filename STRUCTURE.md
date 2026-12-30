@@ -42,6 +42,8 @@ js/    loaded in numeric order - they share globals, so keep the order
 - 17-match-showcase.js
 - 18-webgl-sky.js
 - 19-glass-header.js
+- showcase-weather.js connects Palette, Sky and the current background to the optional weather layer.
+- weather-particles.js is a lazy-loaded Canvas renderer. Its createWeather function returns update and destroy methods. The bundled Steerkit subset in js/vendor/steerkit handles firefly motion.
 - 20-fx-controls.js
 - 21-ui-pass.js
 - 22-window-manager.js

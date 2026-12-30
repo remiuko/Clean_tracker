@@ -175,7 +175,13 @@ def check_wallpapers(page):
     assert page.evaluate("""()=>{
         const panel=document.querySelector('.scsb.wmx-portal')
         const style=getComputedStyle(panel)
-        if(!style.backgroundImage.includes('radial-gradient'))return false
+        // The shared window material now uses a single translucent fill.
+        const probe=document.createElement('span')
+        probe.style.backgroundColor='var(--pane-fill)'
+        panel.append(probe)
+        const expected=getComputedStyle(probe).backgroundColor
+        probe.remove()
+        if(style.backgroundColor!==expected || expected==='rgba(0, 0, 0, 0)')return false
         document.documentElement.classList.add('wmx-busy')
         const cheap=style.backdropFilter==='none'
         document.documentElement.classList.remove('wmx-busy')

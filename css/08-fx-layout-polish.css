@@ -211,3 +211,26 @@ body .scsb.wmx-portal{max-width:calc(100vw - 16px)!important}
   .fx-anim .panel-spill{animation:panel-rim var(--cycle) ease-in-out infinite}
 }
 @keyframes panel-rim{0%,100%{opacity:.2}48%{opacity:.58}}
+
+/* Optional layer shared by Showcase and Match Showcase. */
+.weather-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;opacity:calc(1 - var(--fx-dim,0))}
+#sc_weather{color:var(--t1);border-block:1px solid var(--line);padding:3px 0}
+#sc_weather summary{display:flex;align-items:center;gap:8px;min-height:38px;cursor:pointer;list-style:none;font-size:13px;font-weight:600;padding:0 6px}
+#sc_weather summary::-webkit-details-marker{display:none}
+#sc_weather summary span{margin-left:auto;color:var(--t2);font-size:12px;font-weight:400}
+#sc_weather summary::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:0 4px 3px}
+#sc_weather[open] summary::after{transform:rotate(225deg);margin-top:6px}
+#sc_weather svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.weather-modes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:3px 0 7px}
+#sc_weather button{border:1px solid transparent;border-radius:9px;background:transparent;color:var(--t2);font:inherit;font-size:12px;display:grid;justify-items:center;gap:5px;padding:8px 0;cursor:pointer}
+#sc_weather button:hover{background:var(--well)}
+#sc_weather button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 13%,transparent);border-color:color-mix(in srgb,var(--acc) 36%,transparent);color:var(--t1)}
+#sc_weather button[aria-pressed=true] svg{color:var(--acc)}
+.weather-options:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;padding:5px 7px}
+.weather-touch{grid-column:1/-1;display:flex;align-items:center;gap:6px;color:var(--t2);font-size:12px;min-height:32px;cursor:pointer}
+.weather-touch input{accent-color:var(--acc);width:16px;height:16px;margin:0}
+@container(max-width:440px){
+  .weather-modes{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #sc_weather button{display:flex;align-items:center;justify-content:center;min-height:40px}
+  .weather-options:not([hidden]){grid-template-columns:1fr}
+}
