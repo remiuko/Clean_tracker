@@ -3,6 +3,7 @@ import { snapshot } from "../js/tracker-insights.js";
 const input = {
   title: "Test",
   genre: "Drama",
+  status: "Reading",
   read: 5,
   readAt: 123,
   story: 9,
@@ -18,6 +19,7 @@ assert.deepEqual(data, [
   {
     title: "Test",
     genre: "Drama",
+    status: "Reading",
     read: 5,
     readAt: 123,
     story: 9,

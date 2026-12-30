@@ -12,6 +12,7 @@ export function snapshot(items) {
     .map((m) => ({
       title: m.title,
       genre: m.genre,
+      status: m.status,
       read: m.read,
       readAt: m.readAt,
       ...scores(m),
@@ -34,7 +35,7 @@ export function openInsights(host) {
   const status = document.createElement("p");
   status.setAttribute("role", "status");
   status.textContent = "Opening Tracker Insights…";
-  const url = new URL("/Tracker-Insights/?embed=1&v=7", location.origin);
+  const url = new URL("/Tracker-Insights/?embed=1&v=8", location.origin);
   const channel = new MessageChannel();
   const port = channel.port1;
   function leave() {

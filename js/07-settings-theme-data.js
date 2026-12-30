@@ -89,7 +89,7 @@ const dp=el('section','dp');dp.hidden=true;dp.innerHTML='<div class="crumb" id="
 const DT=[['reviews','Reviews',MI.reviews],['genome','Taste Genome',ICN.feather],['constellation','Title Graph','<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="16" r="3"/><circle cx="12" cy="5" r="3"/><circle cx="20" cy="15" r="2"/><path d="M7 14l4-6m3-1 5 6M8 16l10-1"/></svg>'],['dashboard','Tracker Insights',ICN.trend]];
 const views={
   reviews:async()=>reviewStudio.render,
-  dashboard:()=>import('./tracker-insights.js?v=164').then(m=>m.openInsights),
+  dashboard:()=>import('./tracker-insights.js?v=165').then(m=>m.openInsights),
   genome:()=>import('./taste-genome.js?v=154').then(m=>m.renderGenome),
   constellation:()=>import('./constellation.js?v=158').then(m=>m.renderMap)
 };
