@@ -2,7 +2,7 @@
    Bump VER on every release, including HTML-only changes. Update the ?v=
    suffix for every changed script or stylesheet in both index.html and SHELL. */
 
-const VER='clean-shelf-v179';
+const VER='clean-shelf-v180';
 
 const SHELL=[
   './js/atmosphere.js?v=166',
@@ -17,7 +17,7 @@ const SHELL=[
   './css/05-dialogs-anilist-auth.css?v=166',
   './css/06-studio-trackers.css?v=166',
   './css/07-glass.css?v=86',
-  './css/08-fx-layout-polish.css?v=179',
+  './css/08-fx-layout-polish.css?v=180',
   './css/09-windows.css?v=104',
   './css/10-notion-editor.css?v=166',
   './css/11-ui-fixes.css?v=174',
@@ -58,8 +58,9 @@ const SHELL=[
   './js/island-light.js?v=166',
   './assets/island-rider.svg',
   './js/31-landscapes.js?v=166',
-  './js/showcase-weather.js?v=179',
-  './js/20-fx-controls.js?v=179',
+  './js/showcase-weather.js?v=180',
+  './js/sky-cycle.js?v=180',
+  './js/20-fx-controls.js?v=180',
   './js/21-ui-pass.js?v=91',
   './js/22-window-manager.js?v=174',
   './js/visual-search.js?v=151','./js/visual-worker.js?v=151','./js/visual-dna.js?v=151','./css/visual-search.css?v=166',

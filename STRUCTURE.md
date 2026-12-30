@@ -42,6 +42,7 @@ js/    loaded in numeric order - they share globals, so keep the order
 - 17-match-showcase.js
 - 18-webgl-sky.js
 - 19-glass-header.js
+- sky-cycle.js adds opt-in Sky controls. weather-sky.js uses the headless AllWeatherJS module in js/vendor/allweatherjs and supplies a shader for the existing Sky context. The simulation and renderer load on demand.
 - showcase-weather.js connects Palette, Sky and the current background to the optional weather layer.
 - weather-particles.js is a lazy-loaded Canvas renderer. Its createWeather function returns update and destroy methods. The bundled Steerkit subset in js/vendor/steerkit handles firefly motion.
 - 20-fx-controls.js

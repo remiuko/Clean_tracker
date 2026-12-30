@@ -30,6 +30,22 @@ window.showcaseWeather = (() => {
     density: bounded(saved?.density, 5, 45),
     interactive: saved?.interactive !== false,
   };
+  // A manual particle selection always takes precedence over the sky.
+  let automatic = 'off',
+    opacity = 0;
+  const mode = () => (state.mode === 'off' ? automatic : state.mode);
+  const options = () => ({ ...config, ...state, mode: mode() });
+  function precipitation(rain, snow) {
+    // Fade through zero when changing between rain and snow.
+    const amount = Math.abs(rain - snow);
+    const next = amount < 0.02 ? 'off' : rain > snow ? 'rain' : 'snow';
+    const changed = next !== automatic;
+    automatic = next;
+    opacity = Math.min(1, amount * 1.3);
+    if (state.mode !== 'off') return;
+    if (changed) apply();
+    layer?.fade(opacity);
+  }
   let panel,
     config,
     layer,
@@ -52,7 +68,7 @@ window.showcaseWeather = (() => {
         <label class="fxr"><span>Density<em id="densityValue"></em></span><input type="range" name="density" min="5" max="100" aria-label="Particle density"></label>
         <label class="weather-touch"><input type="checkbox" name="interactive">React to touch or cursor</label>
       </div><small role="status" class="fxn"></small>`;
-    anchor.after(panel);
+    (document.getElementById('sc_cycle') || anchor).after(panel);
     for (const el of panel.querySelectorAll('input')) {
       if (el.type === 'checkbox') el.checked = state.interactive;
       else el.value = state[el.name];
@@ -68,9 +84,12 @@ window.showcaseWeather = (() => {
   const windLabel = () =>
     state.wind ? Math.abs(state.wind) + '% ' + (state.wind < 0 ? 'left' : 'right') : 'Calm';
   function label() {
-    const on = state.mode !== 'off';
+    const on = state.mode !== 'off' || config.dynamic;
+    const auto = config.dynamic && state.mode === 'off';
+    panel.querySelector('[data-weather=off]').lastChild.textContent = config.dynamic ? 'Sky' : 'Off';
     panel.querySelector('summary span').textContent =
-      modes[state.mode][0] + (on ? ' · ' + windLabel() : '');
+      (auto ? (automatic === 'off' ? 'Follow sky' : modes[automatic][0]) : modes[state.mode][0]) +
+      (on ? ' · ' + windLabel() : '');
     for (const button of panel.querySelectorAll('button'))
       button.setAttribute('aria-pressed', String(button.dataset.weather === state.mode));
     panel.querySelector('.weather-options').hidden = !on;
@@ -101,17 +120,19 @@ window.showcaseWeather = (() => {
   }
   function apply() {
     label();
-    if (state.mode === 'off' || !config.host) {
+    if (mode() === 'off' || !config.host) {
       layer?.destroy();
       layer = null;
     } else if (layer) {
-      layer.update({ ...config, ...state });
+      layer.update(options());
+      layer.fade(state.mode === 'off' ? opacity : 1);
     } else if (!loading && !failed) {
-      loading = import('./weather-particles.js?v=179')
+      loading = import('./weather-particles.js?v=180')
         .then(({ createWeather }) => {
-          if (state.mode === 'off' || !config.host) return;
+          if (mode() === 'off' || !config.host) return;
           layer = createWeather(fail);
-          layer.update({ ...config, ...state });
+          layer.update(options());
+          layer.fade(state.mode === 'off' ? opacity : 1);
         })
         .catch(fail)
         .finally(() => {
@@ -123,6 +144,10 @@ window.showcaseWeather = (() => {
     const anchor = document.getElementById('fx_panel');
     if (!anchor) return;
     if (!panel?.isConnected) build(anchor);
+    if (!next.dynamic) {
+      automatic = 'off';
+      opacity = 0;
+    }
     config = next;
     try {
       apply();
@@ -132,8 +157,9 @@ window.showcaseWeather = (() => {
   }
   return {
     sync,
+    precipitation,
     get drift() {
-      return state.mode === 'off' || failed ? 1 : state.wind / 35;
+      return (!config?.dynamic && state.mode === 'off') || failed ? 1 : state.wind / 35;
     },
   };
 })();

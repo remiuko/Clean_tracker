@@ -213,7 +213,7 @@ body .scsb.wmx-portal{max-width:calc(100vw - 16px)!important}
 @keyframes panel-rim{0%,100%{opacity:.2}48%{opacity:.58}}
 
 /* Optional layer shared by Showcase and Match Showcase. */
-.weather-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;opacity:calc(1 - var(--fx-dim,0))}
+.weather-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;opacity:calc((1 - var(--fx-dim,0)) * var(--fall,1))}
 #sc_weather{color:var(--t1);border-block:1px solid var(--line);padding:3px 0}
 #sc_weather summary{display:flex;align-items:center;gap:8px;min-height:38px;cursor:pointer;list-style:none;font-size:13px;font-weight:600;padding:0 6px}
 #sc_weather summary::-webkit-details-marker{display:none}
@@ -234,3 +234,31 @@ body .scsb.wmx-portal{max-width:calc(100vw - 16px)!important}
   #sc_weather button{display:flex;align-items:center;justify-content:center;min-height:40px}
   .weather-options:not([hidden]){grid-template-columns:1fr}
 }
+
+/* Time and weather for the procedural Sky background. */
+#sc_cycle{color:var(--t1);font-size:12px}
+#sc_cycle button{background:transparent;color:var(--t2);border:1px solid transparent;border-radius:8px;min-width:0;min-height:36px;padding:4px 2px;font:inherit;cursor:pointer}
+#sc_cycle button[aria-pressed=true]{border-color:color-mix(in srgb,var(--acc) 53%,transparent);background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--t1)}
+#sc_cycle button:hover{background:var(--well)}
+.cycle-head,#sc_cycle #cycleToggle{display:flex;align-items:center;gap:9px}
+.cycle-head{justify-content:space-between;padding:0 6px}
+#sc_cycle #cycleToggle{font-size:13px;font-weight:600;color:var(--t1)}
+#cycleToggle i{display:block;height:18px;width:32px;border-radius:12px;background:var(--line)}
+#cycleToggle i::before{display:block;content:"";margin:3px;width:12px;height:12px;border-radius:50%;background:var(--t1)}
+#cycleToggle[aria-checked=true] i{background:var(--acc)}
+#cycleToggle[aria-checked=true] i::before{transform:translateX(14px);background:var(--bg)}
+.cycle-head output{font-variant-numeric:tabular-nums;color:var(--t2)}
+.cycle-conditions,.cycle-clock{display:grid;gap:4px;grid-template-columns:repeat(6,minmax(0,1fr))}
+#sc_cycle [data-condition]::before{content:"";display:block;height:22px;margin:0 3px 5px;border-radius:5px;background:var(--sky-sample)}
+[data-condition=clear]{--sky-sample:radial-gradient(circle at 70% 37%,#fffad6 0 3px,transparent 4px),linear-gradient(#357bc9,#9febff)}
+[data-condition=fair]{--sky-sample:radial-gradient(ellipse at 25% 95%,#ffc990 20%,transparent 57%),linear-gradient(158deg,#514d97,#ff9793 76%,#773555)}
+[data-condition=fog]{--sky-sample:linear-gradient(155deg,#708291,transparent 49%),linear-gradient(174deg,#7c97ad,#e7ddd2 66%,#aab8bd)}
+[data-condition=rain]{--sky-sample:repeating-linear-gradient(115deg,transparent 0 5px,#a7bcdd50 6px,transparent 7px),linear-gradient(#222c47,#5979a4)}
+[data-condition=snow]{--sky-sample:radial-gradient(1px 1px at 30% 30%,white,transparent) 0 0/9px 8px,linear-gradient(#7b8fc1,#edefff)}
+[data-condition=auto]{--sky-sample:linear-gradient(135deg,#426899,#ffb17f 47%,#87577e 60%,#1b2453)}
+.cycle-clock{grid-template-columns:repeat(3,minmax(0,1fr))}
+#sc_cycle input{appearance:none;-webkit-appearance:none;width:calc(100% - 18px);margin:4px 9px;height:36px;cursor:pointer;background:linear-gradient(90deg,#191c4a,#786398 18%,#ffb275 25%,#8dd9fa 34%,#498cdd 50%,#7cbce2 66%,#ff9860 75%,#683975 82%,#191c4a) center/100% 7px no-repeat;accent-color:var(--acc)}
+#sc_cycle input::-webkit-slider-thumb{appearance:none;background:white;border:2px solid #46495b;border-radius:50%;width:18px;height:18px;box-shadow:0 1px 4px #0005}
+#sc_cycle .fxn:not(:empty){display:block;padding:6px 4px}
+@container(max-width:410px){.cycle-conditions{grid-template-columns:repeat(3,minmax(0,1fr))}}
+html.pgm #pgbg[data-cycle]::after{background:linear-gradient(180deg,#090e1c38,#090e1c0d 65%,#090e1c4f)!important}

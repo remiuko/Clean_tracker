@@ -295,5 +295,9 @@ export function createWeather(onError) {
   for (const type of ['pointerdown', 'pointermove'])
     document.addEventListener(type, pointer, { passive: true, capture: true, signal: events.signal });
   window.addEventListener('shelf-motion-activity', schedule, { signal: events.signal });
-  return { update, destroy };
+  function fade(value) {
+    const next = value.toFixed(2);
+    if (canvas.style.getPropertyValue('--fall') !== next) canvas.style.setProperty('--fall', next);
+  }
+  return { update, destroy, fade };
 }
