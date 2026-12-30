@@ -18,7 +18,7 @@ const THEMES={
  "Stained Glass":{"dark":["#111118","#1A1926","#0B0B11","#39364E","#E09F3E","#EFEAF0","#B8B0C2","#C84B6B"],"light":["#F3F0EA","#FAF8F3","#201E28","#5E5A6A","#284B9B","#B46914"]},
  "Cassette Deck":{"dark":["#15161A","#1F2127","#0F1013","#3B3E47","#E86B2C","#EAE6DE","#A6A8B0","#D4956A"],"light":["#E8E8EC","#F5F5F7","#1C1D22","#5C6069","#C94E14","#3D434F"]}
 };
-Object.assign(THEMES, {"Comick": {"light": ["#F8FAFC", "#FFFFFF", "#0F172A", "#64748B", "#0284C7", "#6366F1"], "dark": ["#0F172A", "#1E293B", "#E2E8F0", "#94A3B8", "#38BDF8", "#818CF8"]}, "MangaDex": {"light": ["#FFFFFF", "#F0F1F2", "#191A1C", "#5C6066", "#FF6740", "#2C7BE5"], "dark": ["#191A1C", "#24262A", "#F0F1F2", "#A3A8B0", "#FF7A59", "#529CFF"]}, "Bato.to": {"light": ["#F3F4F6", "#FFFFFF", "#111827", "#6B7280", "#4F46E5", "#EC4899"], "dark": ["#111827", "#1F2937", "#F9FAFB", "#9CA3AF", "#818CF8", "#F472B6"]}, "Tappytoon": {"light": ["#F4F6FB", "#FFFFFF", "#141923", "#5B6577", "#14B8A6", "#6366F1"], "dark": ["#0E1117", "#191F2B", "#EDF2F7", "#94A0B5", "#2DD4BF", "#818CF8"]}, "Ink / Paper Sepia": {"light": ["#F4EFE6", "#FBF8F3", "#2B2622", "#736B62", "#B86B35", "#5C7A67"], "dark": ["#181614", "#24211E", "#EBE5DC", "#A39A90", "#DDA06B", "#84A991"]}, "Notion": {"light": ["#FFFFFF", "#F7F6F3", "#37352F", "#787774", "#2383E2", "#D9730D"], "dark": ["#191919", "#252525", "#E6E5E3", "#9B9A97", "#529CCA", "#FFA344"]}, "Letterboxd": {"light": ["#E8EDF2", "#F1F5F9", "#14181C", "#52606D", "#00B020", "#FF6700"], "dark": ["#14181C", "#1C232B", "#DDE6EE", "#8999A8", "#00E054", "#FF8000"]}, "Spotify": {"light": ["#F6F7F8", "#FFFFFF", "#121212", "#535353", "#169C46", "#1DB954"], "dark": ["#121212", "#181818", "#FFFFFF", "#B3B3B3", "#1ED760", "#535353"]}, "Twitter / X (Dim)": {"light": ["#EBF3FA", "#F7FAFC", "#0F1419", "#536471", "#1D9BF0", "#00BA7C"], "dark": ["#15202B", "#1E2E3E", "#F7F9F9", "#8B98A5", "#1D9BF0", "#00BA7C"]}});
+Object.assign(THEMES, {"Comick": {"light": ["#F8FAFC", "#FFFFFF", "#0F172A", "#64748B", "#0284C7", "#6366F1"], "dark": ["#0F172A", "#1E293B", "#E2E8F0", "#94A3B8", "#38BDF8", "#818CF8"]}}, window.ShelfEditions?.palettes);
 const THEME_SKIN={
  "Main":["main","Default"],
  "GitHub":["github","Code host"],
@@ -30,7 +30,8 @@ const THEME_SKIN={
  "Botanical Press":["botanical","Herbarium"],
  "Bauhaus":["bauhaus","Modernist"],
  "Stained Glass":["stainedglass","Cathedral"],
- "Cassette Deck":["cassette","Hi-fi deck"]
+ "Cassette Deck":["cassette","Hi-fi deck"],
+ ...window.ShelfEditions?.skins
 };
 const DEF='Main',mode_=()=>get('mode','dark')==='light'?'light':'dark';
 const activeThemeName=()=>{const n=get('theme',DEF);return n==='Custom'||THEMES[n]?n:DEF};
@@ -169,6 +170,7 @@ const initials=()=>get('name','Me').trim().split(/\s+/).map(w=>w[0]).join('').sl
 /** Applies the saved theme, then the home section order and visibility. */
 function look_(){const n0=activeThemeName(),slug=n0==='Custom'?'custom':(THEME_SKIN[n0]?.[0]||'main'),t=theme(),n=parseInt(t[0].slice(1),16),light=((n>>16)*.3+((n>>8)&255)*.6+(n&255)*.1)>150;
 document.documentElement.dataset.skin=slug;document.documentElement.dataset.mode=light?'light':'dark';
+window.ShelfEditions?.apply(document.documentElement,themeBg,slug,light);
 const v={'--bg':t[0],'--surf':t[1],'--well':t[2],'--line':t[3],'--ln':t[3],'--acc':t[4],'--t1':t[5]||(light?'#14181f':'#F1F5F9'),'--tx':t[5]||(light?'#14181f':'#e6e9ec'),'--t2':t[6]||(light?'#475263':'#94A3B8'),'--t3':t[6]?mix(t[6],t[0],.25):(light?'#66707f':'#6b7681'),'--acc2':t[7]||t[4]};
 const hasArt=slug!=='main'&&slug!=='github'&&slug!=='custom';
 let css=document.getElementById('um_theme');if(!css){css=el('style','um_theme');document.head.append(css)}
@@ -192,7 +194,7 @@ document.addEventListener('toggle',e=>{
 /** Returns the body of one settings screen: main, theme or visibility. */
 function options(p='main',compact=false){
 if(p==='theme'){const cur=activeThemeName(),lt=mode_()==='light',c=get('custom','#0F131A,#161B24,#66e3f5').split(',');
-const card=([n,t])=>{const sub=THEME_SKIN[n]?.[1]||'';return`<button type="button" class="um-card ${n===cur?'on':''}" data-set="theme:${n}" aria-pressed="${n===cur}"><i class="sw" style="background-color:${t[0]};border-color:${t[3]}"><u style="background:${lt?'#1f2328':'#f2f2f3'}"></u><u style="background:${lt?'#5558':'#fff6'};width:65%"></u><s style="background:${t[4]}"></s></i><span class="um-cn"><span>${n}${sub?`<small>${sub}</small>`:''}</span>${n===cur?'<b class="um-ck">✓</b>':''}</span></button>`};
+const card=([n,t])=>{const sub=THEME_SKIN[n]?.[1]||'';return`<button type="button" class="um-card ${n===cur?'on':''}" data-set="theme:${n}" ${window.ShelfEditions?.preview(n,lt)||''} aria-pressed="${n===cur}"><i class="sw" style="background-color:${t[0]};border-color:${t[3]}"><u style="background:${lt?'#1f2328':'#f2f2f3'}"></u><u style="background:${lt?'#5558':'#fff6'};width:65%"></u><s style="background:${t[4]}"></s></i><span class="um-cn"><span>${n}${sub?`<small>${sub}</small>`:''}</span>${n===cur?'<b class="um-ck">✓</b>':''}</span></button>`};
 return seg('mode',lt?'light':'dark',[['dark',MOON+' Dark'],['light',SUN+' Light']])+'<h4>Page background</h4>'+seg('match',get('match','off'),[['off','Theme colours'],['on','Match showcase']])+'<h4>Theme</h4>'+`<div class="um-grid">${Object.keys(THEMES).map(n=>card([n,pal(n,lt?'light':'dark')])).join('')}<button type="button" class="um-card ${cur==='Custom'?'on':''}" data-set="theme:Custom" aria-pressed="${cur==='Custom'}"><i class="sw plus">+</i><span class="um-cn"><span>Custom<small>Pick colours</small></span>${cur==='Custom'?'<b class="um-ck">✓</b>':''}</span></button></div>`+(cur==='Custom'?['Background','Panels','Accent'].map((l,i)=>`<label>${l} <input type="color" data-col="${i}" value="${c[i]}"></label> `).join(''):'')}
 if(p==='vis')return window.VIS?VIS.panel():'';
 return'<h4>Display</h4>'+row('data-pg="theme"','Theme','',activeThemeName(),ICN.theme)+row('data-pg="vis"','Buttons &amp; features','',window.VIS&&VIS.count()?VIS.count()+' hidden':'All shown',ICN.sections)+'<h4>Showcase mode</h4>'+seg('showcase',get('showcase','off'),[['off','Off'],['on','On']])+'<h4>Effects</h4>'+seg('anim',get('anim',(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)?'off':'on'),[['on','Animated'],['off','Still']])+'<h4>Effect quality</h4>'+seg('effectQuality',get('effectQuality','standard'),[['standard','Standard'],['high','High resolution']])+'<h4>Data</h4>'+row('data-dt','Plug-ins','','',ICN.chart)+'<h4>Tools</h4>'+row('data-dup','Find duplicates','','',ICN.check)+ratingSaves+(compact?'':row('data-alu','Update from AniList','','',ICN.refresh)+diagnostics)+'<h4>Layout</h4>'+seg('view',view,[['grid',ICN.grid+' Grid'],['rows',ICN.list+' List']])+'<h4>Covers</h4>'+seg('q',get('q','900'),[['900',ICN.sharp+' Sharp'],['600',ICN.feather+' Light']])}

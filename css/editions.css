@@ -1,0 +1,1018 @@
+/* These styles are opt-in. The editor, legacy skins and Match Showcase
+   keep their own backgrounds. Marks are decorative, never button labels. */
+.opt .um-card[data-plate] i.sw {
+  background-image: var(--plate) !important;
+  background-position: 83% 35% !important;
+  background-size: 88px 88px !important;
+  background-repeat: no-repeat !important;
+}
+.opt .um-card[data-plate] i.sw u {
+  display: none;
+}
+.opt .um-card[data-plate] i.sw s {
+  left: 6px;
+  top: 6px;
+  width: 18px;
+  height: 18px;
+  -webkit-mask: var(--mark) center/contain no-repeat;
+  mask: var(--mark) center/contain no-repeat;
+}
+.opt .um-card[data-plate] .um-cn > span {
+  font-family: var(--skin-display);
+}
+.opt .um-card[data-plate] small {
+  font: 400 10px/1.4 system-ui;
+  letter-spacing: normal;
+  text-transform: none;
+  font-style: normal;
+}
+.opt .um-card[data-plate] i.sw::after {
+  background: none;
+}
+
+html[data-edition] #theme_bg {
+  background: var(--field), var(--bg);
+}
+html[data-edition] #theme_bg::before {
+  --size: min(58vw, 820px);
+  background: var(--edition-art) no-repeat;
+  background-position: center;
+  background-size: contain;
+  width: var(--size);
+  height: var(--size);
+  inset: calc(264px - var(--size) * 0.37) -2vw auto auto;
+  mask-image: linear-gradient(0deg, transparent, #000 15% 86%, transparent);
+}
+html[data-edition] #theme_bg::after {
+  background:
+    linear-gradient(90deg, var(--bg) 0%, transparent 60%),
+    linear-gradient(0deg, var(--bg) -8%, transparent 60%);
+}
+html[data-edition] :is(#lib .head h2, #reviews h2, #me_hd h2)::before,
+html[data-edition] #list .ph:empty::before {
+  content: '';
+  display: inline-block;
+  vertical-align: -0.18em;
+  width: 1.18em;
+  height: 1.18em;
+  margin-right: 0.4em;
+  background: var(--acc);
+  -webkit-mask: var(--edition-mark) center/contain no-repeat;
+  mask: var(--edition-mark) center/contain no-repeat;
+}
+html[data-edition] #list .ph:empty::before {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 38%;
+  height: 38%;
+  opacity: 0.43;
+}
+
+html[data-edition] :is(#lib .head h2, #me_hd h2, #reviews h2) {
+  font-size: calc(26px * var(--nx-font-scale, 1));
+  letter-spacing: var(--tracking, normal);
+}
+html[data-edition] :is(#lib .head h2, #shown, #sc_hint, #scc, .sct .ml) {
+  text-shadow:
+    0 1px 3px var(--bg),
+    0 0 10px var(--bg);
+}
+html[data-edition] #lib #list .lib-empty {
+  color: var(--t1);
+  background: var(--bar-fill);
+  border: 1px solid var(--pane-line);
+  border-radius: var(--skin-radius);
+  box-shadow: var(--trim);
+}
+html[data-edition] #list .lib-empty p {
+  color: var(--t1);
+}
+html[data-edition] :is(#nav, #lib, dialog) input {
+  accent-color: var(--acc);
+}
+html[data-edition] :is(#list .cv, .shelf-art) {
+  outline: 1px solid var(--pane-line);
+  outline-offset: -1px;
+}
+
+html[data-edition] #lib #list article:not(.row) :is(.meta, h2) {
+  text-shadow:
+    0 0 4px var(--bg),
+    0 1px 2px var(--bg);
+}
+@layer window-material {
+  html[data-edition] {
+    --wash: color-mix(in srgb, var(--acc) 13%, var(--surf));
+    --hair: color-mix(in srgb, var(--acc) 19%, transparent);
+    --trim: inset 0 0 0 1px var(--hair);
+    --pane-line: color-mix(in srgb, var(--acc) 32%, var(--surf));
+    --pane-ink: var(--t1);
+    --pane-fill: color-mix(in srgb, var(--surf) 97%, transparent);
+    --bar-fill: color-mix(in srgb, var(--surf) 93%, transparent);
+    --pane-glow: var(--acc);
+    --active: var(--acc);
+    --active-ink: var(--bg);
+  }
+  html[data-edition] #nav {
+    border-bottom: 2px solid var(--acc) !important;
+  }
+  html[data-edition] #nav .nl {
+    gap: 4px;
+  }
+  html[data-edition] #nav .nl button {
+    padding-inline: 6px !important;
+    color: var(--t2) !important;
+    font-family: var(--skin-body) !important;
+  }
+  html[data-edition] #nav .nl button:is(.on, :hover, [aria-current='page']) {
+    color: var(--acc) !important;
+    box-shadow: inset 0 -2px 0 currentColor !important;
+  }
+  html[data-edition] #nav :is(#trk, .sch, .um button:not(#um_me)),
+  html[data-edition] #lib :is(#tabs, #sorts, #views, #fb),
+  html[data-edition] #sc .sct button {
+    color: var(--t1) !important;
+    border-radius: var(--skin-btn-radius) !important;
+    box-shadow: var(--trim) !important;
+  }
+  html[data-edition] #nav :is(#trk, .sch, .um button:not(#um_me)) {
+    background: var(--bg) !important;
+  }
+  html[data-edition] #nav #q::placeholder {
+    color: var(--t2) !important;
+  }
+  html[data-edition] #lib :is(#tabs, #sorts, #views) button,
+  html[data-edition] #nav #trk button {
+    color: var(--t1) !important;
+    border-radius: var(--skin-btn-radius) !important;
+    font-family: var(--skin-body) !important;
+  }
+  html[data-edition] #lib :is(#tabs, #sorts, #views) button:hover,
+  html[data-edition] #nav :is(.um button:not(#um_me), #trk button):hover,
+  html[data-edition] #lib #fb:hover {
+    background: var(--wash) !important;
+  }
+  html[data-edition] #lib :is(#tabs, #sorts, #views) button:is(.on, [aria-pressed='true']),
+  html[data-edition] #nav #trk button:is(.on, [aria-pressed='true']),
+  html[data-edition] #lib #list .lib-empty button.main,
+  html[data-edition] :is(#um_dlg, #me_body) .um-seg button.on {
+    background: var(--active) !important;
+    color: var(--active-ink) !important;
+    border-radius: var(--skin-btn-radius) !important;
+    box-shadow: var(--pressed, none) !important;
+  }
+  html[data-edition] #lib #list .cv,
+  html[data-edition] .shelf-art {
+    border-radius: var(--skin-card-radius) !important;
+  }
+  html[data-edition] :is(#um_dlg, dialog.wmx-on[open]) > header {
+    background: var(--wash) !important;
+    border-bottom: 1px solid var(--pane-line) !important;
+  }
+  html[data-edition] :is(#um_dlg, #me_body) .um-card.on {
+    border-color: var(--acc) !important;
+    box-shadow: 0 0 0 1px var(--acc) !important;
+  }
+  html[data-edition] #lib #shown,
+  html[data-edition] :is(#sc_hint, #scc, .sct .ml) {
+    color: var(--t2) !important;
+  }
+  html[data-edition] #lib #list article:not(.row) h2 a {
+    color: var(--t1) !important;
+  }
+}
+
+/* Pit wall. Race livery, kerb striping, oblique timekeeping tabs. */
+:is([data-skin='apex'], [data-plate='apex']) {
+  --skin-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --skin-body: 'Chakra Petch', Arial, sans-serif;
+  --skin-mono: 'IBM Plex Mono', monospace;
+  --skin-radius: 3px;
+  --skin-btn-radius: 2px;
+  --skin-card-radius: 3px 14px 3px 3px;
+  --field:
+    repeating-linear-gradient(129deg, transparent 0 38px, var(--hair) 39px, transparent 40px 55px),
+    linear-gradient(129deg, transparent 53%, var(--hair) 53% 64%, transparent 64%);
+  --tracking: 0.04em;
+}
+html[data-skin='apex'] :is(.head h2, #list h2, dialog header h2, #tabs button, #nav .nl button),
+[data-plate='apex'] .um-cn > span {
+  font-style: italic;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+html[data-skin='apex'] #lib .head h2::after {
+  content: '';
+  display: inline-block;
+  height: 0.74em;
+  width: 1.4em;
+  margin-left: 0.5em;
+  transform: skew(-22deg);
+  background: repeating-linear-gradient(90deg, var(--acc) 0 17%, transparent 17% 30%);
+}
+html[data-skin='apex'] #nav::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  inset: auto 0 -2px;
+  height: 6px;
+  background: repeating-conic-gradient(var(--t1) 0 25%, var(--bg) 25% 50%) 0 0 / 8px 6px;
+}
+html[data-skin='apex'] :is(#tabs, #sorts) button.on {
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+}
+html[data-skin='apex'] #list .meta {
+  font-family: var(--skin-mono);
+  border-left: 3px solid var(--acc);
+  padding-left: 6px;
+}
+html[data-skin='apex'] #lib #list .lib-empty {
+  border-left: 6px solid var(--acc);
+}
+
+/* Sonar. Glass capsules and the graduations of a depth gauge. */
+:is([data-skin='pelagic'], [data-plate='pelagic']) {
+  --skin-display: 'DM Sans', system-ui, sans-serif;
+  --skin-body: 'Inter', system-ui, sans-serif;
+  --skin-mono: 'Space Mono', monospace;
+  --skin-radius: 24px;
+  --skin-btn-radius: 28px;
+  --skin-card-radius: 23px;
+  --tracking: -0.045em;
+  --field:
+    radial-gradient(ellipse at 75% 23%, var(--hair), transparent 65%),
+    repeating-radial-gradient(
+      circle at 75% 33%,
+      transparent 0 75px,
+      var(--hair) 76px,
+      transparent 77px 88px
+    );
+}
+@layer window-material {
+  html[data-skin='pelagic'] {
+    --trim: inset 0 1px 1px var(--hair), inset 0 -2px 10px var(--hair);
+    --active: linear-gradient(115deg, var(--acc), color-mix(in srgb, var(--acc2) 60%, var(--acc)));
+    --pressed: 0 0 13px var(--hair);
+  }
+  html[data-skin='pelagic'] #nav {
+    border-bottom: 1px solid var(--hair) !important;
+  }
+}
+html[data-skin='pelagic'] .head h2 {
+  font-weight: 400;
+}
+html[data-skin='pelagic'] #shown::before {
+  content: '';
+  display: inline-block;
+  margin-right: 0.55em;
+  width: 4em;
+  height: 0.65em;
+  background: repeating-linear-gradient(90deg, var(--acc) 0 1px, transparent 1px 5px);
+}
+html[data-skin='pelagic'] #list .cv {
+  box-shadow: 0 5px 24px var(--hair);
+}
+html[data-skin='pelagic'] #lib #list .lib-empty {
+  border-radius: 52px 8px;
+}
+
+/* Vienna. Gold inlay, geometric corner flowers and letterspaced capitals. */
+:is([data-skin='aureole'], [data-plate='aureole']) {
+  --skin-display: 'Cinzel', Georgia, serif;
+  --skin-body: 'Source Serif 4', Georgia, serif;
+  --skin-radius: 2px;
+  --skin-btn-radius: 1px;
+  --skin-card-radius: 30% 30% 2px 2px / 12% 12% 2px 2px;
+  --field:
+    repeating-linear-gradient(90deg, transparent 0 77px, var(--hair) 77px 78px, transparent 78px 82px),
+    radial-gradient(circle at 75% 30%, var(--hair), transparent 60%);
+  --tracking: 0.09em;
+}
+@layer window-material {
+  html[data-skin='aureole'] {
+    --trim: inset 0 0 0 2px var(--surf), inset 0 0 0 3px var(--hair);
+    --active: var(--wash);
+    --active-ink: var(--acc);
+    --pressed: inset 0 -2px var(--acc), inset 0 2px var(--acc);
+  }
+  html[data-skin='aureole'] #nav {
+    border-bottom: 4px double var(--acc) !important;
+  }
+}
+html[data-skin='aureole'] :is(.head h2, #nav .nl button, #me_hd h2) {
+  text-transform: uppercase;
+  font-weight: 500;
+}
+html[data-skin='aureole'] .head h2::after {
+  content: '';
+  display: inline-block;
+  width: 1.3em;
+  height: 0.4em;
+  vertical-align: middle;
+  margin-left: 0.45em;
+  background: radial-gradient(circle, var(--acc) 37%, transparent 40%) 0 0 /33.333% 100%;
+}
+html[data-skin='aureole'] #lib #list .lib-empty {
+  border: 5px double var(--pane-line);
+}
+html[data-skin='aureole'] #list .cv {
+  outline: 3px double var(--acc);
+  outline-offset: -4px;
+}
+html[data-skin='aureole'] #list .meta .ch::before {
+  content: '◆ ';
+  color: var(--acc);
+}
+
+/* RPG. Stepped menus, inset bevels and a pixel cursor. */
+:is([data-skin='checkpoint'], [data-plate='checkpoint']) {
+  --skin-display: 'Silkscreen', 'Courier New', monospace;
+  --skin-body: 'Chakra Petch', system-ui, sans-serif;
+  --skin-mono: 'Space Mono', monospace;
+  --skin-radius: 0px;
+  --skin-btn-radius: 0px;
+  --skin-card-radius: 0px;
+  --tracking: -0.04em;
+}
+html[data-skin='checkpoint'] {
+  --field:
+    linear-gradient(0deg, var(--hair), transparent 80%),
+    repeating-linear-gradient(0deg, var(--hair) 0 1px, transparent 1px 6px);
+}
+@layer window-material {
+  html[data-skin='checkpoint'] {
+    --trim: inset 0 0 0 2px var(--surf), inset 0 0 0 3px var(--acc2), 3px 3px var(--well);
+    --pressed: inset -3px -3px #41193a50, inset 3px 3px #fff5;
+  }
+  html[data-skin='checkpoint'] #nav .nl button.on {
+    color: var(--acc2) !important;
+    box-shadow: none !important;
+  }
+  html[data-skin='checkpoint'] #lib #list article h2 {
+    font-size: calc(11px * var(--nx-title-scale, 1) * var(--nx-font-scale, 1)) !important;
+  }
+}
+html[data-skin='checkpoint'] #nav .nl button.on::before {
+  content: '';
+  display: inline-block;
+  border: 0.37em solid transparent;
+  border-left-color: currentColor;
+}
+html[data-skin='checkpoint'] :is(.head h2, #list .meta, #shown) {
+  font-family: var(--skin-display);
+  text-transform: uppercase;
+}
+html[data-skin='checkpoint'] #lib #list :is(.lib-empty, .cv) {
+  border: 2px solid var(--acc2);
+  box-shadow:
+    inset 0 0 0 3px var(--bg),
+    4px 4px var(--well);
+}
+html[data-skin='checkpoint'] :is(#lib .head h2, #list h2) {
+  text-shadow: 2px 2px var(--well);
+}
+
+/* Cutting room. Corner crop marks, black leader and film perforations. */
+:is([data-skin='rushes'], [data-plate='rushes']) {
+  --skin-display: 'IBM Plex Mono', 'Courier New', monospace;
+  --skin-body: 'DM Sans', Arial, sans-serif;
+  --skin-mono: var(--skin-display);
+  --skin-radius: 5px;
+  --skin-btn-radius: 3px;
+  --skin-card-radius: 0px;
+  --field:
+    linear-gradient(108deg, transparent 60%, var(--hair) 91%, transparent),
+    repeating-linear-gradient(108deg, transparent 0 84px, var(--hair) 85px, transparent 86px 88px);
+  --tracking: -0.055em;
+}
+html[data-skin='rushes'] :is(.head h2, #shown, .sct .ml, #list .meta) {
+  font-family: var(--skin-display);
+  text-transform: uppercase;
+}
+html[data-skin='rushes'] #lib .head h2::after {
+  content: '';
+  display: inline-block;
+  vertical-align: 0.5em;
+  width: 0.33em;
+  height: 0.33em;
+  background: var(--acc);
+  border-radius: 100%;
+  margin-left: 0.35em;
+  box-shadow: 0 0 9px var(--acc);
+}
+html[data-skin='rushes'] #lib #list :is(.cv, .lib-empty) {
+  outline: 1px solid var(--acc);
+  outline-offset: -4px;
+  border: 5px solid var(--surf);
+}
+html[data-skin='rushes'] #lib #list .lib-empty {
+  border-block: 10px solid transparent;
+  background:
+    linear-gradient(var(--surf) 0 0) padding-box,
+    repeating-linear-gradient(90deg, var(--surf) 0 9px, var(--pane-line) 9px 17px) border-box;
+}
+@layer window-material {
+  html[data-skin='rushes'] {
+    --active: var(--bg);
+    --active-ink: var(--acc);
+    --pressed: inset 2px 0 var(--acc);
+  }
+  html[data-skin='rushes'] #nav {
+    border-bottom: 1px dashed var(--pane-line) !important;
+  }
+  html[data-skin='rushes'] #nav .nl button.on {
+    box-shadow: none !important;
+  }
+}
+html[data-skin='rushes'] #nav .nl button.on::before {
+  content: '[ ';
+}
+html[data-skin='rushes'] #nav .nl button.on::after {
+  content: ' ]';
+}
+
+/* Delftware. Scalloped porcelain seals and a double cobalt rim. */
+:is([data-skin='delft'], [data-plate='delft']) {
+  --skin-display: 'Cormorant Garamond', 'Times New Roman', serif;
+  --skin-body: 'Lora', Georgia, serif;
+  --skin-radius: 22px 5px;
+  --skin-btn-radius: 15px 4px;
+  --skin-card-radius: 6px 24px;
+  --field: repeating-conic-gradient(from 45deg at 50% 50%, var(--hair) 0 25%, transparent 25% 50%) 0 0 /
+    108px 108px;
+}
+html[data-skin='delft'] :is(.head h2, #me_hd h2, #list h2, dialog header h2),
+[data-plate='delft'] .um-cn > span {
+  font-style: italic;
+}
+html[data-skin='delft'] #lib .head h2 {
+  font-size: calc(31px * var(--nx-font-scale, 1));
+}
+html[data-skin='delft'] #list .cv {
+  border: 3px double var(--acc);
+  background: var(--surf);
+}
+html[data-skin='delft'] #lib #list .lib-empty {
+  border: 4px double var(--pane-line);
+  background:
+    radial-gradient(circle, var(--hair) 3px, transparent 3.5px) top center/17px 14px repeat-x,
+    radial-gradient(circle, var(--hair) 3px, transparent 3.5px) bottom center/17px 14px repeat-x,
+    var(--bar-fill);
+}
+@layer window-material {
+  html[data-skin='delft'] {
+    --trim: inset 0 0 0 2px var(--surf), inset 0 0 0 3px var(--pane-line);
+    --pressed: inset 0 -3px 4px #09257026, inset 0 3px 4px #ffffff30;
+  }
+  html[data-skin='delft'] #nav {
+    border-bottom: 4px double var(--acc) !important;
+  }
+  html[data-skin='delft'] #nav .nl button.on {
+    font-style: italic;
+    box-shadow: none !important;
+  }
+}
+html[data-skin='delft'] #nav .nl button.on::before {
+  content: '❧ ';
+}
+
+/* Post office. Airmail selvage, postage cuts and inked cancellations. */
+:is([data-skin='post'], [data-plate='post']) {
+  --skin-display: 'Space Mono', 'Courier New', monospace;
+  --skin-body: 'Source Serif 4', Georgia, serif;
+  --skin-radius: 4px;
+  --skin-btn-radius: 4px;
+  --skin-card-radius: 2px;
+  --tracking: -0.045em;
+  --field:
+    repeating-linear-gradient(0deg, transparent 0 30px, var(--hair) 30px 31px),
+    linear-gradient(90deg, transparent 70%, var(--hair) 70% calc(70% + 1px), transparent calc(70% + 1px));
+  --airmail: repeating-linear-gradient(
+    120deg,
+    var(--acc) 0 13px,
+    var(--surf) 13px 21px,
+    var(--acc2) 21px 34px,
+    var(--surf) 34px 42px
+  );
+}
+html[data-skin='post'] :is(.head h2, #shown, #list .meta, #nav .nl button) {
+  font-family: var(--skin-display);
+}
+html[data-skin='post'] #lib #list .lib-empty {
+  border: 6px solid transparent;
+  background:
+    linear-gradient(var(--surf) 0 0) padding-box,
+    var(--airmail) border-box;
+  outline: 1px dashed var(--pane-line);
+  outline-offset: -12px;
+}
+html[data-skin='post'] #list .cv {
+  border: 4px dotted var(--bg);
+  outline: 1px solid var(--pane-line);
+}
+html[data-skin='post'] #lib #shown {
+  display: inline-block;
+  border: 1px dashed currentColor;
+  padding: 2px 6px;
+  text-transform: uppercase;
+}
+@layer window-material {
+  html[data-skin='post'] {
+    --active: var(--wash);
+    --active-ink: var(--acc);
+    --pressed: inset 0 0 0 1px var(--acc);
+  }
+  html[data-skin='post'] #nav {
+    border-bottom: 5px solid transparent !important;
+    border-image: var(--airmail) 5 !important;
+  }
+  html[data-skin='post'] #nav .nl button.on {
+    box-shadow: inset 0 0 0 1px currentColor !important;
+    transform: rotate(-3deg);
+  }
+  html[data-skin='post'] #lib :is(#tabs, #sorts, #fb) {
+    border: 1px dashed var(--pane-line) !important;
+  }
+}
+
+/* Pinball. Neon rails, chromed buttons and chevron lane inserts. */
+:is([data-skin='tilt'], [data-plate='tilt']) {
+  --skin-display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --skin-body: 'DM Sans', system-ui, sans-serif;
+  --skin-mono: 'Chakra Petch', monospace;
+  --skin-radius: 20px;
+  --skin-btn-radius: 20px;
+  --skin-card-radius: 16px 16px 4px 4px;
+  --tracking: -0.05em;
+  --field:
+    radial-gradient(circle at 74% 31%, var(--hair), transparent 65%),
+    radial-gradient(var(--hair) 1.4px, transparent 1.6px) 0 0 /16px 16px;
+}
+@layer window-material {
+  html[data-skin='tilt'] {
+    --trim: inset 0 2px 0 var(--pane-line), 0 2px 0 var(--acc2);
+    --pressed: inset 0 3px 1px #ffffff4d, inset 0 -3px 1px #28084944, 0 0 12px var(--hair);
+  }
+  html[data-skin='tilt'] #nav {
+    box-shadow:
+      0 2px 0 var(--bg),
+      0 4px var(--acc2),
+      0 4px 23px var(--hair) !important;
+  }
+  html[data-skin='tilt'] #nav .nl button.on {
+    color: var(--acc2) !important;
+    box-shadow: none !important;
+    font-style: italic;
+  }
+}
+html[data-skin='tilt'] #lib .head h2 {
+  font-style: italic;
+  font-weight: 900;
+  text-transform: uppercase;
+  text-shadow:
+    1px 2px var(--bg),
+    2px 3px var(--acc),
+    4px 5px var(--acc2);
+}
+html[data-skin='tilt'] #lib #list .lib-empty {
+  border: 2px solid var(--acc);
+  box-shadow:
+    3px 4px 0 var(--acc2),
+    0 0 30px var(--hair);
+}
+html[data-skin='tilt'] #list .cv {
+  outline: 2px solid var(--pane-line);
+  box-shadow: 0 3px var(--acc2);
+}
+html[data-skin='tilt'] #shown::after {
+  content: '';
+  display: inline-block;
+  width: 48px;
+  height: 9px;
+  margin-left: 10px;
+  background:
+    linear-gradient(45deg, transparent 35%, var(--acc2) 35% 64%, transparent 64%) top/8px 50% repeat-x,
+    linear-gradient(-45deg, transparent 35%, var(--acc2) 35% 64%, transparent 64%) bottom/8px 50% repeat-x;
+}
+@media (max-width: 850px) {
+  html[data-edition] #theme_bg::before {
+    --size: 76vw;
+    right: -11vw;
+  }
+  html[data-edition] #theme_bg::after {
+    background: linear-gradient(90deg, var(--bg) 4%, transparent 86%);
+  }
+  html[data-edition] #nav .nl button {
+    padding-inline: 3px !important;
+  }
+}
+@media (max-width: 540px) {
+  html[data-edition] #theme_bg::before {
+    --size: 92vw;
+    top: 175px;
+    right: -20vw;
+  }
+  html[data-edition] #theme_bg::after {
+    background: linear-gradient(90deg, var(--bg), transparent 100%);
+  }
+  html[data-edition] #lib .head h2 {
+    font-size: calc(19px * var(--nx-font-scale, 1));
+  }
+  html[data-edition] #lib .head h2::after {
+    display: none;
+  }
+  .opt .um-card[data-plate] i.sw {
+    background-size: 74px 74px !important;
+    background-position: 70% 35% !important;
+  }
+  .opt .um-card[data-plate] i.sw s {
+    width: 13px;
+    height: 13px;
+    left: 2px;
+    top: 2px;
+  }
+}
+
+/* Repeat the identity on populated shelves and title pages, where the
+   backdrop is largely covered. Keep the chapter and score on a clear field. */
+html[data-edition] {
+  --guard-text: var(--t1);
+  --guard-text-muted: var(--t2);
+  --guard-text-subtle: var(--t2);
+  --guard-surface: var(--bar-fill);
+  --guard-surface-strong: var(--surf);
+  --guard-border: var(--line);
+  --jacket: linear-gradient(150deg, var(--wash), var(--surf));
+}
+html[data-edition] #lib .shelf-heading .fold-shelf,
+html[data-edition] #lib .shelf-item h3 {
+  font-family: var(--skin-display);
+}
+html[data-edition] #lib .shelf-heading .fold-shelf::before {
+  content: '';
+  width: 1.18em;
+  height: 1.18em;
+  flex: none;
+  background: var(--acc);
+  -webkit-mask: var(--edition-mark) center/contain no-repeat;
+  mask: var(--edition-mark) center/contain no-repeat;
+}
+html[data-edition] #lib .shelf-heading :is(h2, small) {
+  text-shadow:
+    0 1px 2px var(--bg),
+    0 0 4px var(--bg),
+    0 0 10px var(--bg);
+}
+html[data-edition] #lib .shelf-heading > button {
+  background: var(--surf);
+  color: var(--t1);
+  border-radius: var(--skin-btn-radius);
+  box-shadow: var(--trim);
+}
+html[data-edition] #lib :is(.shelf-item, #list article:not(.row, .pick)) {
+  background: var(--bar-fill);
+  border-radius: var(--skin-card-radius);
+  box-shadow: 0 3px 10px #0001;
+}
+html[data-edition] #lib :is(.shelf-meta, .shelf-item h3) {
+  padding-inline: 6px;
+}
+html[data-edition] #lib .shelf-item {
+  padding-bottom: 6px;
+}
+html[data-edition] #lib .shelf-art b {
+  font-family: var(--skin-mono);
+  background: var(--acc);
+  color: var(--bg);
+  border: 1px solid var(--bg);
+  border-radius: var(--skin-btn-radius);
+  box-shadow: 0 2px 4px #0004;
+}
+html[data-edition] #lib .shelf-art > span {
+  font: 700 42px var(--skin-display);
+  color: var(--acc);
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: var(--jacket);
+  text-shadow: 0 1px 6px var(--surf);
+}
+html[data-edition] #lib #list .cv .ph:empty {
+  background: var(--jacket);
+}
+html[data-edition] #lib .shelf-art > span::after {
+  content: '';
+  position: absolute;
+  inset: 6%;
+  pointer-events: none;
+  border: 1px solid var(--hair);
+  border-radius: inherit;
+}
+html[data-edition] #lib :is(#list article, .shelf-item) :is(.tile, .shelf-meta strong) {
+  color: var(--acc) !important;
+  font-weight: 650;
+}
+html[data-edition] #page :is(.hd, .props, .jd, .dbox) {
+  border-radius: var(--skin-radius);
+  box-shadow: var(--trim);
+}
+html[data-edition] #page :is(.hd h1, .hd h2, .props h3) {
+  font-family: var(--skin-display);
+}
+html[data-edition] #lib #io {
+  border-radius: var(--skin-btn-radius);
+}
+@layer window-material {
+  html[data-edition] #lib .head h2 {
+    color: var(--t1) !important;
+    font-size: calc(clamp(18px, 2.2vw, 26px) * var(--nx-font-scale, 1)) !important;
+  }
+  html[data-edition] #lib :is(#io, #selbar) {
+    background: var(--bar-fill) !important;
+    box-shadow: var(--trim) !important;
+  }
+  html[data-edition] #lib #io button {
+    color: var(--t1) !important;
+  }
+  html[data-edition] #lib #list:not(.rows) article:not(.pick) {
+    box-shadow: 0 3px 10px #0001 !important;
+  }
+  html[data-edition] #lib #list article:not(.row) .meta .tile {
+    color: var(--acc) !important;
+    text-shadow: none !important;
+  }
+  html[data-edition]
+    #lib
+    #list
+    article:is(
+      [data-shape='landscape'],
+      html[data-nx-cover-ratio='landscape'] article:not([data-shape='portrait'])
+    ):not(.row)
+    :is(h2 a, .meta .tile, .meta .ch) {
+    color: white !important;
+    text-shadow: 0 1px 3px #000 !important;
+  }
+  html[data-edition]
+    #lib
+    #list
+    article:is(
+      [data-shape='landscape'],
+      html[data-nx-cover-ratio='landscape'] article:not([data-shape='portrait'])
+    ):not(.row)
+    .cv {
+    border-radius: inherit !important;
+  }
+  html[data-edition] #lib #list article:not(.row) h2 a {
+    text-shadow: none;
+  }
+  html[data-edition] #lib :is(.head #al_b, .head #add, .head #sync_b) {
+    color: var(--t1) !important;
+    background: var(--bar-fill) !important;
+    box-shadow: var(--trim) !important;
+  }
+  html[data-edition] #lib #list .nx-q button {
+    color: var(--t1) !important;
+    background: var(--bar-fill) !important;
+    border-color: var(--pane-line) !important;
+    border-radius: var(--skin-btn-radius) !important;
+  }
+  html[data-edition][data-nx-clear-menu='true'] #lib #list .nx-q button[data-k='more'] {
+    color: white !important;
+    background: transparent !important;
+    border-color: transparent !important;
+  }
+}
+@media (min-width: 900px) {
+  html[data-edition] #lib #list .lib-empty {
+    grid-column: 1/-1;
+    width: min(51%, 620px);
+  }
+}
+html[data-skin='apex'] {
+  --jacket:
+    linear-gradient(
+      128deg,
+      transparent 0 41%,
+      var(--hair) 41% 60%,
+      transparent 60% 63%,
+      var(--hair) 63% 67%,
+      transparent 67%
+    ),
+    var(--surf);
+}
+html[data-skin='apex'] #lib :is(.fold-shelf, .shelf-item h3) {
+  font-style: italic;
+  text-transform: uppercase;
+}
+html[data-skin='apex'] #lib .shelf-art b {
+  transform: skew(-9deg);
+  border-right: 5px double var(--well);
+}
+html[data-skin='pelagic'] {
+  --jacket:
+    repeating-radial-gradient(circle at center, transparent 0 29px, var(--hair) 30px, transparent 32px),
+    linear-gradient(160deg, var(--wash), var(--surf));
+}
+html[data-skin='pelagic'] #lib .shelf-art b {
+  background: var(--surf);
+  color: var(--acc);
+  border: 1px solid var(--acc);
+  box-shadow: 0 0 10px var(--hair);
+}
+html[data-skin='pelagic'] #lib .shelf-heading .fold-shelf {
+  letter-spacing: -0.04em;
+}
+html[data-skin='aureole'] {
+  --jacket: repeating-conic-gradient(var(--hair) 0deg 3deg, transparent 3deg 15deg), var(--surf);
+}
+html[data-skin='aureole'] #lib .shelf-art b {
+  inset: 6px auto auto 50%;
+  transform: translateX(-50%);
+  border: 3px double var(--bg);
+  padding: 2px 9px;
+}
+html[data-skin='aureole'] #lib .fold-shelf {
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+html[data-skin='checkpoint'] {
+  --jacket:
+    repeating-linear-gradient(transparent 0 5px, var(--hair) 5px 6px),
+    linear-gradient(150deg, var(--surf), var(--wash));
+}
+html[data-skin='checkpoint'] #lib :is(.fold-shelf, .shelf-item h3, .shelf-art b) {
+  font-family: var(--skin-display);
+  text-transform: uppercase;
+}
+html[data-skin='checkpoint'] #lib .shelf-art b {
+  box-shadow: 3px 3px var(--well);
+  background: var(--acc2);
+}
+html[data-skin='rushes'] {
+  --jacket:
+    repeating-linear-gradient(var(--hair) 0 6px, transparent 6px 14px) left 4px center/6px 100% no-repeat,
+    repeating-linear-gradient(var(--hair) 0 6px, transparent 6px 14px) right 4px center/6px 100% no-repeat,
+    var(--surf);
+}
+html[data-skin='rushes'] #lib .shelf-art b {
+  color: var(--acc2);
+  background: var(--well);
+  border: 1px solid currentColor;
+}
+html[data-skin='rushes'] #lib :is(.fold-shelf, .shelf-meta) {
+  font-family: var(--skin-display);
+  text-transform: uppercase;
+}
+html[data-skin='delft'] {
+  --jacket:
+    radial-gradient(
+      circle at center,
+      var(--surf) 33%,
+      var(--acc) 34%,
+      var(--surf) 35% 37%,
+      var(--hair) 38% 39%,
+      var(--surf) 40%
+    ),
+    var(--surf);
+}
+html[data-skin='delft'] #lib :is(.fold-shelf, .shelf-item h3) {
+  font-style: italic;
+}
+html[data-skin='delft'] #lib .shelf-art b {
+  font-family: var(--skin-display);
+  border: 3px double var(--surf);
+  border-radius: 50%;
+  padding: 6px;
+}
+html[data-skin='post'] {
+  --jacket:
+    var(--airmail) top center / 100% 5px no-repeat, var(--airmail) bottom center/100% 5px no-repeat,
+    repeating-linear-gradient(transparent 0 20px, var(--hair) 20px 21px), var(--surf);
+}
+html[data-skin='post'] #lib .shelf-art b {
+  transform: rotate(-8deg);
+  border: 1px dashed currentColor;
+  background: var(--surf);
+  color: var(--acc);
+}
+html[data-skin='post'] #lib .fold-shelf {
+  letter-spacing: -0.06em;
+}
+html[data-skin='tilt'] {
+  --jacket:
+    radial-gradient(circle at center, var(--surf) 25%, var(--hair) 26% 28%, transparent 29%),
+    radial-gradient(var(--hair) 1.5px, transparent 2px) 0 0/12px 12px, var(--surf);
+}
+html[data-skin='tilt'] #lib .shelf-art b {
+  background: var(--acc2);
+  box-shadow:
+    1px 2px var(--bg),
+    2px 3px var(--acc);
+}
+html[data-skin='tilt'] #lib .fold-shelf {
+  text-transform: uppercase;
+  font-style: italic;
+  text-shadow:
+    1px 1px var(--bg),
+    2px 2px var(--acc);
+}
+
+/* Protect page text over the brighter parts of a plate. Preserve the
+   editor's own contrast and status colours inside its opaque controls. */
+html[data-edition] :is(#page, #reviews) {
+  --primary-bg: var(--acc);
+  --primary-fg: var(--bg);
+  --chip: var(--wash);
+  --tile: var(--surf);
+}
+html[data-edition] #page .title-hero .title-hub,
+html[data-edition] #page .title-hero > [data-share] {
+  background: var(--control-bg);
+  border: 1px solid var(--control-edge);
+  border-radius: var(--skin-btn-radius);
+}
+html[data-edition] #page .title-hero .title-hub:hover {
+  background: var(--control-edge);
+}
+html[data-edition] #page .hd .cover-column .cv {
+  border-radius: var(--skin-card-radius);
+}
+html[data-edition]
+  :is(#page, #reviews)
+  :is(
+    .rating-toggle,
+    .rating-toggle .rating-mark,
+    .rating-toggle .rating-mark b,
+    .review-title,
+    .review-more
+  ) {
+  color: var(--guard-text);
+  text-shadow: none;
+}
+html[data-edition] :is(#page, #reviews) .rating-toggle .rating-mark span:first-child {
+  color: var(--primary-bg);
+}
+html[data-edition] :is(#page [data-studio='write'], #reviews [data-new-review]) {
+  background: var(--primary-bg);
+  color: var(--primary-fg);
+  border-radius: var(--skin-btn-radius);
+}
+html[data-edition] #page > .back {
+  background: var(--bar-fill) !important;
+  color: var(--guard-text) !important;
+}
+html[data-edition] #reviews .review-title {
+  font-family: var(--skin-display);
+}
+
+html[data-edition] #reviews:not([hidden]) {
+  padding: clamp(10px, 2vw, 24px);
+  background: var(--pane-fill);
+  border-radius: var(--skin-radius);
+}
+html[data-edition] #reviews .studio-item {
+  border-radius: var(--skin-radius);
+  box-shadow: var(--trim);
+}
+html[data-edition] #reviews .studio-tabs button {
+  color: var(--guard-text-muted);
+}
+html[data-edition] #reviews .studio-tabs button[aria-pressed='true'] {
+  color: var(--primary-bg);
+}
+@layer window-material {
+  html[data-edition]:not(.pgm) #page .hd.title-hero:not(.lay-col) {
+    background: var(--bar-fill) !important;
+    padding: clamp(8px, 1.4vw, 20px) !important;
+    box-shadow: var(--trim) !important;
+    border-radius: var(--skin-radius) !important;
+  }
+  html[data-edition] #page .hd .cover-column .cv:has(.ph) {
+    background: var(--jacket) !important;
+  }
+  html[data-edition] #page .hd .cover-column .cv .ph {
+    color: var(--guard-text) !important;
+  }
+}
+
+/* Leave room for the tracker selector and translated or wide navigation
+   labels on portrait tablets. Honour the user's alternate header layouts. */
+@media (min-width: 701px) and (max-width: 960px) {
+  @layer window-material {
+    html[data-edition]:not(.g1, .g2, .g3) #nav {
+      flex-wrap: wrap !important;
+      row-gap: 7px !important;
+    }
+    html[data-edition]:not(.g1, .g2, .g3) #nav .nl {
+      order: 10 !important;
+      flex: 1 0 100% !important;
+      justify-content: center;
+    }
+  }
+  html[data-edition] #theme_bg::before {
+    top: 66px;
+  }
+}

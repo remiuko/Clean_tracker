@@ -2,7 +2,7 @@
    Bump VER on every release, including HTML-only changes. Update the ?v=
    suffix for every changed script or stylesheet in both index.html and SHELL. */
 
-const VER='clean-shelf-v175';
+const VER='clean-shelf-v176';
 
 const SHELL=[
   './js/atmosphere.js?v=166',
@@ -27,6 +27,7 @@ const SHELL=[
   './css/15-verdict.css?v=166',
   './css/16-materials.css?v=174',
   './css/themes.css?v=174',
+  './css/editions.css?v=176',
   './css/taste-genome.css?v=166','./js/taste-genome.js?v=154',
   './css/constellation.css?v=158','./js/constellation.js?v=158',
   // scripts (load order)
@@ -39,7 +40,8 @@ const SHELL=[
   './js/05-reviews-insights.js?v=165',
   './js/06-showcase-color-engine.js?v=147',
   './js/06-showcase.js?v=174',
-  './js/07-settings-theme-data.js?v=175',
+  './js/shelf-editions.js?v=176',
+  './js/07-settings-theme-data.js?v=176',
   './js/08-anilist-backup-reminder.js?v=166',
   './js/09-edit-form.js?v=166',
   './js/10-popup-behaviour.js?v=91',
