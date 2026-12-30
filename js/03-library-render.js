@@ -1335,11 +1335,14 @@ function renderShelves(tracker,filtered,query){
     root.setAttribute('aria-label',title);
     root.innerHTML=`<div class="shelf-heading"><h2><button class="fold-shelf" aria-controls="strip-${id}">${title}<svg aria-hidden="true" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></button></h2><small>${caption}</small>
       <button aria-label="Previous titles in ${title}" disabled>‹</button><button aria-label="More titles in ${title}">›</button></div>
-      <div class="shelf-strip" id="strip-${id}"><div class="shelf-track">${items.map(({m,i,a},j)=>{
+      <div class="shelf-strip" id="strip-${id}"><div class="shelf-track" style="--half:${Math.ceil(items.length/2)}">${items.map(({m,i,a},j)=>{
         const total=+m.total||+m.latest,percent=total?Math.min(100,Math.round((+m.read||0)*100/total)):0;
         const metric=id==='ranking'?(elo?Math.round(ARENA.eloOf(m))+' Elo':'★ '+a.toFixed(2)):
           id==='resume'?ago(m.readAt):m.bm?'Saved':'Backlog';
-        return `<a href="#t-${i}" class="shelf-item" data-shape="${esc(m.coverShape||'')}">
+        // Visual scales have a known denominator. Never convert Elo into a percentage.
+        const gauge=id==='ranking'&&!elo?a*10:id==='resume'&&total?percent:null;
+        const scale=gauge!==null&&Number.isFinite(gauge)?`style="--gauge:${Math.max(0,Math.min(100,gauge))}%"`:'';
+        return `<a href="#t-${i}" class="shelf-item" ${scale} data-shape="${esc(m.coverShape||'')}">
           <div class="shelf-art">${covers[m.cover]?`<img alt="" draggable="false" loading="lazy" decoding="async" data-th="${esc(m.cover)}" style="${look(m)}">`:`<span>${esc(m.title.slice(0,1))}</span>`}
             ${id==='ranking'?`<b>#${j+1}</b>`:''}
             ${id==='resume'&&total?`<i style="--progress:${percent}%">${percent}%</i>`:''}

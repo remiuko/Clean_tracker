@@ -8,8 +8,9 @@ from threading import Thread
 from playwright.sync_api import sync_playwright
 from library import Handler
 
-EDITIONS = ['Apex 07', 'Moon Pool', 'Aureole', 'Save Point',
-            'Rushes', 'Delft', 'Par Avion', 'Tilt!']
+EDITIONS = ['Apex 07', 'Moon Pool', 'Folio', 'Vespers', 'Cloud Sect',
+            'Rushes', 'Calibre', 'Par Avion', 'Atelier', 'Transit']
+ILLUSTRATED = {'Moon Pool', 'Cloud Sect', 'Par Avion'}
 
 
 def check(page, url):
@@ -18,11 +19,11 @@ def check(page, url):
     page.route('**/*', lambda r: r.continue_() if r.request.url.startswith(url) else r.abort())
     page.goto(url)
     page.wait_for_function('ready')
-    page.evaluate("localStorage.setItem('shelf.ui.theme','MangaDex')")
+    page.evaluate("localStorage.setItem('shelf.ui.theme','Delft')")
     page.reload()
     page.wait_for_function('ready')
     assert page.locator('html').get_attribute('data-skin') == 'main'
-    assert page.evaluate("localStorage.getItem('shelf.ui.theme')") == 'MangaDex'
+    assert page.evaluate("localStorage.getItem('shelf.ui.theme')") == 'Delft'
     page.locator('#um_set').tap()
     page.locator('#um_dlg [data-pg=theme]').tap()
     names = page.locator('#um_dlg .um-card').evaluate_all(
@@ -37,13 +38,17 @@ def check(page, url):
             assert button.get_attribute('aria-pressed') == 'true', name
             assert page.locator('html').get_attribute('data-mode') == mode
             assert page.locator('html').get_attribute('data-skin') == button.get_attribute('data-plate')
+            assert page.locator('#theme_bg').is_visible() == (name in ILLUSTRATED), name
             assert page.evaluate("""async () => {
                 const bg = getComputedStyle(document.querySelector('#theme_bg'), '::before');
-                const img = new Image();
-                img.src = bg.backgroundImage.slice(5,-2);
-                await img.decode();
+                if (!document.documentElement.hasAttribute('data-plain-theme')) {
+                    const img = new Image();
+                    img.src = bg.backgroundImage.slice(5,-2);
+                    await img.decode();
+                    if (!img.naturalWidth) return false;
+                } else if (bg.backgroundImage !== 'none') return false;
                 const nav = document.querySelector('#nav');
-                return img.naturalWidth>0 && nav.scrollWidth <= innerWidth+1
+                return nav.scrollWidth <= innerWidth+1
                   && document.querySelector('#trk').clientWidth > 75
                   && document.documentElement.scrollWidth <= innerWidth+1;
             }"""), (name, mode)
@@ -52,15 +57,28 @@ def check(page, url):
     page.locator('#um_dlg [data-set="theme:Comick"]').tap()
     assert page.locator('html[data-edition]').count() == 0
     assert not page.locator('#theme_bg').is_visible()
-    page.locator('#um_dlg [data-set="theme:Delft"]').tap()
+    page.locator('#um_dlg [data-set="theme:Cloud Sect"]').tap()
+    page.locator('#um_dlg [data-set="art.summit:off"]').tap()
+    assert not page.locator('#theme_bg').is_visible()
+    page.locator('#um_dlg [data-set="theme:Rushes"]').tap()
+    assert not page.locator('#theme_bg').is_visible()
+    page.locator('#um_dlg [data-set="art.rushes:on"]').tap()
+    assert page.locator('#theme_bg').is_visible()
+    page.locator('#um_dlg [data-set="theme:Cloud Sect"]').tap()
+    assert not page.locator('#theme_bg').is_visible()
+    page.locator('#um_dlg [data-set="art.summit:on"]').tap()
     page.wait_for_function('navigator.serviceWorker.controller !== null')
     page.context.set_offline(True)
     page.reload()
     page.wait_for_function('ready')
-    assert page.locator('html').get_attribute('data-skin') == 'delft'
+    assert page.locator('html').get_attribute('data-skin') == 'summit'
     assert page.locator('#theme_bg').is_visible()
     assert page.evaluate("""getComputedStyle(document.querySelector('#theme_bg'),'::before')
                               .backgroundImage.includes('data:image/svg+xml')""")
+    page.locator('#um_set').tap()
+    page.locator('#um_dlg [data-pg=theme]').tap()
+    page.locator('#um_dlg [data-set="theme:Rushes"]').tap()
+    assert page.locator('#theme_bg').is_visible()
     assert not errors, errors
 
 

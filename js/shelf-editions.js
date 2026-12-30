@@ -18,40 +18,6 @@ window.ShelfEditions = (() => {
     `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${width}"/>`;
   const line = (d, colour, width) => path(d, 'none', colour, width);
 
-  // Motorsport. Mirror the suspension, slicks and sidepods around
-  // the centreline of the chassis, then turn the car into the apex.
-  function apex(ink, accent) {
-    const half = `
-      <path fill="#12151c" stroke="#414750" stroke-width="2" d="M10 -131L86 -154V-138L10 -121M10 -79L85 -132V-115L10 -65M0 91L80 124V158L0 133"/>
-      ${[-162, 88].map((y) => `<g transform="translate(62 ${y})"><rect width="43" height="80" rx="8" fill="url(#rubber)"/><path d="M6 4V76M37 4V76" stroke="#ff8630" stroke-width="2"/><path d="M11 2V78M32 2V78" stroke="#111"/></g>`).join('')}
-      <path d="M8 -219H98L103 -173L61 -187L14 -177Z" fill="#181a22" stroke="#ff681b" stroke-width="3"/>
-      ${repeat(3, (i) => line(`M11 ${-211 + i * 10}L58 ${-217 + i * 10}L95 ${-209 + i * 10}`, '#eee', 1.5))}
-      ${path('M0 -203L12 -201L26 -69L62 -32L65 48L38 128L22 187H0Z', 'url(#paint)', '#ffa12c', 2)}
-      ${path('M26 -40L53 -20L52 7L33 0Z M28 33L63 3L40 98L21 118Z', '#252834')}
-      ${line('M56 16L36 82L23 94M3 -183L11 -90', '#fff', 3)}
-      ${path('M10 148H42L75 174V210H0Z', '#14161d')}
-      ${line('M0 175H75M0 200H73', '#ff7627', 6)}
-    `;
-    return `<defs>
-      ${grad('rubber', ['#191a20', '#424552', '#1a1c21'], 'x2="1" y2="0"')}
-      ${grad('paint', ['#fff6b3', '#ff9827', '#ff5015', '#b52c12'], 'x2="1" y2="0"')}
-      <pattern id="flag" width="24" height="24" patternUnits="userSpaceOnUse"><path fill="${ink}" d="M0 0h12v12H0zM12 12h12v12H12z"/></pattern>
-      <g id="side">${half}</g></defs>
-      <g transform="translate(357 279) rotate(42)">
-        <g opacity=".23">${repeat(15, (i) => line(`M${-260 + i * 37} ${-471 + (i % 3) * 150}v${310 + (i % 5) * 90}`, ink, i % 4 === 0 ? 3 : 1))}</g>
-        <path d="M-163 -485V-70Q-163 289 235 343" fill="none" stroke="${accent}" stroke-width="36"/>
-        <path d="M-163 -485V-70Q-163 289 235 343" fill="none" stroke="#fff" stroke-width="28" stroke-dasharray="24 24"/>
-        <path d="M125 -310H179V254H125Z" fill="url(#flag)" opacity=".42"/>
-        ${line('M116 -312V490M-130 -370V82Q-130 223 102 304', ink, 3)}
-        <use href="#side"/><use href="#side" transform="scale(-1 1)"/>
-        <ellipse cy="-12" rx="25" ry="55" fill="#0e131d" stroke="#ff9b28" stroke-width="5"/>
-        ${disc(19, '#f6eecc', '#272936', 3)}
-        ${path('M-18 -5H18L15 -15H-15Z', '#293b56')}
-        ${line('M0 -63V-35M-26 -16Q0 -54 26 -16', '#626677', 6)}
-        <text y="78" fill="white" font-family="sans-serif" font-style="italic" font-size="33" font-weight="900" text-anchor="middle">07</text>
-      </g>`;
-  }
-
   // Bathypelagic survey. The bell and ribbons are separate translucent
   // layers so the radial ribs remain visible through the mantle.
   function pelagic(ink, accent, light) {
@@ -89,71 +55,51 @@ window.ShelfEditions = (() => {
       ${repeat(13, (i) => `<circle cx="${534 + ((i * 39) % 138)}" cy="${359 - i * 19}" r="${3 + (i % 6)}" fill="none" stroke="${rim}" opacity=".7"/>`)}`;
   }
 
-  // Vienna Secession. A solar eye in a tessellated, gilded halo.
-  function aureole(ink, accent, light) {
-    const gold = ['#8d6322', '#cf9b48', '#ffe399', '#b48431', '#ffecad'];
-    return `<defs>${grad('leaf', gold, 'x2="1" y2=".65"')}
-      <g id="tile">${path('M0 -216L14 -169H-14Z', 'url(#leaf)')}
-      <circle cy="-227" r="5" fill="#fff2ba"/></g>
-      <g id="curl">${line('M0 0C100 -66 116 71 45 64S18 -21 62 9S44 51 42 29', '#d4a647', 5)}
-      <circle cx="42" cy="29" r="6" fill="#64ada2"/></g></defs>
-      <g transform="translate(361 266)">
-        ${spin(48, (i) => line('M0 -242v-' + [114, 36, 66, 9][i % 4], accent, i % 6 ? 1 : 5))}
-        ${disc(239, light ? '#fff0c8' : '#2a2419', 'url(#leaf)', 5)}
-        ${ring(233, accent)}${spin(36, (i) => '<use href="#tile"/>')}
-        ${disc(164, '#122e2a', 'url(#leaf)', 6)}
-        ${spin(28, (i) => `<rect x="-10" y="-153" width="20" height="${i % 2 ? 20 : 32}" fill="${gold[i % 5]}"/><circle cy="-143" r="5" fill="${i % 2 ? '#306258' : '#ab5026'}"/>`)}
-        ${disc(113, 'url(#leaf)', '#fcdf9b', 4)}
-        ${path('M-185 0Q-16 -154 185 0Q16 155 -185 0', '#fff2c7', '#181c18', 8)}
-        ${disc(74, '#185348', '#111f1b', 6)}${spin(32, (i) => line('M0 -69v' + (i % 2 ? 19 : 29), gold[i % 5], 3))}
-        ${disc(38, '#101916', '#fadb8c', 3)}<circle cx="-16" cy="-16" r="11" fill="#fff9cd"/>
-        ${[-1, 1]
-          .map(
-            (s) => `<g transform="scale(${s} 1)" stroke-linecap="round">
-          ${line('M150 79Q305 72 253 310Q219 427 59 423M236 341Q267 275 365 271', 'url(#leaf)', 8)}
-          <use href="#curl" transform="translate(254 139) rotate(-74)"/>
-          <use href="#curl" transform="translate(251 261) rotate(-135) scale(1.2)"/>
-          <use href="#curl" transform="translate(85 421) rotate(-100) scale(1.55)"/>
-        </g>`,
-          )
-          .join('')}
-        ${repeat(7, (i) => `<path stroke="url(#leaf)" stroke-width="2" d="M${i * 30 - 90} 240v${i % 2 ? 65 : 124}"/><rect x="-9" y="-9" width="18" height="18" transform="translate(${i * 30 - 90} ${i % 2 ? 305 : 364}) rotate(45)" fill="${gold[i % 5]}"/>`)}
-      </g>`;
-  }
-
-  // An original miniature RPG overworld, on a four-pixel grid.
-  function checkpoint(ink, accent, light) {
-    const dark = '#302350',
-      lilac = '#8261b8',
-      face = '#ffcb99',
-      turf = '#91f9bd';
-    const tower = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">
-      ${path('M-5 0h10v28h-10z', face)}${path('M1 0h4v28H1z', lilac)}
-      ${path('M-7 0v-2h2v-3h2v-4h2v-5h2v5h2v4h2v3h2v2z', dark)}
-      ${path('M-3 -2h-2v-2h2v-4h2v5h-2zM0 -14v-6h10v1H8v2H1v3z', '#ff6089')}
-      ${path('M-3 3h2v5h-2zM2 3h2v5h-2zM-3 11h2v5h-2z', dark)}</g>`;
-    return `<g shape-rendering="crispEdges" transform="scale(4)">
-      ${repeat(39, (i) => path(`M${(71 * i + 25) % 173} ${(i * 47 + 8) % 144}h1v1h-1z`, ink))}
-      ${repeat(17, (i) => {
-        const w = Math.round(Math.sqrt(17 * 17 - (i - 8) ** 2 * 4) * 2);
-        return path(
-          `M${121 - w} ${20 + i * 4}h${w * 2}v${i > 11 ? 2 : 4}H${121 - w}z`,
-          i < 10 ? '#ffda8f' : '#ff987c',
+  // A shan shui scroll. Overlapping mineral washes, pine-covered ledges
+  // and a pavilion above the cloud line. Fixed seeds keep the ridges still.
+  function summit(ink, accent, light) {
+    const rock = light ? '#1a4a43' : '#b1ddd0';
+    const paper = light ? '#eef3eb' : '#0c201f';
+    const pine = `<g id="pine" fill="${rock}">
+      <path d="M0 0Q-4 -10 0 -29L1 -42L3 -22L1 0Z"/>
+      ${repeat(5, (i) => path(`M0 ${-47 + i * 7}l${-5 - i * 2} ${10 + i}l${6 + i * 2} -3l${6 + i} 2Z`, rock))}</g>`;
+    const peak = (
+      x,
+      y,
+      s,
+      opacity,
+    ) => `<g opacity="${opacity}" transform="translate(${x} ${y}) scale(${s})">
+      ${path('M-205 498L-172 338L-119 294L-89 143L-56 124L-47 18L-33 2L35 0L52 36L43 64L54 89L65 184L107 209L126 336L187 498Z', 'url(#wash)')}
+      ${repeat(28, (i) => {
+        const a = i * 3 - 39,
+          b = (i * 71) % 41;
+        return line(
+          `M${a} ${7 + b}l${-5 - (i % 7)} ${55 + b}l-11 28l${-i % 9} ${119 + (i % 11) * 12}`,
+          paper,
+          (i % 4) * 0.46 + 0.25,
         );
       })}
-      ${repeat(7, (i) => path(`M${13 + ((i * 61) % 118)} ${32 + ((i * 23) % 62)}h8v-2h7v-3h12v3h5v2h12v1H${13 + ((i * 61) % 118)}z`, light ? '#fbffff' : '#a680db'))}
-      ${tower(65, 60, 0.8)}${tower(96, 47, 1.1)}${tower(81, 36, 1.5)}${tower(120, 57, 0.85)}
-      ${path('M54 78V66h3v-4h4v4h8v-4h4v4h25v-4h4v4h8v-4h4v4h10v12Z', face)}
-      ${path('M81 79V68h2v-3h6v3h2v11zM58 71h2v4h-2zM108 71h2v4h-2z', dark)}
-      ${path('M34 78h110v6h-6v9h-8v9h-6v8h-6v8h-4v-15h-5v6H99v9h-5v5h-6v9h-4v-17h-6v-5H66v-6h-8v-9h-6v8h-5V91h-7v-7h-6Z', dark)}
-      ${repeat(15, (i) => path(`M${39 + i * 7} 83h4v${5 + ((i * 7) % 13)}h-3v-3h-1z`, i % 2 ? lilac : '#583e95'))}
-      ${repeat(8, (i) => path(`M${[40, 49, 56, 112, 119, 128, 133, 137][i]} 78v-5h2v-5h2v-6h2v6h2v5h2v5z`, i % 2 ? '#186475' : '#31ad95'))}
-      ${path('M34 78h110v3H34z', turf)}${path('M34 81h110v3H34z', '#27a698')}
-      ${path('M61 78h11v68h-2v-4h-4v12h-2v-20h-3zM101 78h6v52h-3v7h-3z', '#56c4ee')}
-      ${path('M61 78h2v46h-2zM66 91h1v18h-1zM101 78h2v39h-2zM70 108h1v20h-1z', '#dbffff')}
-      ${repeat(10, (i) => path(`M${22 + ((i * 41) % 132)} ${97 + ((i * 11) % 69)}h3v4h-1v2h-1v-2h-1z`, lilac))}
-      ${repeat(7, (i) => path(`M${10 + ((i * 27) % 163)} ${41 + ((i * 33) % 102)}h1v2h2v1h-2v2h-1v-2h-2v-1h2z`, accent))}
+      ${repeat(11, (i) => `<use href="#pine" transform="translate(${-50 + 9 * i} 7) scale(${((i % 4) + 1) * 0.17})"/>`)}
+      ${repeat(6, (i) => `<use href="#pine" transform="translate(${-87 + i * 7} ${147 - i * 8}) scale(.56)"/>`)}
     </g>`;
+    const pavilion = `<g transform="translate(432 242)" fill="${rock}">
+      <path d="M-40 0v-6h80v6ZM-29 -6v-27h5v27M-11 -6v-27h4v27M8 -6v-27h4v27M25 -6v-27h5v27"/>
+      ${repeat(
+        3,
+        (i) => `<g transform="translate(0 ${-32 - i * 19}) scale(${1 - i * 0.18})">
+        <path d="M-54 -11Q-40 0 -5 -23H5Q40 0 54 -11Q47 0 30 2H-30Q-47 0 -54 -11Z"/>
+        <path d="M-24 -10v-12h48v12Z"/></g>`,
+      )}
+      <path d="M-2 -80L0 -111L2 -80Z"/>
+    </g>`;
+    return `<defs>${pine}
+      <linearGradient id="wash" x2="0" y2="1"><stop stop-color="${rock}"/><stop offset=".84" stop-color="${rock}" stop-opacity="0"/></linearGradient></defs>
+      <circle cx="369" cy="181" r="63" fill="${light ? '#c04d35' : '#faad85'}" opacity=".84"/>
+      ${peak(580, 123, 1.18, 0.23)}${peak(282, 242, 0.79, 0.22)}${peak(188, 331, 1.05, 0.25)}
+      ${peak(531, 294, 1.2, 0.41)}${peak(433, 240, 0.94, 0.81)}${pavilion}
+      ${peak(287, 374, 1.6, 0.48)}${peak(665, 385, 1.4, 0.68)}
+      ${repeat(19, (i) => `<path opacity=".32" fill="${paper}" d="M${(i * 67) % 390} ${254 + ((i * 73) % 236)}q203 -4 340 -1q-143 4 -340 1"/>`)}
+      ${repeat(5, (i) => `<g transform="translate(${150 + i * 25} ${191 - i * 10 + ((i * i) % 17)}) rotate(-12) scale(${0.64 + i * 0.13})">${path('M-15 -7Q-5 -7 0 -1Q8 -7 17 -4Q5 -3 0 2Q-5 -4 -15 -7', ink)}</g>`)}`;
   }
 
   // Three exposures of one landscape on a strip of 35 mm stock.
@@ -182,37 +128,6 @@ window.ShelfEditions = (() => {
       </g>
       <g transform="translate(360 259)">${spin(4, () => line('M-231 -159v-72h72', accent, 3))}
       ${line('M-20 0h40M0 -20v40', '#fffbe5', 2)}${ring(11, '#fffbe5')}</g>`;
-  }
-
-  // Delft faience. A cobalt heron, reed bed and repeating floral border.
-  function delft(ink, accent, light) {
-    const blue = '#124693',
-      china = '#fcfbef';
-    return `<defs>
-      ${grad('glaze', ['#fffef4', '#deecf7', '#fffdf5', '#c6deed'], 'x2=".85" y2=".55"')}
-      <g id="sprig">${line('M0 0Q-15 -22 0 -60', blue, 2)}
-        ${repeat(4, (i) => path(`M-7 ${-9 - i * 10}q${i % 2 ? 24 : -24} -6 ${i % 2 ? 21 : -21} -21q${i % 2 ? -16 : 16} 6 ${i % 2 ? -21 : 21} 21`, blue))}
-      </g>
-      <g id="bloom">${spin(6, () => `<ellipse cy="-9" rx="5" ry="9" fill="${blue}" stroke="${china}"/>`)}${disc(5, china, blue, 2)}</g></defs>
-      <g transform="translate(368 264)">
-        ${disc(258, 'url(#glaze)', blue, 4)}${ring(251, blue, 2)}${ring(241, blue, 8)}
-        ${spin(
-          24,
-          (i) => `<g transform="translate(0 -209)">
-          <use href="#bloom"/>${path('M0 -20Q25 -43 27 -16Q19 -29 0 -20M0 21Q17 -2 27 16Q11 12 0 21', blue)}
-        </g>`,
-        )}
-        ${ring(186, blue, 2)}${ring(180, blue, 5)}${ring(172, blue)}
-        ${disc(161, 'url(#glaze)')}
-        ${repeat(8, (i) => line(`M${-121 + i * 8} ${90 + i * 7}h${234 - i * 15}`, blue, i % 3 ? 1 : 2))}
-        ${[-126, -98, 90, 119].map((x, i) => `<use href="#sprig" transform="translate(${x} 86) rotate(${i * 7 - 10}) scale(1 ${1 + (i % 3) * 0.6})"/>`).join('')}
-        ${path('M-49 104L-37 40L-20 38L-39 50L-46 106H-62ZM1 91L-9 40L3 39L-2 48L5 93H-11Z', blue)}
-        ${path('M74 -76C-7 -139 -46 -73 -14 -43C53 21 -57 -51 -101 62C-24 53 87 65 7 -47Q-19 -88 74 -76Z', china, blue, 4)}
-        ${path('M17 -85Q-41 -71 -95 -116Q-40 -83 2 -103L27 -92L114 -68Z M3 0Q-44 -31 -89 63Q-21 47 3 0', blue)}
-        ${repeat(6, (i) => line(`M${-5 - i * 5} ${-3 + i * 2}Q-49 32 ${-83 + i * 8} 56`, china, 1.5))}
-        <circle cx="7" cy="-92" r="4" fill="white"/>
-        <use href="#bloom" transform="translate(-100 -30) scale(1.5)"/><use href="#bloom" x="81" y="-9"/>
-      </g>`;
   }
 
   // Airmail. Two perforated stamps and a cancellation mark.
@@ -268,47 +183,6 @@ window.ShelfEditions = (() => {
     );
   }
 
-  // Electro-mechanical pinball. Chrome rails, illuminated inserts,
-  // star burst bumpers and flippers, drawn on both sides of the playfield.
-  function tilt(ink, accent, light) {
-    const pink = '#ff54b8',
-      mint = '#53efee',
-      gold = '#ffd452',
-      base = '#261241';
-    const rail = 'M-40 -185C-237 -248 -290 -9 -212 97L-99 207';
-    return `<defs>
-      ${grad('chrome', ['#f6ffff', '#9a9ace', '#fff', '#291957', '#302a65', '#9a81d1'])}
-      <radialGradient id="steel" cx=".36" cy=".27" r=".77">
-      ${['#fff', '#dcfaff', '#8786c6', '#221449', '#311c60', '#c5eefa'].map((c, i) => `<stop offset="${i / 5}" stop-color="${c}"/>`).join('')}</radialGradient>
-      <g id="bumper">
-        ${disc(76, base, 'url(#chrome)', 6)}${ring(68, pink, 5)}
-        ${spin(20, (i) => `<circle cy="-57" r="4" fill="${i % 2 ? gold : '#fff'}"/>`)}
-        ${disc(48, pink, '#fdadf3', 3)}
-        ${path('M0 -46L10 -15L44 -15L17 5L28 37L0 17L-28 37L-17 5L-44 -15H-10Z', gold, base, 4)}
-      </g></defs>
-      ${stars(120, accent)}
-      <g transform="translate(360 264) rotate(-9)">
-      ${[-1, 1]
-        .map(
-          (s) => `<g transform="scale(${s} 1)">
-        ${line(rail, base, 31)}${line(rail, 'url(#chrome)', 24)}${line(rail, base, 16)}${line(rail, mint, 3)}
-        ${repeat(5, (i) => path(`M-311 ${-68 + i * 34}l24 -11 24 11v14l-24 -11 -24 11Z`, i % 2 ? pink : gold, base, 2))}
-        <use href="#bumper" transform="translate(-145 -81)"/>
-        ${path('M-175 35L-121 4L-151 70L-118 53L-149 137L-144 84L-183 99Z', gold, base, 4)}
-        ${path('M-157 171Q-160 128 -116 151L-31 211Q-15 239 -47 237L-147 195Z', pink, base, 6)}
-        ${line('M-136 166L-46 223', mint, 9)}
-        <circle cx="-134" cy="170" r="10" fill="url(#chrome)"/>
-      </g>`,
-        )
-        .join('')}
-      <use href="#bumper" transform="translate(0 -141) scale(.64)"/>
-      ${spin(12, (i) => path('M0 -105L-6 -70H6Z', i % 2 ? mint : pink))}
-      ${disc(62, 'url(#steel)', base, 3)}
-      <ellipse cx="-19" cy="-28" rx="19" ry="10" fill="#fff" transform="rotate(-18)"/>
-      ${line('M-37 32Q-9 56 42 16', pink, 4)}
-      </g>`;
-  }
-
   // [name, key, caption, light, dark, illustration, 24px insignia]
   const catalogue = [
     [
@@ -317,7 +191,7 @@ window.ShelfEditions = (() => {
       'Motorsport',
       'edeff2 ffffff 191e27 525967 bf3900 304ba8',
       '13161c 232832 f7f8fa bdc3ce ff8a39 80c6fc',
-      apex,
+      null,
       'M5 3v18M5 4q4 -2 8 0t8 0v10q-4 2 -8 0t-8 0M6 9q3 -2 7 0t7 0M10 4v9M16 5v9',
     ],
     [
@@ -330,22 +204,31 @@ window.ShelfEditions = (() => {
       'M3 12a9 9 0 0 1 18 0Q12 16 3 12ZM7 14c-5 3 2 4 -2 7M12 14c-5 3 2 4 -2 8M17 14c-5 3 2 4 -2 7M9 7l1 -1',
     ],
     [
-      'Aureole',
-      'aureole',
-      'Vienna Secession',
-      'f6edd6 fffbf1 302416 66573f 855309 116055',
-      '141d19 23322b fcf0d3 d2c39d f1c165 6dd3bc',
-      aureole,
-      'M2 12Q12 1 22 12Q12 23 2 12ZM16 12a4 4 0 1 1 -8 0a4 4 0 1 1 8 0ZM12 2V4M5 4L6 6M19 4L18 6M12 20V22',
+      'Folio',
+      'folio',
+      'Renaissance',
+      'f7f3e9 fffdf5 26251f 655d50 932f22 6b5331',
+      '211e1b 2b2823 f2ead7 cdc1ab f3a18b d8b474',
+      null,
+      'M12 22V7M12 17Q2 13 5 9Q9 7 10 15M12 17Q22 13 19 9Q15 7 14 15M12 14Q6 8 12 2Q18 8 12 14M7 18H17M8 21L12 18L16 21',
     ],
     [
-      'Save Point',
-      'checkpoint',
-      'Pixel quest',
-      'f3e6ff fffaff 322048 674c81 7639a6 006361',
-      '211b40 322754 fff3e1 d6c5f9 ffc581 79efc1',
-      checkpoint,
-      'M3 6H6V3H10V6H14V3H18V6H21V12H18V15H15V18H12V21H11V18H8V15H5V12H3ZM7 8H9',
+      'Vespers',
+      'vespers',
+      'Illuminated codex',
+      'f6f2e7 fffcf2 243250 505975 7e2637 856124',
+      '12192b 1b263f f6ecd8 c2cbe4 ecc57b f8afad',
+      null,
+      'M3 21V13Q3 7 12 2Q21 7 21 13V21ZM7 21V15Q7 12 12 10Q17 12 17 15V21M12 11V21M12 5L14 7L12 9L10 7Z',
+    ],
+    [
+      'Cloud Sect',
+      'summit',
+      'Xianxia',
+      'eef3eb fafbf6 193732 43655b 9f372c 186958',
+      '0c201f 152e2c e5f4ec b2cfc4 f6a38c 8cd8c0',
+      summit,
+      'M2 19L9 6L15 17M12 12L16 5L22 19M4 19H20M6 12L9 10L12 12M2 5H6',
     ],
     [
       'Rushes',
@@ -357,13 +240,13 @@ window.ShelfEditions = (() => {
       'M2 9V3H8M16 3H22V9M22 15V21H16M8 21H2V15M9 8L16 12L9 16Z',
     ],
     [
-      'Delft',
-      'delft',
-      'Porcelain',
-      'edf4ff fffef8 12326e 455f8e 154bb0 126b7d',
-      '0b2052 15346b fffef3 b9d4f7 99d4ff f4dfb0',
-      delft,
-      'M12 8C4 -1 20 -1 12 8C21 0 25 14 16 12C26 20 11 26 12 16C8 26 -3 16 8 12C-2 13 3 0 12 8ZM14 12a2 2 0 1 1 -4 0a2 2 0 1 1 4 0Z',
+      'Calibre',
+      'calibre',
+      'Watchmaking',
+      'ebefee fafdfc 1b2f37 4b626b 104e65 8d4119',
+      '0e181f 17262f f1f6f8 a7bec8 9ce1f1 f8bb7a',
+      null,
+      'M21 13A9 9 0 1 1 3 13A9 9 0 1 1 21 13M12 1V4M10 1H14M12 6V8M12 18V20M5 13H7M17 13H19M9 10L12 13L17 8',
     ],
     [
       'Par Avion',
@@ -375,13 +258,22 @@ window.ShelfEditions = (() => {
       'M2 5H22V19H2ZM3 6L12 13L21 6M2 18L9 11M22 18L15 11',
     ],
     [
-      'Tilt!',
-      'tilt',
-      'Pinball hall',
-      'fce5f5 fff8fd 3b134a 734465 a9136e 056775',
-      '1b0e33 321951 fff6ff e0c3f9 ff78d2 5cebf8',
-      tilt,
-      'M13 2L3 14H11L9 22L21 9H13ZM4 5H6M5 4V6M18 19H22M20 17V21',
+      'Atelier',
+      'atelier',
+      'Haute couture',
+      'faf9f7 ffffff 151515 636060 211c1e 903653',
+      '141315 1c1b1e f6f3ee c9c3c5 f9edea e4a1bd',
+      null,
+      'M12 2L21 11L12 22L3 11ZM3 11H21M12 2V22M7 7L12 11L17 7',
+    ],
+    [
+      'Transit',
+      'transit',
+      'Rail network',
+      'f1f4f6 ffffff 11223b 43566f 004faa ac331a',
+      '0b1424 162439 f4f8fc b5c8df 81bcff ffaa66',
+      null,
+      'M4 16V6Q4 3 8 3H16Q20 3 20 6V16Q20 18 18 18H6Q4 18 4 16ZM4 11H20M7 14V15M17 14V15M8 18L5 22M16 18L19 22M12 3V11',
     ],
   ];
   const palettes = {},
@@ -414,17 +306,24 @@ window.ShelfEditions = (() => {
     }
     return cache.get(id);
   }
-  function apply(root, bg, key, light) {
+  function backdrop(key) {
+    const entry = byKey.get(key);
+    if (entry && !entry.draw) return null;
+    if (['main', 'custom', 'github'].includes(key)) return null;
+    return key === 'rushes' ? 'off' : 'on';
+  }
+  function apply(root, bg, key, light, illustrated) {
     const entry = byKey.get(key);
     root.toggleAttribute('data-edition', !!entry);
     root.style.setProperty('--edition-mark', entry?.icon || '');
-    bg.style.setProperty('--edition-art', entry ? art(key, light) : '');
+    bg.style.setProperty('--edition-art', entry?.draw && illustrated ? art(key, light) : '');
   }
-  function preview(name, light) {
+  function preview(name, light, illustrated) {
     const key = skins[name]?.[0];
-    return key
-      ? `data-plate="${key}" style="--plate:${art(key, light)};--mark:${byKey.get(key).icon}"`
-      : '';
+    if (!key) return '';
+    const { draw, icon } = byKey.get(key);
+    const photo = draw && illustrated;
+    return `data-plate="${key}" ${photo ? '' : 'data-plain'} style="--plate:${photo ? art(key, light) : 'none'};--mark:${icon}"`;
   }
-  return { palettes, skins, apply, preview };
+  return { palettes, skins, apply, preview, backdrop };
 })();

@@ -167,10 +167,18 @@ const nh=($('#nav')||{}).offsetHeight||64,ah=Math.max(300,innerHeight-nh-44-56);
 if(scm0!==on){scm0=on;setTimeout(()=>window.renderShowcase&&renderShowcase(),60)}}
 addEventListener('resize',()=>{if(scm0){setScm();clearTimeout(setScm.t);setScm.t=setTimeout(()=>window.renderShowcase&&renderShowcase(),120)}});
 const initials=()=>get('name','Me').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+function artwork(slug){
+  const def=window.ShelfEditions?.backdrop(slug);
+  if(!def)return null;
+  const key='art.'+slug;
+  return {key,choice:get(key,def)};
+}
 /** Applies the saved theme, then the home section order and visibility. */
 function look_(){const n0=activeThemeName(),slug=n0==='Custom'?'custom':(THEME_SKIN[n0]?.[0]||'main'),t=theme(),n=parseInt(t[0].slice(1),16),light=((n>>16)*.3+((n>>8)&255)*.6+(n&255)*.1)>150;
 document.documentElement.dataset.skin=slug;document.documentElement.dataset.mode=light?'light':'dark';
-window.ShelfEditions?.apply(document.documentElement,themeBg,slug,light);
+const illustrated=artwork(slug)?.choice==='on';
+document.documentElement.toggleAttribute('data-plain-theme',!!window.ShelfEditions&&!illustrated);
+window.ShelfEditions?.apply(document.documentElement,themeBg,slug,light,illustrated);
 const v={'--bg':t[0],'--surf':t[1],'--well':t[2],'--line':t[3],'--ln':t[3],'--acc':t[4],'--t1':t[5]||(light?'#14181f':'#F1F5F9'),'--tx':t[5]||(light?'#14181f':'#e6e9ec'),'--t2':t[6]||(light?'#475263':'#94A3B8'),'--t3':t[6]?mix(t[6],t[0],.25):(light?'#66707f':'#6b7681'),'--acc2':t[7]||t[4]};
 const hasArt=slug!=='main'&&slug!=='github'&&slug!=='custom';
 let css=document.getElementById('um_theme');if(!css){css=el('style','um_theme');document.head.append(css)}
@@ -194,8 +202,10 @@ document.addEventListener('toggle',e=>{
 /** Returns the body of one settings screen: main, theme or visibility. */
 function options(p='main',compact=false){
 if(p==='theme'){const cur=activeThemeName(),lt=mode_()==='light',c=get('custom','#0F131A,#161B24,#66e3f5').split(',');
-const card=([n,t])=>{const sub=THEME_SKIN[n]?.[1]||'';return`<button type="button" class="um-card ${n===cur?'on':''}" data-set="theme:${n}" ${window.ShelfEditions?.preview(n,lt)||''} aria-pressed="${n===cur}"><i class="sw" style="background-color:${t[0]};border-color:${t[3]}"><u style="background:${lt?'#1f2328':'#f2f2f3'}"></u><u style="background:${lt?'#5558':'#fff6'};width:65%"></u><s style="background:${t[4]}"></s></i><span class="um-cn"><span>${n}${sub?`<small>${sub}</small>`:''}</span>${n===cur?'<b class="um-ck">✓</b>':''}</span></button>`};
-return seg('mode',lt?'light':'dark',[['dark',MOON+' Dark'],['light',SUN+' Light']])+'<h4>Page background</h4>'+seg('match',get('match','off'),[['off','Theme colours'],['on','Match showcase']])+'<h4>Theme</h4>'+`<div class="um-grid">${Object.keys(THEMES).map(n=>card([n,pal(n,lt?'light':'dark')])).join('')}<button type="button" class="um-card ${cur==='Custom'?'on':''}" data-set="theme:Custom" aria-pressed="${cur==='Custom'}"><i class="sw plus">+</i><span class="um-cn"><span>Custom<small>Pick colours</small></span>${cur==='Custom'?'<b class="um-ck">✓</b>':''}</span></button></div>`+(cur==='Custom'?['Background','Panels','Accent'].map((l,i)=>`<label>${l} <input type="color" data-col="${i}" value="${c[i]}"></label> `).join(''):'')}
+const art=artwork(THEME_SKIN[cur]?.[0]||'main');
+const artworkControl=art&&get('match','off')!=='on'?'<h4>Theme artwork</h4>'+seg(art.key,art.choice,[['off','Plain'],['on','Illustrated']]):'';
+const card=([n,t])=>{const sub=THEME_SKIN[n]?.[1]||'';return`<button type="button" class="um-card ${n===cur?'on':''}" data-set="theme:${n}" ${window.ShelfEditions?.preview(n,lt,artwork(THEME_SKIN[n]?.[0]||'main')?.choice==='on')||''} aria-pressed="${n===cur}"><i class="sw" style="background-color:${t[0]};border-color:${t[3]}"><u style="background:${lt?'#1f2328':'#f2f2f3'}"></u><u style="background:${lt?'#5558':'#fff6'};width:65%"></u><s style="background:${t[4]}"></s></i><span class="um-cn"><span>${n}${sub?`<small>${sub}</small>`:''}</span>${n===cur?'<b class="um-ck">✓</b>':''}</span></button>`};
+return seg('mode',lt?'light':'dark',[['dark',MOON+' Dark'],['light',SUN+' Light']])+'<h4>Page background</h4>'+seg('match',get('match','off'),[['off','Theme colours'],['on','Match showcase']])+artworkControl+'<h4>Theme</h4>'+`<div class="um-grid">${Object.keys(THEMES).map(n=>card([n,pal(n,lt?'light':'dark')])).join('')}<button type="button" class="um-card ${cur==='Custom'?'on':''}" data-set="theme:Custom" aria-pressed="${cur==='Custom'}"><i class="sw plus">+</i><span class="um-cn"><span>Custom<small>Pick colours</small></span>${cur==='Custom'?'<b class="um-ck">✓</b>':''}</span></button></div>`+(cur==='Custom'?['Background','Panels','Accent'].map((l,i)=>`<label>${l} <input type="color" data-col="${i}" value="${c[i]}"></label> `).join(''):'')}
 if(p==='vis')return window.VIS?VIS.panel():'';
 return'<h4>Display</h4>'+row('data-pg="theme"','Theme','',activeThemeName(),ICN.theme)+row('data-pg="vis"','Buttons &amp; features','',window.VIS&&VIS.count()?VIS.count()+' hidden':'All shown',ICN.sections)+'<h4>Showcase mode</h4>'+seg('showcase',get('showcase','off'),[['off','Off'],['on','On']])+'<h4>Effects</h4>'+seg('anim',get('anim',(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)?'off':'on'),[['on','Animated'],['off','Still']])+'<h4>Effect quality</h4>'+seg('effectQuality',get('effectQuality','standard'),[['standard','Standard'],['high','High resolution']])+'<h4>Data</h4>'+row('data-dt','Plug-ins','','',ICN.chart)+'<h4>Tools</h4>'+row('data-dup','Find duplicates','','',ICN.check)+ratingSaves+(compact?'':row('data-alu','Update from AniList','','',ICN.refresh)+diagnostics)+'<h4>Layout</h4>'+seg('view',view,[['grid',ICN.grid+' Grid'],['rows',ICN.list+' List']])+'<h4>Covers</h4>'+seg('q',get('q','900'),[['900',ICN.sharp+' Sharp'],['600',ICN.feather+' Light']])}
 const dlg=el('dialog','um_dlg');dlg.setAttribute('aria-labelledby','um_title');document.body.append(dlg);const ov=el('div','um_ov');document.body.append(ov);
