@@ -169,6 +169,8 @@ const reviewStudio = (() => {
     );
   }
   function refresh() {
+    const cntEl = host.querySelector(".studio-count");
+    if (cntEl) cntEl.textContent = list.reduce((n, m) => n + revs(m).length, 0);
     const items = entries();
     host.querySelector(".studio-list").innerHTML =
       items
@@ -192,7 +194,7 @@ const reviewStudio = (() => {
     host = node;
     if (scope && !list.includes(scope)) scope = null;
     if (!host.querySelector(".studio-list")) {
-      host.innerHTML = `<div class="studio-head"><h2>Reviews</h2><button data-new-review>＋ New review</button></div>
+      host.innerHTML = `<div class="studio-head"><h2>Reviews <small class="studio-count"></small></h2><button data-new-review>＋ New review</button></div>
         <div class="studio-tabs">${["All reviews", "Drafts", "Reassess"].map((name, i) => `<button data-review-tab="${["all", "drafts", "reassess"][i]}">${name}</button>`).join("")}</div>
         <div class="studio-tools"><input type="search" aria-label="Search titles" placeholder="Search titles…">
         <select aria-label="Filter reviews"><option value="">All reviews</option><option value="pinned">Pinned</option><option value="yes">Recommended</option><option value="mixed">Mixed</option><option value="no">Not recommended</option><option value="done">Completed only</option></select>

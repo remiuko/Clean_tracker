@@ -4,7 +4,7 @@ window.VIS=(function(){
 const SK='shelf.ui.vis';
 /* d = hidden by default. h = CSS to hide. w = CSS to force-show (for things the app hides itself). */
 const ALL=[
- ['nav','Page navigation links',1,'#nav .nl{display:none!important}','#nav .nl{display:flex!important}'],
+ ['nav','Page navigation links',0,'#nav .nl{display:none!important}','#nav .nl{display:flex!important}'],
  ['sync','Sync status button',0,'#sync_b{display:none!important}'],
  ['add','Add title (+)',0,'#add{display:none!important}'],
  ['al','Find on AniList',0,'#al_b{display:none!important}'],

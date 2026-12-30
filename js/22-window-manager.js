@@ -12,6 +12,12 @@
   try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {} } catch (_) { saved = {} }
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)) } catch (_) {} };
   const coarse = () => matchMedia('(pointer:coarse)').matches;
+  /* Track the most recent control clicked outside a dialog so windows open on the same side as their button. */
+  let lastTrigger = null;
+  document.addEventListener('pointerdown', e => {
+    const t = e.target instanceof Element ? e.target.closest('button,a,summary,[role="button"]') : null;
+    if (t && !t.closest('dialog')) lastTrigger = t;
+  }, true);
   /* Use the actually visible viewport on mobile. Safari can shrink or pan it when
      the on-screen keyboard opens, while innerWidth/innerHeight still describe
      the larger layout viewport. */
@@ -63,7 +69,7 @@
      Clamp dimensions first so small screens never receive negative sizes. */
   const clampRect = (L, T, W, H, el = null) => {
     const b = view(), maxW = Math.max(1, b.W - 16), maxH = Math.max(1, b.H - 16);
-    const minW = Math.min(el?.matches('.scsb') ? 360 : el?.id === 'nx_customizer' ? 300 : 260, maxW);
+    const minW = Math.min(el?.matches('.scsb') ? 320 : el?.id === 'nx_customizer' ? 268 : 250, maxW);
     const minH = Math.min(el?.matches('.scsb') ? 100 : el?.id === 'nx_customizer' ? 220 : 160, maxH);
     W = Math.min(maxW, Math.max(minW, Number.isFinite(W) ? W : minW));
     H = Math.min(maxH, Math.max(minH, Number.isFinite(H) ? H : minH));
@@ -71,6 +77,71 @@
     return { L: Math.min(Math.max(L, b.L + 8), Math.max(b.L + 8, b.L + b.W - W - 8)),
       T: Math.min(Math.max(T, b.T + 8), Math.max(b.T + 8, b.T + b.H - H - 8)), W, H };
   };
+  /* Compute ~1.5x the width of the Profile page left navigation rail (falls back cleanly when #me is hidden). */
+  function railWindowWidth() {
+    const snav = document.querySelector('#me .snav');
+    const mainEl = document.querySelector('main');
+    let railW = snav && snav.getClientRects().length ? snav.getBoundingClientRect().width : 0;
+    if (!railW && mainEl) {
+      const mw = mainEl.getBoundingClientRect().width || Math.min(1180, vw());
+      railW = Math.max(168, Math.min(200, (mw - 40) * 0.155));
+    }
+    if (!railW) railW = 180;
+    return Math.min(vw() - 16, Math.max(268, Math.round(railW * 1.48)));
+  }
+  function defaultRect(el) {
+    const b = view(), nav = document.getElementById('nav');
+    const navBottom = nav ? Math.max(b.T + 12, nav.getBoundingClientRect().bottom + 10) : b.T + 66;
+    const r = el.getBoundingClientRect();
+    const id = el.id;
+    const isRail = !fixedSize(el) && !new Set(['dlg', 'review-editor']).has(id);
+    const W = isRail ? railWindowWidth() : Math.min(r.width || 560, b.W - 16);
+    const estH = id === 'nx_customizer' ? Math.min(Math.round(b.H * 0.68), 600) : Math.min(r.height || 420, b.H - 24);
+    const maxH = Math.max(160, b.T + b.H - navBottom - 16);
+    const H = Math.min(estH, maxH);
+    const gap = 16;
+
+    /* Settings explicitly defaults to the left side. */
+    if (id === 'um_dlg') {
+      return clampRect(b.L + gap, navBottom, W, H, el);
+    }
+    /* Customise anchors above its bottom-right trigger button. */
+    if (id === 'nx_customizer') {
+      const btn = document.getElementById('nx_customize');
+      const br = btn && btn.getClientRects().length ? btn.getBoundingClientRect() : null;
+      const top = br ? Math.max(navBottom, br.top - H - 10) : b.T + b.H - H - 68;
+      const left = br ? br.right - W : b.L + b.W - W - gap;
+      return clampRect(left, top, W, H, el);
+    }
+    /* Child dialogs opened from Settings sit next to Settings on the left. */
+    if (id === 'dp_dlg' || id === 'au_dlg' || id === 'rating-saves') {
+      const setEl = document.getElementById('um_dlg');
+      if (setEl && setEl.open) {
+        const sr = setEl.getBoundingClientRect();
+        const tryRight = sr.right + 10;
+        const left = tryRight + W <= b.L + b.W - 8 ? tryRight : b.L + gap;
+        return clampRect(left, sr.top, W, H, el);
+      }
+      return clampRect(b.L + gap, navBottom, W, H, el);
+    }
+    /* Explicit trigger anchors for known dialogs. */
+    const anchorSel = {
+      al_dlg: '#al_b',
+      dlg: '#add',
+      lay_dlg: '#page > .lay-open',
+      trk_dlg: '#trk .trk-add'
+    }[id];
+    const anchor = (anchorSel && document.querySelector(anchorSel)) || lastTrigger;
+    const ar = anchor && anchor.getClientRects().length ? anchor.getBoundingClientRect() : null;
+    if (ar) {
+      const onRight = (ar.left + ar.right) / 2 >= b.L + b.W / 2;
+      const left = onRight ? ar.right - W : ar.left;
+      const below = ar.bottom + 8;
+      const top = below + H <= b.T + b.H - 8 ? below : navBottom;
+      return clampRect(left, top, W, H, el);
+    }
+    return clampRect(b.L + gap, navBottom, W, H, el);
+  }
   const validGeometry = g => !!g && Number.isFinite(g.l) && Number.isFinite(g.t) &&
     Number.isFinite(g.w) && g.w > 0 && (g.h === 0 || (Number.isFinite(g.h) && g.h > 0));
   const cssSize = (el, W, H) => {
@@ -174,7 +245,13 @@
     const key = windowKey(el);
     if (key && saved[key]) { delete saved[key]; persist() }
     if (el === palette && palettePortaled) { restorePalette(); mountPalette() }
-    if (isDlg(el)) reveal(el,before);
+    if (isDlg(el)) {
+      const c = defaultRect(el);
+      if (el.id === 'nx_customizer') s.sized = true;
+      place(el, c.L, c.T, c.W, c.H);
+      s.preferred = { l: c.L, t: c.T, w: c.W, h: s.sized ? c.H : 0 };
+      reveal(el, before);
+    }
   }
 
   /* ---- chrome: grip strip + resize corner, re-added if the app redraws the window ---- */
@@ -183,8 +260,8 @@
     const full = !!S(el).restore;
     button.title = full ? 'Restore window' : 'Maximise window';
     button.setAttribute('aria-label', button.title);
-    button.innerHTML = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="' +
-      (full ? 'M9 4v5H4m11-5v5h5M4 15h5v5m6 0v-5h5' : 'M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5') + '"/></svg>';
+    button.innerHTML = '<svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="' +
+      (full ? 'M8.5 7.5V2L14 7.5zM7.5 8.5V14L2 8.5z' : 'M8.6 2H14v5.4zM7.4 14H2V8.6z') + '"/></svg>';
   }
   function chrome(el) {
     let head = el.querySelector(':scope>header');
@@ -256,26 +333,26 @@
       s.restore=s.base=s.preferred=null;
     }
     s.key=key;
-    if (!s.preferred) {
-      const r = d.getBoundingClientRect();
-      s.preferred = validGeometry(g) ? { ...g } : { l: r.left, t: r.top, w: r.width, h: 0 };
-    }
     if (!g && !s.restore && !s.props.size) {
-      const r=d.getBoundingClientRect();
-      if(r.bottom>view().T+vh()-8 || r.right>view().L+vw()-8 || r.top<view().T || r.left<view().L){
-        const c=clampRect(r.left,r.top,r.width,r.height,d);
-        place(d,c.L,c.T,c.W,c.H);
-      }
+      const c = defaultRect(d);
+      if (d.id === 'nx_customizer') s.sized = true;
+      place(d, c.L, c.T, c.W, c.H);
+      s.preferred = { l: c.L, t: c.T, w: c.W, h: s.sized ? c.H : 0 };
     } else if (s.restore) {
       fitWindow(d);
     } else if (g) {
       if (!validGeometry(g)) {
         delete saved[key]; persist();
+        const c = defaultRect(d);
+        if (d.id === 'nx_customizer') s.sized = true;
+        place(d, c.L, c.T, c.W, c.H);
+        s.preferred = { l: c.L, t: c.T, w: c.W, h: s.sized ? c.H : 0 };
       } else {
         s.sized = g.h > 0;
         const W = Math.min(g.w, vw() - 16), H = g.h > 0 ? Math.min(g.h, vh() - 16) : 0;
         const c = clampRect(g.l, g.t, W, H, d);
         place(d, c.L, c.T, c.W, c.H);
+        s.preferred = { l: c.L, t: c.T, w: c.W, h: s.sized ? c.H : 0 };
       }
     }
     reveal(d);

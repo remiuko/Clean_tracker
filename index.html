@@ -57,39 +57,40 @@ if(/[?&]debug/.test(location.search)) (() => {
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Shelf">
-<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=optional">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Shippori+Mincho:wght@600;700&family=Lora:ital,wght@0,400;0,600;1,400&family=Bricolage+Grotesque:wght@600;800&family=IBM+Plex+Mono:wght@400;500;600&family=Silkscreen:wght@400;700&family=Cinzel:wght@600;700&family=Source+Serif+4:wght@400;600&family=Space+Mono:wght@400;700&family=DM+Sans:wght@400;500;600&family=Fraunces:ital,wght@0,600;1,600&family=Barlow+Condensed:wght@600;700&family=Cormorant+Garamond:wght@600;700&family=Chakra+Petch:wght@600;700&display=swap">
 <link rel="stylesheet" href="css/01-base.css?v=166">
 <link rel="stylesheet" href="css/02-design-system.css?v=166">
 <link rel="stylesheet" href="css/03-arena-visibility-titlepage.css?v=166">
 </head><body>
 <!-- later layers: must come after any <style> that scripts add to <head> -->
-<link rel="stylesheet" href="css/04-settings-nav.css?v=133">
+<link rel="stylesheet" href="css/04-settings-nav.css?v=174">
 <link rel="stylesheet" href="css/05-dialogs-anilist-auth.css?v=166">
 <link rel="stylesheet" href="css/06-studio-trackers.css?v=166">
 <link rel="stylesheet" href="css/07-glass.css?v=86">
 <link rel="stylesheet" href="css/08-fx-layout-polish.css?v=166">
 <link rel="stylesheet" href="css/09-windows.css?v=104">
 <link rel="stylesheet" href="css/10-notion-editor.css?v=166">
-<link rel="stylesheet" href="css/11-ui-fixes.css?v=166">
-<link rel="stylesheet" href="css/12-customizer.css?v=146">
+<link rel="stylesheet" href="css/11-ui-fixes.css?v=174">
+<link rel="stylesheet" href="css/12-customizer.css?v=174">
 <link rel="stylesheet" href="css/13-reading.css?v=166">
 <link rel="stylesheet" href="css/14-shelves.css?v=166">
 <link rel="stylesheet" href="css/15-verdict.css?v=166">
-<link rel="stylesheet" href="css/16-materials.css?v=166">
+<link rel="stylesheet" href="css/16-materials.css?v=174">
+<link rel="stylesheet" href="css/themes.css?v=174">
 <link rel="stylesheet" href="css/taste-genome.css?v=166">
 <link rel="stylesheet" href="css/constellation.css?v=158">
 <link rel="stylesheet" href="css/visual-search.css?v=166">
-<nav
+<a class="skip-link" href="#main-content">Skip to content</a><nav
     id="nav" aria-label="Main"><a
     class="wm" href="#">Shelf</a><label
     class="sch"><span
     aria-hidden="true">⌕</span><input
-    id="q" type="search" placeholder="Search titles" aria-label="Search" autocomplete="off"><kbd>/</kbd></label><div
-    class="nl"><button
-    data-nav="lib" class="on">Library</button><button
-    data-nav="an">Analytics</button><button
-    data-nav="trends">Trends</button><button
-    data-nav="profile">Profile</button></div></nav><main><div
+    id="q" type="search" placeholder="Search titles" aria-label="Search titles" autocomplete="off"><kbd>/</kbd></label><div
+    class="nl" role="group" aria-label="Primary sections"><button
+    data-nav="lib" class="on" aria-current="page">Library</button><button
+    data-nav="reviews">Reviews</button><button
+    data-nav="plugins">Plug-ins</button><button
+    data-nav="profile">Profile</button></div></nav><main id="main-content" tabindex="-1"><div
     id="lib"><section
     id="sc" class="scw" aria-label="Showcase"><div
     class="sct"><span
@@ -281,7 +282,10 @@ const showErr=m => {
     if(w) w.textContent='Something went wrong ('+(m==='Script error.'? 'a script from another site failed':m)+'). If it keeps happening, export a backup and reload.'
   } catch(_) { }
 };
-addEventListener('error',e => showErr((e.message||'unknown')+(e.filename&&e.message!=='Script error.'? ' at '+e.filename.split('/').pop()+':'+e.lineno:'')));
+addEventListener('error',e => {
+  if(e.message&&/ResizeObserver loop/i.test(e.message)) return;
+  showErr((e.message||'unknown')+(e.filename&&e.message!=='Script error.'? ' at '+e.filename.split('/').pop()+':'+e.lineno:''))
+});
 addEventListener('unhandledrejection',e => showErr(String((e.reason&&e.reason.message)||e.reason||'unknown')));
 
 const idb=CT_DB;   // Clean Tracker's own database, see js/00-isolate.js
@@ -343,13 +347,13 @@ if('serviceWorker' in navigator) addEventListener('DOMContentLoaded',() => {
 <script defer src="js/01-motion.js?v=134"></script>
 <script defer src="js/24-scroll-flag.js?v=166"></script>
 <script defer src="js/02-storage-sync.js?v=159"></script>
-<script defer src="js/03-library-render.js?v=166"></script>
+<script defer src="js/03-library-render.js?v=174"></script>
 <script defer src="js/04-import-export.js?v=164"></script>
-<script defer src="js/review-studio.js?v=166"></script>
+<script defer src="js/review-studio.js?v=174"></script>
 <script defer src="js/05-reviews-insights.js?v=165"></script><script defer src="js/06-showcase-color-engine.js?v=147"></script>
-<script defer src="js/06-showcase.js?v=166"></script>
+<script defer src="js/06-showcase.js?v=174"></script>
 
-<script defer src="js/07-settings-theme-data.js?v=166"></script>
+<script defer src="js/07-settings-theme-data.js?v=174"></script>
 <script defer src="js/26-cloud-sync.js?v=159"></script>
 
 <dialog
@@ -376,12 +380,12 @@ if('serviceWorker' in navigator) addEventListener('DOMContentLoaded',() => {
 <script defer src="js/10-popup-behaviour.js?v=91"></script>
 
 <script defer src="js/11-announce-undo-titlepage.js?v=92"></script>
-<script defer src="js/12-arena.js?v=163"></script><script defer src="js/rating-saves.js?v=163"></script><script defer src="js/13-visibility.js?v=165"></script>
+<script defer src="js/12-arena.js?v=163"></script><script defer src="js/rating-saves.js?v=163"></script><script defer src="js/13-visibility.js?v=174"></script>
 <script defer src="js/14-studio-trackers.js?v=136"></script>
 
 <script defer src="js/15-covers-find-dialog.js?v=106"></script>
 <script defer src="js/16-number-boxes.js?v=86"></script>
-<script defer src="js/17-match-showcase.js?v=106"></script>
+<script defer src="js/17-match-showcase.js?v=174"></script>
 
 <script defer src="js/18-webgl-sky.js?v=86"></script>
 
@@ -396,11 +400,11 @@ if('serviceWorker' in navigator) addEventListener('DOMContentLoaded',() => {
 
 <script defer src="js/21-ui-pass.js?v=91"></script>
 
-<script defer src="js/22-window-manager.js?v=146"></script>
+<script defer src="js/22-window-manager.js?v=174"></script>
 
-<script defer src="js/23-notion-editor.js?v=166"></script>
+<script defer src="js/23-notion-editor.js?v=174"></script>
 
 
 <script defer src="js/25-showcase-add-tap.js?v=86"></script>
-<script defer src="js/27-customizer.js?v=107"></script>
+<script defer src="js/27-customizer.js?v=174"></script>
 </body></html>

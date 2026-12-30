@@ -71,13 +71,15 @@ def profile_layout(page):
     assert 'Top blended picks' in section.inner_text()
     section.locator('summary').tap()
     assert section.locator('div').is_hidden()
-    page.locator('#me [data-go=reviews]').tap()
-    cards = page.locator('#me_body article.review-card')
+    page.locator('#nav [data-nav=reviews]').tap()
+    cards = page.locator('.studio-item article.review-card')
     cards.first.wait_for()
-    assert cards.count() == 3 and cards.first.locator('a').get_attribute('href') == '#t-0'
+    assert cards.count() == 3 and cards.first.locator('[data-title-index]').get_attribute('data-title-index') == '0'
     assert cards.nth(1).locator('.no').inner_text() == 'Slow pacing'
-    assert cards.first.evaluate("el=>getComputedStyle(el).backgroundColor!=='rgba(0, 0, 0, 0)'")
+    assert page.locator(".studio-item").first.evaluate("el=>getComputedStyle(el).backgroundColor!=='rgba(0, 0, 0, 0)'")
 
+    page.evaluate("location.hash='me/settings'")
+    page.locator('#me [data-go=io]').wait_for()
     # Import shares the Settings shell. It must not inherit or overwrite a saved size.
     dialog = page.locator('#um_dlg')
     page.locator('#um_set').tap()
@@ -274,9 +276,9 @@ def interactions(page):
     x, y = header['x']+100, header['y']+header['height']/2
     page.mouse.move(x,y)
     page.mouse.down()
-    page.mouse.move(x-60,y,steps=5)
+    page.mouse.move(x+60,y,steps=5)
     page.mouse.up()
-    assert abs(dialog.bounding_box()['x']-original['x']+60)<2
+    assert abs(dialog.bounding_box()['x']-original['x']-60)<2
     assert ev("!document.documentElement.classList.contains('wmx-busy')")
 
 

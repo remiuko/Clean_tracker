@@ -34,7 +34,7 @@
   // One editor for Add, the cover menu and the title page.
   const header=document.createElement('header');
   header.innerHTML=`<span class="ed-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h13a2 2 0 0 1 2 2v14H6a2 2 0 0 1-2-2zM4 18q0-2 2-2h13M9 4v7l2-2 2 2V4"/></svg></span>
-    <strong id="ed-heading"></strong><button type="button" data-window-size aria-label="Maximise window" title="Maximise or restore"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button>
+    <strong id="ed-heading"></strong><button type="button" data-window-size aria-label="Maximise window" title="Maximise or restore"><svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M8.6 2H14v5.4zM7.4 14H2V8.6z"/></svg></button>
     <button type="button" class="ed-close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>`;
   dlg.prepend(header);
   dlg.setAttribute('aria-labelledby','ed-heading');
@@ -183,7 +183,8 @@
     switchTab(opening);
     update();initial=snapshot();update();
   };
-  new ResizeObserver(sizeTitle).observe(dlg);
+  let titleRaf=0;
+  new ResizeObserver(()=>{if(!titleRaf)titleRaf=requestAnimationFrame(()=>{titleRaf=0;sizeTitle()})}).observe(dlg);
   form.addEventListener('invalid',e=>{
     const pane=e.target.closest('[data-pane]');
     if(pane)switchTab(pane.dataset.pane)
@@ -395,7 +396,7 @@
   let K = null, ki = 0, items = [];
   const actions = [
     ['+', 'Add a title', '#al_b'], ['◈', 'Palette & effects', '#sc_studio > summary'], ['✎', 'Customise workspace', '#nx_customize'], ['⚙', 'Settings', '#um_set'], ['☑', 'Select titles', '#sel_b'], ['⟳', 'Sync now', '#sync_b'],
-    ['⌂', 'Go to Library', '[data-nav=lib]'], ['▥', 'Go to Analytics', '[data-nav=an]'], ['↗', 'Go to Trends', '[data-nav=trends]'], ['☺', 'Go to Profile', '[data-nav=profile]']
+    ['⌂', 'Go to Library', '[data-nav=lib]'], ['★', 'Go to Reviews', '[data-nav=reviews]'], ['▦', 'Go to Plug-ins', '[data-nav=plugins]'], ['☺', 'Go to Profile', '[data-nav=profile]']
   ];
   function paintK() {
     const q = $('input', K).value.trim().toLowerCase();

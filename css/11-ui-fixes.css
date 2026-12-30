@@ -40,8 +40,9 @@ html.pgm #pgbg[data-gl][data-t="5"] {
 @media(min-width:701px){
   html:root:not(.g1):not(.g2):not(.g3) #nav{flex-wrap:nowrap!important;gap:0 10px!important}
   html:root:not(.g1):not(.g2):not(.g3) #nav #trk{order:1!important;flex:0 1 auto!important;min-width:0}
-  html:root:not(.g1):not(.g2):not(.g3) #nav .sch{order:2!important;flex:1 1 0!important;width:auto!important;min-width:150px!important;max-width:none!important;margin:0 !important;height:38px!important}
-  html:root:not(.g1):not(.g2):not(.g3) #nav .um{order:3!important;flex:none!important;margin:0 0 0 auto!important}
+  html:root:not(.g1):not(.g2):not(.g3) #nav .nl{order:2!important;flex:0 0 auto!important;gap:2px!important}
+  html:root:not(.g1):not(.g2):not(.g3) #nav .sch{order:3!important;flex:1 1 0!important;width:auto!important;min-width:130px!important;max-width:none!important;margin:0 !important;height:38px!important}
+  html:root:not(.g1):not(.g2):not(.g3) #nav .um{order:4!important;flex:none!important;margin:0 0 0 auto!important}
   html:root:not(.g1):not(.g2):not(.g3) #nav .sch kbd{display:none}
 }
 html body .pop{z-index:2147483200!important}
@@ -286,7 +287,8 @@ dialog.wx-ready,
   will-change:transform,width,height;
   contain:layout style;
   border-radius:16px!important;
-  box-shadow:0 24px 64px rgba(0,0,0,.55),0 0 0 1px rgba(241,245,249,.18)!important;
+  border-color:transparent!important;
+  box-shadow:0 24px 64px rgba(0,0,0,.55)!important;
   -webkit-backdrop-filter:blur(22px) saturate(135%);
   backdrop-filter:blur(22px) saturate(135%);
   overflow:hidden!important;
@@ -299,7 +301,8 @@ dialog.wx-ready:not([open]),
 dialog.wx-ready.wx-active,
 .fxp.wx-ready.wx-active,
 .scsb.wx-ready.wx-active{
-  box-shadow:0 28px 72px rgba(0,0,0,.68),0 0 0 1.5px color-mix(in srgb,var(--acc,#60a5fa) 65%,rgba(255,255,255,.28))!important;
+  border-color:transparent!important;
+  box-shadow:0 24px 64px rgba(0,0,0,.58),0 0 0 1px rgba(255,255,255,.06)!important;
 }
 /* Drag bar: grab cursor + generous touch target + no text selection */
 .wx-drag-handle{

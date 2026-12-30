@@ -103,7 +103,7 @@ window.PGM=PGM;
     if (lib) lib.hidden = false;
     try {
       if (location.hash && location.hash !== '#lib') {
-        history.replaceState(null, '', '#lib');
+        location.hash = '#lib';
       }
     } catch (_) {}
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -120,14 +120,6 @@ window.PGM=PGM;
   }
 
   function ensureBackButtons() {
-    const me = document.getElementById('me');
-    if (me && !me.querySelector(':scope > .back')) {
-      me.prepend(makeBackBtn('me-lib-back'));
-    }
-    const dp = document.getElementById('dp');
-    if (dp && !dp.querySelector(':scope > .back')) {
-      dp.prepend(makeBackBtn('dp-lib-back'));
-    }
     const um = document.getElementById('um_dlg');
     if (um) {
       const hdr = um.querySelector('header');

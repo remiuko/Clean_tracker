@@ -24,17 +24,24 @@
     const b=e.target.closest('[data-nav]');
     if(!b) return;
     const k=b.dataset.nav;
-    if(k!=='an') scrollTo(0,0);
-    if(k==='trends'||k==='profile') {
-      selOn=false;
-      sel.clear();
-      location.hash=k;
-      return
+    selOn=false;
+    sel.clear();
+    scrollTo(0,0);
+    if(k==='reviews') {
+      location.hash='#data/reviews';
+      return;
     }
-    clean();
-    insOn=k==='an';
-    draw();
-    if(insOn) goTo('#ins')
+    if(k==='plugins') {
+      location.hash='#data/genome';
+      return;
+    }
+    if(k==='profile') {
+      location.hash='#me/profile';
+      return;
+    }
+    insOn=false;
+    if(location.hash) location.hash='#lib';
+    else draw();
   });
 
   $('#nav .wm').addEventListener('click',e => {
@@ -1405,9 +1412,12 @@ async function scCopy(txt,done) {
   addEventListener('resize',() => {
     if(SC.n&&st.clientWidth&&st.clientWidth!==SC.w) scLay()
   });
-  if(window.ResizeObserver) new ResizeObserver(() => {
-    if(SC.n&&st.clientWidth&&st.clientWidth!==SC.w) scLay(false)
-  }).observe(st);
+  if(window.ResizeObserver){
+    let scRaf=0;
+    new ResizeObserver(() => {
+      if(!scRaf) scRaf=requestAnimationFrame(()=>{scRaf=0;if(SC.n&&st.clientWidth&&st.clientWidth!==SC.w) scLay(false)});
+    }).observe(st);
+  }
 
   ['pointerdown','touchstart','wheel'].forEach(t => st.addEventListener(t,() => {
     SC.hold=Date.now()+8000;

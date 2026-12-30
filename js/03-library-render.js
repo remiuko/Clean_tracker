@@ -498,7 +498,6 @@ document.addEventListener('keydown',e=>{
 function insights(list) {
   const el=$('#ins');
   el.hidden=!insOn;
-  document.querySelectorAll('#nav [data-nav]').forEach(b => b.classList.toggle('on',b.dataset.nav===(/^#(trends|profile)$/.test(location.hash)? location.hash.slice(1):insOn&&!/^#t-/.test(location.hash)? 'an':'lib')));
   if(!insOn) return;
   const n=list.length;
   if(!n) {
@@ -636,12 +635,12 @@ function loadReadingIcon(){
  */
 function page() {
   window.renderShowcase&&renderShowcase();
-  const rt=/^#(trends|profile)$/.exec(location.hash);
-  $('#trends').hidden=!rt||rt[1]!=='trends';
-  $('#profile').hidden=!rt||rt[1]!=='profile';
+  const rt=/^#(profile)$/.exec(location.hash);
+  $('#trends').hidden=true;
+  $('#profile').hidden=!rt;
   if(rt) {
     $('#lib').hidden=$('#page').hidden=true;
-    window[rt[1]==='trends'? 'renderTrends':'renderProfile']?.();
+    window.renderProfile?.();
     return
   }
   const h=/^#t-(\d+)$/.exec(location.hash),i=h? +h[1]:-1,m=list[i];
@@ -1375,8 +1374,10 @@ function renderShelves(tracker,filtered,query){
     };
     setupShelfMotion(strip,cards,prev,next);
     strip.onscroll=sync;
+    let syncRaf=0;
+    const syncNow=()=>{syncRaf=0;sync()};
     root.observer?.disconnect();
-    root.observer=new ResizeObserver(sync);
+    root.observer=new ResizeObserver(()=>{if(!syncRaf)syncRaf=requestAnimationFrame(syncNow)});
     root.observer.observe(strip);
     cards.forEach(card=>root.observer.observe(card));
   }
