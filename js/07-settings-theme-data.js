@@ -9,18 +9,15 @@ const THEMES={
  "Main":{"dark":["#191A1C","#202225","#151618","#34363A","#AB98EF","#F2F2F3","#B0B2B8","#AB98EF"],"light":["#F4F7FA","#FFFFFF","#14181F","#475263","#0B7285","#6366F1"]},
  "GitHub":{"light":["#FFFFFF","#F6F8FA","#1F2328","#59636E","#0969DA","#1F883D"],"dark":["#0D1117","#161B22","#E6EDF3","#8D96A0","#2F81F7","#3FB950"]},
  "Ukiyo-e":{"dark":["#111824","#172133","#0C111B","#31445E","#D9553F","#ECE3D2","#B7C0CE","#4B76A8"],"light":["#EFE7D8","#F6EFE2","#1F1B18","#5C544B","#C83E2B","#26466D"]},
- "Riso Zine":{"dark":["#171619","#222026","#111013","#45414B","#F26072","#F3EEE1","#C3BEB3","#5A8BFF"],"light":["#F4EFE2","#FBF7EC","#1B1918","#5B564E","#E84B5F","#1D4FD8"]},
  "PS1 CRT":{"dark":["#0C1018","#141B29","#080B12","#2D3E5E","#F2B63D","#D8E4F8","#96A8C4","#38C6B5"],"light":["#DCDFE5","#ECEEF2","#18202B","#525D6D","#2B50AA","#C93B4B"]},
- "Oscilloscope":{"dark":["#101511","#171E18","#0B0F0C","#2D3D30","#6CE08A","#DCE6DD","#95AB99","#E5A93C"],"light":["#E7E9E5","#F4F5F2","#1A1E1B","#525B54","#1E7E45","#C85A17"]},
 };
 Object.assign(THEMES, {"Comick": {"light": ["#F8FAFC", "#FFFFFF", "#0F172A", "#64748B", "#0284C7", "#6366F1"], "dark": ["#0F172A", "#1E293B", "#E2E8F0", "#94A3B8", "#38BDF8", "#818CF8"]}}, window.ShelfEditions?.palettes);
 const THEME_SKIN={
  "Main":["main","Default"],
  "GitHub":["github","Code host"],
  "Ukiyo-e":["ukiyoe","Woodblock"],
- "Riso Zine":["risozine","Print zine"],
  "PS1 CRT":["ps1","90s console"],
- "Oscilloscope":["oscilloscope","Analog lab"],
+ "Comick":["comick","Manga reader"],
  ...window.ShelfEditions?.skins
 };
 const DEF='Main',mode_=()=>get('mode','dark')==='light'?'light':'dark';
@@ -29,7 +26,11 @@ const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mix=(a,b,p)=>{const x=hx
 /** Returns [bg, surface, well, line, accent, text, text2, accent2] for the saved theme and mode. */
 const build=(p,lt)=>[p[0],p[1],lt?mix(p[0],p[2],.05):mix(p[0],'#000000',.3),mix(p[1],p[2],lt?.16:.14),p[4],p[2],p[3],p[5]];
 const pal=(n,m)=>{const p=(THEMES[n]||THEMES[DEF])[m];return p.length>6?p:build(p,m==='light')};
-const theme=()=>{const n=activeThemeName();if(n==='Custom'){const c=get('custom','#0F131A,#161B24,#66e3f5').split(',');return[c[0],c[1],c[0],c[1],c[2]]}return pal(n,mode_())};
+const customPalette=()=>{
+  const values=get('custom','').split(',');
+  return ['#0F131A','#161B24','#66e3f5'].map((d,i)=>/^#[0-9a-f]{6}$/i.test(values[i])?values[i]:d);
+};
+const theme=()=>{const n=activeThemeName();if(n==='Custom'){const c=customPalette();return[c[0],c[1],c[0],c[1],c[2]]}return pal(n,mode_())};
 let themeBg=document.getElementById('theme_bg');if(!themeBg){themeBg=document.createElement('div');themeBg.id='theme_bg';themeBg.setAttribute('aria-hidden','true');document.body.prepend(themeBg)}
 // Keep each logical section together, including nodes added after startup.
 const SECS={
@@ -66,7 +67,7 @@ window.HOME={
  setHidden(keys){put('hide',keys.join(','));arrangeHome();draw()},
  reset(){put('order','');put('hide','');arrangeHome()}
 };
-const GEAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.48 4.86 L10.75 2.48 L13.25 2.48 L13.52 4.86 A7.3 7.3 0 0 1 15.98 5.88 L17.84 4.38 L19.62 6.16 L18.12 8.02 A7.3 7.3 0 0 1 19.14 10.48 L21.52 10.75 L21.52 13.25 L19.14 13.52 A7.3 7.3 0 0 1 18.12 15.98 L19.62 17.84 L17.84 19.62 L15.98 18.12 A7.3 7.3 0 0 1 13.52 19.14 L13.25 21.52 L10.75 21.52 L10.48 19.14 A7.3 7.3 0 0 1 8.02 18.12 L6.16 19.62 L4.38 17.84 L5.88 15.98 A7.3 7.3 0 0 1 4.86 13.52 L2.48 13.25 L2.48 10.75 L4.86 10.48 A7.3 7.3 0 0 1 5.88 8.02 L4.38 6.16 L6.16 4.38 L8.02 5.88 A7.3 7.3 0 0 1 10.48 4.86 Z"/><circle cx="12" cy="12" r="3.1"/></svg>';
+const GEAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.7 3.2q.2-1 1.2-1h2.2q1 0 1.2 1l.4 1.8 2.1 1.2 1.8-.5q1-.3 1.5.6l1.1 1.9q.5.9-.2 1.6l-1.3 1.3v1.8l1.3 1.3q.7.7.2 1.6l-1.1 1.9q-.5.9-1.5.6l-1.8-.5-2.1 1.2-.4 1.8q-.2 1-1.2 1h-2.2q-1 0-1.2-1L9.3 19l-2.1-1.2-1.8.5q-1 .3-1.5-.6l-1.1-1.9q-.5-.9.2-1.6l1.3-1.3v-1.8L3 9.8q-.7-.7-.2-1.6l1.1-1.9q.5-.9 1.5-.6l1.8.5L9.3 5Z"/><circle cx="12" cy="12" r="3.3"/></svg>';
 const svgi=b=>'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+b+'</svg>';
 const MI={edit:svgi('<path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/>'),profile:svgi('<circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/>'),followed:svgi('<path d="M6 3h12v18l-6-4-6 4z"/>'),collections:svgi('<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>'),plugins:svgi('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'),io:svgi('<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>'),reviews:svgi('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'),settings:GEAR.replace('<svg ','<svg class="ic" ')};
 const mrow=(k,l)=>`<button type="button" role="menuitem" class="mi" data-go="${k}"><span class="um-ri">${MI[k]||''}</span><span>${l}</span></button>`;
@@ -161,16 +162,20 @@ function artwork(slug){
   const def=window.ShelfEditions?.backdrop(slug);
   if(!def)return null;
   const key='art.'+slug;
-  return {key,choice:get(key,def)};
+  const saved=get(key,def);
+  const photo=slug!=='ps1';
+  const choice=photo&&saved==='on'?(slug==='ukiyoe'?'fit':'fill'):saved;
+  return {key,choice,photo,visible:choice!=='off'};
 }
 /** Applies the saved theme, then the home section order and visibility. */
 function look_(){const n0=activeThemeName(),slug=n0==='Custom'?'custom':(THEME_SKIN[n0]?.[0]||'main'),t=theme(),n=parseInt(t[0].slice(1),16),light=((n>>16)*.3+((n>>8)&255)*.6+(n&255)*.1)>150;
 document.documentElement.dataset.skin=slug;document.documentElement.dataset.mode=light?'light':'dark';
-const illustrated=artwork(slug)?.choice==='on';
+const art=artwork(slug),illustrated=!!art?.visible;
+document.documentElement.toggleAttribute('data-fit-art',art?.choice==='fit');
 document.documentElement.toggleAttribute('data-plain-theme',!!window.ShelfEditions&&!illustrated);
 window.ShelfEditions?.apply(document.documentElement,slug,illustrated);
 const v={'--bg':t[0],'--surf':t[1],'--well':t[2],'--line':t[3],'--ln':t[3],'--acc':t[4],'--t1':t[5]||(light?'#14181f':'#F1F5F9'),'--tx':t[5]||(light?'#14181f':'#e6e9ec'),'--t2':t[6]||(light?'#475263':'#94A3B8'),'--t3':t[6]?mix(t[6],t[0],.25):(light?'#66707f':'#6b7681'),'--acc2':t[7]||t[4]};
-const hasArt=slug!=='main'&&slug!=='github'&&slug!=='custom';
+const hasArt=slug!=='main'&&slug!=='github'&&slug!=='comick'&&slug!=='custom';
 let css=document.getElementById('um_theme');if(!css){css=el('style','um_theme');document.head.append(css)}
 css.textContent=`:root,body,.sx,.th,.cm{${Object.entries(v).map(([k,x])=>k+':'+x+'!important').join(';')};color-scheme:${light?'light':'dark'}}body{background:${t[0]}!important;color:var(--t1)}${hasArt?`#nav{color:var(--t1)}.main{background:transparent!important;color:${light?'var(--t1)':'#fff'}!important}`:`#nav{background:${t[0]}!important;color:var(--t1)}.main{background:var(--bg)!important;color:${light?'var(--t1)':'#fff'}!important}`}`;
 arrangeHome();$('#um_me').textContent=initials();setScm()}
@@ -191,11 +196,32 @@ document.addEventListener('toggle',e=>{
 },true);
 /** Returns the body of one settings screen: main, theme or visibility. */
 function options(p='main',compact=false){
-if(p==='theme'){const cur=activeThemeName(),lt=mode_()==='light',c=get('custom','#0F131A,#161B24,#66e3f5').split(',');
-const art=artwork(THEME_SKIN[cur]?.[0]||'main');
-const artworkControl=art&&get('match','off')!=='on'?'<h4>Theme artwork</h4>'+seg(art.key,art.choice,[['off','Plain'],['on','Illustrated']]):'';
-const card=([n,t])=>{const sub=THEME_SKIN[n]?.[1]||'';return`<button type="button" class="um-card ${n===cur?'on':''}" data-set="theme:${n}" ${window.ShelfEditions?.preview(n,artwork(THEME_SKIN[n]?.[0]||'main')?.choice==='on')||''} aria-pressed="${n===cur}"><i class="sw" style="background-color:${t[0]};border-color:${t[3]}"><u style="background:${lt?'#1f2328':'#f2f2f3'}"></u><u style="background:${lt?'#5558':'#fff6'};width:65%"></u><s style="background:${t[4]}"></s></i><span class="um-cn"><span>${n}${sub?`<small>${sub}</small>`:''}</span>${n===cur?'<b class="um-ck">✓</b>':''}</span></button>`};
-return seg('mode',lt?'light':'dark',[['dark',MOON+' Dark'],['light',SUN+' Light']])+'<h4>Page background</h4>'+seg('match',get('match','off'),[['off','Theme colours'],['on','Match showcase']])+artworkControl+'<h4>Theme</h4>'+`<div class="um-grid">${Object.keys(THEMES).map(n=>card([n,pal(n,lt?'light':'dark')])).join('')}<button type="button" class="um-card ${cur==='Custom'?'on':''}" data-set="theme:Custom" aria-pressed="${cur==='Custom'}"><i class="sw plus">+</i><span class="um-cn"><span>Custom<small>Pick colours</small></span>${cur==='Custom'?'<b class="um-ck">✓</b>':''}</span></button></div>`+(cur==='Custom'?['Background','Panels','Accent'].map((l,i)=>`<label>${l} <input type="color" data-col="${i}" value="${c[i]}"></label> `).join(''):'')}
+if(p==='theme'){
+  const cur=activeThemeName(),mode=mode_(),match=get('match','off');
+  const art=artwork(THEME_SKIN[cur]?.[0]);
+  const colours=customPalette();
+  const themeForCustom=[colours[0],colours[1],null,null,colours[2]];
+  const card=n=>{
+    const [key,caption]=THEME_SKIN[n]||['custom','Pick colours'];
+    const selected=n===cur;
+    const [bg,surface,,,accent]=n==='Custom'?themeForCustom:pal(n,mode);
+    const preview=window.ShelfEditions?.preview(n,artwork(key)?.visible)||'';
+    return `<button type="button" class="um-card ${selected?'on':''}" title="${n} · ${caption}" data-set="theme:${n}" ${preview} aria-pressed="${selected}">
+      <i aria-hidden="true" class="sw" style="--base:${bg};--panel:${surface};--highlight:${accent}"></i>
+      <span class="um-cn">${n}<small>${caption}</small></span></button>`;
+  };
+  const controls=cur==='Custom'
+    ? '<div class="theme-colours">'+['Background','Panels','Accent'].map((label,i)=>
+        `<label><input type="color" data-col="${i}" value="${colours[i]}">${label}</label>`
+      ).join('')+'</div>'
+    : art&&match!=='on'?seg(art.key,art.choice,art.photo?[['off','Plain'],['fit','Fit'],['fill','Fill']]:[['off','Plain'],['on','Illustrated']]):'';
+  return `<div class="theme-picker">
+    ${seg('mode',mode,[['dark',MOON+' Dark'],['light',SUN+' Light']])}
+    ${seg('match',match,[['off','Theme colours'],['on','Match showcase']])}
+    <div class="um-grid">${[...Object.keys(THEMES),'Custom'].map(card).join('')}</div>
+    ${controls}
+  </div>`;
+}
 if(p==='vis')return window.VIS?VIS.panel():'';
 return'<h4>Display</h4>'+row('data-pg="theme"','Theme','',activeThemeName(),ICN.theme)+row('data-pg="vis"','Buttons &amp; features','',window.VIS&&VIS.count()?VIS.count()+' hidden':'All shown',ICN.sections)+'<h4>Showcase mode</h4>'+seg('showcase',get('showcase','off'),[['off','Off'],['on','On']])+'<h4>Effects</h4>'+seg('anim',get('anim',(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)?'off':'on'),[['on','Animated'],['off','Still']])+'<h4>Effect quality</h4>'+seg('effectQuality',get('effectQuality','standard'),[['standard','Standard'],['high','High resolution']])+'<h4>Data</h4>'+row('data-dt','Plug-ins','','',ICN.chart)+'<h4>Tools</h4>'+row('data-dup','Find duplicates','','',ICN.check)+ratingSaves+(compact?'':row('data-alu','Update from AniList','','',ICN.refresh)+diagnostics)+'<h4>Layout</h4>'+seg('view',view,[['grid',ICN.grid+' Grid'],['rows',ICN.list+' List']])+'<h4>Covers</h4>'+seg('q',get('q','900'),[['900',ICN.sharp+' Sharp'],['600',ICN.feather+' Light']])}
 const dlg=el('dialog','um_dlg');dlg.setAttribute('aria-labelledby','um_title');document.body.append(dlg);const ov=el('div','um_ov');document.body.append(ov);
@@ -206,7 +232,7 @@ const note=()=>{const n=$('#um_note');if(n)n.textContent=['#warn','#note'].map(q
 function modal(p){if(pg==='vis')VIS.unmount();const same=pg===p;pg=p;const io=p==='io',sub=p==='theme'||p==='vis',y=same?dlg.querySelector('.um-body')?.scrollTop||0:0;if(box.parentNode&&dlg.contains(box))hold.append(box);
 const T={main:'Settings',theme:'Theme',vis:'Buttons & features',io:'Upload / Import'}[p];
 dlg.toggleAttribute('data-fixed-size',io);
-dlg.innerHTML=`<header>${sub?'<button type="button" data-pg="main" aria-label="Back to Settings">‹</button>':''}<h3 id="um_title">${T}</h3><button type="button" data-x aria-label="Close">×</button></header><div class="um-body opt">${io?'<p id="um_note" role="status"></p>':options(p,true)}</div><footer>${sub&&p!=='vis'?`<button type="button" data-reset="${p}">Reset ${p}</button>`:'<span></span>'}<button type="button" class="main" data-x>Done</button></footer>`;
+dlg.innerHTML=`<header>${sub?`<button type="button" data-pg="main" aria-label="Back to Settings">${svgi('<path d="M15 5l-7 7 7 7"/>')}</button>`:''}<h3 id="um_title">${T}</h3><button type="button" data-x aria-label="Close">${svgi('<path d="M6 6l12 12M18 6 6 18"/>')}</button></header><div class="um-body opt">${io?'<p id="um_note" role="status"></p>':options(p,true)}</div><footer>${sub&&p!=='vis'?`<button type="button" data-reset="${p}">Reset ${p}</button>`:'<span></span>'}<button type="button" class="main" data-x>Done</button></footer>`;
 if(io){$('#um_note').before(box)}
 /* A dialog left open by an older non-modal call must be promoted, not mistaken for an already-open modal. */
 if(dlg.open&&!dlg.matches(':modal'))dlg.close();
@@ -266,7 +292,7 @@ if(d.gd)location.hash='data/'+d.gd;
 if(d.set){const[k,v]=d.set.split(':');if(k==='view')$(`#views [data-v="${v}"]`).click();else put(k,v);if(k==='q')draw();if(k==='showcase')setTimeout(()=>window.renderShowcase&&renderShowcase(),80);if(k==='match'&&window.PGM)PGM.sync();if((k==='match'||k==='anim'||k==='effectQuality')&&window.FX)FX.sync();refresh()}
 if('new'in d){const n=prompt('Collection name');if(n&&n.trim()){saveCols([...cols(),{n:n.trim(),t:[]}]);show()}}
 if(d.del||d.rm){const c=cols();if(d.rm)c[d.rm].t=c[d.rm].t.filter(x=>x!==d.t);else if(confirm('Delete this collection?'))c.splice(d.del,1);saveCols(c);show()}},true);
-dlg.addEventListener('change',e=>{const i=e.target.dataset.col;if(i==null)return;const c=get('custom','#0F131A,#161B24,#66e3f5').split(',');c[i]=e.target.value;put('custom',c.join(','));refresh()});
+dlg.addEventListener('change',e=>{const i=e.target.dataset.col;if(i==null)return;const c=customPalette();c[i]=e.target.value;put('custom',c.join(','));refresh()});
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 dlg.addEventListener('close',()=>{ov.classList.remove('on');if(dlg.contains(box))hold.append(box);show()});
 me.addEventListener('change',e=>{if(e.target.id==='um_name'){put('name',e.target.value);look_()}if(e.target.dataset.add){const c=cols();c[e.target.dataset.add].t.push(e.target.value);saveCols(c);show()}});

@@ -1,4 +1,7 @@
-/* Manhwa Shelf — Bespoke Industry Themes */
+/* Manhwa Shelf — Bespoke Core Themes
+   Covers: Main, GitHub, Ukiyo-e, PS1 CRT, and Comick.
+   Every theme has its own window architecture, status filter strip (#tabs),
+   progress track, card grammar, and typography — in both dark and light modes. */
 
 /* Full-viewport theme atmosphere layer (hidden automatically when Match Showcase is active) */
 #theme_bg {
@@ -10,28 +13,31 @@
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
-  transition: opacity .28s ease;
+  transition: opacity 0.28s ease;
 }
 #theme_bg::before,
 #theme_bg::after {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
-html.pgm #theme_bg { display: none !important; }
-html[data-skin="main"] #theme_bg,
-html[data-skin="github"] #theme_bg,
-html[data-skin="custom"] #theme_bg { display: none; }
+html.pgm #theme_bg,
+html[data-skin='main'] #theme_bg,
+html[data-skin='github'] #theme_bg,
+html[data-skin='comick'] #theme_bg,
+html[data-skin='custom'] #theme_bg {
+  display: none;
+}
 
-/* Default theme font tokens */
+/* Default theme font & geometry tokens */
 :root {
   --skin-display: 'Inter', system-ui, -apple-system, sans-serif;
   --skin-body: 'Inter', system-ui, -apple-system, sans-serif;
-  --skin-mono: ui-monospace, 'SFMono-Regular', Menlo, monospace;
-  --skin-radius: 10px;
-  --skin-btn-radius: 7px;
-  --skin-card-radius: 9px;
+  --skin-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --skin-radius: 12px;
+  --skin-btn-radius: 8px;
+  --skin-card-radius: 10px;
 }
 
 /* Apply skin typography globally without breaking icon fonts or tabular layout */
@@ -42,88 +48,169 @@ html[data-skin] select,
 html[data-skin] textarea {
   font-family: var(--skin-body);
 }
-html[data-skin] :is(#nav .wm, .head h2, #me_hd h2, #reviews h2, dialog > header h2, dialog > header h3, dialog > header strong, #lib article h2, #list article h2, #page h1, #page h2) {
+html[data-skin]
+  :is(
+    #nav .wm,
+    .head h2,
+    #me_hd h2,
+    #reviews h2,
+    dialog > header h2,
+    dialog > header h3,
+    dialog > header strong,
+    #lib article h2,
+    #list article h2,
+    #page h1,
+    #page h2
+  ) {
   font-family: var(--skin-display);
 }
-html[data-skin] :is(kbd, code, pre, .nums b, .fb-cnt, .studio-count, output) {
+html[data-skin] :is(kbd, code, pre, .nums b, .fb-cnt, .studio-count, output, #shown) {
   font-family: var(--skin-mono);
+  font-variant-numeric: tabular-nums;
+}
+html[data-skin] #lib #tabs button,
+html[data-skin] #lib #sorts button {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
-/* Light-mode surface tokens so every single theme reads crisply in Light mode */
+/* Shared crisp light-mode surface tokens */
 @layer window-material {
-  html[data-mode="light"] {
+  html[data-mode='light'] {
     --pane-ink: #181a1f;
-    --pane-line: rgb(0 0 0 / .12);
-    --pane-fill: rgb(252 252 253 / .92);
-    --bar-fill: rgb(247 248 250 / .88);
+    --pane-line: rgb(0 0 0 / 0.11);
+    --pane-fill: rgb(252 252 253 / 0.94);
+    --bar-fill: rgb(247 248 250 / 0.9);
     --guard-text: #181a1f;
     --guard-text-muted: #4b5563;
     --guard-text-subtle: #64748b;
-    --guard-surface: rgb(255 255 255 / .82);
-    --guard-surface-strong: rgb(255 255 255 / .94);
-    --guard-border: rgb(0 0 0 / .12);
+    --guard-surface: rgb(255 255 255 / 0.84);
+    --guard-surface-strong: rgb(255 255 255 / 0.96);
+    --guard-border: rgb(0 0 0 / 0.12);
   }
-  html[data-mode="light"] #nav .nl button { color: var(--t2); }
-  html[data-mode="light"] #nav .nl button:hover,
-  html[data-mode="light"] #nav .nl button.on,
-  html[data-mode="light"] #nav .nl button[aria-current="page"] { color: var(--t1); }
-  html[data-mode="light"] :is(#nav .sch, #nav .trk, #nav .um button:not(#um_me)) {
-    background: rgb(0 0 0 / .045) !important;
+  html[data-mode='light'] #nav .nl button {
+    color: var(--t2);
+  }
+  html[data-mode='light'] #nav .nl button:hover,
+  html[data-mode='light'] #nav .nl button.on,
+  html[data-mode='light'] #nav .nl button[aria-current='page'] {
+    color: var(--t1);
+  }
+  html[data-mode='light'] :is(#nav .sch, #nav .trk, #nav .um button:not(#um_me)) {
+    background: rgb(0 0 0 / 0.04) !important;
     color: var(--t1) !important;
   }
-  html[data-mode="light"] .opt .um-row { border-bottom-color: rgb(0 0 0 / .08) !important; }
-  html[data-mode="light"] button.um-row:hover,
-  html[data-mode="light"] .opt button.um-row:hover,
-  html[data-mode="light"] .opt .um-diagnostics summary.um-row:hover { background: rgb(0 0 0 / .05) !important; }
-  html[data-mode="light"] .um-seg { background: rgb(0 0 0 / .055) !important; border-color: rgb(0 0 0 / .09) !important; }
-  html[data-mode="light"] #me_body .um-seg button.on,
-  html[data-mode="light"] #um_dlg .um-seg button.on { background: #fff !important; color: var(--t1) !important; box-shadow: 0 1px 2px rgb(0 0 0 / .1) !important; }
-  html[data-mode="light"] .opt .um-card { border-color: rgb(0 0 0 / .12) !important; }
-  html[data-mode="light"] .opt .um-card.on { border-color: var(--acc) !important; background: rgb(0 0 0 / .03) !important; }
-  html[data-mode="light"] .um-sec,
-  html[data-mode="light"] #iobox button,
-  html[data-mode="light"] #nx_customizer .nx-c-content .nx-c-group,
-  html[data-mode="light"] #nx_customizer .nx-c-switches label,
-  html[data-mode="light"] #nx_customizer .nx-c-select { border-bottom-color: rgb(0 0 0 / .09) !important; }
-  html[data-mode="light"] #nx_customizer .nx-c-options button { border-color: rgb(0 0 0 / .13) !important; color: var(--t2) !important; }
-  html[data-mode="light"] #nx_customizer .nx-c-options button[aria-pressed=true] {
+  html[data-mode='light'] .opt .um-row {
+    border-bottom-color: rgb(0 0 0 / 0.08) !important;
+  }
+  html[data-mode='light'] button.um-row:hover,
+  html[data-mode='light'] .opt button.um-row:hover,
+  html[data-mode='light'] .opt .um-diagnostics summary.um-row:hover {
+    background: rgb(0 0 0 / 0.045) !important;
+  }
+  html[data-mode='light'] .um-seg {
+    background: rgb(0 0 0 / 0.05) !important;
+    border-color: rgb(0 0 0 / 0.08) !important;
+  }
+  html[data-mode='light'] #me_body .um-seg button.on,
+  html[data-mode='light'] #um_dlg .um-seg button.on {
+    background: #fff !important;
+    color: var(--t1) !important;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.1) !important;
+  }
+  html[data-mode='light'] .um-sec,
+  html[data-mode='light'] #iobox button,
+  html[data-mode='light'] #nx_customizer .nx-c-content .nx-c-group,
+  html[data-mode='light'] #nx_customizer .nx-c-switches label,
+  html[data-mode='light'] #nx_customizer .nx-c-select {
+    border-bottom-color: rgb(0 0 0 / 0.09) !important;
+  }
+  html[data-mode='light'] #nx_customizer .nx-c-options button {
+    border-color: rgb(0 0 0 / 0.13) !important;
+    color: var(--t2) !important;
+  }
+  html[data-mode='light'] #nx_customizer .nx-c-options button[aria-pressed='true'] {
     background: color-mix(in srgb, var(--acc) 14%, #fff) !important;
     border-color: var(--acc) !important;
     color: var(--t1) !important;
   }
-  html[data-mode="light"] #nx_customizer .nx-c-head [data-nx-reset] { border-color: rgb(0 0 0 / .15) !important; }
-  html[data-mode="light"] #nx_customizer .nx-c-select select { background: rgb(0 0 0 / .05) !important; border-color: rgb(0 0 0 / .14) !important; color: var(--t1) !important; }
-  html[data-mode="light"] #nx_customizer>.nx-c-head .nx-c-actions button:hover,
-  html[data-mode="light"] :is(.scsb.wmx-portal, #more)>.wmx-bar button:hover,
-  html[data-mode="light"] dialog.wmx-on>header [data-window-size]:hover { background: rgb(0 0 0 / .07) !important; color: var(--t1) !important; }
-  html[data-mode="light"] :is(#nx_customize, #btt) {
-    background: rgb(255 255 255 / .9) !important;
-    border-color: rgb(0 0 0 / .14) !important;
+  html[data-mode='light'] #nx_customizer .nx-c-head [data-nx-reset] {
+    border-color: rgb(0 0 0 / 0.15) !important;
+  }
+  html[data-mode='light'] #nx_customizer .nx-c-select select {
+    background: rgb(0 0 0 / 0.045) !important;
+    border-color: rgb(0 0 0 / 0.14) !important;
+    color: var(--t1) !important;
+  }
+  html[data-mode='light'] #nx_customizer > .nx-c-head .nx-c-actions button:hover,
+  html[data-mode='light'] :is(.scsb.wmx-portal, #more) > .wmx-bar button:hover,
+  html[data-mode='light'] dialog.wmx-on > header [data-window-size]:hover {
+    background: rgb(0 0 0 / 0.06) !important;
+    color: var(--t1) !important;
+  }
+  html[data-mode='light'] :is(#nx_customize, #btt) {
+    background: rgb(255 255 255 / 0.92) !important;
+    border-color: rgb(0 0 0 / 0.14) !important;
     color: #181a1f !important;
-    box-shadow: 0 4px 14px rgb(0 0 0 / .12) !important;
+    box-shadow: 0 4px 14px rgb(0 0 0 / 0.1) !important;
   }
-  html[data-mode="light"] #nx_customize svg { color: #181a1f !important; }
-  html[data-mode="light"] #me_body:is([data-tab=settings], [data-tab=reviews]),
-  html[data-mode="light"] #um_dlg { --t1: #181a1f; --t2: #4b5563; --t3: #64748b; color: #181a1f; }
-  html[data-mode="light"] .skip-link { background: #181a1f; color: #fff; }
-  html[data-mode="light"] :is(#list article[data-open], #nav a, #nav button, #dp_nav button, #me aside button, .crumb a, .seg button):focus-visible {
-    outline-color: rgb(0 0 0 / .42) !important;
+  html[data-mode='light'] #nx_customize svg {
+    color: #181a1f !important;
   }
-  html[data-mode="light"] dialog.wmx-on[open],
-  html[data-mode="light"] .scsb.wmx-portal,
-  html[data-mode="light"] #more:not([hidden]) {
-    box-shadow: 0 14px 40px rgb(0 0 0 / .16) !important;
+  html[data-mode='light'] #me_body:is([data-tab='settings'], [data-tab='reviews']),
+  html[data-mode='light'] #um_dlg {
+    --t1: #181a1f;
+    --t2: #4b5563;
+    --t3: #64748b;
+    color: #181a1f;
   }
-  html[data-mode="light"] :where(dialog.wmx-on, .scsb.wmx-portal, #more)>:is(header, footer) {
-    background: rgb(0 0 0 / .025) !important;
+  html[data-mode='light'] .skip-link {
+    background: #181a1f;
+    color: #fff;
   }
-  html[data-mode="light"] #um_dlg .um-body { color: #181a1f; }
-  html[data-mode="light"] #um_dlg footer button.main { background: var(--acc) !important; color: #fff !important; }
-  html[data-mode="light"] #nx_customizer#nx_customizer { color: #181a1f !important; }
-  html[data-mode="light"] #nx_customizer>.nx-c-head { background: rgb(0 0 0 / .03) !important; }
+  html[data-mode='light']
+    :is(
+      #list article[data-open],
+      #nav a,
+      #nav button,
+      #dp_nav button,
+      #me aside button,
+      .crumb a,
+      .seg button
+    ):focus-visible {
+    outline-color: rgb(0 0 0 / 0.42) !important;
+  }
+  html[data-mode='light'] dialog.wmx-on[open],
+  html[data-mode='light'] .scsb.wmx-portal,
+  html[data-mode='light'] #more:not([hidden]) {
+    box-shadow: 0 18px 46px rgb(0 0 0 / 0.14) !important;
+  }
+  html[data-mode='light'] :where(dialog.wmx-on, .scsb.wmx-portal, #more) > :is(header, footer) {
+    background: rgb(0 0 0 / 0.022) !important;
+  }
+  html[data-mode='light'] #um_dlg .um-body {
+    color: #181a1f;
+  }
+  html[data-mode='light'] #um_dlg footer button.main {
+    background: var(--acc) !important;
+    color: #fff !important;
+  }
+  html[data-mode='light'] #nx_customizer#nx_customizer {
+    color: #181a1f !important;
+  }
+  html[data-mode='light'] #nx_customizer > .nx-c-head {
+    background: rgb(0 0 0 / 0.03) !important;
+  }
 
   /* Allow each skin to reshape window, card, and button radii & surfaces cleanly */
-  html[data-skin] :where(#me_body[data-tab=settings], dialog.wmx-on[open], .scsb.wmx-portal, #more:not([hidden]), [data-window-panel]:not([hidden])) {
+  html[data-skin]
+    :where(
+      #me_body[data-tab='settings'],
+      dialog[open]:not(#lb),
+      .scsb.wmx-portal,
+      #more:not([hidden]),
+      [data-window-panel]:not([hidden])
+    ) {
     border-radius: var(--skin-radius) !important;
   }
   html[data-skin] :is(#list .cv, .shelf-art) {
@@ -138,385 +225,1234 @@ html[data-skin] :is(kbd, code, pre, .nums b, .fb-cnt, .studio-count, output) {
   html[data-skin] #sorts button {
     border-radius: var(--skin-btn-radius);
   }
-  /* When a bespoke skin background image/pattern is present, keep main transparent so art shows cleanly */
-  html[data-skin]:not([data-skin="main"]):not([data-skin="github"]):not([data-skin="custom"]):not(.pgm) body {
+  /* Keep main transparent on illustrated/procedural skins so backdrops read cleanly */
+  html[data-skin]:not([data-skin='main']):not([data-skin='github']):not([data-skin='comick']):not(
+      [data-skin='custom']
+    ):not(.pgm)
+    body {
     background-color: var(--bg) !important;
   }
-  html[data-skin]:not([data-skin="main"]):not([data-skin="github"]):not([data-skin="custom"]):not(.pgm) main {
+  html[data-skin]:not([data-skin='main']):not([data-skin='github']):not([data-skin='comick']):not(
+      [data-skin='custom']
+    ):not(.pgm)
+    main {
     background: transparent !important;
   }
-  html[data-skin]:not([data-skin="main"]):not([data-skin="github"]):not([data-skin="custom"]):not(.pgm) .main:not(button) {
+  html[data-skin]:not([data-skin='main']):not([data-skin='github']):not([data-skin='comick']):not(
+      [data-skin='custom']
+    ):not(.pgm)
+    .main:not(button) {
     background: transparent !important;
   }
 }
 
 /* ============================================================================
-   1. GITHUB — crisp developer-grade precision
+   1. MAIN — Tactile Studio Vault (refined glass depth, precision segmented dock)
    ============================================================================ */
-html[data-skin="github"] {
+html[data-skin='main'] {
+  --skin-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  --skin-body: 'Inter', system-ui, sans-serif;
+  --skin-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --skin-radius: 14px;
+  --skin-btn-radius: 9px;
+  --skin-card-radius: 11px;
+}
+@layer window-material {
+  html[data-skin='main']
+    :where(
+      dialog[open]:not(#lb),
+      dialog.wmx-on[open],
+      .scsb.wmx-portal,
+      #more:not([hidden]),
+      #nx_customizer[open]
+    ) {
+    background: color-mix(in srgb, var(--surf) 88%, transparent) !important;
+    backdrop-filter: blur(22px) saturate(1.25) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(1.25) !important;
+    border: 1px solid color-mix(in srgb, var(--t1) 13%, transparent) !important;
+  }
+  html[data-skin='main'][data-mode='light']
+    :where(
+      dialog[open]:not(#lb),
+      dialog.wmx-on[open],
+      .scsb.wmx-portal,
+      #more:not([hidden]),
+      #nx_customizer[open]
+    ) {
+    background: rgb(255 255 255 / 0.92) !important;
+    border: 1px solid rgb(15 23 42 / 0.1) !important;
+  }
+  html[data-skin='main'] :where(dialog[open]:not(#lb), #um_dlg) > header {
+    border-bottom: 1px solid color-mix(in srgb, var(--t1) 9%, transparent) !important;
+    background: color-mix(in srgb, var(--t1) 2.5%, transparent) !important;
+  }
+  html[data-skin='main'] :where(dialog[open]:not(#lb), #um_dlg) > footer {
+    border-top: 1px solid color-mix(in srgb, var(--t1) 9%, transparent) !important;
+  }
+  html[data-skin='main'] #lib #tabs {
+    padding: 4px !important;
+    gap: 2px !important;
+    border-radius: 12px !important;
+    background: color-mix(in srgb, var(--surf) 78%, var(--bg)) !important;
+    border: 1px solid color-mix(in srgb, var(--t1) 10%, transparent) !important;
+    box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.16) !important;
+  }
+  html[data-skin='main'][data-mode='light'] #lib #tabs {
+    background: rgb(15 23 42 / 0.045) !important;
+    box-shadow: inset 0 1px 2px rgb(15 23 42 / 0.05) !important;
+  }
+  html[data-skin='main'] #lib #tabs button[data-t] {
+    color: var(--t2) !important;
+    border-radius: 8px !important;
+    transition:
+      color 0.16s ease,
+      background-color 0.16s ease !important;
+  }
+  html[data-skin='main'] #lib #tabs button[data-t]:hover {
+    color: var(--t1) !important;
+  }
+  html[data-skin='main'] #lib #tabs button[data-t][aria-pressed='true'] {
+    background: color-mix(in srgb, var(--acc) 22%, var(--surf)) !important;
+    color: var(--t1) !important;
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--acc) 45%, transparent),
+      0 2px 8px rgb(0 0 0 / 0.18) !important;
+  }
+  html[data-skin='main'][data-mode='light'] #lib #tabs button[data-t][aria-pressed='true'] {
+    background: #fff !important;
+    color: var(--acc) !important;
+    box-shadow:
+      0 1px 4px rgb(15 23 42 / 0.12),
+      inset 0 0 0 1px rgb(15 23 42 / 0.06) !important;
+  }
+  html[data-skin='main'] #lib #tabs button.rt {
+    margin-left: 4px;
+    border: 1px solid color-mix(in srgb, var(--t1) 9%, transparent) !important;
+    background: color-mix(in srgb, var(--surf) 60%, transparent) !important;
+    color: var(--t2) !important;
+  }
+  html[data-skin='main'] #lib #tabs button.rt[aria-pressed='true'] {
+    color: var(--acc) !important;
+    border-color: color-mix(in srgb, var(--acc) 55%, transparent) !important;
+    background: color-mix(in srgb, var(--acc) 14%, var(--surf)) !important;
+  }
+  html[data-skin='main'] #lib #tabs .segment-indicator {
+    background: color-mix(in srgb, var(--acc) 22%, var(--surf)) !important;
+    border: 1px solid color-mix(in srgb, var(--acc) 45%, transparent) !important;
+    border-radius: 8px !important;
+  }
+}
+/* Subtle cover hover lift & crisp rim glow */
+html[data-skin='main'] #lib :is(.shelf-item, #list:not(.rows) article:not(.pick)) .cv,
+html[data-skin='main'] #lib .shelf-art {
+  transition:
+    transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.18s ease;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html[data-skin='main'] #lib #list:not(.rows) article:not(.pick):hover .cv,
+  html[data-skin='main'] #lib .shelf-item:hover .shelf-art {
+    transform: translateY(-2px);
+  }
+}
+html[data-skin='main'] #lib #strip-resume .shelf-item[style*='--gauge']::after {
+  content: '';
+  display: block;
+  height: 2.5px;
+  margin: 6px 2px 0;
+  border-radius: 99px;
+  background: linear-gradient(
+    90deg,
+    var(--acc) var(--gauge),
+    color-mix(in srgb, var(--t1) 12%, transparent) 0
+  );
+}
+
+/* ============================================================================
+   2. GITHUB — Authentic Primer Repository Workspace
+   ============================================================================ */
+html[data-skin='github'] {
   --skin-display: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
   --skin-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
   --skin-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
-  --skin-radius: 6px;
+  --skin-radius: 8px;
   --skin-btn-radius: 6px;
   --skin-card-radius: 6px;
+  --gh-coral: #f78166;
+  --gh-border: #30363d;
+  --gh-head: #010409;
+  --gh-green: #238636;
+  --gh-green-fg: #3fb950;
 }
-html[data-skin="github"] #nav .wm::before {
-  content: "";
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  margin-right: 7px;
+html[data-skin='github'][data-mode='light'] {
+  --gh-coral: #fd8c73;
+  --gh-border: #d0d7de;
+  --gh-head: #f6f8fa;
+  --gh-green: #1f883d;
+  --gh-green-fg: #1a7f37;
+}
+@layer window-material {
+  /* Primer-style modal dialogs */
+  html[data-skin='github']
+    :where(
+      dialog[open]:not(#lb),
+      dialog.wmx-on[open],
+      .scsb.wmx-portal,
+      #more:not([hidden]),
+      #nx_customizer[open]
+    ) {
+    background: var(--surf) !important;
+    border: 1px solid var(--gh-border) !important;
+    border-radius: 10px !important;
+    box-shadow: 0 12px 36px rgb(1 4 9 / 0.58) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  html[data-skin='github'][data-mode='light']
+    :where(
+      dialog[open]:not(#lb),
+      dialog.wmx-on[open],
+      .scsb.wmx-portal,
+      #more:not([hidden]),
+      #nx_customizer[open]
+    ) {
+    box-shadow: 0 8px 28px rgb(31 35 40 / 0.16) !important;
+  }
+  html[data-skin='github'] :where(dialog[open]:not(#lb), #um_dlg) > header {
+    background: var(--gh-head) !important;
+    border-bottom: 1px solid var(--gh-border) !important;
+    font-weight: 600;
+  }
+  html[data-skin='github'] :where(dialog[open]:not(#lb), #um_dlg) > footer {
+    background: var(--gh-head) !important;
+    border-top: 1px solid var(--gh-border) !important;
+  }
+  html[data-skin='github'] #um_dlg footer button.main,
+  html[data-skin='github'] #dlg button.main {
+    background: var(--gh-green) !important;
+    color: #fff !important;
+    border: 1px solid rgb(255 255 255 / 0.12) !important;
+  }
+  html[data-skin='github'] #nav {
+    background: var(--gh-head) !important;
+    border-bottom: 1px solid var(--gh-border) !important;
+  }
+  html[data-skin='github'] #nav .nl button.on,
+  html[data-skin='github'] #nav .nl button[aria-current='page'] {
+    box-shadow: inset 0 -2px 0 var(--gh-coral) !important;
+    color: var(--t1) !important;
+    font-weight: 600;
+  }
+  html[data-skin='github'] #lib #tabs {
+    background: none !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--gh-border) !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    gap: 2px !important;
+    box-shadow: none !important;
+    align-items: center;
+  }
+  html[data-skin='github'] #lib #tabs button[data-t] {
+    position: relative;
+    padding: 8px 11px 10px !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 6px 6px 0 0 !important;
+    color: var(--t2) !important;
+    font-weight: 500;
+    box-shadow: none !important;
+    transition:
+      color 0.14s ease,
+      background-color 0.14s ease !important;
+  }
+  html[data-skin='github'] #lib #tabs button[data-t]:hover {
+    color: var(--t1) !important;
+    background: color-mix(in srgb, var(--t1) 6%, transparent) !important;
+  }
+  html[data-skin='github'] #lib #tabs button[data-t][aria-pressed='true'] {
+    color: var(--t1) !important;
+    font-weight: 600 !important;
+    background: transparent !important;
+    box-shadow: inset 0 -2px 0 var(--gh-coral) !important;
+  }
+  html[data-skin='github'] #lib #tabs button.rt {
+    margin: 0 0 6px 6px !important;
+    padding: 4px 10px !important;
+    border: 1px solid var(--gh-border) !important;
+    border-radius: 99px !important;
+    background: var(--surf) !important;
+    color: var(--t2) !important;
+    font-size: 12px !important;
+    font-weight: 500;
+  }
+  html[data-skin='github'] #lib #tabs button.rt:hover {
+    border-color: var(--t2) !important;
+    color: var(--t1) !important;
+  }
+  html[data-skin='github'] #lib #tabs button.rt[aria-pressed='true'] {
+    background: color-mix(in srgb, var(--acc) 16%, var(--surf)) !important;
+    border-color: var(--acc) !important;
+    color: var(--acc) !important;
+  }
+  html[data-skin='github'] #lib #tabs .segment-indicator {
+    display: none !important;
+  }
+  html[data-skin='github'] #lib #sorts {
+    background: var(--surf) !important;
+    border: 1px solid var(--gh-border) !important;
+    border-radius: 6px !important;
+  }
+  html[data-skin='github'] #lib #sorts button[aria-pressed='true'] {
+    background: color-mix(in srgb, var(--acc) 18%, var(--surf)) !important;
+    color: var(--t1) !important;
+    font-weight: 600;
+  }
+}
+/* Contribution-style repo card border & segmented green progress bar */
+html[data-skin='github'] #lib :is(.shelf-item, #list:not(.rows) article:not(.pick)) {
+  border-radius: 6px;
+  background: var(--surf);
+  padding: 6px 6px 9px;
+  transition: border-color 0.15s ease;
+}
+html[data-skin='github'] #lib :is(.shelf-item, #list:not(.rows) article:not(.pick)):hover {
+  border-color: var(--acc);
+}
+html[data-skin='github'] #lib .shelf-heading {
+  border-bottom: 1px solid var(--gh-border);
+  padding-bottom: 7px;
+}
+html[data-skin='github'] #lib .shelf-art b {
+  font-family: var(--skin-mono);
+  background: var(--gh-head);
+  color: var(--gh-green-fg);
+  border: 1px solid var(--gh-border);
+  border-radius: 4px;
+}
+html[data-skin='github'] #lib #strip-resume .shelf-item[style*='--gauge']::after {
+  content: '';
+  display: block;
+  height: 4px;
+  margin: 6px 2px 0;
   border-radius: 2px;
-  background: #3fb950;
-  vertical-align: 1px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 18%, var(--surf) 18% 20%),
+    linear-gradient(
+      90deg,
+      var(--gh-green-fg) var(--gauge),
+      color-mix(in srgb, var(--gh-border) 75%, transparent) 0
+    );
 }
-html[data-skin="github"][data-mode="light"] #nav .wm::before { background: #1f883d; }
+html[data-skin='github'] #lib .shelf-meta {
+  font-family: var(--skin-mono);
+  font-size: 11px;
+}
 
 /* ============================================================================
-   2. UKIYO-E — Japanese woodblock printmaking (Hokusai / mulberry washi)
+   3. UKIYO-E — Edo Woodblock Print Studio (mounted washi & tanzaku slips)
    ============================================================================ */
-html[data-skin="ukiyoe"] {
+html[data-skin='ukiyoe'] {
   --skin-display: 'Shippori Mincho', 'Cormorant Garamond', Georgia, serif;
   --skin-body: 'Lora', 'Shippori Mincho', Georgia, serif;
   --skin-mono: 'IBM Plex Mono', monospace;
   --skin-radius: 2px;
   --skin-btn-radius: 2px;
   --skin-card-radius: 2px;
-  --pane-fill: rgb(16 23 36 / .90);
-  --pane-line: rgb(236 227 210 / .16);
-  --bar-fill: rgb(13 19 30 / .84);
+  --pane-fill: rgb(16 23 36 / 0.92);
+  --pane-line: rgb(236 227 210 / 0.18);
+  --bar-fill: rgb(13 19 30 / 0.84);
+  --ukiyo-vermilion: #c83e2b;
+  --ukiyo-indigo: #4b76a8;
 }
-html[data-skin="ukiyoe"][data-mode="light"] {
-  --pane-fill: rgb(243 236 222 / .92);
-  --pane-line: rgb(31 27 24 / .18);
-  --bar-fill: rgb(239 231 216 / .86);
+html[data-skin='ukiyoe'][data-mode='light'] {
+  --pane-fill: rgb(245 239 226 / 0.94);
+  --pane-line: rgb(31 27 24 / 0.2);
+  --bar-fill: rgb(239 231 216 / 0.88);
   --pane-ink: #1f1b18;
+  --ukiyo-vermilion: #b83422;
+  --ukiyo-indigo: #26466d;
 }
-html[data-skin="ukiyoe"] #theme_bg {
-  background-image: url('../assets/themes/ukiyoe.jpg');
-  background-position: center bottom;
+@layer window-material {
+  html[data-skin='ukiyoe']
+    :where(
+      dialog[open]:not(#lb),
+      dialog.wmx-on[open],
+      .scsb.wmx-portal,
+      #more:not([hidden]),
+      #nx_customizer[open]
+    ) {
+    background: var(--pane-fill) !important;
+    border: 1px solid color-mix(in srgb, var(--t1) 24%, transparent) !important;
+    border-radius: 2px !important;
+  }
+  html[data-skin='ukiyoe'] :where(dialog[open]:not(#lb), #um_dlg) > header {
+    background: transparent !important;
+    border-bottom: 1px solid color-mix(in srgb, var(--ukiyo-vermilion) 52%, var(--pane-line)) !important;
+    padding-block: 12px;
+  }
+  html[data-skin='ukiyoe'] :where(dialog[open]:not(#lb), #um_dlg) > footer {
+    border-top: 1px solid var(--pane-line) !important;
+  }
+  html[data-skin='ukiyoe'] #nav {
+    border-bottom: 1px solid color-mix(in srgb, var(--ukiyo-vermilion) 40%, var(--pane-line)) !important;
+  }
+  html[data-skin='ukiyoe'] #nav .nl button.on,
+  html[data-skin='ukiyoe'] #nav .nl button[aria-current='page'] {
+    box-shadow: inset 0 -2px 0 var(--ukiyo-vermilion) !important;
+  }
 }
-html[data-skin="ukiyoe"] #theme_bg::after {
-  background: linear-gradient(180deg, rgb(14 21 34 / .86) 0%, rgb(14 21 34 / .74) 52%, rgb(14 21 34 / .58) 100%);
+html[data-skin='ukiyoe'] #lib .cv,
+html[data-skin='ukiyoe'] #lib .shelf-art {
+  transition:
+    transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.18s ease;
 }
-html[data-skin="ukiyoe"][data-mode="light"] #theme_bg::after {
-  background: linear-gradient(180deg, rgb(242 234 218 / .80) 0%, rgb(242 234 218 / .60) 58%, rgb(242 234 218 / .34) 100%);
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html[data-skin='ukiyoe'] #lib .shelf-item:hover .shelf-art,
+  html[data-skin='ukiyoe'] #lib #list:not(.rows) article:not(.pick):hover .cv {
+    transform: translate(-1.5px, -1.5px);
+  }
 }
-/* Vermilion hanko artist stamp beside Shelf wordmark */
-html[data-skin="ukiyoe"] #nav .wm { letter-spacing: .04em; font-weight: 700; }
-html[data-skin="ukiyoe"] #nav .wm::after {
-  content: "印";
-  display: inline-grid;
-  place-items: center;
-  width: 17px;
-  height: 17px;
-  margin-left: 7px;
-  border-radius: 2px;
-  background: #c83e2b;
+html[data-skin='ukiyoe'] #lib .shelf-heading {
+  border-bottom: 1px solid color-mix(in srgb, var(--ukiyo-indigo) 42%, var(--pane-line));
+  padding-bottom: 6px;
+}
+html[data-skin='ukiyoe'] #lib .shelf-art b {
+  background: var(--ukiyo-vermilion);
   color: #f6efe2;
+  border-radius: 1px;
   font-family: 'Shippori Mincho', serif;
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 1;
-  vertical-align: 1px;
+  border: 1px solid rgb(246 239 226 / 0.38);
 }
-html[data-skin="ukiyoe"] #list .cv {
-  border: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
-  box-shadow: 0 3px 0 color-mix(in srgb, var(--acc) 22%, transparent);
+html[data-skin='ukiyoe'] #lib #strip-resume .shelf-item[style*='--gauge']::after {
+  content: '';
+  display: block;
+  height: 2px;
+  margin: 6px 2px 0;
+  background: linear-gradient(
+    90deg,
+    var(--ukiyo-vermilion) var(--gauge),
+    color-mix(in srgb, var(--ukiyo-indigo) 24%, transparent) 0
+  );
 }
-html[data-skin="ukiyoe"] #nav .nl button.on,
-html[data-skin="ukiyoe"] #nav .nl button[aria-current="page"] {
-  box-shadow: inset 0 -2px 0 #c83e2b !important;
+html[data-skin='ukiyoe'] svg.ic {
+  stroke-width: 1.45;
 }
-html[data-skin="ukiyoe"] svg.ic { stroke-width: 1.45; }
 
 /* ============================================================================
-   3. RISO ZINE — Off-register soy-ink halftone print studio
+   4. PS1 CRT — 1998 Memory Card OS & System BIOS (crisp, beveled, zero jank)
    ============================================================================ */
-html[data-skin="risozine"] {
-  --skin-display: 'Bricolage Grotesque', system-ui, sans-serif;
-  --skin-body: 'IBM Plex Mono', ui-monospace, monospace;
-  --skin-mono: 'IBM Plex Mono', ui-monospace, monospace;
-  --skin-radius: 0px;
-  --skin-btn-radius: 0px;
-  --skin-card-radius: 0px;
-  --pane-fill: rgb(22 21 25 / .93);
-  --pane-line: rgb(243 238 225 / .24);
-  --bar-fill: rgb(22 21 25 / .92);
-  --pane-filter: none;
-  --bar-filter: none;
-}
-html[data-skin="risozine"][data-mode="light"] {
-  --pane-fill: rgb(246 241 229 / .96);
-  --pane-line: rgb(27 25 24 / .30);
-  --bar-fill: rgb(244 239 226 / .94);
-  --pane-ink: #1b1918;
-}
-html[data-skin="risozine"] #theme_bg {
-  background-image: url('../assets/themes/risozine.jpg');
-}
-html[data-skin="risozine"] #theme_bg::after {
-  background: radial-gradient(ellipse at center, rgb(22 21 25 / .56) 0%, rgb(22 21 25 / .28) 100%);
-}
-html[data-skin="risozine"][data-mode="light"] #theme_bg::after {
-  background: linear-gradient(0deg, rgb(244 239 226 / .88), rgb(244 239 226 / .88));
-}
-html[data-skin="risozine"][data-mode="light"] #theme_bg {
-  filter: invert(.92) hue-rotate(180deg) saturate(1.1);
-}
-/* Misaligned soy-ink registration shadow on wordmark and dialogs */
-html[data-skin="risozine"] #nav .wm {
-  font-weight: 800;
-  letter-spacing: -.03em;
-  text-shadow: 2px 1.5px 0 rgb(232 75 95 / .55), -1.5px -1px 0 rgb(29 79 216 / .48);
-}
-html[data-skin="risozine"] :where(dialog.wmx-on[open], .scsb.wmx-portal, #more:not([hidden])) {
-  border-width: 1.5px !important;
-  box-shadow: 4px 4px 0 #e84b5f, 8px 8px 0 rgb(29 79 216 / .42) !important;
-}
-html[data-skin="risozine"] #list .cv {
-  box-shadow: 3px 3px 0 color-mix(in srgb, var(--acc) 70%, transparent);
-}
-html[data-skin="risozine"] #list article:hover .cv {
-  transform: translate(-1.5px, -1.5px);
-  box-shadow: 4px 4px 0 var(--acc2, #5a8bff);
-}
-html[data-skin="risozine"] #nav .nl button.on,
-html[data-skin="risozine"] #nav .nl button[aria-current="page"] {
-  box-shadow: inset 0 -3px 0 #f26072 !important;
-}
-html[data-skin="risozine"] svg.ic { stroke-width: 2.2; stroke-linecap: square; stroke-linejoin: miter; }
-
-/* ============================================================================
-   4. PS1 CRT — 1998 Retro 32-bit Console & Phosphor Scanlines
-   ============================================================================ */
-html[data-skin="ps1"] {
+html[data-skin='ps1'] {
   --skin-display: 'Silkscreen', 'IBM Plex Mono', monospace;
   --skin-body: 'IBM Plex Mono', ui-monospace, monospace;
   --skin-mono: 'IBM Plex Mono', ui-monospace, monospace;
   --skin-radius: 0px;
   --skin-btn-radius: 0px;
-  --skin-card-radius: 2px;
-  --pane-fill: rgb(14 19 30 / .94);
-  --pane-line: rgb(140 175 235 / .28);
-  --bar-fill: rgb(12 16 25 / .93);
+  --skin-card-radius: 1px;
+  --pane-fill: rgb(14 20 34 / 0.96);
+  --pane-line: rgb(140 175 235 / 0.28);
+  --bar-fill: rgb(12 17 28 / 0.94);
   --pane-filter: none;
   --bar-filter: none;
+  --ps1-hi: rgb(255 255 255 / 0.24);
+  --ps1-lo: rgb(0 0 0 / 0.62);
+  --ps1-bar: linear-gradient(90deg, #1b3668 0%, #264886 60%, #15264a 100%);
+  --ps1-bar-ink: #eaf1ff;
 }
-html[data-skin="ps1"][data-mode="light"] {
-  --pane-fill: rgb(224 227 233 / .96);
-  --pane-line: rgb(24 32 43 / .28);
-  --bar-fill: rgb(216 219 226 / .95);
+html[data-skin='ps1'][data-mode='light'] {
+  --pane-fill: rgb(224 227 234 / 0.98);
+  --pane-line: rgb(24 32 43 / 0.28);
+  --bar-fill: rgb(216 219 227 / 0.96);
   --pane-ink: #18202b;
+  --ps1-hi: #fff;
+  --ps1-lo: #7d8594;
+  --ps1-bar: linear-gradient(90deg, #2b50aa 0%, #3d63be 100%);
+  --ps1-bar-ink: #fff;
 }
-html[data-skin="ps1"] #theme_bg {
+html[data-skin='ps1'] #theme_bg {
   background:
-    radial-gradient(ellipse at 50% 25%, #192642 0%, #0d1321 55%, #070a11 100%);
+    radial-gradient(1px 1px at 14% 18%, rgb(255 255 255 / 0.75), transparent 1.5px),
+    radial-gradient(1px 1px at 78% 12%, rgb(255 255 255 / 0.65), transparent 1.5px),
+    radial-gradient(1px 1px at 32% 62%, rgb(255 255 255 / 0.45), transparent 1.5px),
+    radial-gradient(1px 1px at 88% 48%, rgb(255 255 255 / 0.55), transparent 1.5px),
+    radial-gradient(1.5px 1.5px at 52% 28%, rgb(135 206 250 / 0.55), transparent 2px),
+    radial-gradient(1px 1px at 66% 76%, rgb(255 255 255 / 0.5), transparent 1.5px),
+    radial-gradient(1px 1px at 22% 84%, rgb(255 255 255 / 0.4), transparent 1.5px),
+    linear-gradient(180deg, #020308 0%, #050a14 55%, #07101f 100%);
 }
-html[data-skin="ps1"] #theme_bg::before {
-  /* Crisp subtle CRT horizontal phosphor scanlines */
+html[data-skin='ps1'] #theme_bg::before {
   background: repeating-linear-gradient(
     0deg,
-    rgb(0 0 0 / .24) 0px,
-    rgb(0 0 0 / .24) 1px,
+    rgb(0 0 0 / 0.26) 0px,
+    rgb(0 0 0 / 0.26) 1px,
     transparent 1px,
     transparent 3px
   );
-  opacity: .55;
+  opacity: 0.56;
 }
-html[data-skin="ps1"] #theme_bg::after {
-  background: radial-gradient(circle at center, transparent 58%, rgb(0 0 0 / .52) 100%);
+html[data-skin='ps1'] #theme_bg::after {
+  background: radial-gradient(circle at center, transparent 54%, rgb(0 0 0 / 0.52) 100%);
 }
-html[data-skin="ps1"][data-mode="light"] #theme_bg {
-  background: linear-gradient(180deg, #e5e8ee 0%, #d3d7df 100%);
+/* Classic 90s teal desktop wallpaper in light mode (inspired by joeyderuiter.me) */
+html[data-skin='ps1'][data-mode='light'] #theme_bg {
+  background: linear-gradient(180deg, #008080 0%, #006f6f 100%);
 }
-html[data-skin="ps1"][data-mode="light"] #theme_bg::before {
-  background: repeating-linear-gradient(0deg, rgb(0 0 0 / .04) 0px, rgb(0 0 0 / .04) 1px, transparent 1px, transparent 4px);
-  opacity: 1;
+html[data-skin='ps1'][data-mode='light'] #theme_bg::before {
+  background: repeating-linear-gradient(
+    0deg,
+    rgb(0 0 0 / 0.045) 0px,
+    rgb(0 0 0 / 0.045) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  opacity: 0.65;
 }
-html[data-skin="ps1"][data-mode="light"] #theme_bg::after { background: none; }
-html[data-skin="ps1"] #nav .wm { font-size: 13px !important; letter-spacing: .02em; }
-html[data-skin="ps1"] #nav .wm::before { content: "["; opacity: .55; margin-right: 2px; }
-html[data-skin="ps1"] #nav .wm::after {
-  content: "]";
-  opacity: .55;
-  margin-left: 2px;
-  color: var(--acc);
+html[data-skin='ps1'][data-mode='light'] #theme_bg::after {
+  background: none;
 }
-/* Classic 90s beveled memory-card console borders */
-html[data-skin="ps1"] :where(dialog.wmx-on[open], .scsb.wmx-portal, #more:not([hidden])) {
+html[data-skin='ps1'][data-mode='light'] {
+  --ps1-bar: linear-gradient(90deg, #c2410c 0%, #ea580c 60%, #c2410c 100%);
+  --ps1-chrome: #c0c0c0;
+  --ps1-hi: #ffffff;
+  --ps1-lo: #404040;
+  --t1: #111317;
+  --t2: #2f343c;
+  --bg: #d4d0c8;
+  --surf: #ece9e2;
+  --well: #d8d5ce;
+}
+html[data-skin='ps1'][data-mode='light'] #lib {
+  background: #ece9e2;
+  border: 2px solid;
+  border-color: #ffffff #404040 #404040 #ffffff;
+  box-shadow: 0 18px 46px rgb(0 0 0 / 0.35);
+  padding: 18px 20px 26px !important;
+  margin-top: 14px !important;
+}
+html[data-skin='ps1'] #nav .wm {
+  font-size: 12px !important;
+  letter-spacing: 0.02em;
+}
+/* Search engine link / browser URL bar look */
+html[data-skin='ps1'] #nav .sch {
+  background: #06090f !important;
   border: 2px solid !important;
-  border-color: rgb(255 255 255 / .26) rgb(0 0 0 / .55) rgb(0 0 0 / .55) rgb(255 255 255 / .26) !important;
-  box-shadow: 0 12px 30px rgb(0 0 0 / .55) !important;
-}
-html[data-skin="ps1"][data-mode="light"] :where(dialog.wmx-on[open], .scsb.wmx-portal, #more:not([hidden])) {
-  border-color: #fff #7d8594 #7d8594 #fff !important;
-}
-html[data-skin="ps1"] #nav .nl button.on,
-html[data-skin="ps1"] #nav .nl button[aria-current="page"] {
-  box-shadow: inset 0 -2px 0 #f2b63d !important;
-}
-html[data-skin="ps1"] #lib .head h2,
-html[data-skin="ps1"] #me_hd h2,
-html[data-skin="ps1"] #reviews h2 { font-size: 15px !important; }
-html[data-skin="ps1"] svg.ic { stroke-linecap: square; stroke-linejoin: miter; }
-
-/* ============================================================================
-   6. OSCILLOSCOPE — 1970s Analog Sound Lab & Precision Graticule
-   ============================================================================ */
-html[data-skin="oscilloscope"] {
-  --skin-display: 'Space Mono', monospace;
-  --skin-body: 'DM Sans', system-ui, sans-serif;
-  --skin-mono: 'Space Mono', monospace;
-  --skin-radius: 3px;
-  --skin-btn-radius: 3px;
-  --skin-card-radius: 2px;
-  --pane-fill: rgb(16 21 17 / .93);
-  --pane-line: rgb(108 224 138 / .22);
-  --bar-fill: rgb(14 18 15 / .90);
-}
-html[data-skin="oscilloscope"][data-mode="light"] {
-  --pane-fill: rgb(233 235 231 / .95);
-  --pane-line: rgb(26 30 27 / .18);
-  --bar-fill: rgb(229 232 227 / .92);
-  --pane-ink: #1a1e1b;
-}
-html[data-skin="oscilloscope"] #theme_bg {
-  background-color: #101511;
-  background-image:
-    linear-gradient(rgb(108 224 138 / .07) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(108 224 138 / .07) 1px, transparent 1px),
-    linear-gradient(rgb(108 224 138 / .028) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(108 224 138 / .028) 1px, transparent 1px);
-  background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
-}
-html[data-skin="oscilloscope"] #theme_bg::after {
-  background: radial-gradient(ellipse at 50% 40%, rgb(108 224 138 / .06) 0%, transparent 60%, rgb(0 0 0 / .45) 100%);
-}
-html[data-skin="oscilloscope"][data-mode="light"] #theme_bg {
-  background-color: #e7e9e5;
-  background-image:
-    linear-gradient(rgb(26 30 27 / .08) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(26 30 27 / .08) 1px, transparent 1px),
-    linear-gradient(rgb(26 30 27 / .03) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(26 30 27 / .03) 1px, transparent 1px);
-  background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
-}
-html[data-skin="oscilloscope"][data-mode="light"] #theme_bg::after { background: none; }
-/* Tiny phosphor sine-wave mark beside Shelf wordmark */
-html[data-skin="oscilloscope"] #nav .wm { letter-spacing: .04em; font-weight: 700; }
-html[data-skin="oscilloscope"] #nav .wm::before {
-  content: "";
-  display: inline-block;
-  width: 18px;
-  height: 11px;
-  margin-right: 7px;
-  vertical-align: -1px;
-  background: var(--acc);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 14'%3E%3Cpath d='M1 7Q6 0 12 7T23 7' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center/contain;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 14'%3E%3Cpath d='M1 7Q6 0 12 7T23 7' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center/contain;
-}
-html[data-skin="oscilloscope"] #nav .nl button.on,
-html[data-skin="oscilloscope"] #nav .nl button[aria-current="page"] {
-  box-shadow: inset 0 -2px 0 var(--acc) !important;
-}
-html[data-skin="oscilloscope"] svg.ic { stroke-linecap: square; stroke-linejoin: miter; stroke-width: 1.65; }
-
-/* ============================================================================
-   Theme Picker Gallery Cards (Settings -> Theme)
-   ============================================================================ */
-#um_dlg .um-grid {
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: 8px !important;
-}
-#me_body .um-grid {
-  display: grid !important;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) !important;
-  gap: 10px !important;
-}
-.opt .um-card {
-  display: flex;
-  flex-direction: column;
-  padding: 4px !important;
-  border-radius: 7px !important;
-  overflow: hidden;
-  transition: transform .14s ease, border-color .14s ease;
-}
-.opt .um-card:hover { transform: translateY(-1px); }
-.opt .um-card i.sw {
-  display: block;
-  width: 100%;
-  height: 54px !important;
-  margin-bottom: 5px !important;
-  padding: 6px !important;
-  border-radius: 5px !important;
-  background-size: cover !important;
-  background-position: center !important;
+  border-color: #000000 rgb(255 255 255 / 0.35) rgb(255 255 255 / 0.35) #000000 !important;
+  border-radius: 0 !important;
+  padding-left: 8px !important;
   position: relative;
-  overflow: hidden;
-  border: 1px solid rgb(255 255 255 / .12);
 }
-html[data-mode="light"] .opt .um-card i.sw { border-color: rgb(0 0 0 / .12); }
-.opt .um-card i.sw::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, transparent 35%, rgb(0 0 0 / .42) 100%);
-  pointer-events: none;
+html[data-skin='ps1'][data-mode='light'] #nav .sch {
+  background: #ffffff !important;
+  border-color: #404040 #ffffff #ffffff #404040 !important;
 }
-.opt .um-card i.sw u,
-.opt .um-card i.sw s { position: relative; z-index: 2; }
-.opt .um-card i.sw s { position: absolute !important; right: 6px; bottom: 6px; width: 16px; height: 7px; border-radius: 2px; }
-.opt .um-card .um-cn {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px;
-  padding: 0 2px 2px !important;
-  text-align: left;
-  line-height: 1.25;
+@layer window-material {
+  /* Classic 90s OS beveled windows with blue/orange title bar + [_][□][×] control icons */
+  html[data-skin='ps1']
+    :where(
+      dialog[open]:not(#lb),
+      dialog.wmx-on[open],
+      .scsb.wmx-portal,
+      #more:not([hidden]),
+      #nx_customizer[open]
+    ) {
+    background: var(--pane-fill) !important;
+    border: 2px solid !important;
+    border-color: var(--ps1-hi) var(--ps1-lo) var(--ps1-lo) var(--ps1-hi) !important;
+    border-radius: 0 !important;
+    box-shadow:
+      4px 4px 0 rgb(0 0 0 / 0.45),
+      0 18px 42px rgb(0 0 0 / 0.56) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  html[data-skin='ps1'] :where(dialog[open]:not(#lb), #um_dlg) > header {
+    background: linear-gradient(90deg, #000080 0%, #1084d0 100%) !important;
+    color: #fff !important;
+    border-bottom: 2px solid var(--ps1-lo) !important;
+    font-size: 12px;
+    letter-spacing: 0.02em;
+    padding: 6px 8px !important;
+    position: relative;
+  }
+  html[data-skin='ps1'][data-mode='light'] :where(dialog[open]:not(#lb), #um_dlg) > header {
+    background:
+      linear-gradient(90deg, #ea580c 0%, #ea580c 42%, transparent 42%),
+      repeating-linear-gradient(0deg, #ffffff 0 1px, #9ca3af 1px 2px) !important;
+    color: #111317 !important;
+    border-bottom: 2px solid #404040 !important;
+  }
+  html[data-skin='ps1'] :where(dialog[open]:not(#lb), #um_dlg) > header button {
+    color: #111317 !important;
+    border: 2px solid !important;
+    border-color: #ffffff #404040 #404040 #ffffff !important;
+    background: #c0c0c0 !important;
+    border-radius: 0 !important;
+    width: 22px !important;
+    height: 20px !important;
+    min-width: 22px !important;
+    padding: 0 !important;
+    font:
+      700 12px/1 'IBM Plex Mono',
+      monospace !important;
+  }
+  html[data-skin='ps1'] :where(dialog[open]:not(#lb), #um_dlg) > footer {
+    border-top: 2px solid var(--ps1-hi) !important;
+    background: color-mix(in srgb, var(--well) 92%, var(--surf)) !important;
+  }
+  /* Beveled 90s Dock/Taskbar styling for sort strip */
+  html[data-skin='ps1'] #lib #sorts {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--surf) 95%, #fff) 0%,
+      var(--well) 100%
+    ) !important;
+    border: 2px solid !important;
+    border-color: var(--ps1-hi) var(--ps1-lo) var(--ps1-lo) var(--ps1-hi) !important;
+    border-radius: 0 !important;
+    padding: 3px 4px !important;
+    box-shadow: 0 2px 0 rgb(0 0 0 / 0.28) !important;
+  }
+  html[data-skin='ps1'] #nav .nl button.on,
+  html[data-skin='ps1'] #nav .nl button[aria-current='page'] {
+    background: var(--well) !important;
+    border: 2px solid !important;
+    border-color: var(--ps1-lo) var(--ps1-hi) var(--ps1-hi) var(--ps1-lo) !important;
+    box-shadow: none !important;
+  }
+  html[data-skin='ps1'] #lib #tabs {
+    background: var(--well) !important;
+    border: 2px solid !important;
+    border-color: var(--ps1-lo) var(--ps1-hi) var(--ps1-hi) var(--ps1-lo) !important;
+    border-radius: 0 !important;
+    padding: 3px !important;
+    gap: 3px !important;
+    box-shadow: none !important;
+  }
+  html[data-skin='ps1'] #lib #tabs button[data-t] {
+    padding: 6px 10px !important;
+    background: color-mix(in srgb, var(--surf) 70%, var(--well)) !important;
+    border: 1px solid !important;
+    border-color: var(--ps1-hi) var(--ps1-lo) var(--ps1-lo) var(--ps1-hi) !important;
+    border-radius: 0 !important;
+    color: var(--t2) !important;
+    font-family: 'Silkscreen', 'IBM Plex Mono', monospace !important;
+    font-size: 10.5px !important;
+    letter-spacing: 0.01em;
+    transition:
+      background-color 0.1s linear,
+      color 0.1s linear !important;
+  }
+  html[data-skin='ps1'] #lib #tabs button[data-t]:hover {
+    color: var(--t1) !important;
+    background: color-mix(in srgb, var(--acc) 14%, var(--surf)) !important;
+  }
+  html[data-skin='ps1'] #lib #tabs button[data-t][aria-pressed='true'] {
+    background: var(--ps1-bar) !important;
+    color: #fff !important;
+    border-color: var(--acc) !important;
+    box-shadow: inset 0 2px 0 var(--acc) !important;
+  }
+  html[data-skin='ps1'] #lib #tabs button.rt {
+    margin-left: 3px;
+    background: transparent !important;
+    border: 1px dashed color-mix(in srgb, var(--t2) 55%, transparent) !important;
+    border-radius: 0 !important;
+    color: var(--t2) !important;
+    font-family: 'IBM Plex Mono', monospace !important;
+    font-size: 11px !important;
+  }
+  html[data-skin='ps1'] #lib #tabs button.rt[aria-pressed='true'] {
+    border-style: solid !important;
+    border-color: var(--acc2) !important;
+    background: color-mix(in srgb, var(--acc2) 18%, var(--surf)) !important;
+    color: var(--t1) !important;
+  }
+  html[data-skin='ps1'] #lib #tabs .segment-indicator {
+    display: none !important;
+  }
 }
-.opt .um-card .um-cn > span {
+/* Segmented EXP/HP block progress bar on Continue reading */
+html[data-skin='ps1'] #lib #strip-resume .shelf-item[style*='--gauge']::after {
+  content: '';
   display: block;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-weight: 600;
-}
-.opt .um-card .um-cn small {
-  display: block;
-  font-size: 10px !important;
-  font-weight: 400;
-  color: var(--t3);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-/* Custom CSS miniature preview swatches for procedural themes */
-.opt .um-card[data-set="theme:PS1 CRT"] i.sw {
-  background: repeating-linear-gradient(0deg, rgb(0 0 0 / .32) 0 1px, transparent 1px 3px),
-    radial-gradient(ellipse at 50% 35%, #233863 0%, #0d1321 75%) !important;
-}
-.opt .um-card[data-set="theme:Oscilloscope"] i.sw {
+  height: 6px;
+  margin: 6px 2px 0;
   background:
-    linear-gradient(rgb(108 224 138 / .22) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(108 224 138 / .22) 1px, transparent 1px),
-    #0e1510 !important;
-  background-size: 12px 12px, 12px 12px, auto !important;
+    repeating-linear-gradient(90deg, transparent 0 6px, var(--bg) 6px 8px),
+    linear-gradient(90deg, var(--acc) var(--gauge), color-mix(in srgb, var(--t1) 12%, transparent) 0);
 }
-.opt .um-card[data-set="theme:Ukiyo-e"] i.sw { background-image: url('../assets/themes/ukiyoe.jpg') !important; background-position: center bottom !important; }
-.opt .um-card[data-set="theme:Riso Zine"] i.sw { background-image: url('../assets/themes/risozine.jpg') !important; }
+html[data-skin='ps1'] #lib .shelf-art b {
+  border: 1px solid var(--ps1-hi);
+  background: #1b3668;
+  color: var(--acc);
+  border-radius: 0;
+  font-family: 'Silkscreen', monospace;
+  font-size: 10px;
+}
+html[data-skin='ps1'] #lib .head h2,
+html[data-skin='ps1'] #me_hd h2,
+html[data-skin='ps1'] #reviews h2 {
+  font-size: 15px !important;
+}
+html[data-skin='ps1'] svg.ic {
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
 
-/* Preview each theme's name in its own signature typeface inside the picker */
-.opt .um-card[data-set="theme:Ukiyo-e"] .um-cn > span { font-family: 'Shippori Mincho', serif; }
-.opt .um-card[data-set="theme:Riso Zine"] .um-cn > span { font-family: 'Bricolage Grotesque', sans-serif; }
-.opt .um-card[data-set="theme:PS1 CRT"] .um-cn > span { font-family: 'Silkscreen', monospace; font-size: 10.5px; }
-.opt .um-card[data-set="theme:Oscilloscope"] .um-cn > span { font-family: 'Space Mono', monospace; font-size: 10.5px; }
+/* ============================================================================
+   5. COMICK — Modern Digital Manga & Webtoon Reader
+   ============================================================================ */
+html[data-skin='comick'] {
+  --skin-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  --skin-body: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  --skin-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --skin-radius: 10px;
+  --skin-btn-radius: 7px;
+  --skin-card-radius: 8px;
+  --cmk-line: color-mix(in srgb, var(--t1) 14%, var(--surf));
+  --cmk-grad: linear-gradient(90deg, var(--acc) 0%, var(--acc2) 100%);
+}
+html[data-skin='comick'][data-mode='light'] {
+  --cmk-line: rgb(15 23 42 / 0.13);
+}
+html[data-skin='comick'] #nav {
+  border-bottom: 1px solid var(--cmk-line) !important;
+  position: sticky;
+}
+html[data-skin='comick'] #nav .wm {
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+@layer window-material {
+  /* Crisp comic-panel floating sheet windows */
+  html[data-skin='comick']
+    :where(
+      dialog[open]:not(#lb),
+      dialog.wmx-on[open],
+      .scsb.wmx-portal,
+      #more:not([hidden]),
+      #nx_customizer[open]
+    ) {
+    background: var(--surf) !important;
+    border: 1.5px solid color-mix(in srgb, var(--t1) 18%, var(--surf)) !important;
+    border-radius: 12px !important;
+    box-shadow:
+      0 20px 50px rgb(2 6 23 / 0.42),
+      0 0 0 1px color-mix(in srgb, var(--acc) 18%, transparent) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  html[data-skin='comick'][data-mode='light']
+    :where(
+      dialog[open]:not(#lb),
+      dialog.wmx-on[open],
+      .scsb.wmx-portal,
+      #more:not([hidden]),
+      #nx_customizer[open]
+    ) {
+    box-shadow:
+      4px 4px 0 rgb(15 23 42 / 0.09),
+      0 18px 40px rgb(15 23 42 / 0.12) !important;
+  }
+  html[data-skin='comick'] :where(dialog[open]:not(#lb), #um_dlg) > header {
+    background:
+      var(--cmk-grad) top / 100% 3px no-repeat,
+      color-mix(in srgb, var(--acc) 6%, var(--surf)) !important;
+    border-bottom: 1px solid var(--cmk-line) !important;
+  }
+  html[data-skin='comick'] :where(dialog[open]:not(#lb), #um_dlg) > footer {
+    border-top: 1px solid var(--cmk-line) !important;
+  }
+  html[data-skin='comick'] #nav .nl button.on,
+  html[data-skin='comick'] #nav .nl button[aria-current='page'] {
+    color: var(--acc) !important;
+    font-weight: 700;
+    box-shadow: inset 0 -2.5px 0 var(--acc) !important;
+  }
+  html[data-skin='comick'] #lib #tabs {
+    background: color-mix(in srgb, var(--surf) 85%, var(--bg)) !important;
+    border: 1.5px solid var(--cmk-line) !important;
+    border-radius: 10px !important;
+    padding: 4px !important;
+    gap: 4px !important;
+    box-shadow: 2px 2px 0 color-mix(in srgb, var(--t1) 8%, transparent) !important;
+  }
+  html[data-skin='comick'] #lib #tabs button[data-t] {
+    padding: 6px 12px !important;
+    border-radius: 7px !important;
+    background: transparent !important;
+    color: var(--t2) !important;
+    font-weight: 700 !important;
+    font-size: 12.5px !important;
+    letter-spacing: -0.01em;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease,
+      transform 0.15s ease !important;
+  }
+  html[data-skin='comick'] #lib #tabs button[data-t]:hover {
+    color: var(--t1) !important;
+    background: color-mix(in srgb, var(--acc) 10%, transparent) !important;
+  }
+  html[data-skin='comick'] #lib #tabs button[data-t][aria-pressed='true'] {
+    background: var(--cmk-grad) !important;
+    color: #fff !important;
+    box-shadow: 0 2px 10px color-mix(in srgb, var(--acc) 36%, transparent) !important;
+  }
+  html[data-skin='comick'] #lib #tabs button.rt {
+    margin-left: 4px;
+    border: 1.5px solid var(--cmk-line) !important;
+    background: var(--surf) !important;
+    color: var(--t2) !important;
+    font-weight: 600;
+    font-size: 12px !important;
+  }
+  html[data-skin='comick'] #lib #tabs button.rt[aria-pressed='true'] {
+    border-color: var(--acc) !important;
+    background: color-mix(in srgb, var(--acc) 14%, var(--surf)) !important;
+    color: var(--acc) !important;
+  }
+  html[data-skin='comick'] #lib #tabs .segment-indicator {
+    background: var(--cmk-grad) !important;
+    border-radius: 7px !important;
+  }
+  html[data-skin='comick'] #lib #sorts {
+    border: 1.5px solid var(--cmk-line) !important;
+    background: var(--surf) !important;
+  }
+  html[data-skin='comick'] #lib #sorts button[aria-pressed='true'] {
+    background: color-mix(in srgb, var(--acc) 16%, var(--surf)) !important;
+    color: var(--acc) !important;
+    font-weight: 700;
+  }
+}
+/* Diagonal halftone placeholder & chapter velocity bar */
+html[data-skin='comick'] #lib .shelf-item,
+html[data-skin='comick'] #lib #list:not(.rows) article:not(.pick) {
+  border-radius: 9px;
+  background: var(--surf);
+  padding: 5px 5px 8px;
+  transition:
+    transform 0.16s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html[data-skin='comick'] #lib .shelf-item:hover,
+  html[data-skin='comick'] #lib #list:not(.rows) article:not(.pick):hover {
+    transform: translateY(-2px);
+    border-color: var(--acc);
+  }
+}
+html[data-skin='comick'] #lib .shelf-art b {
+  background: var(--cmk-grad);
+  color: #fff;
+  border-radius: 5px;
+  font-family: var(--skin-mono);
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgb(2 6 23 / 0.35);
+}
+html[data-skin='comick'] #lib .shelf-art > span {
+  background:
+    radial-gradient(color-mix(in srgb, var(--acc) 18%, transparent) 1px, transparent 1px) 0 0 / 8px 8px,
+    var(--surf);
+  color: var(--acc);
+  font-weight: 800;
+}
+html[data-skin='comick'] #lib #strip-resume .shelf-item[style*='--gauge']::after {
+  content: '';
+  display: block;
+  height: 3.5px;
+  margin: 6px 2px 0;
+  border-radius: 99px;
+  background: linear-gradient(
+    90deg,
+    var(--acc) 0%,
+    var(--acc2) var(--gauge),
+    color-mix(in srgb, var(--t1) 12%, transparent) var(--gauge)
+  );
+}
+html[data-skin='comick'] #lib .shelf-heading {
+  border-bottom: 1.5px solid var(--cmk-line);
+  padding-bottom: 6px;
+}
 
 /* Respect reduced-motion */
-@media (prefers-reduced-motion: reduce) {
-  #theme_bg, .opt .um-card { transition: none !important; }
+@media (max-width: 700px) {
+  html[data-skin] #lib #tabs {
+    overflow-x: auto;
+    flex-wrap: nowrap !important;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  html[data-skin] #lib #tabs::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* One compact picker for the floating window and profile settings. */
+.theme-picker {
+  container-type: inline-size;
+  display: grid;
+  gap: 8px;
+  font-family: Inter, system-ui, sans-serif;
+}
+@layer window-material {
+  .theme-picker :is(.um-seg, .um-grid) {
+    margin: 0 !important;
+  }
+  .theme-picker .um-seg button {
+    min-width: 0;
+    min-height: 31px;
+    padding-inline: 3px !important;
+    font:
+      500 12px/1.25 Inter,
+      system-ui,
+      sans-serif !important;
+  }
+  .theme-picker .um-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px !important;
+  }
+  .theme-picker button.um-card {
+    display: grid;
+    align-items: center;
+    align-content: center;
+    gap: 5px;
+    padding: 5px !important;
+    min-width: 0;
+    min-height: 60px;
+    color: var(--t1) !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    text-align: center;
+  }
+  .theme-picker button.um-card:hover {
+    background: color-mix(in srgb, var(--t1) 7%, transparent) !important;
+  }
+  .theme-picker button.um-card.on {
+    background: color-mix(in srgb, var(--acc) 15%, transparent) !important;
+    box-shadow: inset 0 0 0 1.5px var(--acc) !important;
+  }
+  .theme-picker .um-card .um-cn {
+    display: block !important;
+    color: inherit;
+    font:
+      600 11px/1.25 Inter,
+      system-ui,
+      sans-serif !important;
+    letter-spacing: -0.02em;
+    padding: 0 !important;
+    overflow-wrap: anywhere;
+  }
+  .theme-picker .um-card .um-cn small {
+    display: none !important;
+  }
+  .theme-picker .um-card i.sw {
+    width: 100%;
+    height: 31px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0;
+    box-shadow: inset 0 0 0 1px rgb(128 128 128 / 0.16);
+    background: var(
+        --plate,
+        linear-gradient(117deg, var(--base) 38%, var(--panel) 38% 74%, var(--highlight) 74%)
+      )
+      center / cover;
+  }
+  .theme-picker .um-card[data-plate='ukiyoe'] i.sw {
+    background-position: center 32%;
+  }
+  .theme-picker .um-card[data-set='theme:PS1 CRT'] i.sw {
+    background:
+      repeating-linear-gradient(transparent 0 2px, #0002 2px 3px),
+      linear-gradient(130deg, #131c35, #29608a 66%, #2dbdae);
+  }
+  .theme-picker .um-card[data-set='theme:Apex 07'] i.sw {
+    background: linear-gradient(
+      118deg,
+      var(--base) 45%,
+      var(--highlight) 45% 54%,
+      var(--base) 54% 58%,
+      var(--highlight) 58% 62%,
+      var(--panel) 62%
+    );
+  }
+  .theme-picker .um-card[data-set='theme:Transit'] i.sw {
+    background:
+      linear-gradient(
+        transparent 41%,
+        var(--highlight) 41% 48%,
+        transparent 48% 55%,
+        #f09b45 55% 62%,
+        transparent 62%
+      ),
+      var(--panel);
+  }
+  .theme-picker .theme-colours {
+    display: flex;
+    justify-content: space-around;
+    gap: 5px;
+  }
+  .theme-picker .theme-colours label {
+    display: grid;
+    justify-items: center;
+    margin: 0;
+    font:
+      500 11px/1.2 Inter,
+      system-ui,
+      sans-serif;
+  }
+  .theme-picker input[type='color'] {
+    width: 54px;
+    height: 32px;
+    padding: 0;
+    cursor: pointer;
+  }
+  @container (min-width: 330px) {
+    .theme-picker .um-grid {
+      grid-template-columns: repeat(auto-fit, minmax(158px, 1fr));
+    }
+    .theme-picker button.um-card {
+      text-align: left !important;
+      grid-template-columns: 48px 1fr;
+      gap: 8px;
+      min-height: 52px;
+    }
+    .theme-picker .um-card i.sw {
+      height: 40px !important;
+    }
+    .theme-picker .um-card .um-cn {
+      font-size: 13px !important;
+    }
+    .theme-picker .um-card .um-cn small {
+      display: block !important;
+      color: var(--t2) !important;
+      font:
+        400 10.5px/1.25 Inter,
+        system-ui,
+        sans-serif !important;
+      letter-spacing: 0 !important;
+    }
+  }
+  @container (max-width: 218px) {
+    .theme-picker .um-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+}
+
+/* Keep navigation readable with the narrower typefaces as well as system fallbacks. */
+@layer window-material {
+  html[data-skin] #nav .nl {
+    gap: 3px;
+  }
+  html[data-skin] #nav .nl button {
+    padding-inline: 7px !important;
+    min-height: 32px;
+  }
+  html[data-skin] #lib #tabs {
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    max-width: 100%;
+    scrollbar-width: none;
+  }
+  html[data-skin] #lib #tabs button {
+    flex-shrink: 0;
+  }
+  html[data-skin] #lib #tabrow {
+    margin-bottom: 6px;
+  }
+  html[data-skin] #lib .bar {
+    margin-bottom: 8px;
+  }
+}
+html[data-skin] #lib .book-shelf {
+  margin-bottom: 16px;
+}
+html[data-skin] #lib .shelf-heading {
+  margin-bottom: 7px;
+}
+html[data-skin]:not(.scmode) #lib #sc:has(#sc_stage[hidden]) {
+  margin-bottom: 12px;
+}
+html[data-skin] #lib .shelf-heading > :is(button, h2) {
+  margin-block: 0;
+}
+html[data-skin] #lib .shelf-heading > button:not(.fold-shelf) {
+  border: 0;
+}
+
+/* Put progress beside each cover. Keep explicit column counts, custom
+   landscape covers and the spacious layout on their existing tracks. */
+@layer window-material {
+  html[data-nx-columns='auto'][data-nx-cover-ratio='portrait']:not([data-nx-density='spacious']) #lib {
+    & #strip-ranking {
+      grid-template-columns: repeat(
+        auto-fill,
+        minmax(min(100%, var(--nx-card-min, 160px) * 0.82), 1fr)
+      ) !important;
+    }
+    & #strip-resume:not(:has([data-shape='landscape'])) {
+      grid-template-columns: repeat(
+        auto-fill,
+        minmax(min(100%, max(154px, var(--nx-card-min, 160px) * 1.17)), 1fr)
+      ) !important;
+      & .shelf-item {
+        display: grid !important;
+        grid-template-columns: 50px minmax(0, 1fr);
+        grid-template-rows: 1fr auto auto;
+        padding: 6px !important;
+        background: var(--bar-fill, var(--surf));
+        border-radius: var(--skin-card-radius, 8px);
+        gap: 3px 9px;
+        position: relative;
+        align-items: center;
+      }
+      & .shelf-art {
+        grid-row: 1 / -1;
+        grid-column: 1;
+        aspect-ratio: 257/362;
+      }
+      & .shelf-art span {
+        font-size: 22px;
+      }
+      & .shelf-art i {
+        inset: auto 3px 3px auto;
+        width: 26px;
+        font-size: 9px;
+      }
+      & .shelf-item h3,
+      & .shelf-meta {
+        padding: 0;
+        margin: 0;
+        min-width: 0;
+        text-align: left;
+        grid-column: 2;
+        line-height: 1.25;
+        letter-spacing: 0;
+        overflow-wrap: anywhere;
+      }
+      & .shelf-item h3 {
+        grid-row: 1;
+        font-size: 13px;
+      }
+      & .shelf-meta {
+        grid-row: 2;
+        justify-content: space-between;
+        font-size: 11px;
+      }
+      & .shelf-item[style*='--gauge']::after {
+        grid-column: 2;
+        grid-row: 3;
+        display: block;
+        margin: 2px 0;
+      }
+    }
+  }
+}
+/* Match the ink to the actual surface, including dynamically inserted controls. */
+@layer window-material {
+  html[data-mode='light']:not(.pgm)
+    :is(#nav .nl, #nav #trk, #sc .sct, #lib #views, #lib #sorts, #lib #tabs)
+    button,
+  html[data-mode='light'] #um_dlg .um-seg button,
+  html[data-mode='light'] #um_dlg .um-card .um-cn,
+  html[data-mode='light'] #um_dlg footer button:not(.main) {
+    color: var(--t1) !important;
+  }
+  html[data-mode='light'] #nav #trk {
+    background: var(--surf) !important;
+  }
+  html[data-mode='light'] #nav #trk button.on,
+  html[data-mode='light'] #nav #trk button[aria-pressed='true'] {
+    background: var(--line) !important;
+  }
+  html[data-mode='light']:not(.pgm) #lib #shelf-ranking .shelf-item .shelf-meta strong,
+  html[data-mode='light']:not(.pgm) #lib #list article .tile {
+    color: color-mix(in srgb, var(--acc) 62%, var(--t1)) !important;
+  }
+  html[data-mode='light'] #um_dlg footer button.main {
+    background: var(--t1) !important;
+    color: var(--surf) !important;
+  }
+  html[data-mode='light']:not(.pgm) #sc .sct button svg {
+    color: inherit !important;
+  }
+  html[data-mode='light'] #nav .um #um_me {
+    color: white !important;
+  }
+  html[data-mode='light'] #nav .nl button:where(.on, [aria-current='page']) {
+    box-shadow: inset 0 -2px var(--acc) !important;
+  }
+  html[data-mode='light'][data-skin='vespers'] #nav {
+    background: var(--surf) !important;
+  }
+  #um_dlg:has(.theme-picker) .um-lib-back {
+    display: none !important;
+  }
+  @media (max-width: 700px) {
+    html[data-skin] #nav {
+      row-gap: 5px !important;
+      column-gap: 7px !important;
+      padding: 7px 10px !important;
+    }
+    html[data-skin] #nav #trk {
+      flex: 1 1 0 !important;
+      min-width: 84px !important;
+      overflow-x: auto !important;
+      scrollbar-width: none;
+    }
+    html[data-skin] #nav .um {
+      gap: 4px !important;
+    }
+    html[data-skin] #nav .nl {
+      justify-content: safe space-around;
+      max-width: 100%;
+      padding: 0;
+    }
+    html[data-skin] #nav .sch {
+      height: 36px !important;
+    }
+  }
+}
+
+@layer window-material {
+  dialog.wmx-on > header [data-window-size] svg,
+  #um_dlg > header button svg,
+  #nav .um button svg,
+  #sc .sct button svg,
+  #lib .head button svg,
+  #lib #views button svg {
+    width: 18px !important;
+    height: 18px !important;
+    fill: none !important;
+    stroke: currentColor !important;
+    stroke-width: 1.75 !important;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vertical-align: middle;
+    pointer-events: none;
+  }
+  html[data-mode='light'] #um_dlg > header button {
+    color: var(--t1) !important;
+  }
+  html[data-mode='light'][data-skin='ps1'] #um_dlg > header button {
+    color: #fff !important;
+  }
+  @media (min-width: 701px) and (max-width: 960px) {
+    html[data-skin]:not(.g1, .g2, .g3) #nav {
+      flex-wrap: wrap !important;
+      row-gap: 3px !important;
+    }
+    html[data-skin]:not(.g1, .g2, .g3) #nav .nl {
+      order: 10 !important;
+      flex: 1 0 100% !important;
+      justify-content: center;
+    }
+  }
 }

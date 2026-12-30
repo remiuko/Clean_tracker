@@ -77,6 +77,12 @@ const ago=t => {
   return h<1? 'just now':h<24? Math.floor(h)+'h ago':Math.floor(h/24)+'d ago'
 };
 
+const filterIcon=path=>`<svg aria-hidden="true" class="filter-icon" viewBox="0 0 24 24"><path d="${path}"/></svg>`;
+const filterIcons={
+  rated:filterIcon('M12 2.6l3 6 6.7 1-4.85 4.7 1.15 6.6-6-3.1L6 21l1.15-6.6L2.3 9.6l6.7-1z'),
+  fresh:filterIcon('M5 5h8M5 11h9M5 17h14M19 2v6m-3-3h6'),
+  next:filterIcon('M4 5l10 7-10 7zM19 5v14')
+};
 const btn=(a,k,on,t) => `<button data-${a}="${k}" aria-pressed="${on}">${t}</button>`;
 
 
@@ -432,7 +438,7 @@ function draw() {
   renderLibraryStats(FL,tracker);
 
   const pickCount=FL.filter(m=>m.status==='Reading'&&behind(m)).length;
-  renderLibraryControl('#tabs',btn('t','',!tab,'All')+TABS.map(s => btn('t',s,tab===s,L(s))).join('')+`<button data-r="1" class="rt" aria-pressed="${rated}">★ Rated</button><button data-n="1" class="rt" aria-pressed="${onlyNew}" title="Titles with chapters you haven’t read">● New chapters${FL.some(behind)? ' ('+FL.filter(behind).length+')':''}</button><button data-p="1" class="rt" aria-pressed="${pickNext}" title="Reading titles with unread chapters, most recently updated first">↻ Pick up next${pickCount?' ('+pickCount+')':''}</button>`);
+  renderLibraryControl('#tabs',btn('t','',!tab,'All')+TABS.map(s => btn('t',s,tab===s,L(s))).join('')+`<button data-r="1" class="rt" aria-pressed="${rated}">${filterIcons.rated}Rated</button><button data-n="1" class="rt" aria-pressed="${onlyNew}" title="Titles with chapters you haven’t read">${filterIcons.fresh}New<span class="filter-long"> chapters</span>${FL.some(behind)? ' ('+FL.filter(behind).length+')':''}</button><button data-p="1" class="rt" aria-pressed="${pickNext}" title="Reading titles with unread chapters, most recently updated first">${filterIcons.next}<span class="filter-long">Pick up </span>next${pickCount?' ('+pickCount+')':''}</button>`);
 
   $('#shown').textContent=(v.length===FL.length? FL.length+' titles':v.length+' of '+FL.length+' titles')+(sortOn()&&window.Sortable? ' · drag to reorder (long-press on touch)':'');
 

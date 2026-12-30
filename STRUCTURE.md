@@ -52,6 +52,12 @@ js/    loaded in numeric order - they share globals, so keep the order
 - 24-scroll-flag.js
 - 25-showcase-add-tap.js
 
+## Themes
+- js/shelf-editions.js supplies the illustrated catalogue, artwork paths and navigation inset. js/07-settings-theme-data.js handles the picker and remembers each painting’s Fit, Fill or Plain choice in local storage.
+- css/themes.css styles the shared controls and previews. css/editions.css styles individual layouts. The illustrations on the filter bars use the existing folder buttons and their pressed state.
+- assets/themes/ukiyoe.webp and ukiyoe-small.webp are resized from Katsushika Hokusai’s [Under the Wave off Kanagawa](https://www.metmuseum.org/art/collection/search/45434), The Metropolitan Museum of Art, public domain.
+- Run `python tests/editions.py` to check the picker, responsive layout and offline artwork.
+
 ## Rules of thumb
 - New feature: add css/NN-name.css and js/NN-name.js, add the <link>/<script> to index.html in order, add both to SHELL in sw.js, bump VER.
 - Fixing something: edit the file that owns it. The *-fixes / ui-pass files are older patch layers; fold their rules into the owning file when you touch them.

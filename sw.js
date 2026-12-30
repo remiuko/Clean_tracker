@@ -2,7 +2,7 @@
    Bump VER on every release, including HTML-only changes. Update the ?v=
    suffix for every changed script or stylesheet in both index.html and SHELL. */
 
-const VER='clean-shelf-v180';
+const VER='clean-shelf-v187';
 
 const SHELL=[
   './js/atmosphere.js?v=166',
@@ -21,27 +21,27 @@ const SHELL=[
   './css/09-windows.css?v=104',
   './css/10-notion-editor.css?v=166',
   './css/11-ui-fixes.css?v=174',
-  './css/12-customizer.css?v=174',
+  './css/12-customizer.css?v=187',
   './css/13-reading.css?v=166',
   './css/14-shelves.css?v=166',
   './css/15-verdict.css?v=166',
   './css/16-materials.css?v=174',
-  './css/themes.css?v=178',
-  './css/editions.css?v=178',
+  './css/themes.css?v=187',
+  './css/editions.css?v=187',
   './css/taste-genome.css?v=166','./js/taste-genome.js?v=154',
   './css/constellation.css?v=158','./js/constellation.js?v=158',
   // scripts (load order)
   './js/00-isolate.js?v=86',
   './js/01-core.js?v=106',
   './js/02-storage-sync.js?v=159',
-  './js/03-library-render.js?v=177',
+  './js/03-library-render.js?v=187',
   './js/04-import-export.js?v=164',
   './js/review-studio.js?v=174',
   './js/05-reviews-insights.js?v=165',
   './js/06-showcase-color-engine.js?v=147',
   './js/06-showcase.js?v=174',
-  './js/shelf-editions.js?v=178',
-  './js/07-settings-theme-data.js?v=178',
+  './js/shelf-editions.js?v=187',
+  './js/07-settings-theme-data.js?v=187',
   './js/08-anilist-backup-reminder.js?v=166',
   './js/09-edit-form.js?v=166',
   './js/10-popup-behaviour.js?v=91',
@@ -62,7 +62,7 @@ const SHELL=[
   './js/sky-cycle.js?v=180',
   './js/20-fx-controls.js?v=180',
   './js/21-ui-pass.js?v=91',
-  './js/22-window-manager.js?v=174',
+  './js/22-window-manager.js?v=187',
   './js/visual-search.js?v=151','./js/visual-worker.js?v=151','./js/visual-dna.js?v=151','./css/visual-search.css?v=166',
   './js/23-notion-editor.js?v=174',
   './js/01-motion.js?v=134',

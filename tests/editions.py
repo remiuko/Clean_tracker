@@ -8,8 +8,9 @@ from threading import Thread
 from playwright.sync_api import sync_playwright
 from library import Handler
 
-ILLUSTRATED = ['Folio', 'Vespers', 'Cloud Sect', 'Jianghu', 'Orrery', 'Iris']
-EDITIONS = ['Apex 07', *ILLUSTRATED, 'Calibre', 'Atelier', 'Transit']
+ILLUSTRATED = ['Folio', 'Vespers', 'Cloud Sect', 'Jianghu']
+EDITIONS = ['Apex 07', *ILLUSTRATED, 'Transit']
+CORE = ['Main', 'GitHub', 'Ukiyo-e', 'PS1 CRT', 'Comick']
 REMOVED = {'Kintsugi', 'Botanical Press', 'Stained Glass', 'Bauhaus',
            'Cassette Deck', 'Moon Pool', 'Rushes', 'Par Avion'}
 
@@ -30,33 +31,53 @@ def check(page, url):
     names = page.locator('#um_dlg .um-card').evaluate_all(
         "cards => cards.map(c=>c.dataset.set.slice(6))")
     assert REMOVED.isdisjoint(names)
-    assert names[names.index('Comick')+1:] == EDITIONS + ['Custom']
+    assert names == CORE + EDITIONS + ['Custom']
     for mode, width in [('dark', 1194), ('light', 390), ('dark', 768)]:
         page.set_viewport_size(dict(width=width, height=820))
         page.locator(f'#um_dlg [data-set="mode:{mode}"]').tap()
-        for name in EDITIONS:
+        for name in CORE + EDITIONS:
             button = page.locator(f'#um_dlg [data-set="theme:{name}"]')
             button.tap()
             assert button.get_attribute('aria-pressed') == 'true', name
             assert page.locator('html').get_attribute('data-mode') == mode
-            assert page.locator('html').get_attribute('data-skin') == button.get_attribute('data-plate')
-            assert page.locator('#theme_bg').is_visible() == (name in ILLUSTRATED), name
-            assert page.locator('#view-painting').is_visible() == (name in ILLUSTRATED), name
+            if name in ('Folio', 'Transit', 'Ukiyo-e', 'Apex 07'):
+                assert page.locator('#tabs').evaluate("""async el => {
+                    const img = new Image();
+                    img.src = getComputedStyle(el, '::before').backgroundImage.slice(5,-2);
+                    await img.decode();
+                    const rows = new Set(Array.from(el.querySelectorAll('button'), b=>b.offsetTop));
+                    return img.naturalWidth >= 500 && el.scrollWidth <= el.clientWidth+1
+                        && rows.size === (innerWidth <= 960 ? 2 : 1);
+                }"""), (name, width)
+            painted = name in ILLUSTRATED or name == 'Ukiyo-e'
+            if painted:
+                assert page.locator('html').get_attribute('data-skin') == button.get_attribute('data-plate')
+            assert page.locator('#um_dlg .um-body').evaluate(
+                'e=>e.scrollHeight<=e.clientHeight+1 && e.scrollWidth<=e.clientWidth+1'), (name, width)
+            assert page.locator('html[data-painted]').count() == int(painted), name
+            assert page.locator('#theme_bg').is_visible() == (painted or name == 'PS1 CRT'), name
+            assert page.locator('#view-painting').is_visible() == painted, name
             assert page.evaluate("""async () => {
                 const bg = getComputedStyle(document.querySelector('#theme_bg'), '::before');
-                if (!document.documentElement.hasAttribute('data-plain-theme')) {
+                if (document.documentElement.hasAttribute('data-painted')) {
                     const img = new Image();
                     img.src = bg.backgroundImage.slice(5,-2);
                     await img.decode();
-                    if (img.naturalWidth < 1400 || bg.backgroundSize !== 'cover') return false;
+                    if (document.documentElement.dataset.skin === 'ukiyoe') {
+                        if (img.naturalWidth < 2000 || bg.backgroundSize !== 'contain') return false;
+                    } else if (img.naturalWidth < 1400 || bg.backgroundSize !== 'cover') return false;
                     const navBottom = document.querySelector('#nav').getBoundingClientRect().bottom;
                     if (Math.abs(parseFloat(bg.top) - navBottom) > 3) return false;
-                } else if (bg.backgroundImage !== 'none') return false;
+                } else if (bg.backgroundImage.includes('url(')) return false;
                 const nav = document.querySelector('#nav');
                 return nav.scrollWidth <= innerWidth+1
                   && document.querySelector('#trk').clientWidth > 75
                   && document.documentElement.scrollWidth <= innerWidth+1;
             }"""), (name, mode)
+    page.locator('#um_dlg [data-set="theme:Ukiyo-e"]').tap()
+    for fit, size in [('fill', 'cover'), ('fit', 'contain')]:
+        page.locator(f'#um_dlg [data-set="art.ukiyoe:{fit}"]').tap()
+        assert page.evaluate("getComputedStyle(theme_bg,'::before').backgroundSize") == size
     page.locator('#um_dlg [data-set="theme:Custom"]').tap()
     assert page.locator('#um_dlg [data-col]').count() == 3
     page.locator('#um_dlg [data-set="theme:Comick"]').tap()
@@ -71,7 +92,7 @@ def check(page, url):
     assert not page.locator('#theme_bg').is_visible()
     page.locator('#um_dlg [data-set="theme:Cloud Sect"]').tap()
     assert not page.locator('#theme_bg').is_visible()
-    page.locator('#um_dlg [data-set="art.summit:on"]').tap()
+    page.locator('#um_dlg [data-set="art.summit:fill"]').tap()
     page.wait_for_function('navigator.serviceWorker.controller !== null')
     page.context.set_offline(True)
     page.reload()
@@ -92,6 +113,17 @@ def check(page, url):
     page.locator('#um_dlg [data-pg=theme]').tap()
     page.locator('#um_dlg [data-set="theme:Folio"]').tap()
     assert not page.locator('#theme_bg').is_visible()
+    page.evaluate('um_dlg.close()')
+    for name in ['Folio', 'Transit', 'Ukiyo-e', 'Apex 07']:
+        page.locator('#um_set').tap()
+        page.locator('#um_dlg [data-pg=theme]').tap()
+        page.locator(f'#um_dlg [data-set="theme:{name}"]').tap()
+        page.evaluate('um_dlg.close()')
+        for selector in ['[data-t=Reading]', '[data-r]', '[data-t=""]']:
+            button = page.locator('#tabs ' + selector)
+            button.tap()
+            assert button.get_attribute('aria-pressed') == 'true', name
+        page.locator('#tabs [data-r]').tap()
     assert not errors, errors
 
 

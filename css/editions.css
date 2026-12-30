@@ -1,55 +1,8 @@
-/* These styles are opt-in. The editor, legacy skins and Match Showcase
-   keep their own backgrounds. Marks are decorative, never button labels. */
-.opt .um-card[data-plate] i.sw {
-  background-image: var(--plate) !important;
-  background-position: center 35% !important;
-  background-size: cover !important;
-  background-repeat: no-repeat !important;
-}
-.opt .um-card[data-plate] i.sw u {
-  display: none;
-}
-.opt .um-card[data-plate] i.sw s {
-  left: 6px;
-  top: 6px;
-  width: 18px;
-  height: 18px;
-  -webkit-mask: var(--mark) center/contain no-repeat;
-  mask: var(--mark) center/contain no-repeat;
-}
-.opt .um-card[data-plate] .um-cn > span {
-  font-family: var(--skin-display);
-}
-.opt .um-card[data-plate] small {
-  font: 400 10px/1.4 system-ui;
-  letter-spacing: normal;
-  text-transform: none;
-  font-style: normal;
-}
-.opt .um-card[data-plate] i.sw::after {
-  background: none;
-}
-
-html[data-edition] :is(#lib .head h2, #reviews h2, #me_hd h2)::before,
-html[data-edition] #list .ph:empty::before {
-  content: '';
-  display: inline-block;
-  vertical-align: -0.18em;
-  width: 1.18em;
-  height: 1.18em;
-  margin-right: 0.4em;
-  background: var(--acc);
-  -webkit-mask: var(--edition-mark) center/contain no-repeat;
-  mask: var(--edition-mark) center/contain no-repeat;
-}
-html[data-edition] #list .ph:empty::before {
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: 38%;
-  height: 38%;
-  opacity: 0.43;
-}
+/* Manhwa Shelf — Bespoke Edition Themes (6 kept editions)
+   Apex 07 (Motorsport), Folio (Renaissance), Vespers (Medieval manuscript),
+   Cloud Sect (Xianxia), Jianghu (Martial world), and Transit (Rail network).
+   Every edition reshapes windows, status filter bars (#tabs), progress tracks,
+   shelf headings, and card craft — cleanly in both dark and light modes. */
 
 html[data-edition] :is(#lib .head h2, #me_hd h2, #reviews h2) {
   font-size: calc(26px * var(--nx-font-scale, 1));
@@ -66,6 +19,7 @@ html[data-edition] #lib #list .lib-empty {
   border: 1px solid var(--pane-line);
   border-radius: var(--skin-radius);
   box-shadow: var(--trim);
+  max-width: 100%;
 }
 html[data-edition] #list .lib-empty p {
   color: var(--t1);
@@ -73,46 +27,44 @@ html[data-edition] #list .lib-empty p {
 html[data-edition] :is(#nav, #lib, dialog) input {
   accent-color: var(--acc);
 }
-html[data-edition] :is(#list .cv, .shelf-art) {
-  outline: 1px solid var(--pane-line);
-  outline-offset: -1px;
-}
-
 html[data-edition] #lib #list article:not(.row) :is(.meta, h2) {
   text-shadow:
     0 0 4px var(--bg),
     0 1px 2px var(--bg);
 }
+
+/* Base layer surface & control tokens for editions */
 @layer window-material {
   html[data-edition] {
-    --wash: color-mix(in srgb, var(--acc) 13%, var(--surf));
+    --wash: color-mix(in srgb, var(--acc) 12%, var(--surf));
     --hair: color-mix(in srgb, var(--acc) 19%, transparent);
     --trim: inset 0 0 0 1px var(--hair);
-    --pane-line: color-mix(in srgb, var(--acc) 32%, var(--surf));
+    --pane-line: color-mix(in srgb, var(--acc) 28%, var(--surf));
     --pane-ink: var(--t1);
-    --pane-fill: color-mix(in srgb, var(--surf) 97%, transparent);
-    --bar-fill: color-mix(in srgb, var(--surf) 93%, transparent);
+    --pane-fill: color-mix(in srgb, var(--surf) 95%, transparent);
+    --bar-fill: color-mix(in srgb, var(--surf) 90%, transparent);
     --pane-glow: var(--acc);
     --active: var(--acc);
     --active-ink: var(--bg);
   }
   html[data-edition] #nav {
-    border-bottom: 2px solid var(--acc) !important;
+    border-bottom: 1.5px solid var(--pane-line) !important;
   }
   html[data-edition] #nav .nl {
     gap: 4px;
   }
   html[data-edition] #nav .nl button {
-    padding-inline: 6px !important;
+    padding-inline: 7px !important;
     color: var(--t2) !important;
     font-family: var(--skin-body) !important;
+    white-space: nowrap;
   }
   html[data-edition] #nav .nl button:is(.on, :hover, [aria-current='page']) {
     color: var(--acc) !important;
     box-shadow: inset 0 -2px 0 currentColor !important;
   }
   html[data-edition] #nav :is(#trk, .sch, .um button:not(#um_me)),
-  html[data-edition] #lib :is(#tabs, #sorts, #views, #fb),
+  html[data-edition] #lib :is(#sorts, #views, #fb),
   html[data-edition] #sc .sct button {
     color: var(--t1) !important;
     border-radius: var(--skin-btn-radius) !important;
@@ -121,21 +73,19 @@ html[data-edition] #lib #list article:not(.row) :is(.meta, h2) {
   html[data-edition] #nav :is(#trk, .sch, .um button:not(#um_me)) {
     background: var(--bg) !important;
   }
-  html[data-edition] #nav #q::placeholder {
-    color: var(--t2) !important;
-  }
   html[data-edition] #lib :is(#tabs, #sorts, #views) button,
   html[data-edition] #nav #trk button {
     color: var(--t1) !important;
     border-radius: var(--skin-btn-radius) !important;
     font-family: var(--skin-body) !important;
+    white-space: nowrap;
   }
-  html[data-edition] #lib :is(#tabs, #sorts, #views) button:hover,
+  html[data-edition] #lib :is(#sorts, #views) button:hover,
   html[data-edition] #nav :is(.um button:not(#um_me), #trk button):hover,
   html[data-edition] #lib #fb:hover {
     background: var(--wash) !important;
   }
-  html[data-edition] #lib :is(#tabs, #sorts, #views) button:is(.on, [aria-pressed='true']),
+  html[data-edition] #lib :is(#sorts, #views) button:is(.on, [aria-pressed='true']),
   html[data-edition] #nav #trk button:is(.on, [aria-pressed='true']),
   html[data-edition] #lib #list .lib-empty button.main,
   html[data-edition] :is(#um_dlg, #me_body) .um-seg button.on {
@@ -152,10 +102,6 @@ html[data-edition] #lib #list article:not(.row) :is(.meta, h2) {
     background: var(--wash) !important;
     border-bottom: 1px solid var(--pane-line) !important;
   }
-  html[data-edition] :is(#um_dlg, #me_body) .um-card.on {
-    border-color: var(--acc) !important;
-    box-shadow: 0 0 0 1px var(--acc) !important;
-  }
   html[data-edition] #lib #shown,
   html[data-edition] :is(#sc_hint, #scc, .sct .ml) {
     color: var(--t2) !important;
@@ -165,73 +111,7 @@ html[data-edition] #lib #list article:not(.row) :is(.meta, h2) {
   }
 }
 
-/* Pit wall. Race livery, kerb striping, oblique timekeeping tabs. */
-:is([data-skin='apex'], [data-plate='apex']) {
-  --skin-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-  --skin-body: 'Chakra Petch', Arial, sans-serif;
-  --skin-mono: 'IBM Plex Mono', monospace;
-  --skin-radius: 3px;
-  --skin-btn-radius: 2px;
-  --skin-card-radius: 3px 14px 3px 3px;
-  --tracking: 0.04em;
-}
-html[data-skin='apex'] :is(.head h2, #list h2, dialog header h2, #tabs button, #nav .nl button),
-[data-plate='apex'] .um-cn > span {
-  font-style: italic;
-  font-weight: 800;
-  text-transform: uppercase;
-}
-html[data-skin='apex'] #lib .head h2::after {
-  content: '';
-  display: inline-block;
-  height: 0.74em;
-  width: 1.4em;
-  margin-left: 0.5em;
-  transform: skew(-22deg);
-  background: repeating-linear-gradient(90deg, var(--acc) 0 17%, transparent 17% 30%);
-}
-html[data-skin='apex'] #nav::after {
-  content: '';
-  position: absolute;
-  pointer-events: none;
-  inset: auto 0 -2px;
-  height: 6px;
-  background: repeating-conic-gradient(var(--t1) 0 25%, var(--bg) 25% 50%) 0 0 / 8px 6px;
-}
-html[data-skin='apex'] :is(#tabs, #sorts) button.on {
-  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
-}
-html[data-skin='apex'] #list .meta {
-  font-family: var(--skin-mono);
-  border-left: 3px solid var(--acc);
-  padding-left: 6px;
-}
-html[data-skin='apex'] #lib #list .lib-empty {
-  border-left: 6px solid var(--acc);
-}
-
-@media (max-width: 850px) {
-  html[data-edition] #nav .nl button {
-    padding-inline: 3px !important;
-  }
-}
-@media (max-width: 540px) {
-  html[data-edition] #lib .head h2 {
-    font-size: calc(19px * var(--nx-font-scale, 1));
-  }
-  html[data-edition] #lib .head h2::after {
-    display: none;
-  }
-  .opt .um-card[data-plate] i.sw s {
-    width: 13px;
-    height: 13px;
-    left: 2px;
-    top: 2px;
-  }
-}
-
-/* Repeat the identity on populated shelves and title pages, where the
-   backdrop is largely covered. Keep the chapter and score on a clear field. */
+/* Shared shelf & title-page readability protection */
 html[data-edition] {
   --guard-text: var(--t1);
   --guard-text-muted: var(--t2);
@@ -244,15 +124,6 @@ html[data-edition] {
 html[data-edition] #lib .shelf-heading .fold-shelf,
 html[data-edition] #lib .shelf-item h3 {
   font-family: var(--skin-display);
-}
-html[data-edition] #lib .shelf-heading .fold-shelf::before {
-  content: '';
-  width: 1.18em;
-  height: 1.18em;
-  flex: none;
-  background: var(--acc);
-  -webkit-mask: var(--edition-mark) center/contain no-repeat;
-  mask: var(--edition-mark) center/contain no-repeat;
 }
 html[data-edition] #lib .shelf-heading :is(h2, small) {
   text-shadow:
@@ -269,12 +140,12 @@ html[data-edition] #lib .shelf-heading > button {
 html[data-edition] #lib :is(.shelf-item, #list article:not(.row, .pick)) {
   background: var(--bar-fill);
   border-radius: var(--skin-card-radius);
-  box-shadow: 0 3px 10px #0001;
 }
 html[data-edition] #lib :is(.shelf-meta, .shelf-item h3) {
   padding-inline: 6px;
 }
 html[data-edition] #lib .shelf-item {
+  position: relative;
   padding-bottom: 6px;
 }
 html[data-edition] #lib .shelf-art b {
@@ -294,17 +165,10 @@ html[data-edition] #lib .shelf-art > span {
   height: 100%;
   background: var(--jacket);
   text-shadow: 0 1px 6px var(--surf);
+  line-height: 1;
 }
 html[data-edition] #lib #list .cv .ph:empty {
   background: var(--jacket);
-}
-html[data-edition] #lib .shelf-art > span::after {
-  content: '';
-  position: absolute;
-  inset: 6%;
-  pointer-events: none;
-  border: 1px solid var(--hair);
-  border-radius: inherit;
 }
 html[data-edition] #lib :is(#list article, .shelf-item) :is(.tile, .shelf-meta strong) {
   color: var(--acc) !important;
@@ -320,6 +184,27 @@ html[data-edition] #page :is(.hd h1, .hd h2, .props h3) {
 html[data-edition] #lib #io {
   border-radius: var(--skin-btn-radius);
 }
+html[data-edition] #lib .shelf-item:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: -2px;
+}
+html[data-edition] #lib .shelf-item:hover h3 {
+  color: var(--acc);
+}
+html[data-edition] :is(.shelf-item h3, .shelf-meta strong) {
+  text-shadow: none;
+}
+html[data-edition] #lib .shelf-meta {
+  font-variant-numeric: tabular-nums;
+}
+html[data-edition] #lib .shelf-heading .fold-shelf,
+html[data-edition] #lib .shelf-heading h2 {
+  min-width: 0;
+}
+html[data-edition] #nav .nl button {
+  letter-spacing: normal;
+}
+
 @layer window-material {
   html[data-edition] #lib .head h2 {
     color: var(--t1) !important;
@@ -380,34 +265,8 @@ html[data-edition] #lib #io {
     border-color: transparent !important;
   }
 }
-@media (min-width: 900px) {
-  html[data-edition]:not([data-plain-theme]) #lib #list .lib-empty {
-    grid-column: 1/-1;
-    width: min(51%, 620px);
-  }
-}
-html[data-skin='apex'] {
-  --jacket:
-    linear-gradient(
-      128deg,
-      transparent 0 41%,
-      var(--hair) 41% 60%,
-      transparent 60% 63%,
-      var(--hair) 63% 67%,
-      transparent 67%
-    ),
-    var(--surf);
-}
-html[data-skin='apex'] #lib :is(.fold-shelf, .shelf-item h3) {
-  font-style: italic;
-  text-transform: uppercase;
-}
-html[data-skin='apex'] #lib .shelf-art b {
-  transform: skew(-9deg);
-  border-right: 5px double var(--well);
-}
-/* Protect page text over the brighter parts of a plate. Preserve the
-   editor's own contrast and status colours inside its opaque controls. */
+
+/* Protect title-page & review text over brighter parts of a painting */
 html[data-edition] :is(#page, #reviews) {
   --primary-bg: var(--acc);
   --primary-fg: var(--bg);
@@ -453,7 +312,6 @@ html[data-edition] #page > .back {
 html[data-edition] #reviews .review-title {
   font-family: var(--skin-display);
 }
-
 html[data-edition] #reviews:not([hidden]) {
   padding: clamp(10px, 2vw, 24px);
   background: var(--pane-fill);
@@ -484,82 +342,85 @@ html[data-edition] #reviews .studio-tabs button[aria-pressed='true'] {
   }
 }
 
-/* Leave room for the tracker selector and translated or wide navigation
-   labels on portrait tablets. Honour the user's alternate header layouts. */
-@media (min-width: 701px) and (max-width: 960px) {
-  @layer window-material {
-    html[data-edition]:not(.g1, .g2, .g3) #nav {
-      flex-wrap: wrap !important;
-      row-gap: 7px !important;
-    }
-    html[data-edition]:not(.g1, .g2, .g3) #nav .nl {
-      order: 10 !important;
-      flex: 1 0 100% !important;
-      justify-content: center;
-    }
+/* ============================================================================
+   1. APEX 07 — Motorsport Pit Wall & Live Timing Sector Strip
+   ============================================================================ */
+:is([data-skin='apex'], [data-plate='apex']) {
+  --skin-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --skin-body: 'Chakra Petch', Arial, sans-serif;
+  --skin-mono: 'IBM Plex Mono', monospace;
+  --skin-radius: 4px;
+  --skin-btn-radius: 3px;
+  --skin-card-radius: 3px 12px 3px 3px;
+  --tracking: 0.04em;
+  --jacket:
+    linear-gradient(
+      128deg,
+      transparent 0 41%,
+      var(--hair) 41% 60%,
+      transparent 60% 63%,
+      var(--hair) 63% 67%,
+      transparent 67%
+    ),
+    var(--surf);
+}
+html[data-skin='apex'] :is(.head h2, #list h2, dialog header h2, dialog header h3, #nav .nl button),
+[data-plate='apex'] .um-cn > span {
+  font-style: italic;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+html[data-skin='apex'] #nav {
+  background: #0d1016 !important;
+  border-bottom: 1px solid rgb(255 255 255 / 0.12) !important;
+}
+html[data-skin='apex'] #nav .nl button.on,
+html[data-skin='apex'] #nav .nl button[aria-current='page'] {
+  background: #e10600 !important;
+  color: #ffffff !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding-inline: 16px !important;
+}
+/* Sleek Race-Control Telemetry Windows */
+@layer window-material {
+  html[data-skin='apex']
+    :where(
+      dialog[open]:not(#lb),
+      dialog.wmx-on[open],
+      .scsb.wmx-portal,
+      #more:not([hidden]),
+      #nx_customizer[open]
+    ) {
+    background: color-mix(in srgb, var(--surf) 97%, var(--bg)) !important;
+    border: 1px solid color-mix(in srgb, var(--t1) 18%, var(--surf)) !important;
+    border-radius: 4px 12px 4px 4px !important;
+    box-shadow: 0 20px 52px rgb(0 0 0 / 0.46) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+  }
+  html[data-skin='apex'][data-mode='light']
+    :where(
+      dialog[open]:not(#lb),
+      dialog.wmx-on[open],
+      .scsb.wmx-portal,
+      #more:not([hidden]),
+      #nx_customizer[open]
+    ) {
+    box-shadow: 0 16px 38px rgb(15 23 42 / 0.15) !important;
+  }
+  html[data-skin='apex'] :where(dialog[open]:not(#lb), #um_dlg) > header {
+    background:
+      linear-gradient(110deg, var(--acc) 0 26%, var(--acc2) 26% 32%, transparent 32%) top / 100% 3px no-repeat,
+      color-mix(in srgb, var(--well) 85%, var(--surf)) !important;
+    border-bottom: 1px solid color-mix(in srgb, var(--t1) 14%, transparent) !important;
+  }
+  html[data-skin='apex'] :where(dialog[open]:not(#lb), #um_dlg) > footer {
+    background: color-mix(in srgb, var(--well) 70%, var(--surf)) !important;
+    border-top: 1px solid color-mix(in srgb, var(--t1) 12%, transparent) !important;
   }
 }
-
-/* Plain is per theme. Hiding the whole layer also disables legacy textures. */
-html[data-plain-theme] #theme_bg {
-  display: none !important;
-}
-html[data-plain-theme] #theme_bg::before,
-html[data-plain-theme] #theme_bg::after {
-  content: none !important;
-  background: none !important;
-}
-.opt .um-card[data-plain] i.sw s {
-  width: 27px;
-  height: 27px;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-}
-.opt .um-card[data-plain] i.sw::after {
-  inset: 6px;
-  border: 1px solid currentColor;
-  opacity: 0.15;
-  border-radius: var(--skin-btn-radius);
-}
-html[data-edition] #lib #list .lib-empty {
-  max-width: 100%;
-}
-html[data-edition] #lib .shelf-item:focus-visible {
-  outline: 2px solid var(--acc);
-  outline-offset: -2px;
-}
-html[data-edition] #lib .shelf-item:hover h3 {
-  color: var(--acc);
-}
-html[data-edition] :is(.shelf-item h3, .shelf-meta strong) {
-  text-shadow: none;
-}
-html[data-edition] #lib .shelf-item {
-  position: relative;
-}
-html[data-edition] #lib .shelf-meta {
-  font-variant-numeric: tabular-nums;
-}
-html[data-edition] #lib .shelf-art > span {
-  line-height: 1;
-}
-html[data-edition] #lib .shelf-heading .fold-shelf {
-  min-width: 0;
-}
-html[data-edition] #lib .shelf-heading h2 {
-  min-width: 0;
-}
-html[data-edition] #nav .nl button {
-  letter-spacing: normal;
-}
-
-/* Apex. A compact live timing board for Rankings; chapter bars sit on
-   the track at the foot of each Continue reading cover. */
-html[data-skin='apex'] #nav::after {
-  height: 2px;
-  background: linear-gradient(110deg, var(--acc) 21%, transparent 21% 23%, var(--line) 23%);
-}
+/* Apex live timing board & kerb progress track */
 html[data-skin='apex'] #lib .shelf-heading {
   border-bottom: 1px solid var(--line);
   padding-block: 6px;
@@ -568,6 +429,14 @@ html[data-skin='apex'] #lib .shelf-heading small {
   font: 500 11px var(--skin-mono);
   text-transform: uppercase;
   letter-spacing: 0.09em;
+}
+html[data-skin='apex'] #lib :is(.fold-shelf, .shelf-item h3) {
+  font-style: italic;
+  text-transform: uppercase;
+}
+html[data-skin='apex'] #lib .shelf-art b {
+  transform: skew(-9deg);
+  border-right: 4px double var(--well);
 }
 html[data-skin='apex'] #strip-ranking:not([hidden]) {
   display: block;
@@ -588,36 +457,48 @@ html[data-skin='apex'] #strip-ranking .shelf-track {
 }
 html[data-skin='apex'] #lib #strip-ranking .shelf-item {
   display: grid;
-  grid-template-columns: 40px 35px minmax(0, 1fr) auto;
+  grid-template-columns: 44px 36px minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
-  padding: 4px 12px 4px 0;
-  min-height: 48px;
+  padding: 5px 12px 5px 0;
+  min-height: 50px;
   counter-increment: position;
-  border: 0;
-  border-radius: 2px 9px 2px 2px;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 10px;
   box-shadow: none;
-  background: color-mix(in srgb, var(--surf) 76%, var(--bg));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--surf) 88%, #0b0e14), #0f131b);
+  transition:
+    background-color 0.14s ease,
+    border-color 0.14s ease;
 }
 html[data-skin='apex'] #strip-ranking .shelf-item::before {
-  content: counter(position, decimal-leading-zero);
-  font: bold italic 17px var(--skin-display);
+  content: 'P' counter(position);
+  font: 800 italic 17px var(--skin-display);
   text-align: center;
   color: var(--t2);
-  border-right: 2px solid var(--line);
+  border-right: 1px solid rgb(255 255 255 / 0.12);
 }
 html[data-skin='apex'] #lib #strip-ranking .shelf-item:first-child {
-  background: var(--wash);
-  box-shadow: inset 3px 0 var(--acc);
+  background: linear-gradient(135deg, rgb(168 85 247 / 0.18), #11151f 62%);
+  border-color: rgb(168 85 247 / 0.48);
+  box-shadow: inset 3px 0 #a855f7;
 }
-html[data-skin='apex'] #strip-ranking .shelf-item:nth-child(-n + 3)::before {
-  color: var(--acc);
-  border-color: currentColor;
+html[data-skin='apex'] #strip-ranking .shelf-item:nth-child(2)::before {
+  color: #06b6d4;
+  border-color: #06b6d4;
+}
+html[data-skin='apex'] #strip-ranking .shelf-item:nth-child(3)::before {
+  color: #10b981;
+  border-color: #10b981;
+}
+html[data-skin='apex'] #strip-ranking .shelf-item:first-child::before {
+  color: #c084fc;
+  border-color: #a855f7;
 }
 html[data-skin='apex'] #lib #strip-ranking .shelf-art {
   aspect-ratio: 1;
   order: 0;
-  border-radius: 2px !important;
+  border-radius: 6px !important;
 }
 html[data-skin='apex'] #strip-ranking .shelf-art > span {
   font-size: 17px;
@@ -641,25 +522,37 @@ html[data-skin='apex'] #strip-ranking .shelf-meta {
   font-family: var(--skin-mono);
 }
 html[data-skin='apex'] #strip-ranking .shelf-meta strong {
-  font-size: 14px;
+  font-size: 13px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: rgb(168 85 247 / 0.18);
+  color: #e9d5ff;
 }
 html[data-skin='apex'] #strip-ranking .shelf-item[style*='--gauge'] strong::after {
   display: block;
   content: '';
   height: 2px;
   margin-top: 2px;
-  background: linear-gradient(to right, currentColor var(--gauge), var(--line) 0);
+  background: linear-gradient(to right, #10b981 var(--gauge), rgb(255 255 255 / 0.12) 0);
 }
 html[data-skin='apex'] #lib #strip-ranking .shelf-item:hover {
-  background: var(--wash);
+  border-color: rgb(6 182 212 / 0.48);
+  background: linear-gradient(135deg, rgb(6 182 212 / 0.12), #111622);
 }
+/* Tyre-stint S/H/M progress bar inspired by vizney.com Fig 2 */
 html[data-skin='apex'] #strip-resume .shelf-item[style*='--gauge'] .shelf-art::before {
   content: '';
   position: absolute;
   inset: auto 0 0;
-  height: 4px;
+  height: 5px;
   z-index: 1;
-  background: linear-gradient(90deg, var(--acc) var(--gauge), var(--surf) 0);
+  background: linear-gradient(
+    90deg,
+    #e11d48 0% calc(var(--gauge) * 0.42),
+    #f8fafc calc(var(--gauge) * 0.42) calc(var(--gauge) * 0.78),
+    #eab308 calc(var(--gauge) * 0.78) var(--gauge),
+    rgb(15 19 27 / 0.78) var(--gauge) 100%
+  );
 }
 @container (max-width:510px) {
   html[data-skin='apex'] #lib #strip-ranking .shelf-item {
@@ -674,57 +567,53 @@ html[data-skin='apex'] #strip-resume .shelf-item[style*='--gauge'] .shelf-art::b
   }
 }
 
-/* Quiet controls for the four print, craft and historical editions. */
+/* ============================================================================
+   Quiet Controls Base for Print & Historical Editions
+   ============================================================================ */
 @layer window-material {
-  html:is([data-skin='folio'], [data-skin='vespers'], [data-skin='summit'], [data-skin='atelier']) {
+  html:is([data-skin='folio'], [data-skin='vespers'], [data-skin='summit'], [data-skin='jianghu']) {
     --trim: none;
     --active: transparent;
     --active-ink: var(--acc);
-    --pressed: inset 0 -2px var(--acc);
-    --pane-line: color-mix(in srgb, var(--t1) 19%, var(--surf));
+    --pressed: inset 0 -1.5px var(--acc);
+    --pane-line: color-mix(in srgb, var(--t1) 16%, var(--surf));
   }
-  html:is([data-skin='folio'], [data-skin='vespers'], [data-skin='summit'], [data-skin='atelier']) #nav {
+  html:is([data-skin='folio'], [data-skin='vespers'], [data-skin='summit'], [data-skin='jianghu']) #nav {
     border-bottom: 1px solid var(--pane-line) !important;
     background: var(--pane-fill) !important;
   }
-  html:is([data-skin='folio'], [data-skin='vespers'], [data-skin='summit'], [data-skin='atelier'])
+  html:is([data-skin='folio'], [data-skin='vespers'], [data-skin='summit'], [data-skin='jianghu'])
     #lib
-    :is(#tabs, #sorts) {
+    #sorts {
     padding: 0 0 2px !important;
     border: 0 !important;
     background: transparent !important;
-    gap: 6px;
+    gap: 4px;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
   }
-  html:is([data-skin='folio'], [data-skin='vespers'], [data-skin='summit'], [data-skin='atelier'])
+  html:is([data-skin='folio'], [data-skin='vespers'], [data-skin='summit'], [data-skin='jianghu'])
     #lib
-    :is(#tabs, #sorts)
+    #sorts
     button {
     padding-inline: 9px;
     color: var(--t2) !important;
   }
-  html:is([data-skin='folio'], [data-skin='vespers'], [data-skin='summit'], [data-skin='atelier'])
+  html:is([data-skin='folio'], [data-skin='vespers'], [data-skin='summit'], [data-skin='jianghu'])
     #lib
-    :is(#tabs, #sorts)
+    #sorts
     button[aria-pressed='true'] {
     color: var(--acc) !important;
     font-weight: 650;
   }
-  html:is([data-skin='folio'], [data-skin='vespers'], [data-skin='summit'], [data-skin='atelier'])
+  html:is([data-skin='folio'], [data-skin='vespers'], [data-skin='summit'], [data-skin='jianghu'])
     #lib
     #list:not(.rows)
     article:not(.pick) {
     box-shadow: none !important;
   }
 }
-html:is([data-skin='folio'][data-plain-theme], [data-skin='atelier'])
-  #lib
-  :is(.shelf-item, #list article:not(.row, .pick)) {
-  box-shadow: none;
-  background: transparent;
-}
-html:is([data-skin='folio'], [data-skin='atelier'], [data-skin='vespers'], [data-skin='summit'])
+html:is([data-skin='folio'], [data-skin='vespers'], [data-skin='summit'], [data-skin='jianghu'])
   #lib
   .shelf-heading
   > button {
@@ -733,28 +622,70 @@ html:is([data-skin='folio'], [data-skin='atelier'], [data-skin='vespers'], [data
   color: var(--acc);
   font-size: 24px;
 }
-
-/* Folio. Quattrocento title pages and a marginal index. */
 :is([data-skin='folio'], [data-plate='folio']) {
   --skin-display: 'Cormorant Garamond', 'Times New Roman', serif;
   --skin-body: 'Source Serif 4', Georgia, serif;
   --skin-mono: 'IBM Plex Mono', monospace;
-  --skin-radius: 4px;
+  --skin-radius: 2px;
   --skin-btn-radius: 2px;
   --skin-card-radius: 1px;
-  --tracking: -0.04em;
+  --tracking: -0.025em;
+  --focus-x: 50%;
+  --gilt: color-mix(in srgb, var(--acc2) 55%, var(--line));
+}
+@layer window-material {
+  html[data-skin='folio'] {
+    --bar-fill: color-mix(in srgb, var(--surf) 90%, transparent);
+    --pane-fill: color-mix(in srgb, var(--surf) 96%, transparent);
+    --pane-line: color-mix(in srgb, var(--t1) 15%, transparent);
+  }
+  /* Archival Folio Sheet Windows */
+  html[data-skin='folio']
+    :where(
+      dialog[open]:not(#lb),
+      dialog.wmx-on[open],
+      .scsb.wmx-portal,
+      #more:not([hidden]),
+      #nx_customizer[open]
+    ) {
+    background: var(--pane-fill) !important;
+    border: 1px solid color-mix(in srgb, var(--acc2) 40%, var(--pane-line)) !important;
+    border-radius: 2px !important;
+    box-shadow: 0 22px 58px rgb(16 11 7 / 0.44) !important;
+  }
+  html[data-skin='folio'][data-mode='light']
+    :where(
+      dialog[open]:not(#lb),
+      dialog.wmx-on[open],
+      .scsb.wmx-portal,
+      #more:not([hidden]),
+      #nx_customizer[open]
+    ) {
+    box-shadow: 0 18px 46px rgb(36 29 23 / 0.16) !important;
+  }
+  html[data-skin='folio'] :where(dialog[open]:not(#lb), #um_dlg) > header {
+    background: transparent !important;
+    border-bottom: 1px solid color-mix(in srgb, var(--acc2) 34%, var(--pane-line)) !important;
+    font-style: italic;
+    padding-block: 14px;
+  }
+  html[data-skin='folio'] :where(dialog[open]:not(#lb), #um_dlg) > header h3 {
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+  }
+  html[data-skin='folio'] #lib .head h2 {
+    font-size: calc(32px * var(--nx-font-scale, 1)) !important;
+  }
+}
+html[data-skin='folio'][data-plain-theme] #lib :is(.shelf-item, #list article:not(.row, .pick)) {
+  background: transparent;
 }
 html[data-skin='folio'] #lib .shelf-heading .fold-shelf {
-  font-size: 1.54em;
-  letter-spacing: -0.035em;
+  font-size: 1.48em;
+  letter-spacing: -0.02em;
   font-weight: 500;
-}
-html[data-skin='folio'] #lib .shelf-heading .fold-shelf::before {
-  display: none;
-}
-html[data-skin='folio'] #lib .book-shelf {
-  border-top: 1px solid var(--pane-line);
-  padding-block-start: 16px;
+  font-style: italic;
 }
 html[data-skin='folio'] #strip-ranking .shelf-track {
   counter-reset: folio;
@@ -763,35 +694,37 @@ html[data-skin='folio'] #strip-ranking .shelf-item {
   counter-increment: folio;
 }
 html[data-skin='folio'] #lib .book-shelf .shelf-art b {
-  top: 0;
-  left: 0;
-  min-width: 32px;
-  padding: 6px 8px;
-  border: 0;
-  color: var(--surf);
-  background: var(--acc);
-  font: 500 13px var(--skin-display);
+  top: 6px;
+  left: 6px;
+  min-width: 24px;
+  padding: 3px 7px;
+  border: 1px solid color-mix(in srgb, var(--acc2) 40%, transparent);
+  color: #f7efe0;
+  background: color-mix(in srgb, #231914 84%, var(--acc));
+  font: 500 12px/1.15 var(--skin-display);
   font-size: 0;
+  letter-spacing: 0.04em;
+  border-radius: 1px;
+  box-shadow: 0 2px 6px #0004;
 }
 html[data-skin='folio'] #lib .shelf-art b::before {
   content: counter(folio, upper-roman);
-  font-size: 15px;
-}
-html[data-skin='folio'] #lib .shelf-art {
-  outline: 1px solid var(--pane-line);
-  outline-offset: -4px;
+  font-size: 12px;
 }
 html[data-skin='folio'] #lib .shelf-item {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
+  padding-bottom: 8px;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 html[data-skin='folio'] #lib .shelf-item h3 {
   order: 1;
   margin-top: 6px;
-  font-size: 17px;
-  line-height: 1.1;
-  padding-inline: 0;
+  font-size: 16.5px;
+  line-height: 1.18;
+  font-weight: 500;
+  padding-inline: 2px;
 }
 html[data-skin='folio'] #lib .shelf-meta {
   order: 2;
@@ -801,101 +734,193 @@ html[data-skin='folio'] #lib .shelf-meta {
   padding: 0;
   margin: 0;
   font-style: italic;
+  color: var(--t2);
 }
 html[data-skin='folio'] #lib :is(.shelf-heading small, #shown, .book-kicker) {
-  font: 500 10px var(--skin-body);
+  font: 500 10px var(--skin-mono);
   text-transform: uppercase;
   letter-spacing: 0.14em;
-  color: var(--acc);
+  color: var(--t2);
 }
 html[data-skin='folio'] #lib .head {
-  border-top: 3px double var(--pane-line);
-  padding-block-start: 16px;
+  border-top: 0;
+  padding-top: 0;
 }
 html[data-skin='folio'] #lib .head h2 {
   font-style: italic;
+  font-weight: 500;
+  letter-spacing: -0.025em;
 }
 html[data-skin='folio'] #lib .shelf-art > span {
-  font-size: 54px;
+  font-size: 48px;
   font-weight: 400;
   font-style: italic;
-  outline: 3px double var(--hair);
-  outline-offset: -12px;
-  background: linear-gradient(90deg, var(--hair), transparent 6%), var(--surf);
+  background: linear-gradient(120deg, var(--wash), var(--surf));
 }
-html[data-skin='folio'] #lib .shelf-art > span::after {
-  inset: 19px;
-  border-color: var(--hair);
+html[data-skin='folio'] #lib #strip-resume .shelf-item[style*='--gauge']::after {
+  content: '';
+  display: block;
+  height: 1.5px;
+  margin: 4px 2px 0;
+  background: linear-gradient(
+    90deg,
+    var(--acc) var(--gauge),
+    color-mix(in srgb, var(--t1) 12%, transparent) 0
+  );
 }
-@container (min-width:860px) {
-  html[data-skin='folio'] #lib .book-shelf:not(.folded) > .shelf-heading {
-    float: left;
-    width: 18%;
-    display: block;
-    padding: 12px 16px 0 0;
-    overflow-wrap: anywhere;
-  }
-  html[data-skin='folio'] #lib .book-shelf:not(.folded) > .shelf-heading::before {
-    content: '';
-    display: block;
-    width: 32px;
-    aspect-ratio: 1;
-    background: var(--acc);
-    margin-bottom: 14px;
-    mask: var(--edition-mark) center/contain no-repeat;
-  }
-  html[data-skin='folio'] #lib .book-shelf:not(.folded) .fold-shelf {
-    text-align: start;
-    line-height: 1;
-    font-size: clamp(24px, 2.5cqw, 38px);
-    margin-bottom: 14px;
-  }
-  html[data-skin='folio'] #lib .book-shelf:not(.folded) .fold-shelf svg {
-    flex: none;
-  }
-  html[data-skin='folio'] #lib .book-shelf:not(.folded) .shelf-heading small {
-    display: block;
-    margin-bottom: 12px;
-  }
-  html[data-skin='folio'] #lib .book-shelf:not(.folded) .shelf-heading > button {
-    margin-right: 5px;
-    border-color: var(--pane-line);
-    border-radius: 50%;
-  }
-  html[data-skin='folio'] #lib .book-shelf:not(.folded) .shelf-strip {
-    width: 82%;
-  }
-}
-@layer window-material {
-  html[data-skin='folio'] #lib .head h2 {
-    font-size: calc(32px * var(--nx-font-scale, 1)) !important;
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html[data-skin='folio'] #lib .shelf-item:hover {
+    transform: translateY(-2px);
   }
 }
 
-/* Vespers. Rubricated headings, gilded capitals, shield-shaped rank
-   markers and a pointed lancet frame above each intact cover. */
+/* ============================================================================
+   3. VESPERS — Medieval Illuminated Manuscript (sleek codex, zero jagged clipping)
+   ============================================================================ */
 :is([data-skin='vespers'], [data-plate='vespers']) {
-  --skin-display: 'Cinzel', Georgia, serif;
-  --skin-body: 'Lora', Georgia, serif;
-  --skin-mono: 'Source Serif 4', Georgia, serif;
-  --skin-radius: 9px 9px 2px 2px;
-  --skin-btn-radius: 3px;
+  --skin-display: 'UnifrakturMaguntia', 'Cinzel', Georgia, serif;
+  --skin-body: 'IM Fell English', 'Lora', Georgia, serif;
+  --skin-mono: 'IM Fell English', 'Source Serif 4', Georgia, serif;
+  --skin-radius: 3px;
+  --skin-btn-radius: 2px;
   --skin-card-radius: 2px;
-  --tracking: 0.05em;
+  --tracking: 0.02em;
+  --focus-x: 12%;
+  --gilded: #c9a659;
+  --morgan-crimson: #9a1617;
 }
 html[data-skin='vespers'] #lib :is(.head h2, .shelf-heading .fold-shelf) {
-  text-transform: uppercase;
-  font-weight: 500;
-  letter-spacing: 0.075em;
-  font-size: clamp(14px, 1.52vw, 21px);
+  text-transform: none;
+  font-weight: 400;
+  letter-spacing: 0.015em;
+  font-size: clamp(24px, 2.4vw, 34px);
 }
-html[data-skin='vespers'] #lib .shelf-heading::before {
-  order: 1;
-  content: '';
-  flex: 1;
-  margin: 0 10px;
-  height: 4px;
-  border-block: 1px solid var(--pane-line);
+@layer window-material {
+  /* Gilded Blockbook Windows */
+  html[data-skin='vespers']
+    :where(
+      dialog[open]:not(#lb),
+      dialog.wmx-on[open],
+      .scsb.wmx-portal,
+      #more:not([hidden]),
+      #nx_customizer[open]
+    ) {
+    background: color-mix(in srgb, var(--surf) 97%, transparent) !important;
+    border: 2px solid color-mix(in srgb, var(--morgan-crimson) 48%, var(--gilded)) !important;
+    border-radius: 2px !important;
+    box-shadow: 0 22px 58px rgb(8 12 24 / 0.58) !important;
+  }
+  html[data-skin='vespers'][data-mode='light']
+    :where(
+      dialog[open]:not(#lb),
+      dialog.wmx-on[open],
+      .scsb.wmx-portal,
+      #more:not([hidden]),
+      #nx_customizer[open]
+    ) {
+    background: #fffcf5 !important;
+    box-shadow: 0 18px 46px rgb(36 22 18 / 0.18) !important;
+  }
+  html[data-skin='vespers'] :where(dialog[open]:not(#lb), #um_dlg) > header {
+    background: var(--morgan-crimson) !important;
+    color: #fff6e5 !important;
+    border-bottom: 3px double var(--gilded) !important;
+    letter-spacing: 0.03em;
+  }
+  html[data-skin='vespers'] :where(dialog[open]:not(#lb), #um_dlg) > header button {
+    color: #fff6e5 !important;
+    border-color: rgb(255 246 229 / 0.4) !important;
+  }
+  /* Bold Morgan Library crimson top header bar */
+  html[data-skin='vespers'] #nav {
+    background: var(--morgan-crimson) !important;
+    color: #fff6e5 !important;
+    border-bottom: 3px double var(--gilded) !important;
+  }
+  html[data-skin='vespers'] #nav :is(.wm, .nl button, .um button, .sch) {
+    color: #fff6e5 !important;
+  }
+  html[data-skin='vespers'] #nav .nl button.on,
+  html[data-skin='vespers'] #nav .nl button[aria-current='page'] {
+    box-shadow: inset 0 -2px 0 #fff6e5 !important;
+    background: rgb(0 0 0 / 0.16) !important;
+    color: #fff6e5 !important;
+    font-style: normal;
+  }
+  html[data-skin='vespers'] #nav .um button:not(#um_me) {
+    border: 1px solid rgb(255 246 229 / 0.48) !important;
+    background: rgb(255 246 229 / 0.1) !important;
+    border-radius: 2px !important;
+  }
+  html[data-skin='vespers'] #lib #tabs {
+    background: none !important;
+    border: 0 !important;
+    border-block: 1px solid color-mix(in srgb, var(--gilded) 42%, var(--pane-line)) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 4px 0 !important;
+    gap: 0 !important;
+    align-items: center;
+  }
+  html[data-skin='vespers'] #lib #tabs button[data-t] {
+    position: relative;
+    padding: 7px 14px !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    color: var(--t2) !important;
+    font-family: 'Cinzel', Georgia, serif !important;
+    font-size: 11.5px !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.06em;
+    box-shadow: none !important;
+    transition:
+      color 0.15s ease,
+      background-color 0.15s ease !important;
+  }
+  html[data-skin='vespers'] #lib #tabs button[data-t]:not(:first-child)::before {
+    content: '';
+    position: absolute;
+    left: -2.5px;
+    top: 50%;
+    width: 5px;
+    height: 5px;
+    transform: translateY(-50%) rotate(45deg);
+    background: color-mix(in srgb, var(--gilded) 62%, transparent);
+    pointer-events: none;
+  }
+  html[data-skin='vespers'] #lib #tabs button[data-t]:hover {
+    color: var(--t1) !important;
+  }
+  html[data-skin='vespers'] #lib #tabs button[data-t][aria-pressed='true'] {
+    color: var(--acc) !important;
+    font-weight: 700 !important;
+    background: color-mix(in srgb, var(--gilded) 12%, transparent) !important;
+    box-shadow: inset 0 -2px 0 var(--acc) !important;
+  }
+  html[data-skin='vespers'] #lib #tabs button.rt {
+    margin-left: 8px;
+    padding: 4px 10px !important;
+    border: 1px solid color-mix(in srgb, var(--gilded) 36%, var(--pane-line)) !important;
+    background: transparent !important;
+    border-radius: 2px !important;
+    color: var(--t2) !important;
+    font-family: 'Lora', Georgia, serif !important;
+    font-style: italic;
+    font-size: 12px !important;
+  }
+  html[data-skin='vespers'] #lib #tabs button.rt[aria-pressed='true'] {
+    border-color: var(--acc) !important;
+    color: var(--acc) !important;
+    background: color-mix(in srgb, var(--acc) 10%, transparent) !important;
+  }
+  html[data-skin='vespers'] #lib #tabs .segment-indicator {
+    display: none !important;
+  }
+}
+html[data-skin='vespers'] #lib .shelf-heading {
+  border-inline: 3px double color-mix(in srgb, var(--gilded) 70%, transparent);
+  padding-inline: 12px;
 }
 html[data-skin='vespers'] #lib .shelf-heading > button {
   order: 2;
@@ -903,42 +928,21 @@ html[data-skin='vespers'] #lib .shelf-heading > button {
 html[data-skin='vespers'] #lib .shelf-heading small {
   font-style: italic;
 }
-html[data-skin='vespers'] #lib .shelf-item {
-  background: var(--surf);
-  box-shadow: none;
-  border: 1px solid var(--pane-line);
-  border-top: 0;
-  padding-bottom: 10px;
-  clip-path: polygon(0 23px, 25% 9px, 50% 0, 75% 9px, 100% 23px, 100% 100%, 0 100%);
-}
-html[data-skin='vespers'] #lib .shelf-item::before {
-  content: '';
-  display: block;
-  height: 28px;
-  background:
-    radial-gradient(circle at center 13px, var(--acc) 2.5px, transparent 3px),
-    radial-gradient(circle at calc(50% - 10px) 15px, var(--acc2) 1px, transparent 2px),
-    radial-gradient(circle at calc(50% + 10px) 15px, var(--acc2) 1px, transparent 2px),
-    linear-gradient(12deg, transparent 44%, var(--acc) 45% 46%, transparent 47%) right bottom/50% 100%
-      no-repeat,
-    linear-gradient(-12deg, transparent 44%, var(--acc) 45% 46%, transparent 47%) left bottom/50% 100%
-      no-repeat;
-}
-html[data-skin='vespers'] #lib .shelf-art {
-  margin: 0 7px;
-  outline: 1px solid var(--acc);
-  outline-offset: 2px;
-}
 html[data-skin='vespers'] #lib .shelf-art b {
   inset: 0 auto auto 6px;
   background: #852e3d;
   color: #fff0bf;
   border: 0;
-  clip-path: polygon(0 0, 100% 0, 100% 76%, 50% 100%, 0 76%);
-  padding: 4px 8px 10px;
+  border-radius: 0;
+  clip-path: polygon(0 0, 100% 0, 100% 78%, 50% 100%, 0 78%);
+  padding: 4px 8px 9px;
+}
+html[data-skin='vespers'] #lib .shelf-art i {
+  border-radius: 45% 45% 55% 55%;
+  font-family: Georgia, serif;
 }
 html[data-skin='vespers'] #lib .shelf-meta {
-  padding: 5px 10px 2px;
+  padding: 5px 8px 2px;
 }
 html[data-skin='vespers'] #lib .shelf-item h3 {
   font-weight: 500;
@@ -947,92 +951,157 @@ html[data-skin='vespers'] #lib .shelf-item h3 {
 html[data-skin='vespers'] #lib .shelf-art > span {
   color: #f0d798;
   background: radial-gradient(ellipse, var(--wash), transparent 70%), #263453;
-  outline: 3px double #d7ac60;
-  outline-offset: -10px;
   font-size: 50px;
 }
-html[data-skin='vespers'] #lib .shelf-art > span::after {
-  inset: 16%;
-  border: 1px solid #edc47c88;
-  border-radius: 50% 50% 0 0;
-}
-html[data-skin='vespers'] #lib .head {
-  border-top: 3px double var(--pane-line);
-  padding-top: 16px;
-}
-html[data-skin='vespers'] #lib #list article h2 a::first-letter {
-  color: var(--acc);
-  font-size: 1.24em;
+html[data-skin='vespers'] #lib #strip-resume .shelf-item[style*='--gauge']::after {
+  content: '';
+  display: block;
+  height: 2px;
+  margin: 5px 4px 0;
+  background: linear-gradient(
+    90deg,
+    #852e3d 0%,
+    var(--gilded) var(--gauge),
+    color-mix(in srgb, var(--t1) 12%, transparent) var(--gauge)
+  );
 }
 html[data-skin='vespers'] :is(#page .title-hero, #reviews .studio-item) {
   border: 3px double var(--pane-line);
 }
-@layer window-material {
-  html[data-skin='vespers'] #nav {
-    border-bottom: 3px double var(--pane-line) !important;
-  }
-  html[data-skin='vespers'] #nav .nl button.on {
-    box-shadow: none !important;
-    color: var(--acc) !important;
-    font-style: italic;
-  }
-  html[data-skin='vespers'] #lib #tabs button[aria-pressed='true'] {
-    background: var(--wash) !important;
-    box-shadow: inset 0 -1px var(--acc) !important;
-  }
-}
-
-/* Cloud Sect. Ink scrolls, mineral washes, jade and vermilion seals. */
 :is([data-skin='summit'], [data-plate='summit']) {
   --skin-display: 'Shippori Mincho', 'Times New Roman', serif;
   --skin-body: 'Source Serif 4', Georgia, serif;
   --skin-mono: 'IBM Plex Mono', monospace;
-  --skin-radius: 8px;
-  --skin-btn-radius: 5px;
+  --skin-radius: 5px;
+  --skin-btn-radius: 3px;
   --skin-card-radius: 2px;
-  --tracking: 0.015em;
+  --tracking: 0.025em;
+  --focus-x: 68%;
 }
-html[data-skin='summit'] #lib .shelf-heading .fold-shelf,
-html[data-skin='summit'] #lib .head h2 {
-  font-weight: 500;
-  letter-spacing: 0.03em;
+@layer window-material {
+  html[data-skin='summit'] {
+    --bar-fill: color-mix(in srgb, var(--surf) 88%, transparent);
+    --pane-fill: color-mix(in srgb, var(--surf) 95%, transparent);
+    --pane-line: color-mix(in srgb, var(--t1) 13%, transparent);
+  }
+  /* Porcelain Scroll Panel Windows */
+  html[data-skin='summit']
+    :where(
+      dialog[open]:not(#lb),
+      dialog.wmx-on[open],
+      .scsb.wmx-portal,
+      #more:not([hidden]),
+      #nx_customizer[open]
+    ) {
+    background: var(--pane-fill) !important;
+    border: 1px solid color-mix(in srgb, var(--acc) 30%, var(--pane-line)) !important;
+    border-radius: 6px !important;
+    box-shadow: 0 22px 60px rgb(6 14 14 / 0.48) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+  }
+  html[data-skin='summit'][data-mode='light']
+    :where(
+      dialog[open]:not(#lb),
+      dialog.wmx-on[open],
+      .scsb.wmx-portal,
+      #more:not([hidden]),
+      #nx_customizer[open]
+    ) {
+    box-shadow: 0 18px 46px rgb(28 46 43 / 0.14) !important;
+  }
+  html[data-skin='summit'] :where(dialog[open]:not(#lb), #um_dlg) > header {
+    background:
+      linear-gradient(
+          90deg,
+          color-mix(in srgb, var(--acc) 80%, transparent),
+          color-mix(in srgb, var(--acc2) 55%, transparent) 80%,
+          transparent
+        )
+        top / 100% 2px no-repeat,
+      transparent !important;
+    border-bottom: 1px solid color-mix(in srgb, var(--acc) 22%, var(--pane-line)) !important;
+    padding-block: 14px;
+  }
+  html[data-skin='summit'] #lib .head h2 {
+    font-size: calc(29px * var(--nx-font-scale, 1)) !important;
+  }
+}
+html[data-skin='summit'] #lib .shelf-heading {
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--acc) 30%, transparent);
+  background: transparent;
+  box-shadow: none;
+  padding: 6px 0;
+  border-radius: 0;
 }
 html[data-skin='summit'] #lib .shelf-heading .fold-shelf {
-  font-size: 1.38em;
+  font-size: 1.32em;
 }
 html[data-skin='summit'] #lib .shelf-heading small {
-  font-style: italic;
+  font: 500 10.5px var(--skin-mono);
+  letter-spacing: 0.08em;
+  color: var(--t2);
 }
 html[data-skin='summit'] #lib .shelf-art b {
   position: absolute;
-  inset: 9px 9px auto auto;
-  border: 1px solid #ffedd3;
-  background: #a5382d;
-  color: #fff7e6;
-  box-shadow: 0 0 0 2px #a5382d;
-  padding: 5px 4px;
-  min-width: 21px;
+  inset: 7px 7px auto auto;
+  border: 1px solid color-mix(in srgb, var(--acc) 35%, transparent);
+  background: color-mix(in srgb, var(--surf) 92%, transparent);
+  color: var(--acc2);
+  box-shadow: 0 2px 6px #0002;
+  padding: 2px 7px;
+  min-width: 24px;
   text-align: center;
-  font: 600 13px var(--skin-display);
-  transform: rotate(3deg);
+  font: 600 11px/1.3 var(--skin-mono);
+  border-radius: 1px;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
 html[data-skin='summit'] #lib .shelf-item {
-  padding: 8px 7px 12px;
-  border-block: 3px solid var(--acc2);
-  background: var(--pane-fill);
-  box-shadow: inset 0 0 0 1px var(--hair);
+  padding: 6px 6px 10px;
+  background: var(--bar-fill);
+  transition:
+    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.2s ease;
 }
 html[data-skin='summit'] #lib .shelf-art > span {
   background:
-    radial-gradient(circle at 74% 21%, var(--hair) 0 8%, transparent 8.5%),
-    linear-gradient(151deg, var(--bg) 50%, var(--wash) 85%);
+    radial-gradient(
+      circle at 72% 24%,
+      color-mix(in srgb, var(--acc) 12%, transparent) 0 18%,
+      transparent 55%
+    ),
+    linear-gradient(160deg, var(--surf), var(--wash));
   font-weight: 400;
-  font-size: 46px;
-  color: var(--acc2);
+  font-size: 42px;
+  color: var(--acc);
 }
 html[data-skin='summit'] #lib .shelf-item h3 {
-  letter-spacing: 0.035em;
+  letter-spacing: 0.02em;
   font-weight: 500;
+  font-size: 14px;
+}
+html[data-skin='summit'] #lib .shelf-meta {
+  font-family: var(--skin-mono);
+  font-size: 11px;
+}
+html[data-skin='summit'] #lib #strip-resume .shelf-item[style*='--gauge']::after {
+  content: '';
+  display: block;
+  height: 2px;
+  margin: 5px 4px 0;
+  background: linear-gradient(
+    90deg,
+    var(--acc) var(--gauge),
+    color-mix(in srgb, var(--t1) 11%, transparent) 0
+  );
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html[data-skin='summit'] #lib .shelf-item:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--acc) 42%, transparent);
+  }
 }
 html[data-skin='summit'][data-plain-theme] #lib #list .lib-empty {
   background: transparent;
@@ -1041,260 +1110,200 @@ html[data-skin='summit'][data-plain-theme] #lib #list .lib-empty {
   border-radius: 0;
 }
 html[data-skin='summit'] #lib #list .lib-empty p {
-  font-size: 17px;
+  font-size: 16px;
   font-style: italic;
 }
+:is([data-skin='jianghu'], [data-plate='jianghu']) {
+  --skin-display: 'Shippori Mincho', Georgia, serif;
+  --skin-body: 'Source Serif 4', Georgia, serif;
+  --skin-mono: 'IBM Plex Mono', monospace;
+  --skin-radius: 2px;
+  --skin-btn-radius: 2px;
+  --skin-card-radius: 1px;
+  --focus-x: 66%;
+  --tracking: 0.03em;
+  --jacket:
+    linear-gradient(90deg, var(--hair) 0 7px, transparent 7px),
+    linear-gradient(150deg, var(--wash), var(--surf));
+}
 @layer window-material {
-  html[data-skin='summit'] #lib .head h2 {
-    font-size: calc(30px * var(--nx-font-scale, 1)) !important;
+  html[data-skin='jianghu'] {
+    --bar-fill: color-mix(in srgb, var(--surf) 90%, transparent);
+    --pane-fill: color-mix(in srgb, var(--surf) 96%, transparent);
+    --pane-line: color-mix(in srgb, var(--t1) 14%, transparent);
   }
-  html[data-skin='summit']:not([data-plain-theme]) #lib :is(#tabs, #sorts) {
-    background: var(--bar-fill) !important;
-    padding-inline: 4px !important;
+  /* Hand-Bound Stitched Volume Windows */
+  html[data-skin='jianghu']
+    :where(
+      dialog[open]:not(#lb),
+      dialog.wmx-on[open],
+      .scsb.wmx-portal,
+      #more:not([hidden]),
+      #nx_customizer[open]
+    ) {
+    background: var(--pane-fill) !important;
+    border: 1px solid color-mix(in srgb, var(--t1) 18%, transparent) !important;
+    border-radius: 2px !important;
+    box-shadow: 0 22px 58px rgb(12 9 7 / 0.54) !important;
   }
-  html[data-skin='summit'] #lib #tabs button[aria-pressed='true'] {
+  html[data-skin='jianghu'][data-mode='light']
+    :where(
+      dialog[open]:not(#lb),
+      dialog.wmx-on[open],
+      .scsb.wmx-portal,
+      #more:not([hidden]),
+      #nx_customizer[open]
+    ) {
+    box-shadow: 0 18px 44px rgb(31 27 24 / 0.16) !important;
+  }
+  html[data-skin='jianghu'] :where(dialog[open]:not(#lb), #um_dlg) > header {
+    position: relative;
+    background:
+      linear-gradient(var(--acc), var(--acc)) right top / 36px 2px no-repeat,
+      color-mix(in srgb, var(--well) 45%, var(--surf)) !important;
+    border-bottom: 1px solid color-mix(in srgb, var(--t1) 16%, transparent) !important;
+    padding-left: 20px;
+  }
+  html[data-skin='jianghu'] #nav {
+    border-bottom: 1px solid color-mix(in srgb, var(--acc) 45%, var(--pane-line)) !important;
+  }
+  html[data-skin='jianghu'] #lib #tabs {
+    background: none !important;
+    border: 0 !important;
+    border-bottom: 1.5px solid color-mix(in srgb, var(--t1) 20%, transparent) !important;
+    border-radius: 0 !important;
     box-shadow: none !important;
+    padding: 0 0 2px !important;
+    gap: 4px !important;
+  }
+  html[data-skin='jianghu'] #lib #tabs button[data-t] {
+    position: relative;
+    padding: 8px 13px 10px !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    color: var(--t2) !important;
+    font-family: 'Shippori Mincho', Georgia, serif !important;
+    font-size: 13.5px !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.04em;
+    box-shadow: none !important;
+    transition: color 0.15s ease !important;
+  }
+  html[data-skin='jianghu'] #lib #tabs button[data-t]:hover {
+    color: var(--t1) !important;
+  }
+  html[data-skin='jianghu'] #lib #tabs button[data-t][aria-pressed='true'] {
+    color: var(--t1) !important;
+    font-weight: 700 !important;
+    box-shadow: inset 0 -2px 0 var(--acc) !important;
+  }
+  html[data-skin='jianghu'] #lib #tabs button[data-t][aria-pressed='true']::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -4px;
+    width: 6px;
+    height: 6px;
+    transform: translateX(-50%);
+    background: var(--acc);
+    border-radius: 1px;
+  }
+  html[data-skin='jianghu'] #lib #tabs button.rt {
+    margin: 0 0 4px 8px !important;
+    padding: 4px 10px !important;
+    border: 1px solid color-mix(in srgb, var(--t1) 16%, transparent) !important;
+    background: transparent !important;
+    border-radius: 1px !important;
+    color: var(--t2) !important;
+    font: 500 11px var(--skin-mono) !important;
+  }
+  html[data-skin='jianghu'] #lib #tabs button.rt[aria-pressed='true'] {
+    color: var(--acc) !important;
+    border-color: var(--acc) !important;
     background: var(--wash) !important;
   }
+  html[data-skin='jianghu'] #lib #tabs .segment-indicator {
+    display: none !important;
+  }
 }
-
-/* Calibre. A machined bezel with ticks and a power reserve indicator
-   driven by the actual percentage or /10 rating. No dial on an Elo score. */
-:is([data-skin='calibre'], [data-plate='calibre']) {
-  --skin-display: 'DM Sans', system-ui, sans-serif;
-  --skin-body: 'Inter', system-ui, sans-serif;
-  --skin-mono: 'IBM Plex Mono', monospace;
-  --skin-radius: 16px;
-  --skin-btn-radius: 50px;
-  --skin-card-radius: 12px;
-  --tracking: -0.045em;
+html[data-skin='jianghu'] #lib .shelf-heading {
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--t1) 18%, transparent);
+  background: transparent;
+  box-shadow: none;
+  padding: 6px 0;
+  border-radius: 0;
 }
-html[data-skin='calibre'] #lib .shelf-heading .fold-shelf {
-  font-weight: 500;
-  letter-spacing: -0.03em;
-  font-size: 1.15em;
+html[data-skin='jianghu'] #lib .shelf-heading .fold-shelf {
+  font: 600 1.28em var(--skin-display);
+  letter-spacing: 0.045em;
 }
-html[data-skin='calibre'] #lib .shelf-heading::after {
-  content: '';
-  flex: 1;
-  order: 1;
-  height: 8px;
-  background:
-    repeating-linear-gradient(90deg, var(--pane-line) 0 1px, transparent 1px 30px),
-    repeating-linear-gradient(90deg, var(--pane-line) 0 1px, transparent 1px 6px) bottom/100% 46% no-repeat;
-  mask-image: linear-gradient(90deg, transparent, #000 10% 90%, transparent);
+html[data-skin='jianghu'] #lib .shelf-heading small {
+  font: 500 10.5px var(--skin-mono);
+  letter-spacing: 0.08em;
+  color: var(--t2);
 }
-html[data-skin='calibre'] #lib .shelf-heading > button {
-  order: 2;
-  border-radius: 50%;
+html[data-skin='jianghu'] #lib .shelf-item {
+  background: var(--bar-fill);
+  padding: 6px 6px 10px;
+  transition:
+    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.2s ease;
 }
-html[data-skin='calibre'] #lib :is(.shelf-meta, #shown, .shelf-heading small) {
-  font: 500 11px var(--skin-mono);
-  letter-spacing: 0.02em;
-}
-html[data-skin='calibre'] #lib .shelf-item {
-  box-shadow: inset 0 0 0 1px var(--line);
-  padding-bottom: 10px;
-}
-html[data-skin='calibre'] #lib .shelf-meta {
-  padding-inline: 10px;
-  gap: 2px;
-}
-html[data-skin='calibre'] #lib .shelf-art > span {
-  background:
-    radial-gradient(circle, var(--surf) 0 30%, transparent 30.5% 34%, var(--surf) 34.5%),
-    repeating-conic-gradient(var(--pane-line) 0 1deg, transparent 1deg 6deg);
-  font-weight: 300;
-  font-size: 36px;
-}
-html[data-skin='calibre'] #lib .shelf-art > span::after {
-  border: none;
-}
-html[data-skin='calibre'] #lib .shelf-art :is(i, b) {
-  position: absolute;
-  inset: auto 7px 7px auto;
-  border: 1px solid var(--pane-line);
-  padding: 0;
-  width: 45px;
-  aspect-ratio: 1;
+html[data-skin='jianghu'] #lib .shelf-art b {
+  inset: 7px 7px auto auto;
+  min-width: 22px;
+  height: 22px;
   display: grid;
   place-items: center;
-  border-radius: 50%;
-  font: 600 11px var(--skin-mono);
-  color: var(--t1);
-  background: var(--surf);
-  box-shadow: 0 1px 6px #0005;
+  padding: 0 5px;
+  background: #9b2c23;
+  color: #f8f0df;
+  border: 1px solid rgba(248, 240, 223, 0.35);
+  border-radius: 1px;
+  font: 600 11px/1 var(--skin-mono);
+  box-shadow: 0 2px 5px #0004;
 }
-html[data-skin='calibre'] #lib .shelf-item[style*='--gauge'] .shelf-art :is(i, b)::after {
-  content: '';
-  position: absolute;
-  inset: 3px;
-  border-radius: 50%;
-  background:
-    repeating-conic-gradient(var(--surf) 0deg 1.5deg, transparent 1.5deg 12deg),
-    conic-gradient(var(--acc2) var(--gauge), var(--line) 0);
-  mask: radial-gradient(closest-side, transparent 79%, black 82%);
-}
-html[data-skin='calibre'] #lib #strip-ranking .shelf-art b {
-  font-size: 13px;
-}
-html[data-skin='calibre'] #lib .shelf-art i {
-  font-size: 10px;
-}
-html[data-skin='calibre'] #lib .shelf-item h3 {
+html[data-skin='jianghu'] #lib .shelf-item h3 {
+  text-align: left;
+  padding-left: 8px;
+  font-size: 14px;
   font-weight: 500;
 }
-@layer window-material {
-  html[data-skin='calibre'] {
-    --trim: inset 0 1px 0 #ffffff14, inset 0 0 0 1px var(--line);
-    --active: var(--wash);
-    --active-ink: var(--acc);
-    --pressed: inset 0 0 0 1px var(--pane-line);
-  }
-  html[data-skin='calibre'] #nav {
-    border-bottom: 1px solid var(--pane-line) !important;
-  }
-  html[data-skin='calibre'] #nav .nl button.on {
-    box-shadow: none !important;
-  }
+html[data-skin='jianghu'] #lib .shelf-meta {
+  padding-inline: 8px;
+  font: 500 11px var(--skin-mono);
 }
-html[data-skin='calibre'] #nav .nl button.on::before {
+html[data-skin='jianghu'] #lib #strip-resume .shelf-item[style*='--gauge']::after {
   content: '';
-  display: inline-block;
-  width: 5px;
-  height: 5px;
-  vertical-align: middle;
-  background: var(--acc2);
-  border-radius: 50%;
-  margin-right: 5px;
-}
-
-/* Atelier. A lookbook with an oversized masthead, full-bleed portraits,
-   stitched rules, and index numbers printed below the photographs. */
-:is([data-skin='atelier'], [data-plate='atelier']) {
-  --skin-display: 'Bodoni MT', Didot, 'Times New Roman', serif;
-  --skin-body: 'DM Sans', Arial, sans-serif;
-  --skin-mono: 'IBM Plex Mono', monospace;
-  --skin-radius: 0px;
-  --skin-btn-radius: 0px;
-  --skin-card-radius: 0px;
-  --tracking: -0.055em;
-}
-html[data-skin='atelier'] #lib :is(.shelf-heading .fold-shelf, .head h2)::before {
-  display: none;
-}
-html[data-skin='atelier'] #lib .shelf-heading {
-  display: grid;
-  grid-template-columns: 1fr auto auto auto;
-  align-items: center;
-  border-top: 1px solid var(--acc);
-  padding-top: 12px;
-  margin-bottom: 14px;
-}
-html[data-skin='atelier'] #lib .shelf-heading .fold-shelf {
-  font-size: clamp(25px, 3.6cqw, 46px);
-  line-height: 1.02;
-  letter-spacing: -0.055em;
-  font-weight: 400;
-}
-html[data-skin='atelier'] #lib .shelf-heading small,
-html[data-skin='atelier'] #lib .shelf-meta,
-html[data-skin='atelier'] #lib #shown {
-  font-family: var(--skin-body);
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-html[data-skin='atelier'] #lib .shelf-item {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-html[data-skin='atelier'] #lib .shelf-item h3 {
-  font-size: 18px;
-  order: 1;
-  line-height: 1.1;
-  padding: 0;
-  text-align: left;
-  font-weight: 400;
-}
-html[data-skin='atelier'] #lib .shelf-meta {
-  order: 2;
-  margin: 0;
-  padding: 0;
-  letter-spacing: 0.06em;
-}
-html[data-skin='atelier'] #lib .shelf-art b {
-  inset: auto auto 0 0;
-  background: var(--bg);
-  color: var(--t1);
-  padding: 6px 11px 5px 2px;
-  font: italic 22px var(--skin-display);
-  box-shadow: none;
-  border: 0;
-}
-html[data-skin='atelier'] #lib .shelf-art > span {
-  font: italic 66px var(--skin-display);
-  color: var(--t1);
-  background: linear-gradient(160deg, var(--bg) -20%, var(--line) 165%);
-}
-html[data-skin='atelier'] #lib .shelf-art > span::after {
-  border: 1px dashed var(--pane-line);
-  inset: 9px;
-}
-html[data-skin='atelier'] #lib .head {
-  padding-top: 16px;
-  border-top: 1px solid var(--acc);
-}
-html[data-skin='atelier'] #lib #list .lib-empty {
-  border-width: 1px 0;
-  border-style: dashed;
-}
-html[data-skin='atelier'] #lib .head h2 {
-  font-style: italic;
-  font-weight: 400;
-}
-@layer window-material {
-  html[data-skin='atelier'] #lib .head h2 {
-    font-size: calc(clamp(31px, 3.6vw, 50px) * var(--nx-font-scale, 1)) !important;
-  }
-  html[data-skin='atelier'] #nav .nl button {
-    font-size: 11px !important;
-    letter-spacing: 0.055em;
-    text-transform: uppercase;
-  }
-  html[data-skin='atelier'] #nav :is(.sch, #trk, .um button:not(#um_me)) {
-    border-width: 0 0 1px;
-    background: none !important;
-  }
-  html[data-skin='atelier'] #lib :is(#tabs, #sorts) button[aria-pressed='true'] {
-    background: var(--acc) !important;
-    color: var(--bg) !important;
-    box-shadow: none !important;
-  }
-  html[data-skin='atelier'] #lib .shelf-strip {
-    column-gap: 9px !important;
-  }
+  display: block;
+  height: 2px;
+  margin: 5px 4px 0;
+  background: linear-gradient(
+    to right,
+    var(--acc) var(--gauge),
+    color-mix(in srgb, var(--t1) 12%, transparent) 0
+  );
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  html[data-skin='atelier'] #lib .shelf-art img {
-    transition: scale 0.35s ease;
-  }
-  html[data-skin='atelier'] #lib .shelf-item:hover img {
-    scale: 1.035;
+  html[data-skin='jianghu'] #lib .shelf-item:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--acc) 38%, transparent);
   }
 }
 
-/* Transit. Status stops, enamel number plates and a reading route
-   from chapter zero to the last known chapter. */
+/* ============================================================================
+   6. TRANSIT — Metropolitan Rail Network (benchmark route map + station windows)
+   ============================================================================ */
 :is([data-skin='transit'], [data-plate='transit']) {
-  --skin-display: 'Inter', Arial, sans-serif;
+  --skin-display: 'Plus Jakarta Sans', 'Inter', Arial, sans-serif;
   --skin-body: 'Inter', Arial, sans-serif;
   --skin-mono: 'IBM Plex Mono', monospace;
   --skin-radius: 10px;
   --skin-btn-radius: 6px;
   --skin-card-radius: 6px;
-  --tracking: -0.04em;
+  --tracking: -0.035em;
 }
 html[data-skin='transit'] #lib .shelf-heading {
   border-top: 4px solid var(--acc);
@@ -1305,7 +1314,7 @@ html[data-skin='transit'] #lib #shelf-resume .shelf-heading {
 }
 html[data-skin='transit'] #lib .shelf-heading .fold-shelf {
   font-weight: 700;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.03em;
   font-size: 1.2em;
 }
 html[data-skin='transit'] #lib .shelf-art b {
@@ -1332,9 +1341,6 @@ html[data-skin='transit'] #lib .shelf-art > span {
   color: var(--bg);
   background: radial-gradient(circle closest-side, var(--acc) 54%, transparent 55%), var(--wash);
 }
-html[data-skin='transit'] #lib .shelf-art > span::after {
-  border: none;
-}
 html[data-skin='transit'] #lib #strip-resume .shelf-item[style*='--gauge'] .shelf-meta::before {
   content: '';
   display: block;
@@ -1346,28 +1352,42 @@ html[data-skin='transit'] #lib #strip-resume .shelf-item[style*='--gauge'] .shel
     linear-gradient(90deg, var(--acc2) var(--gauge), var(--line) 0) center / 100% 3px no-repeat;
 }
 @layer window-material {
-  html[data-skin='transit'] #lib #tabs {
-    gap: 0 !important;
-    background: none !important;
-    border: none !important;
-    box-shadow: none !important;
-    padding: 0 !important;
+  /* Enamel Station Control & Departure Board Windows */
+  html[data-skin='transit']
+    :where(
+      dialog[open]:not(#lb),
+      dialog.wmx-on[open],
+      .scsb.wmx-portal,
+      #more:not([hidden]),
+      #nx_customizer[open]
+    ) {
+    background: var(--surf) !important;
+    border: 1.5px solid color-mix(in srgb, var(--acc) 32%, var(--pane-line)) !important;
+    border-radius: 10px !important;
+    box-shadow: 0 20px 54px rgb(5 12 24 / 0.5) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
   }
-  html[data-skin='transit'] #lib #tabs button[data-t] {
-    position: relative;
-    padding: 21px 12px 4px !important;
-    color: var(--t2) !important;
-    background: none !important;
-    box-shadow: none !important;
-    overflow: visible;
+  html[data-skin='transit'][data-mode='light']
+    :where(
+      dialog[open]:not(#lb),
+      dialog.wmx-on[open],
+      .scsb.wmx-portal,
+      #more:not([hidden]),
+      #nx_customizer[open]
+    ) {
+    box-shadow: 0 16px 40px rgb(17 34 59 / 0.16) !important;
   }
-  html[data-skin='transit'] #lib #tabs button[data-t][aria-pressed='true'] {
-    color: var(--acc) !important;
-    font-weight: 700;
+  html[data-skin='transit'] :where(dialog[open]:not(#lb), #um_dlg) > header {
+    background:
+      linear-gradient(90deg, var(--acc) 0 72%, var(--acc2) 72% 100%) top / 100% 4px no-repeat,
+      color-mix(in srgb, var(--acc) 8%, var(--surf)) !important;
+    border-bottom: 1px solid var(--pane-line) !important;
+    padding-top: 14px;
   }
-  html[data-skin='transit'] #lib #tabs button.rt {
-    margin-left: 7px;
-    border: 1px solid var(--pane-line);
+  html[data-skin='transit'] :where(dialog[open]:not(#lb), #um_dlg) > header h3 {
+    font-weight: 800;
+    letter-spacing: -0.025em;
   }
   html[data-skin='transit'] #nav {
     border-bottom: none !important;
@@ -1379,52 +1399,10 @@ html[data-skin='transit'] #lib #strip-resume .shelf-item[style*='--gauge'] .shel
     border-radius: 4px;
   }
 }
-html[data-skin='transit'] #lib #tabs button[data-t]::before {
-  content: '';
-  position: absolute;
-  inset: 8px 0 auto;
-  height: 3px;
-  background: var(--acc);
-}
-html[data-skin='transit'] #lib #tabs button[data-t]:first-child::before {
-  left: 50%;
-}
-html[data-skin='transit'] #lib #tabs button[data-t]:has(+ .rt)::before {
-  right: 50%;
-}
-html[data-skin='transit'] #lib #tabs button[data-t]::after {
-  content: '';
-  position: absolute;
-  top: 4px;
-  left: 50%;
-  translate: -50% 0;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: var(--bg);
-  border: 2px solid var(--acc);
-  box-sizing: border-box;
-}
-html[data-skin='transit'] #lib #tabs button[data-t][aria-pressed='true']::after {
-  background: var(--acc2);
-  border-color: var(--bg);
-  box-shadow: 0 0 0 2px var(--acc2);
-}
-@media (max-width: 540px) {
-  html[data-edition] #lib .shelf-heading .fold-shelf {
-    max-width: 100%;
-    white-space: normal;
-  }
-  html[data-skin='vespers'] #lib .shelf-heading::before {
-    display: none;
-  }
-  html[data-skin='vespers'] #lib .shelf-heading {
-    justify-content: space-between;
-  }
-}
 
-/* The painted editions share one edge-to-edge layer. Keep the upper part
-   clear for the painting and apply contrast locally behind the controls. */
+/* ============================================================================
+   Painted Editions Shared Backdrop Layer (Folio, Vespers, Cloud Sect, Jianghu)
+   ============================================================================ */
 html[data-painted] #theme_bg::before {
   inset: var(--art-inset, 54px) 0 0;
   background: var(--edition-art) var(--focus-x, 50%) 0 / cover no-repeat;
@@ -1441,9 +1419,9 @@ html[data-painted][data-mode='dark'] #theme_bg::before {
   filter: brightness(0.86);
 }
 html[data-painted]:not(.pgm, .scmode) #sc:has(#sc_stage[hidden]) {
-  padding-top: clamp(64px, 24svh, 260px);
+  padding-top: clamp(40px, 11svh, 112px);
 }
-html[data-painted]:not(.pgm) #lib :is(.sct, .shelf-heading, .head > div:first-child) {
+html[data-painted]:not(.pgm) #lib :is(.sct, .head > div:first-child) {
   background: var(--bar-fill);
   border-radius: var(--skin-radius);
   box-shadow: 0 2px 10px #0001;
@@ -1462,13 +1440,8 @@ html[data-painted]:not(.pgm) #lib .shelf-heading > button {
   color: var(--acc);
   border: 1px solid var(--pane-line);
 }
-html[data-painted] #lib .shelf-item {
-  box-shadow:
-    var(--trim),
-    0 2px 12px #0002;
-}
 @layer window-material {
-  html[data-painted]:not(.pgm) #lib :is(#tabs, #sorts, .head > div:last-child button) {
+  html[data-painted]:not(.pgm) #lib :is(#sorts, .head > div:last-child button) {
     background: var(--bar-fill) !important;
     padding: 4px !important;
     border-radius: var(--skin-btn-radius) !important;
@@ -1484,21 +1457,90 @@ html[data-painted] #lib .shelf-item {
     width: fit-content;
   }
 }
-@media (max-width: 700px) {
-  html[data-painted]:not(.pgm, .scmode) #sc:has(#sc_stage[hidden]) {
-    padding-top: clamp(56px, 20svh, 176px);
-  }
-  html[data-painted]:not(.pgm) #sc .sct #sc_hint {
-    order: 5;
-    flex-basis: 100%;
-    padding: 0 0 4px;
-  }
+
+/* Per-theme painted scrim refinements */
+html[data-skin='folio'][data-painted][data-mode='dark'] #theme_bg::before {
+  filter: brightness(0.84);
 }
-@media (max-height: 470px) {
-  html[data-painted]:not(.pgm, .scmode) #sc:has(#sc_stage[hidden]) {
-    padding-top: 36px;
-  }
+html[data-skin='folio'][data-painted][data-mode='dark'] #theme_bg::after {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--bg) 26%, transparent) 0%,
+    color-mix(in srgb, var(--bg) 58%, transparent) 48%,
+    color-mix(in srgb, var(--bg) 86%, transparent) 100%
+  );
 }
+html[data-skin='folio'][data-painted][data-mode='light'] #theme_bg::before {
+  filter: brightness(1.06) saturate(0.75);
+}
+html[data-skin='folio'][data-painted][data-mode='light'] #theme_bg::after {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--bg) 42%, transparent) 0%,
+    color-mix(in srgb, var(--bg) 72%, transparent) 48%,
+    color-mix(in srgb, var(--bg) 90%, transparent) 100%
+  );
+}
+html[data-skin='folio'][data-painted] #lib .shelf-item {
+  background: var(--bar-fill);
+  padding: 6px 6px 10px;
+}
+html[data-skin='folio'][data-painted] #lib .shelf-heading {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--t1) 14%, transparent);
+  padding: 6px 0;
+  border-radius: 0;
+}
+
+html[data-skin='summit'][data-painted][data-mode='dark'] #theme_bg::before {
+  filter: brightness(0.84);
+}
+html[data-skin='summit'][data-painted][data-mode='dark'] #theme_bg::after {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--bg) 34%, transparent) 0%,
+    color-mix(in srgb, var(--bg) 62%, transparent) 48%,
+    color-mix(in srgb, var(--bg) 88%, transparent) 100%
+  );
+}
+html[data-skin='summit'][data-painted][data-mode='light'] #theme_bg::before {
+  filter: brightness(1.02) saturate(0.85);
+}
+html[data-skin='summit'][data-painted][data-mode='light'] #theme_bg::after {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--bg) 30%, transparent) 0%,
+    color-mix(in srgb, var(--bg) 64%, transparent) 50%,
+    color-mix(in srgb, var(--bg) 88%, transparent) 100%
+  );
+}
+
+html[data-skin='jianghu'][data-painted][data-mode='dark'] #theme_bg::before {
+  filter: brightness(0.82) contrast(1.04);
+}
+html[data-skin='jianghu'][data-painted][data-mode='dark'] #theme_bg::after {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--bg) 36%, transparent) 0%,
+    color-mix(in srgb, var(--bg) 66%, transparent) 48%,
+    color-mix(in srgb, var(--bg) 90%, transparent) 100%
+  );
+}
+html[data-skin='jianghu'][data-painted][data-mode='light'] #theme_bg::before {
+  filter: brightness(1.02) saturate(0.86);
+}
+html[data-skin='jianghu'][data-painted][data-mode='light'] #theme_bg::after {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--bg) 26%, transparent) 0%,
+    color-mix(in srgb, var(--bg) 62%, transparent) 50%,
+    color-mix(in srgb, var(--bg) 88%, transparent) 100%
+  );
+}
+
+/* Fullscreen painting viewer popover */
 @layer window-material {
   #sc #view-painting {
     display: none !important;
@@ -1537,390 +1579,645 @@ html[data-painted] #lib .shelf-item {
   border-radius: 50%;
   background: #101318bb;
 }
-.opt .um-card[data-plate]:not([data-plain]) i.sw s {
+
+/* Plain mode per theme hides background artwork cleanly */
+html[data-plain-theme] #theme_bg {
+  display: none !important;
+}
+html[data-plain-theme] #theme_bg::before,
+html[data-plain-theme] #theme_bg::after {
+  content: none !important;
+  background: none !important;
+}
+
+/* ============================================================================
+   Responsive Polish & Reduced Motion
+   ============================================================================ */
+@media (min-width: 900px) {
+  html[data-edition]:not([data-plain-theme]) #lib #list .lib-empty {
+    grid-column: 1 / -1;
+    width: min(51%, 620px);
+  }
+}
+@media (min-width: 701px) and (max-width: 960px) {
+  @layer window-material {
+    html[data-edition]:not(.g1, .g2, .g3) #nav {
+      flex-wrap: wrap !important;
+      row-gap: 7px !important;
+    }
+    html[data-edition]:not(.g1, .g2, .g3) #nav .nl {
+      order: 10 !important;
+      flex: 1 0 100% !important;
+      justify-content: center;
+    }
+  }
+}
+@media (max-width: 850px) {
+  html[data-edition] #nav .nl button {
+    padding-inline: 4px !important;
+  }
+}
+@media (max-width: 700px) {
+  html[data-painted]:not(.pgm, .scmode) #sc:has(#sc_stage[hidden]) {
+    padding-top: clamp(32px, 8svh, 72px);
+  }
+  html[data-painted]:not(.pgm) #sc .sct #sc_hint {
+    order: 5;
+    flex-basis: 100%;
+    padding: 0 0 4px;
+  }
+}
+@media (max-width: 540px) {
+  html[data-edition] #lib .head h2 {
+    font-size: calc(19px * var(--nx-font-scale, 1));
+  }
+  html[data-edition] #lib .shelf-heading .fold-shelf {
+    max-width: 100%;
+    white-space: normal;
+  }
+  html[data-skin='vespers'] #lib .shelf-heading {
+    justify-content: space-between;
+  }
+}
+@media (max-height: 470px) {
+  html[data-painted]:not(.pgm, .scmode) #sc:has(#sc_stage[hidden]) {
+    padding-top: 36px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-edition] #lib :is(.shelf-item, article, .cv, .shelf-art, #tabs button),
+  html[data-edition] #lib #tabs button::after,
+  html[data-edition] #lib #tabs button::before {
+    transition: none !important;
+  }
+}
+
+/* Match each print's natural aspect ratio so the fade follows the paper edges. */
+html[data-skin='ukiyoe'] {
+  --art-ratio: calc(3859 / 2594);
+  --focus-x: 32%;
+}
+html[data-skin='folio'] {
+  --art-ratio: calc(1536 / 780);
+}
+html[data-skin='vespers'] {
+  --art-ratio: 1.5;
+}
+html[data-skin='summit'] {
+  --art-ratio: calc(1536 / 850);
+}
+html[data-skin='jianghu'] {
+  --art-ratio: calc(1536 / 857);
+}
+html[data-painted][data-fit-art] #theme_bg::before {
+  background-size: contain;
+  background-position: 50% 0;
+  filter: saturate(1.08) contrast(1.04);
+  mask-image:
+    linear-gradient(to right, transparent, #000 7% 93%, transparent),
+    linear-gradient(to top, transparent, #000 8%);
+  mask-composite: intersect;
+  width: min(100%, calc((100svh - var(--art-inset, 54px)) * var(--art-ratio)));
+  height: min(100svh - var(--art-inset, 54px), calc(100vw / var(--art-ratio)));
+  margin-inline: auto;
+}
+html[data-skin='ukiyoe'][data-painted] #theme_bg::after {
+  background: linear-gradient(
+    180deg,
+    transparent 16%,
+    color-mix(in srgb, var(--bg) 14%, transparent) 42%,
+    color-mix(in srgb, var(--bg) 46%, transparent)
+  );
+}
+html[data-skin='ukiyoe'][data-painted][data-mode='dark'] #theme_bg::before {
+  filter: saturate(1.15) brightness(0.81);
+}
+html[data-skin='ukiyoe'][data-painted] #lib .shelf-item {
+  background: var(--bar-fill);
+  padding-bottom: 6px;
+}
+html[data-skin='ukiyoe'][data-painted] #lib .shelf-meta {
+  padding-inline: 6px;
+}
+html[data-painted]:not(.pgm) #lib .shelf-heading {
+  border: 0;
+  padding: 3px 7px 3px 11px;
+  box-shadow: none;
+}
+html[data-painted] #lib .shelf-item {
+  padding: 0 0 6px;
+}
+html[data-skin='vespers'] #lib .head,
+html[data-skin='vespers'] #lib .head > div:first-child {
+  border: 0;
+  padding-top: 0;
+}
+html[data-skin='vespers'] #lib .shelf-item {
+  background: var(--bar-fill);
+}
+html[data-skin='folio'] #lib .shelf-item {
+  gap: 1px;
+}
+html[data-skin='apex'] #lib #strip-ranking .shelf-item {
+  min-height: 44px;
+  background: var(--surf);
+  border: 0;
+  border-radius: 4px;
+}
+html[data-skin='apex'] #lib #strip-ranking .shelf-item:first-child {
+  background: color-mix(in srgb, var(--acc) 10%, var(--surf));
+  box-shadow: inset 3px 0 var(--acc);
+}
+html[data-skin='apex'] #lib #strip-ranking .shelf-item:first-child::before {
+  color: var(--acc);
+}
+@layer window-material {
+  html[data-painted]:not(.pgm) #lib #tabs {
+    background: var(--bar-fill) !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    border-radius: var(--skin-btn-radius) !important;
+    padding: 4px !important;
+  }
+  html[data-skin='summit'] #lib #tabs button[aria-pressed='true'] {
+    color: var(--t1) !important;
+    background: color-mix(in srgb, var(--acc) 20%, transparent) !important;
+  }
+  html[data-painted]:not(.pgm) #lib .head > div:first-child {
+    padding: 4px 10px;
+  }
+}
+
+html[data-skin='folio'] #lib .book-shelf {
+  border: 0;
+  padding-top: 0;
+}
+html[data-skin='apex'] #lib #strip-ranking .shelf-meta strong {
+  color: var(--t1);
+  background: var(--well);
+}
+html[data-skin='apex'] #lib #strip-ranking .shelf-item:hover {
+  background: color-mix(in srgb, var(--acc) 14%, var(--surf));
+}
+html[data-painted]:not(.pgm) #lib .book-shelf .shelf-heading {
+  border: 0;
+  padding: 0;
+  gap: 0;
+  background: none;
+}
+html[data-painted]:not(.pgm) #lib .shelf-heading :is(h2, small) {
+  background: var(--bar-fill);
+  padding-inline: 9px;
+  display: flex;
+  align-items: center;
+  height: 34px;
+}
+html[data-painted]:not(.pgm) #lib .shelf-heading h2 {
+  border-radius: var(--skin-btn-radius) 0 0 var(--skin-btn-radius);
+}
+html[data-painted]:not(.pgm) #lib .shelf-heading small {
+  border-radius: 0 var(--skin-btn-radius) var(--skin-btn-radius) 0;
+  padding-left: 0;
+}
+html[data-painted] #lib .shelf-heading > button + button {
+  margin-left: 5px;
+}
+@container (max-width:475px) {
+  html[data-painted]:not(.pgm) #lib .shelf-heading small {
+    display: none;
+  }
+}
+html[data-painted]:not(.pgm, .scmode) #lib #sc:has(#sc_stage[hidden]) .sct {
+  width: fit-content;
+  max-width: 100%;
+  margin-left: auto;
+  padding: 4px 6px 4px 12px;
+}
+html[data-painted]:not(.pgm) #lib #sc_hint {
   display: none;
 }
-.opt .um-card[data-plate]:not([data-plain]) i.sw {
-  height: 74px !important;
-}
 
-/* Fresco. A framed marginal index and a red and gold book spine. */
-html[data-skin='folio'] {
-  --focus-x: 13%;
-  --gilt: #b89154;
-}
-html[data-skin='folio'][data-painted] #lib .book-shelf {
-  border: 0;
-  padding-top: 0;
-}
-html[data-skin='folio'][data-painted] #lib .shelf-item {
-  background: var(--bar-fill);
-  padding-bottom: 10px;
-  border-bottom: 3px double var(--gilt);
-}
-html[data-skin='folio'] #lib .shelf-art b {
-  padding: 5px 8px 8px;
-  min-width: 30px;
-  text-align: center;
-  background: #922e24;
-  color: #ffedc6;
-  left: 8px;
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 85%, 0 100%);
-}
-html[data-skin='folio'] #lib .shelf-heading {
-  border-block: 3px double var(--gilt);
-}
-@container (min-width:860px) {
-  html[data-skin='folio'][data-painted]:not(.pgm) #lib .book-shelf:not(.folded) > .shelf-heading {
-    width: 16.8%;
-    padding: 18px 10px 18px 14px;
-    border: 1px solid var(--gilt);
-    outline: 1px solid var(--gilt);
-    outline-offset: -5px;
-  }
-  html[data-skin='folio'][data-painted] #lib .shelf-strip {
-    margin-left: auto;
-  }
-  html[data-skin='folio'][data-painted] #lib .book-shelf:not(.folded) .fold-shelf {
-    font-size: clamp(20px, 2.25cqw, 34px);
-  }
-}
-html[data-skin='folio'] #lib .head {
-  border-top: 0;
-  padding-top: 0;
-}
-
-/* Book of hours. Gilded spine rules and a central heraldic device. */
-html[data-skin='vespers'] {
-  --focus-x: 12%;
-}
-html[data-skin='vespers'] #lib .shelf-heading {
-  border-inline: 4px double #c19c52;
-}
-html[data-skin='vespers'] #lib .shelf-heading::before {
-  height: 12px;
-  border: 0;
-  background:
-    radial-gradient(
-        circle closest-side,
-        var(--acc) 38%,
-        transparent 44%,
-        transparent 70%,
-        var(--acc) 75% 86%,
-        transparent 92%
-      )
-      center / 12px 12px no-repeat,
-    linear-gradient(
-        90deg,
-        var(--pane-line) calc(50% - 11px),
-        transparent calc(50% - 11px) calc(50% + 11px),
-        var(--pane-line) 0
-      )
-      center / 100% 1px no-repeat;
-}
-html[data-skin='vespers'] #lib .shelf-art i {
-  border-radius: 45% 45% 55% 55%;
-  font-family: Georgia, serif;
-}
-html[data-skin='vespers'] #lib .head > div:first-child {
-  border-bottom: 2px solid #c19c52;
-}
-
-/* Immortal realm. A suspended scroll with jade rods and two gold stops. */
-html[data-skin='summit'] {
-  --focus-x: 84%;
-}
-html[data-skin='summit'] #lib .shelf-heading {
-  border-inline: 5px double var(--acc2);
-  background-image: linear-gradient(90deg, var(--hair), transparent 4%, transparent 96%, var(--hair));
-}
-html[data-skin='summit'] #lib .shelf-heading::after {
-  content: '';
-  height: 10px;
-  flex: 1;
-  order: 1;
-  background: linear-gradient(90deg, var(--acc2), transparent 95%) center/100% 1px no-repeat;
-}
-html[data-skin='summit'] #lib .shelf-heading > button {
-  order: 2;
-}
-html[data-skin='summit'] #lib .shelf-art::after {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 4px;
-  background: linear-gradient(to right, #bb9657 4%, var(--acc2) 4% 96%, #bb9657 96%);
-  pointer-events: none;
-}
-html[data-skin='summit'] #lib .head > div:first-child {
-  border-left: 4px double var(--acc2);
-}
-
-/* Jianghu. Hand-bound manuals with a stitched spine and red clan banners. */
-:is([data-skin='jianghu'], [data-plate='jianghu']) {
-  --skin-display: 'Shippori Mincho', Georgia, serif;
-  --skin-body: 'Lora', Georgia, serif;
-  --skin-mono: 'IBM Plex Mono', monospace;
-  --skin-radius: 1px;
-  --skin-btn-radius: 2px;
-  --skin-card-radius: 1px;
-  --focus-x: 90%;
-  --tracking: 0.055em;
-  --jacket:
-    linear-gradient(80deg, transparent 68%, var(--hair) 68% 73%, transparent 73%),
-    linear-gradient(145deg, var(--wash), var(--surf));
-}
-html[data-skin='jianghu'] #lib :is(.shelf-heading, .head > div:first-child) {
-  border-left: 5px solid #b32920;
-  border-bottom: 1px solid var(--pane-line);
-}
-html[data-skin='jianghu'] #lib .shelf-heading .fold-shelf {
-  font: 700 1.25em var(--skin-display);
-  letter-spacing: 0.08em;
-  font-variant: small-caps;
-}
-html[data-skin='jianghu'] #lib .shelf-heading small {
-  font-style: italic;
-}
-html[data-skin='jianghu'] #lib .shelf-art::before {
-  content: '';
-  position: absolute;
-  z-index: 1;
-  inset: 0 auto 0 0;
-  width: 9px;
-  pointer-events: none;
-  background:
-    repeating-linear-gradient(
-      180deg,
-      transparent 0 7%,
-      #f0debb 7% calc(7% + 1px),
-      transparent calc(7% + 1px) 15%
-    ),
-    #181717bb;
-  border-right: 1px solid #ebd8ae94;
-}
-html[data-skin='jianghu'] #lib .shelf-art b {
-  inset: 0 8px auto auto;
-  padding: 7px 5px 15px;
-  background: #a8231b;
-  color: #fff4da;
-  border: none;
-  min-width: 28px;
-  font: 600 14px var(--skin-display);
-  text-align: center;
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
-}
-html[data-skin='jianghu'] #lib .shelf-item h3 {
-  text-align: left;
-  padding-left: 10px;
-}
-html[data-skin='jianghu'] #lib .shelf-meta {
-  padding-inline: 10px;
-  font-size: 11px;
-}
-html[data-skin='jianghu'] #lib .shelf-art > span::after {
-  inset: 6% 5% 6% 10%;
-  border: 3px double var(--hair);
-}
-html[data-skin='jianghu'] #lib #strip-resume .shelf-art i {
-  border: 0;
-  border-radius: 0;
-  background: #231715e8;
-  color: #f9ebd9;
-  height: 23px;
-  width: 46px;
-  inset: auto 0 0 auto;
-  border-left: 3px solid #b12c21;
-}
-html[data-skin='jianghu'] #lib #strip-resume .shelf-item[style*='--gauge']::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: linear-gradient(to right, #c93522 var(--gauge), var(--line) 0);
-}
-@layer window-material {
-  html[data-skin='jianghu'] #nav {
-    border-bottom: 2px solid #a12a21 !important;
-  }
-  html[data-skin='jianghu'] #lib :is(#sorts, #tabs) button[aria-pressed='true'] {
-    clip-path: polygon(3px 6%, 100% 0, calc(100% - 5px) 95%, 0 100%);
-    background: #a12a21 !important;
-    color: #fff9f0 !important;
-  }
-}
-
-/* Orrery. Graduated brass scales and a circular score/progress indicator. */
-:is([data-skin='orrery'], [data-plate='orrery']) {
-  --skin-display: 'Cinzel', Georgia, serif;
-  --skin-body: 'Inter', system-ui, sans-serif;
-  --skin-mono: 'IBM Plex Mono', monospace;
-  --skin-radius: 18px;
-  --skin-btn-radius: 24px;
-  --skin-card-radius: 11px;
-  --focus-x: 97%;
-  --tracking: 0.04em;
-  --jacket:
-    repeating-radial-gradient(circle, var(--hair) 0 1px, transparent 1px 15px),
-    radial-gradient(ellipse at 50% 50%, var(--wash), var(--surf));
-}
-html[data-skin='orrery'] #lib .shelf-heading {
-  border: 1px solid var(--pane-line);
-}
-html[data-skin='orrery'] #lib .shelf-heading .fold-shelf {
-  font-weight: 500;
-  letter-spacing: 0.06em;
-}
-html[data-skin='orrery'] #lib .shelf-heading::after {
-  content: '';
-  order: 1;
-  flex: 1;
-  height: 12px;
-  margin-inline: 8px;
-  background:
-    repeating-linear-gradient(90deg, var(--acc) 0 1px, transparent 1px 20px) center / 100% 10px no-repeat,
-    repeating-linear-gradient(90deg, var(--acc) 0 1px, transparent 1px 5px) center / 100% 4px no-repeat;
-  opacity: 0.62;
-}
-html[data-skin='orrery'] #lib .shelf-heading > button {
-  order: 2;
-  border-radius: 50%;
-}
-html[data-skin='orrery'] #lib .shelf-art :is(b, i) {
-  display: grid;
-  place-items: center;
-  min-width: 34px;
-  height: 34px;
-  background: var(--surf);
-  color: var(--acc);
-  border-radius: 50%;
-  font: 600 12px var(--skin-mono);
-  border: 1px solid var(--acc);
-  box-shadow:
-    0 0 0 3px var(--surf),
-    0 0 0 4px var(--pane-line);
-  padding: 1px;
-}
-html[data-skin='orrery'] #lib .shelf-item[style*='--gauge'] .shelf-art :is(b, i)::before {
-  content: '';
-  position: absolute;
-  inset: -4px;
-  border-radius: 50%;
-  pointer-events: none;
-  background: conic-gradient(var(--acc) var(--gauge), var(--line) 0);
-  mask: radial-gradient(closest-side, transparent 84%, black 88%);
-}
-html[data-skin='orrery'] #lib .shelf-art > span::after {
-  aspect-ratio: 1;
-  inset: auto;
-  width: 73%;
-  border-radius: 50%;
-  border: 1px solid var(--acc);
-  transform: scaleY(0.54) rotate(30deg);
-}
-html[data-skin='orrery'] #lib .shelf-item h3 {
-  font-size: 14px;
-  letter-spacing: 0.025em;
-}
-html[data-skin='orrery'] #lib .shelf-meta {
-  font-family: var(--skin-mono);
-  padding-inline: 9px;
-}
-@layer window-material {
-  html[data-skin='orrery'] #nav {
-    border-bottom: 1px solid var(--acc) !important;
-  }
-  html[data-skin='orrery'] #lib :is(#tabs, #sorts) button[aria-pressed='true'] {
-    color: var(--acc) !important;
-    background: var(--wash) !important;
-    box-shadow: inset 0 0 0 1px var(--acc) !important;
-  }
-}
-
-/* Iris. Asymmetric leaf silhouettes, enamel borders and petal-shaped labels. */
-:is([data-skin='iris'], [data-plate='iris']) {
-  --skin-display: 'Cormorant Garamond', Georgia, serif;
-  --skin-body: 'Lora', Georgia, serif;
-  --skin-mono: Georgia, serif;
-  --skin-radius: 23px 4px;
-  --skin-btn-radius: 14px 3px;
-  --skin-card-radius: 23px 5px;
-  --focus-x: 99%;
-  --tracking: -0.025em;
-  --jacket:
-    radial-gradient(
-      ellipse at 120% 100%,
-      transparent 50%,
-      var(--hair) 50% 51%,
-      transparent 51% 55%,
-      var(--hair) 55% 56%,
-      transparent 56%
-    ),
-    linear-gradient(30deg, var(--wash), var(--surf));
-}
-html[data-skin='iris'] #lib .shelf-heading {
-  border: 1px solid var(--acc2);
-  outline: 1px solid var(--pane-line);
-  outline-offset: -4px;
-}
-html[data-skin='iris'] #lib .shelf-heading .fold-shelf {
-  font: italic 600 1.38em var(--skin-display);
-  padding-left: 6px;
-}
-html[data-skin='iris'] #lib .shelf-heading::after {
-  content: '';
-  order: 1;
+/* The illustrations are part of the scrollable track. No extra tab stops,
+   duplicated controls or assumptions about the number of folders. */
+#tabs .filter-icon {
+  width: 14px;
   height: 14px;
-  flex: 1;
-  background: radial-gradient(ellipse at 50% 100%, transparent 57%, var(--acc2) 61% 65%, transparent 70%)
-    center / 26px 8px repeat-x;
-  opacity: 0.52;
-}
-html[data-skin='iris'] #lib .shelf-heading > button {
-  order: 2;
-}
-html[data-skin='iris'] #lib .shelf-item {
-  border: 1px solid var(--pane-line);
-}
-html[data-skin='iris'] #lib .shelf-art {
-  outline: 1px solid #edc16f;
-  outline-offset: -4px;
-}
-html[data-skin='iris'] #lib .shelf-art b {
-  inset: auto auto 4px 4px;
-  min-width: 32px;
-  padding: 7px 10px;
-  text-align: center;
-  background: #144244;
-  color: #ffe8b4;
-  border: 1px solid #edc16f;
-  border-radius: 75% 14% 75% 14%;
-  font: italic 700 15px var(--skin-display);
-}
-html[data-skin='iris'] #lib .shelf-item h3 {
-  font-size: 16px;
-  font-style: italic;
-}
-html[data-skin='iris'] #lib .shelf-meta {
-  padding-inline: 10px;
-}
-html[data-skin='iris'] #lib .shelf-art > span::after {
-  border-radius: 55% 5%;
-  border: 3px double var(--hair);
+  vertical-align: -2px;
+  margin-right: 4px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-width: 1.8;
+  pointer-events: none;
 }
 @layer window-material {
-  html[data-skin='iris'] #nav {
-    border-bottom: 3px double var(--acc) !important;
+  html:is([data-skin='folio'], [data-skin='ukiyoe'], [data-skin='apex'], [data-skin='transit'])
+    #lib
+    #tabrow
+    #tabs {
+    display: flex;
+    align-items: center;
+    gap: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: var(--bar-fill) !important;
+    box-shadow: none !important;
+    border-radius: var(--skin-radius) !important;
+    max-width: 100%;
+    &::before,
+    &::after {
+      flex: none;
+      pointer-events: none;
+    }
+    & button {
+      position: relative;
+      flex: none;
+      padding: 0 clamp(9px, 1.1vw, 16px) !important;
+      margin: 0 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      color: var(--t2) !important;
+      font: 500 13px/1.15 var(--skin-body) !important;
+      box-shadow: none !important;
+      white-space: nowrap;
+      background: none !important;
+      transition: color 0.16s ease;
+    }
+    & button:is(:hover, [aria-pressed='true']) {
+      color: var(--t1) !important;
+    }
+    & button:focus-visible {
+      outline: 2px solid var(--acc) !important;
+      outline-offset: -3px;
+    }
+    & .segment-indicator {
+      display: none;
+    }
+    & button::before,
+    & button::after {
+      pointer-events: none;
+      position: absolute;
+    }
   }
-  html[data-skin='iris'] #lib #list:not(.rows) article:not(.pick) {
-    border-radius: var(--skin-card-radius) !important;
+
+  /* Facing engravings and a single bookmark, like a bound folio. */
+  html[data-skin='folio'] #lib #tabrow #tabs {
+    &::before,
+    &::after {
+      content: '';
+      width: clamp(72px, 9vw, 110px);
+      aspect-ratio: 1.5;
+      background: url('../assets/themes/folio-hands.webp') left center/200% auto no-repeat;
+      mask-image: linear-gradient(to right, transparent, #000 18%);
+    }
+    &::after {
+      background-position: right center;
+      mask-image: linear-gradient(to left, transparent, #000 82%);
+    }
+    & button {
+      height: 55px;
+      font: 500 14px var(--skin-display) !important;
+    }
+    & button[aria-pressed='true'] {
+      color: var(--acc) !important;
+      font-style: italic !important;
+      font-weight: 650 !important;
+    }
+    & button[aria-pressed='true']::after {
+      content: '';
+      inset: auto 0 0;
+      width: 11px;
+      height: 11px;
+      margin: auto;
+      background: var(--acc);
+      clip-path: polygon(0 100%, 0 0, 50% 29%, 100% 0, 100% 100%);
+    }
+  }
+
+  /* Two train lines, with a transfer at the first optional filter. */
+  html[data-skin='transit'] #lib #tabrow #tabs {
+    --branch: #fd952f;
+    --route: #439bfa;
+    background: var(--surf) !important;
+    &::before {
+      content: '';
+      width: clamp(96px, 11vw, 144px);
+      height: 62px;
+      background: url('../assets/themes/transit-express.webp') left top
+        calc(20px - clamp(16px, 1.86vw, 24px)) / 100% auto no-repeat;
+    }
+    & button {
+      --route-ink: var(--route);
+      height: 62px;
+      padding-top: 21px !important;
+      font-weight: 600 !important;
+    }
+    & button.rt {
+      --route-ink: var(--branch);
+    }
+    & button::before {
+      content: '';
+      inset: 18px 0 auto;
+      height: 3px;
+      background: var(--route-ink);
+    }
+    & button[data-r]::before {
+      background: linear-gradient(to right, var(--route) 50%, var(--branch) 50%);
+    }
+    & button:last-child::before {
+      right: 50%;
+    }
+    & button::after {
+      content: '';
+      inset: 14px 0 auto;
+      width: 11px;
+      height: 11px;
+      margin: auto;
+      box-sizing: border-box;
+      border: 2px solid var(--route-ink);
+      border-radius: 50%;
+      background: var(--surf);
+      transition:
+        scale 0.17s ease,
+        background-color 0.17s ease;
+    }
+    & button[data-r]::after {
+      box-shadow:
+        0 0 0 2px var(--surf),
+        0 0 0 3px var(--route);
+    }
+    & button[aria-pressed='true']::after {
+      background: var(--route-ink);
+      scale: 1.33;
+      border-color: var(--surf);
+      box-shadow: 0 0 0 1.5px var(--route-ink);
+    }
+  }
+
+  /* A lacquered rod, fine hanging line and a red and ivory float. */
+  html[data-skin='ukiyoe'] #lib #tabrow #tabs {
+    --line-ink: color-mix(in srgb, var(--t1) 55%, transparent);
+    &::before {
+      content: '';
+      width: clamp(114px, 13vw, 152px);
+      height: 64px;
+      background: url('../assets/themes/ukiyoe-rod.webp') left top 5px/100% auto no-repeat;
+    }
+    & button {
+      height: 64px;
+      padding-top: 24px !important;
+      font:
+        600 13px 'Shippori Mincho',
+        Georgia,
+        serif !important;
+    }
+    & button::before {
+      content: '';
+      inset: 12px 0 auto;
+      height: 8px;
+      background:
+        linear-gradient(90deg, #462b1e 1px, #af4f36 1px 3px, #713a24 3px 4px, transparent 4px) center/100% 5px
+          no-repeat,
+        linear-gradient(#56331c, #eebd6c 30%, #ffe0a6 42%, #c88a42 73%, #533120) center/100% 5px no-repeat;
+    }
+    & button.rt::before {
+      background: linear-gradient(#55341f, #ebc383 42%, #986134) center/100% 3px no-repeat;
+    }
+    & button::after {
+      content: '';
+      inset: 17px 0 auto;
+      height: 6px;
+      border-bottom: 1px solid var(--line-ink);
+      border-radius: 0 0 50% 50%;
+    }
+    & button[aria-pressed='true'] {
+      color: var(--t1) !important;
+    }
+    & button[aria-pressed='true']::after {
+      height: 14px;
+      background:
+        radial-gradient(ellipse at 50% 100%, #fff6dc 62%, transparent 66%) center 1px/9px 6px no-repeat,
+        radial-gradient(ellipse at 50% 0, #df4931 62%, transparent 66%) center 7px/9px 6px no-repeat,
+        linear-gradient(var(--line-ink), var(--line-ink)) center/1px 100% no-repeat;
+      border: 0;
+      filter: drop-shadow(0 1px 1px #26120666);
+    }
+    &::after {
+      content: '';
+      width: 23px;
+      height: 64px;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 23 64'%3E%3Cpath d='M0 16 Q16 14 14 32V43q0 12-8 2l-1-5 4 3' stroke='%23b48551' stroke-width='1.5' fill='none'/%3E%3C/svg%3E")
+        center/contain no-repeat;
+    }
+  }
+
+  /* The track bends around the controls. The start line and end kerbs
+     scroll with the actual filter buttons. */
+  html[data-skin='apex'] #lib #tabrow #tabs {
+    padding: 0 23px 0 15px !important;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 68' preserveAspectRatio='none'%3E%3Cpath d='M35 7H865a27 27 0 0 1 0 54H598q-9 0-16-4l-10-5q-5-3-13-3H380q-8 0-13 3l-10 5q-7 4-16 4H35A27 27 0 0 1 35 7Z' stroke='%23556070' fill='none' stroke-width='3'/%3E%3Cpath d='M38 2H863M860 66H735M82 66H36' stroke='%23e2613b' stroke-dasharray='9 5' stroke-width='2'/%3E%3C/svg%3E")
+      center/100% 100% no-repeat local !important;
+    &::before {
+      content: '';
+      height: 68px;
+      width: clamp(104px, 10vw, 125px);
+      background: url('../assets/themes/apex-car.webp') center/100% auto no-repeat;
+    }
+    & button {
+      height: 37px;
+      margin-top: -4px !important;
+      font:
+        700 italic 13px 'Barlow Condensed',
+        system-ui,
+        sans-serif !important;
+      letter-spacing: 0.025em;
+      text-transform: uppercase;
+      isolation: isolate;
+    }
+    & button::before {
+      content: '';
+      inset: 4px 2px;
+      transform: skewX(-13deg);
+      z-index: -1;
+      border-radius: 3px;
+    }
+    & button[aria-pressed='true']::before {
+      background: var(--acc);
+    }
+    & button[aria-pressed='true'] {
+      color: var(--bg) !important;
+    }
+    &::after {
+      content: '';
+      width: 12px;
+      height: 24px;
+      background: repeating-conic-gradient(var(--t1) 0 25%, transparent 0 50%) center/8px 8px;
+    }
   }
 }
 
-@supports not selector(:popover-open) {
-  #painting-view {
-    display: none;
+/* The five reading states share the first row on small screens. The
+   secondary controls and the illustration form the second row. */
+@layer window-material {
+  @media (max-width: 960px) {
+    html:is([data-skin='folio'], [data-skin='ukiyoe'], [data-skin='apex'], [data-skin='transit'])
+      #lib
+      #tabrow
+      #tabs {
+      width: min(100%, 660px) !important;
+      flex-wrap: wrap !important;
+      & button {
+        height: 42px;
+        padding-inline: 0 !important;
+        font-size: clamp(11px, 3.1vw, 14px) !important;
+        min-width: 0;
+      }
+      & button[data-t] {
+        flex-basis: 20%;
+      }
+      & button[data-t=''] {
+        flex-basis: 12%;
+      }
+      & button[data-t='Completed'] {
+        flex-basis: 26%;
+      }
+      & button[data-t='Dropped'] {
+        flex-basis: 22%;
+      }
+      &::before {
+        order: 1;
+        height: 42px;
+        width: clamp(68px, 21vw, 116px);
+      }
+      & button.rt {
+        order: 2;
+        flex: 1 0 auto !important;
+      }
+      &::after {
+        order: 3;
+        height: 42px;
+      }
+    }
+    html[data-skin='folio'] #lib #tabrow #tabs {
+      &::before,
+      &::after {
+        width: clamp(53px, 16vw, 80px);
+      }
+      & button[aria-pressed='true']::after {
+        height: 8px;
+        width: 9px;
+      }
+    }
+    html[data-skin='transit'] #lib #tabrow #tabs {
+      & button {
+        height: 46px;
+        padding-top: 15px !important;
+      }
+      & button::before {
+        top: 10px;
+      }
+      & button::after {
+        top: 6px;
+      }
+      & button:first-child::before {
+        left: 50%;
+      }
+      & button[data-t='Dropped']::before {
+        right: 50%;
+      }
+      &::before {
+        background-position: left top calc(10px - clamp(10px, 3.45vw, 19px));
+      }
+      & button[data-r]::before {
+        background: var(--branch);
+      }
+    }
+    html[data-skin='ukiyoe'] #lib #tabrow #tabs {
+      & button {
+        height: 48px;
+        padding-top: 18px !important;
+      }
+      & button::before {
+        top: 6px;
+      }
+      & button::after {
+        top: 11px;
+      }
+      & button[data-t]::before {
+        background:
+          radial-gradient(circle at center, #a57138 2px, transparent 2.5px),
+          linear-gradient(#bd8f53, #bd8f53) center/100% 1px no-repeat;
+      }
+      &::before {
+        height: 48px;
+        background-position: left top calc(10px - clamp(5px, 1.6vw, 9px));
+      }
+      &::after {
+        height: 48px;
+        background-position: left top -6px;
+        background-size: 23px 64px;
+      }
+    }
+    html[data-skin='apex'] #lib #tabrow #tabs {
+      padding: 2px 8px !important;
+      border: 2px solid #556070 !important;
+      border-radius: 23px !important;
+      background:
+        repeating-linear-gradient(90deg, #df592e 0 8px, transparent 8px 12px) center top/88% 2px no-repeat,
+        repeating-linear-gradient(90deg, #df592e 0 8px, transparent 8px 12px) center bottom/88% 2px no-repeat !important;
+      & button {
+        margin-top: 0 !important;
+        height: 39px;
+        font-size: clamp(10px, 2.7vw, 13px) !important;
+      }
+      &::after {
+        height: 19px;
+        margin-right: 5px;
+      }
+      &::before {
+        height: 39px;
+      }
+    }
+  }
+  @media (max-width: 580px) {
+    html:is([data-skin='folio'], [data-skin='ukiyoe'], [data-skin='apex'], [data-skin='transit'])
+      #lib
+      #tabrow
+      #tabs {
+      & .filter-long {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        clip-path: inset(50%);
+        overflow: hidden;
+      }
+      & button.rt[data-p] {
+        text-transform: capitalize;
+      }
+      & .filter-icon {
+        width: 12px;
+        height: 12px;
+        margin-right: 2px;
+      }
+    }
+  }
+  @media (max-width: 360px) {
+    html[data-skin='apex'] #lib #tabrow #tabs button[data-t] {
+      text-transform: capitalize;
+      letter-spacing: 0;
+    }
+    html[data-skin='apex'] #lib #tabrow #tabs button::before {
+      inset: 6px 0;
+    }
+  }
+  @media (max-width: 440px) {
+    html:is([data-skin='folio'], [data-skin='ukiyoe'], [data-skin='apex'], [data-skin='transit'])
+      #lib
+      #tabrow
+      #tabs
+      .filter-icon {
+      display: none;
+    }
   }
 }

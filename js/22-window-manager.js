@@ -260,8 +260,9 @@
     const full = !!S(el).restore;
     button.title = full ? 'Restore window' : 'Maximise window';
     button.setAttribute('aria-label', button.title);
-    button.innerHTML = '<svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="' +
-      (full ? 'M8.5 7.5V2L14 7.5zM7.5 8.5V14L2 8.5z' : 'M8.6 2H14v5.4zM7.4 14H2V8.6z') + '"/></svg>';
+    const corners = full ? 'M3 9h6V3m6 0v6h6M3 15h6v6m6 0v-6h6'
+                         : 'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6';
+    button.innerHTML = `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${corners}"/></svg>`;
   }
   function chrome(el) {
     let head = el.querySelector(':scope>header');

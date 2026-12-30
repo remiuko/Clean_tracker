@@ -57,7 +57,7 @@ if(/[?&]debug/.test(location.search)) (() => {
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Shelf">
-<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Shippori+Mincho:wght@600;700&family=Lora:ital,wght@0,400;0,600;1,400&family=Bricolage+Grotesque:wght@600;800&family=IBM+Plex+Mono:wght@400;500;600&family=Silkscreen:wght@400;700&family=Cinzel:wght@600;700&family=Source+Serif+4:wght@400;600&family=Space+Mono:wght@400;700&family=DM+Sans:wght@400;500;600&family=Fraunces:ital,wght@0,600;1,600&family=Barlow+Condensed:wght@600;700&family=Cormorant+Garamond:wght@600;700&family=Chakra+Petch:wght@600;700&display=swap">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Shippori+Mincho:wght@500;600;700&family=Lora:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=Silkscreen:wght@400;700&family=Cinzel:wght@500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,600;1,700&family=UnifrakturMaguntia&family=IM+Fell+English:ital@0;1&display=swap">
 <link rel="stylesheet" href="css/01-base.css?v=166">
 <link rel="stylesheet" href="css/02-design-system.css?v=166">
 <link rel="stylesheet" href="css/03-arena-visibility-titlepage.css?v=166">
@@ -71,13 +71,13 @@ if(/[?&]debug/.test(location.search)) (() => {
 <link rel="stylesheet" href="css/09-windows.css?v=104">
 <link rel="stylesheet" href="css/10-notion-editor.css?v=166">
 <link rel="stylesheet" href="css/11-ui-fixes.css?v=174">
-<link rel="stylesheet" href="css/12-customizer.css?v=174">
+<link rel="stylesheet" href="css/12-customizer.css?v=187">
 <link rel="stylesheet" href="css/13-reading.css?v=166">
 <link rel="stylesheet" href="css/14-shelves.css?v=166">
 <link rel="stylesheet" href="css/15-verdict.css?v=166">
 <link rel="stylesheet" href="css/16-materials.css?v=174">
-<link rel="stylesheet" href="css/themes.css?v=178">
-<link rel="stylesheet" href="css/editions.css?v=178">
+<link rel="stylesheet" href="css/themes.css?v=187">
+<link rel="stylesheet" href="css/editions.css?v=187">
 <link rel="stylesheet" href="css/taste-genome.css?v=166">
 <link rel="stylesheet" href="css/constellation.css?v=158">
 <link rel="stylesheet" href="css/visual-search.css?v=166">
@@ -104,13 +104,13 @@ if(/[?&]debug/.test(location.search)) (() => {
     class="ic" viewBox="0 0 24 24" aria-hidden="true"><path
     d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></span><button
     id="view-painting" type="button" popovertarget="painting-view" title="View theme artwork" aria-label="View theme artwork"><svg
-    class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H3V9M15 3H21V9M9 21H3V15M15 21H21V15M4 17L10 11L14 15L17 12L21 16"/></svg></button><button
+    class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17l6-6 4 4 3-3 7 7"/><circle cx="16" cy="8" r="1.6"/><rect x="2" y="4" width="20" height="16" rx="3"/></svg></button><button
     id="sc_man" hidden><svg
     class="ic" viewBox="0 0 24 24" aria-hidden="true"><path
     d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle
     cx="15" cy="7" r="2"/><circle
     cx="9" cy="17" r="2"/></svg> Manage</button><button
-    id="sc_add" aria-label="Add images" title="Add images">+</button><input
+    id="sc_add" aria-label="Add images" title="Add images"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button><input
     type="file" id="sc_f" accept="image/*" multiple hidden></div><div
     class="scs" id="sc_stage" tabindex="0" hidden><div
     class="scbg sctb" id="sc_bg" data-t="1"></div><div
@@ -203,12 +203,12 @@ if(/[?&]debug/.test(location.search)) (() => {
     class="main" id="sel_b">Select</button><button
     class="main ic1" id="sv_b" aria-label="Save view" title="Save view"><svg
     class="ic" viewBox="0 0 24 24" aria-hidden="true"><path
-    d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path
-    d="M7 3v5h8V3M7 21v-7h10v7"/></svg></button><button
+    d="M6 5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16l-6-4-6 4z"/><path
+    d="M9 8h6"/></svg></button><button
     class="main ic1" id="sync_b" aria-label="Sync status" title="Sync status"><svg
     class="icon-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path
-    d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path
-    d="M21 3v5h-5"/></svg><svg
+    d="M3 10a9.3 9.3 0 0 1 15.5-4L21 8M21 14a9.3 9.3 0 0 1-15.5 4L3 16"/><path
+    d="M21 3v5h-5M3 21v-5h5"/></svg><svg
     class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path
     d="M20 6 9 17l-5-5"/></svg></button><button
     class="main ic1" id="al_b" aria-label="Find on AniList" title="Find on AniList"><svg
@@ -350,14 +350,14 @@ if('serviceWorker' in navigator) addEventListener('DOMContentLoaded',() => {
 <script defer src="js/01-motion.js?v=134"></script>
 <script defer src="js/24-scroll-flag.js?v=166"></script>
 <script defer src="js/02-storage-sync.js?v=159"></script>
-<script defer src="js/03-library-render.js?v=177"></script>
+<script defer src="js/03-library-render.js?v=187"></script>
 <script defer src="js/04-import-export.js?v=164"></script>
 <script defer src="js/review-studio.js?v=174"></script>
 <script defer src="js/05-reviews-insights.js?v=165"></script><script defer src="js/06-showcase-color-engine.js?v=147"></script>
 <script defer src="js/06-showcase.js?v=174"></script>
 
-<script defer src="js/shelf-editions.js?v=178"></script>
-<script defer src="js/07-settings-theme-data.js?v=178"></script>
+<script defer src="js/shelf-editions.js?v=187"></script>
+<script defer src="js/07-settings-theme-data.js?v=187"></script>
 <script defer src="js/26-cloud-sync.js?v=159"></script>
 
 <dialog
@@ -406,7 +406,7 @@ if('serviceWorker' in navigator) addEventListener('DOMContentLoaded',() => {
 
 <script defer src="js/21-ui-pass.js?v=91"></script>
 
-<script defer src="js/22-window-manager.js?v=174"></script>
+<script defer src="js/22-window-manager.js?v=187"></script>
 
 <script defer src="js/23-notion-editor.js?v=174"></script>
 

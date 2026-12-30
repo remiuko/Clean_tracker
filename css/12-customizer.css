@@ -234,8 +234,12 @@ html :is(#list:not(.rows),.shelf-strip) {column-gap:var(--library-column-gap)!im
 #stats,#tabs,#sorts {
   margin-bottom:var(--nx-page-gap,18px)!important;
 }
-#list article:hover {
-  transform:translateY(calc(0px - var(--nx-hover-lift,4px)));
+/* Touch browsers can retain :hover on the new row after changing view.
+   Keep its chapter controls stationary for taps and reduced motion. */
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  #list article:hover {
+    transform:translateY(calc(0px - var(--nx-hover-lift,4px)));
+  }
 }
 html[data-nx-cover-fit="cover"] #list .cv img {
   object-fit:cover!important;
