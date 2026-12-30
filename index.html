@@ -76,8 +76,8 @@ if(/[?&]debug/.test(location.search)) (() => {
 <link rel="stylesheet" href="css/14-shelves.css?v=166">
 <link rel="stylesheet" href="css/15-verdict.css?v=166">
 <link rel="stylesheet" href="css/16-materials.css?v=174">
-<link rel="stylesheet" href="css/themes.css?v=174">
-<link rel="stylesheet" href="css/editions.css?v=177">
+<link rel="stylesheet" href="css/themes.css?v=178">
+<link rel="stylesheet" href="css/editions.css?v=178">
 <link rel="stylesheet" href="css/taste-genome.css?v=166">
 <link rel="stylesheet" href="css/constellation.css?v=158">
 <link rel="stylesheet" href="css/visual-search.css?v=166">
@@ -103,6 +103,8 @@ if(/[?&]debug/.test(location.search)) (() => {
     data-sm="del" class="scbin" aria-label="Remove image" title="Remove image"><svg
     class="ic" viewBox="0 0 24 24" aria-hidden="true"><path
     d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></span><button
+    id="view-painting" type="button" popovertarget="painting-view" title="View theme artwork" aria-label="View theme artwork"><svg
+    class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H3V9M15 3H21V9M9 21H3V15M15 21H21V15M4 17L10 11L14 15L17 12L21 16"/></svg></button><button
     id="sc_man" hidden><svg
     class="ic" viewBox="0 0 24 24" aria-hidden="true"><path
     d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle
@@ -354,8 +356,8 @@ if('serviceWorker' in navigator) addEventListener('DOMContentLoaded',() => {
 <script defer src="js/05-reviews-insights.js?v=165"></script><script defer src="js/06-showcase-color-engine.js?v=147"></script>
 <script defer src="js/06-showcase.js?v=174"></script>
 
-<script defer src="js/shelf-editions.js?v=177"></script>
-<script defer src="js/07-settings-theme-data.js?v=177"></script>
+<script defer src="js/shelf-editions.js?v=178"></script>
+<script defer src="js/07-settings-theme-data.js?v=178"></script>
 <script defer src="js/26-cloud-sync.js?v=159"></script>
 
 <dialog
@@ -409,4 +411,5 @@ if('serviceWorker' in navigator) addEventListener('DOMContentLoaded',() => {
 
 <script defer src="js/25-showcase-add-tap.js?v=86"></script>
 <script defer src="js/27-customizer.js?v=174"></script>
+<button id="painting-view" type="button" popover="auto" popovertarget="painting-view" popovertargetaction="hide" aria-label="Close theme artwork"></button>
 </body></html>
