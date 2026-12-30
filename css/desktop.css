@@ -140,7 +140,7 @@ html[data-skin="ps1"] {
     margin:2px 1px 5px; padding:3px 7px 6px; min-inline-size:0;
     border:1px solid var(--shade); box-shadow:var(--groove);
   }
-  & .desk-group legend {margin-left:1px;padding:0 4px;font:14px/17px var(--desk-font);color:var(--ink)}
+  & .desk-group legend {background:var(--face);margin-left:1px;padding:0 5px;font:14px/17px var(--desk-font);color:var(--ink)}
   & #um_dlg .desk-group .um-seg {padding:0 !important;border:none !important;gap:5px !important}
   & #um_dlg .desk-group .um-seg button {min-width:0;min-height:27px;padding:3px 2px !important;gap:4px !important;font-size:13px !important}
   & #um_dlg .desk-group .um-row {padding:3px 5px !important;gap:6px !important;min-height:28px !important}
