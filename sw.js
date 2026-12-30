@@ -2,7 +2,7 @@
    Bump VER on every release, including HTML-only changes. Update the ?v=
    suffix for every changed script or stylesheet in both index.html and SHELL. */
 
-const VER='clean-shelf-v190';
+const VER='clean-shelf-v191';
 
 const SHELL=[
   './js/atmosphere.js?v=166',
@@ -10,6 +10,7 @@ const SHELL=[
   './js/focal-worker.js?v=166',
   './index.html','./manifest.json','./IMG_0708.png','./IMG_0709.png','./IMG_0710.png',
   // styles (load order)
+  './css/desktop.css?v=191',
   './css/01-base.css?v=166',
   './css/02-design-system.css?v=166',
   './css/03-arena-visibility-titlepage.css?v=166',
@@ -26,7 +27,7 @@ const SHELL=[
   './css/14-shelves.css?v=166',
   './css/15-verdict.css?v=166',
   './css/16-materials.css?v=174',
-  './css/themes.css?v=189',
+  './css/themes.css?v=191',
   './css/editions.css?v=188',
   './css/taste-genome.css?v=166','./js/taste-genome.js?v=154',
   './css/constellation.css?v=158','./js/constellation.js?v=158',
@@ -41,7 +42,7 @@ const SHELL=[
   './js/06-showcase-color-engine.js?v=147',
   './js/06-showcase.js?v=174',
   './js/shelf-editions.js?v=187',
-  './js/07-settings-theme-data.js?v=187',
+  './js/07-settings-theme-data.js?v=191',
   './js/08-anilist-backup-reminder.js?v=166',
   './js/09-edit-form.js?v=166',
   './js/10-popup-behaviour.js?v=91',
@@ -70,6 +71,7 @@ const SHELL=[
   './js/25-showcase-add-tap.js?v=86',
   './js/26-cloud-sync.js?v=159',
   './js/27-customizer.js?v=174',
+  './js/desktop.js?v=191',
   './js/28-codrops-rain.js?v=159',
   './js/29-canvas-fx.js?v=145',
   './js/30-full-backup.js?v=159',

@@ -9,14 +9,14 @@ const THEMES={
  "Main":{"dark":["#191A1C","#202225","#151618","#34363A","#AB98EF","#F2F2F3","#B0B2B8","#AB98EF"],"light":["#F4F7FA","#FFFFFF","#14181F","#475263","#0B7285","#6366F1"]},
  "GitHub":{"light":["#FFFFFF","#F6F8FA","#1F2328","#59636E","#0969DA","#1F883D"],"dark":["#0D1117","#161B22","#E6EDF3","#8D96A0","#2F81F7","#3FB950"]},
  "Ukiyo-e":{"dark":["#111824","#172133","#0C111B","#31445E","#D9553F","#ECE3D2","#B7C0CE","#4B76A8"],"light":["#EFE7D8","#F6EFE2","#1F1B18","#5C544B","#C83E2B","#26466D"]},
- "PS1 CRT":{"dark":["#0C1018","#141B29","#080B12","#2D3E5E","#F2B63D","#D8E4F8","#96A8C4","#38C6B5"],"light":["#DCDFE5","#ECEEF2","#18202B","#525D6D","#2B50AA","#C93B4B"]},
+ "PS1 CRT":{"dark":["#292c31","#383b40","#202225","#65696e","#99c9fb","#fafafa","#d0d5dc","#8bdad2"],"light":["#c8c8c8","#d4d4d4","#eeeeee","#838383","#113679","#121212","#333333","#07585b"]},
 };
 Object.assign(THEMES, {"Comick": {"light": ["#F8FAFC", "#FFFFFF", "#0F172A", "#64748B", "#0284C7", "#6366F1"], "dark": ["#0F172A", "#1E293B", "#E2E8F0", "#94A3B8", "#38BDF8", "#818CF8"]}}, window.ShelfEditions?.palettes);
 const THEME_SKIN={
  "Main":["main","Default"],
  "GitHub":["github","Code host"],
  "Ukiyo-e":["ukiyoe","Woodblock"],
- "PS1 CRT":["ps1","90s console"],
+ "PS1 CRT":["ps1","90s desktop"],
  "Comick":["comick","Manga reader"],
  ...window.ShelfEditions?.skins
 };

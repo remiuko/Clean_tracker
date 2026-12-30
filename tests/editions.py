@@ -40,6 +40,16 @@ def check(page, url):
             button.tap()
             assert button.get_attribute('aria-pressed') == 'true', name
             assert page.locator('html').get_attribute('data-mode') == mode
+            desktop = name == 'PS1 CRT'
+            assert page.locator('#nx_customize').count() == 1
+            assert page.locator('#nav .nl #nx_customize').count() == int(desktop)
+            if desktop:
+                assert page.locator('#sync_b').evaluate('''button => {
+                    const icon = button.querySelector('svg').getBoundingClientRect();
+                    const box = button.getBoundingClientRect();
+                    return icon.left >= box.left && icon.right <= box.right &&
+                           icon.top >= box.top && icon.bottom <= box.bottom;
+                }''')
             if name == 'Apex 07':
                 assert page.locator('#tabs').evaluate('''el => {
                     const box = el.getBoundingClientRect();
