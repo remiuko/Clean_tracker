@@ -5,6 +5,7 @@
   "description": "A personal manhwa reading tracker that works offline.",
   "main": "server.js",
   "scripts": {
+    "test": "python3 tests/reliability.py",
     "dev": "node server.js",
     "start": "node server.js",
     "build": "node -e \"console.log('Static site ready (no build step required)')\"",

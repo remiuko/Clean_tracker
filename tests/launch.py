@@ -56,6 +56,18 @@ def check(page, url):
         localStorage.setItem('shelf.ui.match','on');
         localStorage.setItem('shelf.sc.tpl','16');
     }""")
+    # Check exact startup URLs, including cache versions. Use the cache
+    # created by this install before an offline reload can mask omissions.
+    missing = page.evaluate("""async () => {
+        const names = (await caches.keys()).filter(k => k.startsWith('clean-shelf-'));
+        const cache = await caches.open(names[0]);
+        const cached = new Set((await cache.keys()).map(req => req.url));
+        return [...document.querySelectorAll('script[src],link[rel="stylesheet"][href]')]
+            .map(el => new URL(el.src || el.href))
+            .filter(u => u.origin === location.origin && !cached.has(u.href))
+            .map(u => u.pathname + u.search);
+    }""")
+    assert not missing, f"Startup assets missing from offline cache: {missing}"
     page.context.set_offline(True)
     assert page.reload().from_service_worker
     page.wait_for_function("ready && list.length===80 && document.querySelectorAll('#list article').length===42")
@@ -81,6 +93,18 @@ def check(page, url):
     page.evaluate("scApply({primary:'#346dee',secondary:'#8e43cb',accent:'#3ae2ee',highlight:'#ffeedd'})")
     page.context.set_offline(False)
     page.wait_for_function("SCP.tpl===16")
+    # Check exact startup URLs, including cache versions. Use the cache
+    # created by this install before an offline reload can mask omissions.
+    missing = page.evaluate("""async () => {
+        const names = (await caches.keys()).filter(k => k.startsWith('clean-shelf-'));
+        const cache = await caches.open(names[0]);
+        const cached = new Set((await cache.keys()).map(req => req.url));
+        return [...document.querySelectorAll('script[src],link[rel="stylesheet"][href]')]
+            .map(el => new URL(el.src || el.href))
+            .filter(u => u.origin === location.origin && !cached.has(u.href))
+            .map(u => u.pathname + u.search);
+    }""")
+    assert not missing, f"Startup assets missing from offline cache: {missing}"
     page.context.set_offline(True)
     page.wait_for_function("SCP.tpl===5")
     page.evaluate("scSetTpl(6,false)")

@@ -68,3 +68,9 @@ js/    loaded in numeric order - they share globals, so keep the order
 - After any change run `node tests/smoke.test.js`.
 - 30-full-backup.js (full device backup and restore)
 - 00-isolate.js (runs first; keeps this app's storage separate from Manhwa Shelf)
+
+## Local reliability checks
+
+Use Node 20+, Python 3, Playwright and Chromium. Install the locked API dependencies with `npm ci --prefix _api`, then install Playwright with `python3 -m pip install playwright`. Install a system Chromium on PATH or run `python3 -m playwright install chromium`.
+
+Run `npm test` from the root. The checks stop on the first failure. They cover JavaScript syntax, Node tests, Azure health registration, mocked Gemini reviews, local data protection, offline startup, library interactions and rendering performance. The browser tests use disposable profiles. To reproduce a failure, run the last printed command separately.
