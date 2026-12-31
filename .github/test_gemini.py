@@ -20,6 +20,22 @@ class ReviewTest(unittest.TestCase):
         connect.return_value.request.assert_called_once()
         connect.return_value.close.assert_called_once()
 
+    @patch('gemini.http.client.HTTPSConnection')
+    def test_failure_diagnostics(self, connect):
+        for error, message in [(TimeoutError, 'timed out'), (ConnectionError, 'connection failed'),
+                               (ValueError, 'Invalid JSON')]:
+            with self.subTest(error=error):
+                connect.reset_mock()
+                conn = connect.return_value
+                response = conn.getresponse.return_value
+                response.status = 200
+                response.read.side_effect = error('sample-key')
+                with self.assertRaisesRegex(SystemExit, message) as failure:
+                    gemini.request('sample-key', 'models/test:generateContent', {'contents': []})
+                self.assertNotIn('sample-key', str(failure.exception))
+                conn.request.assert_called_once()
+                conn.close.assert_called_once()
+
     @patch('gemini.request')
     def test_report(self, api):
         with tempfile.TemporaryDirectory() as tmp:
