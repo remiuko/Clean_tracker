@@ -1,3 +1,4 @@
+import {encodePlugin,readPlugin,uniqueName} from './lab-package.js?v=203'
 import {prepareChart,mountChart} from './lab-chart.js?v=202'
 import {prepareRail,mountRail} from './lab-library.js?v=201'
 import {examples} from './lab-examples.js?v=202'
@@ -138,7 +139,8 @@ function experiments(change){
         else{
           const {previous,next}=change
           const write=()=>{
-            if(next)store.put(next)
+            if(change.imported)store.add(next)
+            else if(next)store.put(next)
             else store.delete(previous.id)
             rows=store.getAll()
           }
@@ -346,8 +348,14 @@ dialog::backdrop{background:#050814bb}
 dialog header{margin-bottom:12px}
 #previewTitle{overflow-wrap:anywhere;flex:1}
 #previewStatus:empty{display:none}
+#importSource{white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;max-height:36vh;padding:12px;font:12px/1.5 monospace;background:var(--surf);border-radius:8px;direction:ltr;unicode-bidi:isolate}
+#importName{font:inherit;cursor:text;min-width:0;width:100%;padding:9px;border-radius:8px;background:var(--surf);border:1px solid var(--line);color:inherit}
+#transfer,#importError{overflow-wrap:anywhere}
+#importer{max-height:90dvh;overflow:auto}
 </style>
-<header><h2>Plugin Lab</h2><small>Sample titles only</small></header>
+<header><h2>Plugin Lab</h2><small>Sample titles only</small><button id="importPlugin">Import plugin</button></header>
+<input id="pluginFile" type="file" accept=".json,.js,application/json,text/javascript" hidden>
+<p role="status" id="transfer" hidden></p>
 <div id="bgTools" class="actions" hidden><small role="status" id="bgState"></small><button id="restore">Restore background</button></div>
 <div id="scTools" class="actions" hidden><small role="status" id="scState"></small><button id="restoreShowcase">Restore Showcase</button></div>
 <div id="railTools" class="actions" hidden><small role="status" id="railState"></small><button id="restoreRail">Restore layout</button></div>
@@ -379,9 +387,17 @@ dialog header{margin-bottom:12px}
 <p id="notice" role="status"></p>
 <p>Use draw() to paint the canvas. Move or touch the preview to change pointer.x and pointer.y. Run only code you trust.</p>
 <textarea aria-label="Drawing function" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
-<div class="actions"><button id="run">Run</button><button id="reset">Reset code</button><button id="save">Download JS</button></div>
-<p>Saves stay in this browser, outside tracker backups. Download JS for a portable copy of the code.</p>
-</section>`
+<div class="actions"><button id="run">Run</button><button id="reset">Reset code</button><button id="save">Download JS</button><button id="exportPlugin">Export plugin</button></div>
+<p>Saves stay in this browser, outside tracker backups. Export plugin keeps the drawing, type, ink and speed. Download JS saves only the code.</p>
+</section>
+<dialog id="importer" aria-labelledby="importTitle">
+<header><strong id="importTitle">Review plugin</strong><small id="importMeta"></small></header>
+<p>Import creates a separate save. Only run code you trust.</p>
+<label>Name <input id="importName" maxlength="60"></label>
+<div class="actions"><label>Type <select id="importType"><option value="">Choose type</option><option value="0">Effect</option><option value="1">Chart</option><option value="2">Layout</option></select></label></div>
+<pre id="importSource" tabindex="0"></pre><p id="importError" role="alert"></p>
+<div class="actions"><button id="addPlugin">Add to gallery</button><button id="cancelImport">Cancel</button></div>
+</dialog>`
 
 export function renderLab(host,signal){
   if(host.querySelector('.lab-root'))return
@@ -466,6 +482,11 @@ export function renderLab(host,signal){
       card.innerHTML='<button class="preview"><span></span><b></b></button><div><button class="load">Edit</button><button class="star"></button></div>'
       const [previewButton,load,star]=card.querySelectorAll('button')
       const tile=card.querySelector('span')
+      const download=document.createElement('button')
+      download.textContent='Export'
+      download.setAttribute('aria-label','Export '+row.name)
+      download.onclick=()=>exportPlugin(row)
+      star.before(download)
       if(row.thumbnail){
         const image=new Image()
         image.alt=''
@@ -578,7 +599,7 @@ export function renderLab(host,signal){
     get('#store').textContent=active?'Update':'Save'
     get('#copy').hidden=get('#remove').hidden=!active
     get('#open').disabled=busy||!picker.value
-    for(const selector of ['#store','#copy','#remove'])get(selector).disabled=busy
+    for(const selector of ['#store','#copy','#remove','#importPlugin','#addPlugin'])get(selector).disabled=busy
   }
   function changed(){
     notice.textContent=modified()||!active?'Unsaved changes':'Saved locally'
@@ -590,7 +611,7 @@ export function renderLab(host,signal){
     try{
       get('#galleryError').textContent=''
       const selected=picker.value
-      if(change?.next&&!change.star){
+      if(change?.next&&!change.star&&!change.imported){
         const row=change.next
         const prior=active?.code===row.code&&active.ink===row.ink?active.thumbnail:null
         row.thumbnail=await snapshot(row)||prior||null
@@ -600,6 +621,10 @@ export function renderLab(host,signal){
       picker.replaceChildren(new Option(records.length?'Choose a save':'No saves yet',''))
       for(const row of records)picker.add(new Option(row.name+' · '+examples[row.index].type,row.id))
       paintGallery()
+      if(change?.imported){
+        picker.value=selected
+        return true
+      }
       if(change?.star){
         if(active?.id===change.previous.id&&active.revision===change.previous.revision)active=change.next
         picker.value=selected
@@ -694,6 +719,63 @@ export function renderLab(host,signal){
     source.value=examples[id].draw.toString()
     source.oninput()
     run()
+  }
+  const importer=get('#importer'), fileInput=get('#pluginFile'), feedback=get('#transfer')
+  const importName=get('#importName'), importType=get('#importType'), commit=get('#addPlugin')
+  let incoming
+  function report(text){
+    feedback.textContent=text
+    feedback.hidden=!text
+  }
+  function exportPlugin(row){
+    try{
+      const text=encodePlugin(row)
+      const link=document.createElement('a')
+      link.href=URL.createObjectURL(new Blob([text],{type:'application/json'}))
+      link.download=(row.name.replace(/[^\p{L}\p{N}_-]+/gu,'-').slice(0,60)||'drawing')+'.plugin.json'
+      link.click()
+      setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+      report('')
+    }catch(error){report(error.message);notice.textContent=error.message}
+  }
+  get('#exportPlugin').onclick=()=>exportPlugin({...current(),name:name.value.trim()||examples[id].name})
+  get('#importPlugin').onclick=()=>fileInput.click()
+  fileInput.onchange=async()=>{
+    const file=fileInput.files[0]
+    fileInput.value=''
+    if(!file)return
+    report('')
+    try{
+      incoming=await readPlugin(file)
+      if(!root.isConnected)return
+      importName.value=uniqueName(incoming.name,records)
+      importType.value=incoming.raw?'':String(incoming.index)
+      importType.disabled=!incoming.raw
+      get('#importSource').textContent=incoming.code
+      get('#importMeta').textContent=incoming.ink+' · '+Number(incoming.speed)+'×'
+      get('#importError').textContent=''
+      importer.showModal()
+    }catch(error){report(error.message)}
+  }
+  get('#cancelImport').onclick=()=>importer.close()
+  importer.onclose=()=>{incoming=null;get('#importSource').textContent=''}
+  importName.onkeydown=e=>e.stopPropagation()
+  commit.onclick=async()=>{
+    if(!incoming||busy)return
+    const index=Number(importType.value)
+    if(!importType.value){get('#importError').textContent='Choose the drawing type.';return}
+    const next={name:uniqueName(importName.value.trim(),records),index,ink:incoming.ink,
+      speed:incoming.speed,code:incoming.code,favourite:false,revision:1,id:crypto.randomUUID(),updated:Date.now()}
+    try{encodePlugin(next)}catch(error){get('#importError').textContent=error.message;return}
+    const added=await refresh({next,imported:true})
+    if(!added){get('#importError').textContent='Could not save the plugin locally.';return}
+    importer.close()
+    onlyStars=false
+    filter.setAttribute('aria-pressed','false')
+    gallery.open=true
+    paintGallery()
+    grid.scrollTop=0
+    report('Added “'+next.name+'” to the gallery. Choose Edit to inspect it before running.')
   }
   get('#save').onclick=()=>{
     const link=document.createElement('a')

@@ -324,6 +324,70 @@ def check_chart(page,url):
     assert not errors,errors
 
 
+def check_packages(page,url):
+    import json
+    errors=[]
+    page.on('pageerror',lambda e:errors.append(str(e)))
+    page.goto(url)
+    page.wait_for_function('ready && navigator.serviceWorker.controller')
+    page.context.set_offline(True)
+    page.evaluate('location.hash="data/lab"')
+    lab=page.locator('#lab')
+    expect(lab.locator('output')).to_have_text('Sample · Effect')
+    lab.locator('#edit').click()
+    lab.locator('#name').fill('Ink')
+    lab.locator('.tools select').select_option('.5')
+    lab.locator('input[type=color]').fill('#aa1122')
+    source="function draw(){throw Error('Manual run only')} // </pre><b>literal</b>"
+    lab.locator('textarea').fill(source)
+    lab.locator('#store').click()
+    expect(lab.locator('#notice')).to_have_text('Saved locally')
+    with page.expect_download() as download:
+        lab.locator('#exportPlugin').click()
+    data=download.value.path().read_bytes()
+    assert json.loads(data)==dict(format='clean-tracker.plugin',version=1,type='effect',name='Ink',speed=.5,ink='#aa1122',code=source)
+    lab.locator('textarea').fill('unfinished')
+    page.set_viewport_size({'width':390,'height':844})
+    with page.expect_file_chooser() as chooser:
+        lab.locator('#importPlugin').click()
+    chooser.value.set_files(dict(name='Ink.plugin.json',mimeType='application/json',buffer=data))
+    expect(lab.locator('#importSource')).to_have_text(source)
+    expect(lab.locator('#importSource b')).to_have_count(0)
+    expect(lab.locator('#importName')).to_have_value('Ink (2)')
+    assert lab.locator('#importer').evaluate('e=>e.scrollWidth<=e.clientWidth+1')
+    lab.locator('#addPlugin').click()
+    expect(lab.locator('article')).to_have_count(2)
+    expect(lab.locator('textarea')).to_have_value('unfinished')
+    expect(lab.locator('output')).to_have_text('Sample · Effect')
+    with page.expect_download() as saved:
+        lab.get_by_role('button',name='Export Ink (2)',exact=True).click()
+    assert json.loads(saved.value.path().read_text())==dict(json.loads(data),name='Ink (2)')
+    upload=lab.locator('#pluginFile')
+    upload.set_input_files(dict(name='bad.json',mimeType='application/json',buffer=b'{'))
+    expect(lab.locator('#transfer')).to_contain_text('Invalid JSON')
+    raw=dict(name='Gemini.js',mimeType='text/javascript',buffer=b'function draw(){}')
+    upload.set_input_files(raw)
+    lab.locator('#cancelImport').click()
+    expect(lab.locator('article')).to_have_count(2)
+    upload.set_input_files(raw)
+    lab.locator('#addPlugin').click()
+    expect(lab.locator('#importError')).to_contain_text('Choose')
+    lab.locator('#importType').select_option('1')
+    lab.locator('#addPlugin').click()
+    expect(lab.locator('article')).to_have_count(3)
+    expect(lab.locator('article',has_text='Gemini')).to_contain_text('Apply to Insights')
+    page.reload()
+    expect(lab.locator('output')).to_have_text('Sample · Effect')
+    lab.locator('summary').click()
+    expect(lab.locator('article')).to_have_count(3)
+    lab.locator('article',has_text='Ink (2)').locator('.load').click()
+    expect(lab.locator('textarea')).to_have_value(source)
+    expect(lab.locator('iframe')).to_have_count(0)
+    lab.locator('#run').click()
+    expect(lab.locator('output')).to_contain_text('Manual run only')
+    assert not errors,errors
+
+
 if __name__ == '__main__':
     handler = partial(Handler, directory=str(Path(__file__).resolve().parents[1]))
     with ThreadingHTTPServer(('127.0.0.1', 0), handler) as server, sync_playwright() as pw:
@@ -335,5 +399,6 @@ if __name__ == '__main__':
         check(page, f'http://127.0.0.1:{server.server_port}/')
         check_rail(browser.new_page(reduced_motion='reduce'),f'http://127.0.0.1:{server.server_port}/')
         check_chart(browser.new_page(reduced_motion='reduce'),f'http://127.0.0.1:{server.server_port}/')
+        check_packages(browser.new_page(reduced_motion='reduce'),f'http://127.0.0.1:{server.server_port}/')
         browser.close()
         server.shutdown()

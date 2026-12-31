@@ -118,11 +118,28 @@ Backgrounding the page cancels the sample.
 Run `python tests/backup_roundtrip.py` to transfer a JSON backup between
 isolated browser profiles and check rejection of malformed records.
 
-### Plugin Lab (v202)
+### Plugin Lab (v203)
 
 Open Plug-ins → Plugin Lab (`#data/lab`) or Settings → Plug-in settings →
-Open Plugin Lab. The standard view switch disables it. All four lab modules
+Open Plugin Lab. The standard view switch disables it. All five lab modules
 are in the offline shell and execute only when requested.
+
+Use **Import plugin** to review a standalone .js drawing or a version 1
+.plugin.json file, then **Add to gallery** to create a separate local save.
+Choose the drawing type for plain JavaScript. Its defaults are #9893ff and
+1×. The file size limit is 512 KiB. Import validates the package structure,
+without compiling code or checking its safety. Review code before running it.
+Gallery Export uses the saved version. Export plugin in the editor includes
+unapplied edits. Neither carries tracker data, local IDs, thumbnails, favourites
+or activation settings. Check the source for personal information before sharing.
+
+See [Lunar Tide](examples/Lunar-Tide.plugin.json) for a standalone example.
+Version 1 requires exactly these fields. Use type effect, layout or chart,
+speed 0.5, 1 or 2, a six-digit hex ink colour and a 1–60 character name.
+
+```json
+{"format":"clean-tracker.plugin","version":1,"name":"Ink","type":"effect","ink":"#9893ff","speed":1,"code":"function draw({ctx,w,h,accent}){ctx.fillStyle=accent;ctx.fillRect(0,0,w,h)}"}
+```
 
 Each example in `js/lab-examples.js` provides one self-contained synchronous
 `draw({ctx,w,h,t,accent,pointer,titles})` function. Coordinates are CSS pixels,
