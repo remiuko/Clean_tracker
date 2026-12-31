@@ -5,16 +5,18 @@ on:
   # Runs on pushes targeting the default branch
   push:
     branches: ["main"]
-    paths-ignore:
-      - '_api/**'
-      - '.github/**'
-      - '!.github/workflows/jekyll-gh-pages.yml'
-      - '!.github/pages.py'
-      - 'tests/**'
-      - 'docs/**'
-      - '**.md'
-      - 'package*.json'
-      - 'server.js'
+    paths:
+      - 'assets/**'
+      - 'js/**'
+      - 'css/**'
+      - '*.html'
+      - '*.js'
+      - '!server.js'
+      - '*.png'
+      - 'manifest.json'
+      - 'metadata.json'
+      - '.github/workflows/jekyll-gh-pages.yml'
+      - '.github/pages.py'
 
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
