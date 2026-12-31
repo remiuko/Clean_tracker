@@ -55,13 +55,14 @@ export const examples = [
   {name:'Cover rail', type:'Layout', draw:function draw({ctx, w, h, t, accent, pointer, titles}) {
   ctx.fillStyle='#0b1120'
   ctx.fillRect(0,0,w,h)
-  const step=Math.min(w/(titles.length+1),h*.32)
+  const step=Math.min(w/(titles.length+.28),h*.47)
+  const center=(titles.length-1)/2
   const focus=Math.min(titles.length-1,Math.floor(pointer.x*titles.length))
   titles.forEach((book,i)=>{
     ctx.save()
     const active=i===focus
-    ctx.translate(w/2+(i-1.5)*step,h/2+(active?-18:8))
-    ctx.rotate((i-1.5)*.046)
+    ctx.translate(w/2+(i-center)*step,h/2+(active?-18:8))
+    ctx.rotate((i-center)*.046)
     const a=step*.43, b=step*.7
     const g=ctx.createLinearGradient(-a,-b,a,b)
     g.addColorStop(0,[accent,'#cb6a60','#368e96','#7964be'][i])
@@ -74,6 +75,14 @@ export const examples = [
       ctx.ellipse(0,-b*.25,k*a/16,b*.4,t*.2+k*.16,0,2*Math.PI)
       ctx.stroke()
     }
+    if(book.cover){
+      ctx.drawImage(book.cover,-a,-b,a*2,b*2)
+      const shade=ctx.createLinearGradient(0,b*.25,0,b)
+      shade.addColorStop(0,'#00000000')
+      shade.addColorStop(1,'#06091bf5')
+      ctx.fillStyle=shade
+      ctx.fillRect(-a,b*.25,2*a,b*.75)
+    }
     ctx.fillStyle='white'
     ctx.textAlign='center'
     ctx.font='bold '+Math.max(10,step*.096)+'px system-ui'
@@ -83,6 +92,6 @@ export const examples = [
   ctx.fillStyle=accent
   ctx.font='14px system-ui'
   ctx.textAlign='center'
-  ctx.fillText(titles[focus].title+'   /   Ch. '+titles[focus].read,w/2,h*.88)
+  ctx.fillText(titles[focus].title+'   /   Ch. '+titles[focus].read,w/2,h*.96,w-24)
 }}
 ]

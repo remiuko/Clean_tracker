@@ -118,10 +118,10 @@ Backgrounding the page cancels the sample.
 Run `python tests/backup_roundtrip.py` to transfer a JSON backup between
 isolated browser profiles and check rejection of malformed records.
 
-### Plugin Lab (v200)
+### Plugin Lab (v201)
 
 Open Plug-ins → Plugin Lab (`#data/lab`) or Settings → Plug-in settings →
-Open Plugin Lab. The standard view switch disables it. Both lab modules
+Open Plugin Lab. The standard view switch disables it. All three lab modules
 are in the offline shell and execute only when requested.
 
 Each example in `js/lab-examples.js` provides one self-contained synchronous
@@ -161,13 +161,24 @@ successful draw. Showcase displays the effect behind carousel images once
 images are present and pauses animation off-screen.
 
 Restore either effect independently in the Lab or Plug-in settings.
-Disabling the Lab clears both selections. Existing theme and Showcase
-preferences remain intact. Chart and Layout experiments remain preview-only.
+Disabling the Lab clears all selections. Existing theme and Showcase
+preferences remain intact. Charts remain preview-only.
+
+Select Apply to library on a saved Layout to add a rail above the existing
+grid or list. The tracker keeps control of title links and paging. Layouts
+should arrange one to four titles left to right in equal columns as in
+Cover rail. The approved worker receives title, read and optional cover
+(200 × 300 ImageBitmap) for this group. Cover pixels arrive asynchronously.
+It receives no reviews, notes, original cover files or internal indices.
+The rail follows current filters and sorting, hides during bulk selection
+and when empty, and has its own Restore layout button. The selection lives
+in `ct.lab.library`. Older saves retain their original drawing code. Save
+the updated Cover rail starter to use thumbnail rendering.
 
 The host creates a sandboxed opaque-origin frame without same-origin privileges.
 Its static bootstrap runs draft code in a dedicated drawing worker with an
-OffscreenCanvas and network restrictions. The preview receives synthetic
-data only. It receives no registry services, browser storage handles or
+OffscreenCanvas and network restrictions. The editor and gallery previews receive synthetic
+data only. The worker receives no registry services, browser storage handles or
 tracker messages. A three-second draw timeout handles stalled frames. Use
 trusted code only. This guard cannot enforce a hard memory limit or protect
 against every hostile script. Test with `python tests/plugin_lab.py`.

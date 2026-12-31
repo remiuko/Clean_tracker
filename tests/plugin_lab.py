@@ -209,6 +209,58 @@ def check(page, url):
     assert not errors, errors
 
 
+def check_rail(page,url):
+    errors=[]
+    page.on('pageerror',lambda e:errors.append(str(e)))
+    page.goto(url)
+    page.wait_for_function('ready && navigator.serviceWorker.controller')
+    page.context.set_offline(True)
+    page.evaluate('location.hash="data/lab"')
+    lab=page.locator('#lab')
+    lab.locator('nav button').last.click()
+    expect(lab.locator('output')).to_have_text('Sample · Layout')
+    lab.locator('#edit').click()
+    lab.locator('#name').fill('Shelf rail')
+    lab.locator('#store').click()
+    lab.locator('summary').click()
+    page.once('dialog',lambda d:d.accept())
+    lab.get_by_text('Apply to library').click()
+    rail=page.locator('#lab-library')
+    expect(rail).to_have_count(1)
+    page.evaluate('location.hash="lib"')
+    page.reload()
+    page.wait_for_function('ready')
+    expect(rail).to_have_count(1)
+    expect(rail).to_be_hidden()
+    page.evaluate("""()=>{
+      list=['Arctic','Fire','Sky','Dune','River'].map((title,i)=>clean({title,kind:TRK.def(),read:10+i,added:10-i,cover:'local'+i}))
+      draw()
+    }""")
+    links=rail.locator('nav a')
+    expect(links).to_have_count(4)
+    expect(rail).to_be_visible()
+    expect(rail.locator('iframe')).to_have_attribute('sandbox','allow-scripts')
+    rail.get_by_role('button',name='Next titles').click()
+    expect(links).to_have_count(1)
+    page.fill('#q','Arctic')
+    expect(links.first).to_have_attribute('href','#t-0')
+    links.first.click()
+    page.wait_for_selector('#page')
+    page.evaluate('location.hash="lib"')
+    page.wait_for_selector('#lib')
+    page.fill('#q','zzzzzzz')
+    expect(rail).to_be_hidden()
+    page.fill('#q','')
+    expect(links).to_have_count(4)
+    page.set_viewport_size({'width':390,'height':844})
+    assert rail.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
+    rail.get_by_text('Restore layout').click()
+    expect(rail).to_have_count(0)
+    expect(page.locator('#list article')).to_have_count(5)
+    assert not page.evaluate("localStorage.getItem('ct.lab.library')")
+    assert not errors,errors
+
+
 if __name__ == '__main__':
     handler = partial(Handler, directory=str(Path(__file__).resolve().parents[1]))
     with ThreadingHTTPServer(('127.0.0.1', 0), handler) as server, sync_playwright() as pw:
@@ -218,5 +270,6 @@ if __name__ == '__main__':
         page = browser.new_context(reduced_motion='reduce').new_page()
         page.set_default_timeout(15000)
         check(page, f'http://127.0.0.1:{server.server_port}/')
+        check_rail(browser.new_page(reduced_motion='reduce'),f'http://127.0.0.1:{server.server_port}/')
         browser.close()
         server.shutdown()

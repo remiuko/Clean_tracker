@@ -362,6 +362,15 @@ function renderLibraryControl(selector,markup){
 
 const libraryPageSize=42;
 let libraryPage=1,libraryFilter='',matchedTitles=[];
+// Read-only window into the sorted results. A rail has its own four-title pages.
+window.trackerRailPage=(offset,filter)=>{
+  const total=selOn?0:matchedTitles.length;
+  offset=filter===libraryFilter?Math.max(0,Math.min(offset,4*Math.floor((total-1)/4))):0;
+  const items=matchedTitles.slice(offset,Math.min(total,offset+4)).map(({m,i})=>({
+    title:String(m.title),read:Number(m.read)||0,index:i,src:m.cover?thumb(m):''
+  }));
+  return {total,offset,filter:libraryFilter,items}
+};
 function pagedTitles(rows,filter){
   matchedTitles=rows;
   if(filter!==libraryFilter){libraryFilter=filter;libraryPage=1}
@@ -455,6 +464,7 @@ function draw() {
 
   const filter=JSON.stringify([window.TRK?.cur(),q,min,nc,stale,g,tab,onlyNew,pickNext,rated,onlySel,so]);
   renderLibraryCards(pagedTitles(v,filter));
+  if(document.getElementById('lab-library'))window.dispatchEvent(new Event('tracker-rail-update'));
   setupSort();
   insights(FL);
   page();

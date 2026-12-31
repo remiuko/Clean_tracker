@@ -1,4 +1,5 @@
-import {examples} from './lab-examples.js?v=196'
+import {prepareRail,mountRail} from './lab-library.js?v=201'
+import {examples} from './lab-examples.js?v=201'
 
 // This code runs inside the opaque-origin frame. Only the worker runs draft code.
 function preview(){
@@ -25,8 +26,13 @@ function preview(){
     try {
       if(!canvas.transferControlToOffscreen)throw Error('Live drawing needs a browser with OffscreenCanvas support.')
       const script=source+'\n'+`
-        let canvas,ctx
+        let canvas,ctx,books
         self.onmessage=({data})=>{
+          if(data.books){
+            books?.forEach(book=>book.cover?.close())
+            books=data.books
+            return
+          }
           if(data.canvas){
             canvas=data.canvas
             ctx=canvas.getContext('2d')
@@ -38,7 +44,7 @@ function preview(){
           }
           ctx.reset()
           ctx.scale(scale,scale)
-          draw({...data,ctx})
+          draw({...data,ctx,titles:books||data.titles})
           self.postMessage('drawn')
         }`
       const url=URL.createObjectURL(new Blob([script],{type:'text/javascript'}))
@@ -80,6 +86,13 @@ function preview(){
         invalidate()
       }
       port.onmessage=({data})=>{
+        if(data.books){
+          worker.postMessage(data,data.books.map(book=>book.cover).filter(Boolean))
+          if(!data.keepFocus)pointer.x=.5
+          invalidate()
+          return
+        }
+        if(data.focus!==undefined){pointer.x=data.focus;invalidate();return}
         if(data.snapshot){
           // Read only the displayed drawing. Never run a draft to make a thumbnail.
           let thumbnail=null
@@ -148,7 +161,7 @@ async function fingerprint(row){
   return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).join('.')
 }
 function effectTarget(target,label){
-  const showcase=target==='showcase'
+  const showcase=target==='showcase',library=target==='library'
   const backgroundKey='ct.lab.'+target
   let applied, pending, generation=0
   const announce=message=>window.dispatchEvent(new CustomEvent('lab-'+target+'-state',{detail:message}))
@@ -169,7 +182,7 @@ function effectTarget(target,label){
       if(!selection)return
       const row=(await experiments()).find(item=>selection.startsWith(item.id+':'))
       if(ticket!==generation)return
-      if(!row||row.index!==0)return clearBackground()
+      if(!row||row.index!==(library?2:0))return clearBackground()
       await applyBackground(row,selection)
     }catch{if(ticket===generation)clearBackground()}
   }
@@ -186,7 +199,7 @@ function effectTarget(target,label){
     if(expected&&expected!==selection)return clearBackground()
     const frame=document.createElement('iframe')
     const style=document.createElement('style')
-    style.textContent=showcase?`
+    style.textContent=library?'':showcase?`
       #sc_stage #sc_bg{visibility:hidden!important}
       #lab-showcase{position:absolute;inset:0;pointer-events:none;background:var(--well);overflow:hidden}
       #lab-showcase iframe{display:block;opacity:.9}
@@ -206,7 +219,7 @@ function effectTarget(target,label){
     frame.title='Plugin Lab '+target
     const {port1:port,port2}=new MessageChannel()
     const root=document.documentElement
-    let visible=!showcase
+    let visible=!showcase&&!library,unmount
     const options=()=>({playing:visible&&!document.hidden&&root.classList.contains('fx-anim'),accent:row.ink,speed:Number(row.speed)})
     let motion
     function sync(){
@@ -216,7 +229,7 @@ function effectTarget(target,label){
       port.postMessage(settings)
     }
     const observer=new MutationObserver(sync)
-    const viewport=showcase?new IntersectionObserver(([entry])=>{
+    const viewport=(showcase||library)?new IntersectionObserver(([entry])=>{
       visible=entry.isIntersecting
       sync()
     }):null
@@ -225,6 +238,7 @@ function effectTarget(target,label){
       clearTimeout(timer)
       observer.disconnect()
       viewport?.disconnect()
+      unmount?.()
       document.removeEventListener('visibilitychange',sync)
       port.close()
       layer.remove()
@@ -252,6 +266,11 @@ function effectTarget(target,label){
       pending=null
       layer.id='lab-'+target
       layer.removeAttribute('style')
+      if(library){
+        layer.inert=false
+        layer.removeAttribute('aria-hidden')
+        unmount=mountRail(layer,port,row.name,()=>clearBackground())
+      }
       viewport?.observe(layer)
       document.head.append(style)
       observer.observe(root,{attributes:true,attributeFilter:['class']})
@@ -263,6 +282,7 @@ function effectTarget(target,label){
       if(pending===instance)frame.contentWindow.postMessage({...options(),background:true,source:row.code},'*',[port2])
     }
     frame.srcdoc=documentSource
+    if(library)return prepareRail(layer,frame)
     layer.append(frame)
     if(showcase){
       layer.style.position='absolute'
@@ -275,7 +295,7 @@ function effectTarget(target,label){
     get starting(){return !!pending},
     uses:id=>[pending,applied].some(item=>item?.row.id===id)}
 }
-const targets=[effectTarget('background','Background'),effectTarget('showcase','Showcase')]
+const targets=[effectTarget('background','Background'),effectTarget('showcase','Showcase'),effectTarget('library','Library')]
 export function restoreBackground(){return Promise.all(targets.map(t=>t.restore()))}
 
 const layout=`
@@ -328,6 +348,7 @@ dialog header{margin-bottom:12px}
 <header><h2>Plugin Lab</h2><small>Sample titles only</small></header>
 <div id="bgTools" class="actions" hidden><small role="status" id="bgState"></small><button id="restore">Restore background</button></div>
 <div id="scTools" class="actions" hidden><small role="status" id="scState"></small><button id="restoreShowcase">Restore Showcase</button></div>
+<div id="railTools" class="actions" hidden><small role="status" id="railState"></small><button id="restoreRail">Restore layout</button></div>
 <details id="gallery">
 <summary>Gallery · <span id="count">0</span></summary>
 <div class="actions"><button id="favourites" aria-pressed="false">★ Favourites</button><small>Tap a card to run a preview. Only run trusted code.</small></div>
@@ -414,8 +435,9 @@ export function renderLab(host,signal){
   const listeners=new AbortController()
   for(const target of targets){
     const showcase=target.target==='showcase'
-    const prefix=showcase?'#sc':'#bg'
-    const restore=get(showcase?'#restoreShowcase':'#restore')
+    const library=target.target==='library'
+    const prefix=library?'#rail':showcase?'#sc':'#bg'
+    const restore=get(library?'#restoreRail':showcase?'#restoreShowcase':'#restore')
     function state(event){
       const message=event?.detail||''
       get(prefix+'Tools').hidden=!message&&!target.active&&!target.starting
@@ -465,12 +487,15 @@ export function renderLab(host,signal){
       star.setAttribute('aria-label','Favourite '+row.name)
       star.setAttribute('aria-pressed',String(!!row.favourite))
       star.onclick=()=>refresh({previous:row,next:{...row,favourite:!row.favourite,revision:row.revision+1},star:true})
-      if(row.index===0)for(const target of targets){
+      for(const target of targets){
+        const library=target.target==='library'
+        if(row.index!==(library?2:0))continue
         const apply=document.createElement('button')
-        apply.textContent=target.target==='showcase'?'Apply to Showcase':'Apply as background'
+        apply.textContent=library?'Apply to library':target.target==='showcase'?'Apply to Showcase':'Apply as background'
         apply.style.cssText='width:100%;font-size:12px;border-top:1px solid var(--line);border-radius:0;padding:9px 4px'
         apply.onclick=()=>{
-          if(!busy&&confirm('Run “'+row.name+'” as your '+target.target+' effect on this device, including after reload? Only apply code you trust.'))target.apply(row)
+          const access=library?'This layout receives up to four title names, chapters and cover thumbnails at a time. ':''
+          if(!busy&&confirm(access+'Run “'+row.name+'” as your '+target.target+' effect on this device, including after reload? Only apply code you trust.'))target.apply(row)
         }
         card.append(apply)
       }
