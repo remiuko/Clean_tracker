@@ -43,14 +43,65 @@ export const examples = [
   ctx.font='13px system-ui'
   ctx.textAlign='center'
   ctx.textBaseline='middle'
+  if(item.metric==='reading'||item.metric==='rank'){
+    const rank=item.metric==='rank'
+    const limit=rank?item.rankedCount:item.total||item.latest
+    const value=rank?item.rank:item.read
+    const available=value!=null&&limit>0
+    const ratio=available?Math.min(1,rank?(limit-value+1)/limit:value/limit):0
+    const radius=Math.min(w*.34,h*.37)
+    ctx.lineCap='round'
+    for(let i=0;i<90;i++){
+      const angle=Math.PI*(.78+1.44*i/89)
+      const end=radius+(i%10===0?6:0)
+      ctx.lineWidth=Math.max(1.5,radius*.022)
+      ctx.strokeStyle=i<ratio*90?accent:'#30364d'
+      ctx.globalAlpha=i<ratio*90 ? .82+.18*Math.sin(t*2-i*.11) : 1
+      ctx.beginPath()
+      ctx.moveTo((radius-14)*Math.cos(angle),(radius-14)*Math.sin(angle))
+      ctx.lineTo(end*Math.cos(angle),end*Math.sin(angle))
+      ctx.stroke()
+    }
+    ctx.globalAlpha=1
+    ctx.fillStyle='#eef3ff'
+    ctx.font='bold 25px system-ui'
+    ctx.fillText(value==null?'—':(rank?'#':'Ch. ')+value,0,-12,radius*1.45)
+    const caption=rank?(limit==null?'Clash locked':value==null?'Unranked':'of '+limit+' ranked'):
+      (limit?'of '+limit+(item.total?' chapters':' released'):'Total unknown')
+    ctx.font='13px system-ui'
+    ctx.fillStyle=accent
+    ctx.fillText(caption,0,17,radius*1.5)
+    ctx.fillStyle='#eef3ff'
+    ctx.fillText(item.title,0,radius*.82,w-30)
+    return
+  }
   for(let j=1;j<=5;j++) diamond(Array(4).fill(j/5),'#ffffff32')
-  for(let j=0;j<24;j++) {
-    diamond(item.scores.map((v,i)=>(v/10)*(1-j/33)+.055*Math.sin(j/6+t+i)),accent+'88')
+  const complete=item.scores.every(Number.isFinite)
+  if(!complete)item.scores.forEach((v,i)=>{
+    if(v==null)return
+    ctx.beginPath()
+    ctx.moveTo(0,0)
+    ctx.lineTo(...point(i,v/10))
+    ctx.strokeStyle=accent
+    ctx.lineWidth=3
+    ctx.stroke()
+  })
+  if(complete)for(let j=0;j<24;j++) {
+    diamond(item.scores.map((v,i)=>(v/10)*(1-j/33+.018*Math.min(1,j)*Math.sin(j/6+t+i))),accent+'88')
   }
   ctx.fillStyle='#eef3ff'
   ;['Story','Art','World','Cast'].forEach((label,i)=>ctx.fillText(label,...point(i,1.23)))
+  ctx.fillStyle='#101221e8'
+  const width=Math.min(r*1.6,Math.max(84,ctx.measureText(item.title).width*1.4+18))
+  ctx.fillRect(-width/2,-12,width,item.average!=null||!complete?44:24)
+  ctx.fillStyle='#eef3ff'
   ctx.font='bold 16px system-ui'
-  ctx.fillText(item.title,0,0)
+  ctx.fillText(item.title,0,0,r*1.45)
+  if(item.average!=null||!complete){
+    ctx.fillStyle=accent
+    ctx.font='12px system-ui'
+    ctx.fillText(complete?item.average.toFixed(2)+' / 10':'Incomplete ratings',0,20,r*1.55)
+  }
 }},
   {name:'Cover rail', type:'Layout', draw:function draw({ctx, w, h, t, accent, pointer, titles}) {
   ctx.fillStyle='#0b1120'

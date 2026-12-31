@@ -25,7 +25,15 @@ const pool=()=>list.filter(isRated);
 const rated=()=>new Set(pool().map(sid));
 const valid=()=>{const R=rated();return db.log.filter(l=>l.outcome!=='SKIP'&&R.has(l.aId)&&R.has(l.bId))};
 const pdu=p=>valid().filter(l=>l.pillar===p).length;
-const unlocked=()=>{const n=valid().length;if(n>=MIN_G)db.unlockedOnce=true;else if(db.unlockedOnce&&n<MIN_G-3)db.unlockedOnce=false;return db.unlockedOnce||n>=MIN_G};
+const rankingAvailable=()=>valid().length>=(db.unlockedOnce?MIN_G-3:MIN_G);
+const unlocked=()=>{db.unlockedOnce=rankingAvailable();return db.unlockedOnce};
+// Chart reads must not initialise missing series or change the unlock flag.
+function chartRanks(items){
+ if(!rankingAvailable())return null;
+ const rows=items.filter(isRated).map(m=>({m,r:db.series[sid(m)]||blank()})).sort(byElo);
+ return new Map(rows.map(({m,r},i)=>[m,{rank:i+1,elo:r.elo}]))
+}
+const byElo=(x,y)=>y.r.elo-x.r.elo||x.m.title.localeCompare(y.m.title);
 const eloOf=m=>isRated(m)?rec(m).elo:-1;
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 function roulette(items,w){const t=w.reduce((a,b)=>a+b,0);let r=Math.random()*t;for(let i=0;i<items.length;i++){r-=w[i];if(r<=0)return items[i]}return items[items.length-1]}
@@ -115,7 +123,7 @@ function next(){cur=pickPair()}
 /* ranking */
 function ranks(titles=pool()){const R=titles.map(m=>({m,r:rec(m),P:P(m)}));
 
- const byE=[...R].sort((x,y)=>y.r.elo-x.r.elo||x.m.title.localeCompare(y.m.title)),byP=[...R].sort((x,y)=>y.P-x.P);
+ const byE=[...R].sort(byElo),byP=[...R].sort((x,y)=>y.P-x.P);
  byE.forEach((x,i)=>x.eloRank=i+1);byP.forEach((x,i)=>x.pRank=i+1);
  const n=R.length,mean=a=>a.reduce((t,v)=>t+v,0)/(a.length||1),sd=(a,m)=>Math.sqrt(mean(a.map(v=>(v-m)**2)));
  const mP=mean(R.map(x=>x.P)),sP=sd(R.map(x=>x.P),mP),mE=mean(R.map(x=>x.r.elo)),sE=sd(R.map(x=>x.r.elo),mE);
@@ -166,7 +174,7 @@ function mount(){
  d.onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.pick)duel(t.dataset.pick,'win');else if(t.dataset.s){const q=t.dataset.s.split(':');duel(q[0],q[1])}else if(t.dataset.o==='CLOSE')d.close();else if(t.dataset.o==='UNDO')undo();else if(t.dataset.o)duel(t.dataset.o)};
  const tp=document.createElement('div');tp.id='ar_top';tp.hidden=true;$('#list').before(tp);tp.onclick=e=>{if(e.target.closest('[data-open]'))open()}}
 mount();
-return{race,tasteId:sid,eloOf,unlocked,diagnostics,topPanel,ranked:items=>ranks(items.filter(isRated)).map(x=>x.m),export:()=>db,import:o=>{if(o&&o.eloVersion===2){
+return{chartRanks,race,tasteId:sid,eloOf,unlocked,diagnostics,topPanel,ranked:items=>ranks(items.filter(isRated)).map(x=>x.m),export:()=>db,import:o=>{if(o&&o.eloVersion===2){
  const before=db;db=o;rebuild();
  if(!persist()){db=before;rebuild();throw Error('Clash storage full. Existing history kept.')}
  sess=0

@@ -464,6 +464,7 @@ function draw() {
 
   const filter=JSON.stringify([window.TRK?.cur(),q,min,nc,stale,g,tab,onlyNew,pickNext,rated,onlySel,so]);
   renderLibraryCards(pagedTitles(v,filter));
+  if(document.getElementById('lab-chart'))window.dispatchEvent(new Event('tracker-chart-update'));
   if(document.getElementById('lab-library'))window.dispatchEvent(new Event('tracker-rail-update'));
   setupSort();
   insights(FL);

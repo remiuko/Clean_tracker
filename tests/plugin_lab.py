@@ -261,6 +261,69 @@ def check_rail(page,url):
     assert not errors,errors
 
 
+def check_chart(page,url):
+    errors=[]
+    page.on('pageerror',lambda e: errors.append(str(e)))
+    page.goto(url)
+    page.wait_for_function('ready && navigator.serviceWorker.controller')
+    page.context.set_offline(True)
+    page.evaluate('location.hash="data/lab"')
+    lab=page.locator('#lab')
+    lab.locator('nav button').nth(1).click()
+    expect(lab.locator('output')).to_have_text('Sample · Chart')
+    lab.locator('#edit').click()
+    lab.locator('#name').fill('Score prism')
+    lab.locator('#store').click()
+    lab.locator('summary').click()
+    page.once('dialog',lambda d:d.accept())
+    lab.get_by_text('Apply to Insights').click()
+    chart=page.locator('#lab-chart')
+    expect(chart).to_have_count(1)
+    lab.locator('#chartTools a').click()
+    note=chart.locator('p')
+    expect(note).to_contain_text('Add a title')
+    page.reload()
+    page.wait_for_function('ready')
+    expect(chart).to_be_visible()
+    page.evaluate("""()=>{
+      const scores={story:9.5,art:8,world:7,characters:8.5}
+      list=['Ember','Orbit','Tide'].map((title,i)=>clean({
+        title,kind:TRK.def(),read:32+i,latest:50,added:10+i,
+        ...(i===2?{story:5}:scores)
+      }))
+      draw()
+    }""")
+    expect(chart.locator('iframe')).to_have_attribute('sandbox','allow-scripts')
+    expect(note).to_contain_text('Story 9.5')
+    chart.get_by_text('Clash rank').click()
+    expect(note).to_have_text('Clash rankings locked')
+    page.evaluate("""()=>{
+      const db=ARENA.export(), [aId,bId]=list.map(ARENA.tasteId)
+      db.log=Array.from({length:15},()=>({aId,bId,outcome:'A'}))
+      ARENA.eloOf(list[0]);db.series[aId].elo=1540
+      draw()
+    }""")
+    expect(note).to_have_text('#1 of 2 · 1540 Elo')
+    chart.locator('select').select_option(label='Orbit')
+    expect(note).to_have_text('#2 of 2 · 1500 Elo')
+    chart.get_by_text('Reading').click()
+    expect(note).to_contain_text('Chapter 33 · Latest 50 · Total —')
+    page.evaluate('list[1].read=41;draw()')
+    expect(note).to_contain_text('Chapter 41')
+    chart.locator('select').select_option(label='Tide')
+    chart.get_by_text('Ratings').click()
+    expect(note).to_have_text('Story 5 · Art — · World — · Cast —')
+    page.set_viewport_size({'width':390,'height':844})
+    assert chart.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
+    page.evaluate('location.hash="lib"')
+    expect(chart).to_be_hidden()
+    page.evaluate('location.hash="data/dashboard"')
+    chart.get_by_text('Remove chart').click()
+    expect(chart).to_have_count(0)
+    assert not page.evaluate("localStorage.getItem('ct.lab.chart')")
+    assert not errors,errors
+
+
 if __name__ == '__main__':
     handler = partial(Handler, directory=str(Path(__file__).resolve().parents[1]))
     with ThreadingHTTPServer(('127.0.0.1', 0), handler) as server, sync_playwright() as pw:
@@ -271,5 +334,6 @@ if __name__ == '__main__':
         page.set_default_timeout(15000)
         check(page, f'http://127.0.0.1:{server.server_port}/')
         check_rail(browser.new_page(reduced_motion='reduce'),f'http://127.0.0.1:{server.server_port}/')
+        check_chart(browser.new_page(reduced_motion='reduce'),f'http://127.0.0.1:{server.server_port}/')
         browser.close()
         server.shutdown()

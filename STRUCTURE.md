@@ -118,10 +118,10 @@ Backgrounding the page cancels the sample.
 Run `python tests/backup_roundtrip.py` to transfer a JSON backup between
 isolated browser profiles and check rejection of malformed records.
 
-### Plugin Lab (v201)
+### Plugin Lab (v202)
 
 Open Plug-ins → Plugin Lab (`#data/lab`) or Settings → Plug-in settings →
-Open Plugin Lab. The standard view switch disables it. All three lab modules
+Open Plugin Lab. The standard view switch disables it. All four lab modules
 are in the offline shell and execute only when requested.
 
 Each example in `js/lab-examples.js` provides one self-contained synchronous
@@ -162,7 +162,22 @@ images are present and pauses animation off-screen.
 
 Restore either effect independently in the Lab or Plug-in settings.
 Disabling the Lab clears all selections. Existing theme and Showcase
-preferences remain intact. Charts remain preview-only.
+preferences remain intact.
+Choose Apply to Insights on a saved Chart and open Tracker Insights in Clean
+Tracker. The local chart sits above the external dashboard and can work
+offline independently. Remove chart clears the selection (`ct.lab.chart`).
+The dashboard must be enabled. Score prism supports the three chart modes.
+Earlier saves retain their original code. Save the new starter for all modes.
+
+An approved chart receives a single selected title in `titles[0]`. Its
+`metric` is ratings, rank or reading. Fields are title, scores (story, art,
+world, characters), average, rank, elo, rankedCount, status, read, total
+and latest. Missing numbers are null. A null rankedCount means rankings
+are locked. Clash ranks use the active tracker's fully rated titles, Elo
+and alphabetical tiebreak. Rank is one-based. Latest is used for progress
+only if total is unavailable. No journal, review text or artwork is sent
+to the chart. The separate Tracker Insights embed retains its existing
+snapshot contract.
 
 Select Apply to library on a saved Layout to add a rail above the existing
 grid or list. The tracker keeps control of title links and paging. Layouts
