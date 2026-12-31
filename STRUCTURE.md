@@ -118,7 +118,7 @@ Backgrounding the page cancels the sample.
 Run `python tests/backup_roundtrip.py` to transfer a JSON backup between
 isolated browser profiles and check rejection of malformed records.
 
-### Plugin Lab (v196)
+### Plugin Lab (v197)
 
 Open Plug-ins → Plugin Lab (`#data/lab`) or Settings → Plug-in settings →
 Open Plugin Lab. The standard view switch disables it. Both lab modules
@@ -132,9 +132,16 @@ scores (story, art, world, cast). The worker resets the canvas context before
 each frame. Do not reference imports or outer variables inside draw.
 
 Edit code and press Run or Ctrl/Cmd+Enter to restart. Download JS saves the
-current function, including unapplied edits. Switching examples keeps drafts
-until you leave or reload the lab. To reuse a drawing, paste its function
-back into the editor. A download is not an installed tracker plugin.
+current function, including unapplied edits. Unsaved starter code lasts until you leave or reload the lab.
+
+In Edit code, name an experiment and press Save. Open restores the code,
+starter type, ink and speed without executing the saved code. Run it explicitly.
+Update replaces the current save. Save a copy creates an independent record.
+Delete asks for confirmation and leaves the code in the editor. Saves use a
+separate local IndexedDB database, `clean-tracker-lab`, excluded from tracker
+backups and sync. Writes check the loaded revision in the same transaction
+to prevent stale edits or deletes from another tab. Clearing site data removes
+these experiments. Download JS retains code only and does not install it.
 
 The host creates a sandboxed opaque-origin frame without same-origin privileges.
 Its static bootstrap runs draft code in a dedicated drawing worker with an

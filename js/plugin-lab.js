@@ -89,6 +89,42 @@ const documentSource=`<!doctype html><meta http-equiv="Content-Security-Policy" 
 <style>body{margin:0;overflow:hidden}canvas{width:100vw;height:100vh;display:block;touch-action:pan-y}</style>
 <canvas></canvas><script>(${preview.toString()})()</script>`
 
+// Keep executable drafts outside tracker backups and library transactions.
+function experiments(change){
+  return new Promise((resolve,reject)=>{
+    const request=indexedDB.open('clean-tracker-lab',1)
+    request.onupgradeneeded=()=>request.result.createObjectStore('experiments',{keyPath:'id'})
+    request.onerror=()=>reject(request.error)
+    request.onsuccess=()=>{
+      const db=request.result
+      try{
+        const tx=db.transaction('experiments',change?'readwrite':'readonly')
+        const store=tx.objectStore('experiments')
+        let rows, conflict=false
+        tx.oncomplete=()=>resolve(rows.result)
+        tx.onabort=()=>reject(conflict?Error('Conflict'):tx.error)
+        if(!change)rows=store.getAll()
+        else{
+          const {previous,next}=change
+          const write=()=>{
+            if(next)store.put(next)
+            else store.delete(previous.id)
+            rows=store.getAll()
+          }
+          if(previous){
+            const current=store.get(previous.id)
+            current.onsuccess=()=>{
+              if(current.result?.revision===previous.revision)write()
+              else{conflict=true;tx.abort()}
+            }
+          }else write()
+        }
+      }catch(error){reject(error)}
+      finally{db.close()}
+    }
+  })
+}
+
 const layout=`
 <style>
 :host{display:block;min-width:0;color:var(--t1);font:14px system-ui}
@@ -99,7 +135,7 @@ header,.tools{justify-content:space-between}
 h2{font-size:22px;letter-spacing:-.6px;margin:0}
 small,p,label{color:var(--t2);font-size:12px}
 p{line-height:1.5;margin:10px 0}
-button,select,textarea{font:inherit;color:inherit;background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+button,select,textarea,#name{font:inherit;color:inherit;background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
 button,select,input{cursor:pointer}
 button:hover,button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
 nav{margin:14px 0;gap:6px}
@@ -113,6 +149,9 @@ output.error{color:#ffb7ae}
 input[type=color]{width:32px;height:30px;background:none;border:none;padding:0}
 textarea{font:13px/1.55 monospace;display:block;resize:vertical;tab-size:2;width:100%;min-height:260px;cursor:text;white-space:pre}
 .actions{margin-top:10px}
+#name,#saved{flex:1;min-width:120px;max-width:100%}
+#notice{overflow-wrap:anywhere}
+#editor{padding-bottom:54px}
 #run{background:var(--acc);color:var(--bg);font-weight:650}
 @media(max-width:540px){.stage{height:clamp(235px,37svh,350px)}.tools{padding-bottom:48px}nav button{font-size:12px;padding:8px 6px;min-width:0}.tools{gap:8px}button,select{font-size:13px;padding:8px}}
 </style>
@@ -128,10 +167,14 @@ textarea{font:13px/1.55 monospace;display:block;resize:vertical;tab-size:2;width
 <button id="edit" aria-expanded="false" aria-controls="editor">Edit code</button>
 </div>
 <section id="editor" hidden>
+<div class="actions"><select id="saved" aria-label="Saved experiments"></select><button id="open">Open</button></div>
+<div class="actions"><input id="name" type="text" aria-label="Experiment name" placeholder="Experiment name" maxlength="60">
+<button id="store">Save</button><button id="copy">Save a copy</button><button id="remove">Delete</button></div>
+<p id="notice" role="status"></p>
 <p>Use draw() to paint the canvas. Move or touch the preview to change pointer.x and pointer.y. Run only code you trust.</p>
 <textarea aria-label="Drawing function" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
 <div class="actions"><button id="run">Run</button><button id="reset">Reset code</button><button id="save">Download JS</button></div>
-<p>Drafts stay in memory until you leave the lab. Download a copy to keep your edits.</p>
+<p>Saves stay in this browser, outside tracker backups. Download JS for a portable copy of the code.</p>
 </section>`
 
 export function renderLab(host,signal){
@@ -147,7 +190,7 @@ export function renderLab(host,signal){
   let playing=!matchMedia('(prefers-reduced-motion: reduce)').matches
   let id=0, frame, port, visible=true
   function settings(){
-    return {playing:playing&&visible,accent:get('input').value,speed:Number(get('select').value)}
+    return {playing:playing&&visible,accent:get('input[type=color]').value,speed:Number(get('.tools select').value)}
   }
   function update(){
     motion.textContent=playing?'Pause':'Play'
@@ -182,10 +225,98 @@ export function renderLab(host,signal){
     next.srcdoc=documentSource
     get('.stage').prepend(next)
   }
+  const name=get('#name'), picker=get('#saved'), notice=get('#notice')
+  let active=null, records=[], busy=false
+  function current(){
+    return {name:name.value.trim(),index:id,code:source.value,ink:get('input[type=color]').value,speed:get('.tools select').value}
+  }
+  function modified(){
+    const values=current()
+    return active&&Object.keys(values).some(key=>values[key]!==active[key])
+  }
+  function controls(){
+    get('#store').textContent=active?'Update':'Save'
+    get('#copy').hidden=get('#remove').hidden=!active
+    get('#open').disabled=busy||!picker.value
+    for(const selector of ['#store','#copy','#remove'])get(selector).disabled=busy
+  }
+  function changed(){
+    notice.textContent=modified()||!active?'Unsaved changes':'Saved locally'
+  }
+  async function refresh(change){
+    if(busy)return
+    busy=true
+    controls()
+    try{
+      records=await experiments(change)
+      records.sort((a,b)=>b.updated-a.updated)
+      picker.replaceChildren(new Option(records.length?'Choose a save':'No saves yet',''))
+      for(const row of records)picker.add(new Option(row.name+' · '+examples[row.index].type,row.id))
+      if(change){
+        active=change.next
+        if(active){
+          if(!change.previous&&drafts[id]===active.code)drafts[id]=examples[id].draw.toString()
+          picker.value=active.id
+          changed()
+        }else{
+          drafts[id]=source.value
+          notice.textContent='Save deleted. Code remains in the editor.'
+        }
+        highlight()
+      }
+    }catch(error){
+      notice.textContent=error?.message==='Conflict'
+        ?'This save changed in another tab. Save a copy or reload.'
+        :'Local storage unavailable. Download JS to keep your code.'
+    }finally{busy=false;controls()}
+  }
+  function save(copy){
+    const values=current()
+    if(!values.name){notice.textContent='Enter a name first.';name.focus();return}
+    const previous=copy?null:active
+    if(copy&&values.name===active.name){
+      values.name=values.name.slice(0,53)+' (copy)'
+      name.value=values.name
+    }
+    const next={...values,id:previous?.id||crypto.randomUUID(),updated:Date.now(),revision:(previous?.revision||0)+1}
+    refresh({previous,next})
+  }
+  get('#store').onclick=()=>save(false)
+  get('#copy').onclick=()=>save(true)
+  get('#remove').onclick=()=>{
+    if(active&&confirm('Delete “'+active.name+'” from this browser?'))refresh({previous:active,next:null})
+  }
+  name.onkeydown=e=>e.stopPropagation()
+  name.oninput=changed
+  picker.onchange=controls
+  get('#open').onclick=()=>{
+    const row=records.find(item=>item.id===picker.value)
+    if(!row||busy||(modified()&&!confirm('Discard unsaved changes to this experiment?')))return
+    stop()
+    active=row
+    id=row.index
+    source.value=row.code
+    name.value=row.name
+    get('input[type=color]').value=row.ink
+    get('.tools select').value=row.speed
+    status.className=''
+    status.textContent='Press Run to preview this save.'
+    notice.textContent='Saved locally'
+    highlight()
+    controls()
+  }
+  function highlight(){
+    get('nav').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===id&&!active)))
+  }
   function choose(index){
+    if(busy||(modified()&&!confirm('Discard unsaved changes to this experiment?')))return
+    active=null
+    name.value=''
+    notice.textContent=''
+    controls()
     id=index
     source.value=drafts[id]
-    get('nav').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===id)))
+    highlight()
     run()
   }
   examples.forEach((example,index)=>{
@@ -198,11 +329,12 @@ export function renderLab(host,signal){
     e.stopPropagation()
     if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run()}
   }
-  source.oninput=()=>{drafts[id]=source.value}
+  source.oninput=()=>{if(!active)drafts[id]=source.value;changed()}
   get('#run').onclick=run
   get('#reset').onclick=()=>{
     if(source.value!==examples[id].draw.toString()&&!confirm('Discard edits to this drawing?'))return
-    drafts[id]=source.value=examples[id].draw.toString()
+    source.value=examples[id].draw.toString()
+    source.oninput()
     run()
   }
   get('#save').onclick=()=>{
@@ -219,7 +351,7 @@ export function renderLab(host,signal){
     if(!editor.hidden)source.focus()
   }
   motion.onclick=()=>{playing=!playing;update()}
-  get('select').onchange=get('input').oninput=update
+  get('.tools select').onchange=get('input[type=color]').oninput=()=>{update();changed()}
   const observer=new IntersectionObserver(([entry])=>{
     visible=entry.isIntersecting
     update()
@@ -230,4 +362,5 @@ export function renderLab(host,signal){
   else window.addEventListener('hashchange',dispose,{once:true})
   update()
   choose(0)
+  refresh()
 }

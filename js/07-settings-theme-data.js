@@ -80,7 +80,7 @@ const me=el('section','me');me.hidden=true;me.innerHTML='<div class="crumb" id="
 const dp=el('section','dp');dp.hidden=true;dp.innerHTML='<div class="crumb" id="dp_trail" aria-label="Breadcrumb"></div><div class="dp-grid"><nav id="dp_nav" class="snav" aria-label="Plug-ins and reviews"></nav><div id="dp_body"></div></div>';$('main').append(dp);
 const DT=[['reviews','Reviews',MI.reviews],['genome','Taste Genome',ICN.feather],['constellation','Title Graph','<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="16" r="3"/><circle cx="12" cy="5" r="3"/><circle cx="20" cy="15" r="2"/><path d="M7 14l4-6m3-1 5 6M8 16l10-1"/></svg>'],['dashboard','Tracker Insights',ICN.trend],['lab','Plugin Lab','<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6m-5 0v7L4 20q0 1 2 1h12q2 0 2-1l-6-10V3M8 14h8"/></svg>']];
 const views={
-  lab:()=>import('./plugin-lab.js?v=196').then(m=>m.renderLab),
+  lab:()=>import('./plugin-lab.js?v=197').then(m=>m.renderLab),
   reviews:async()=>reviewStudio.render,
   dashboard:()=>import('./tracker-insights.js?v=194').then(m=>m.openInsights),
   genome:()=>import('./taste-genome.js?v=154').then(m=>m.renderGenome),
