@@ -117,3 +117,29 @@ Backgrounding the page cancels the sample.
 
 Run `python tests/backup_roundtrip.py` to transfer a JSON backup between
 isolated browser profiles and check rejection of malformed records.
+
+### Plugin Lab (v196)
+
+Open Plug-ins → Plugin Lab (`#data/lab`) or Settings → Plug-in settings →
+Open Plugin Lab. The standard view switch disables it. Both lab modules
+are in the offline shell and execute only when requested.
+
+Each example in `js/lab-examples.js` provides one self-contained synchronous
+`draw({ctx,w,h,t,accent,pointer,titles})` function. Coordinates are CSS pixels,
+time is in seconds, pointer coordinates range from zero to one and accent
+is a six-digit hex colour. Four fictional titles provide title, read and
+scores (story, art, world, cast). The worker resets the canvas context before
+each frame. Do not reference imports or outer variables inside draw.
+
+Edit code and press Run or Ctrl/Cmd+Enter to restart. Download JS saves the
+current function, including unapplied edits. Switching examples keeps drafts
+until you leave or reload the lab. To reuse a drawing, paste its function
+back into the editor. A download is not an installed tracker plugin.
+
+The host creates a sandboxed opaque-origin frame without same-origin privileges.
+Its static bootstrap runs draft code in a dedicated drawing worker with an
+OffscreenCanvas and network restrictions. The preview receives synthetic
+data only. It receives no registry services, browser storage handles or
+tracker messages. A three-second draw timeout handles stalled frames. Use
+trusted code only. This guard cannot enforce a hard memory limit or protect
+against every hostile script. Test with `python tests/plugin_lab.py`.
