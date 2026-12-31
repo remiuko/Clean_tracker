@@ -79,8 +79,14 @@ const me=el('section','me');me.hidden=true;me.innerHTML='<div class="crumb" id="
 /* Plug-ins and unified Reviews pages. */
 const dp=el('section','dp');dp.hidden=true;dp.innerHTML='<div class="crumb" id="dp_trail" aria-label="Breadcrumb"></div><div class="dp-grid"><nav id="dp_nav" class="snav" aria-label="Plug-ins and reviews"></nav><div id="dp_body"></div></div>';$('main').append(dp);
 const DT=[['reviews','Reviews',MI.reviews],['genome','Taste Genome',ICN.feather],['constellation','Title Graph','<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="16" r="3"/><circle cx="12" cy="5" r="3"/><circle cx="20" cy="15" r="2"/><path d="M7 14l4-6m3-1 5 6M8 16l10-1"/></svg>'],['dashboard','Tracker Insights',ICN.trend],['lab','Plugin Lab','<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6m-5 0v7L4 20q0 1 2 1h12q2 0 2-1l-6-10V3M8 14h8"/></svg>']];
+const loadLab=()=>import('./plugin-lab.js?v=199');
+const hasLabBackground=()=>{try{return !!localStorage.getItem('ct.lab.background')}catch{return false}};
+function resetLabBackground(){
+  try{localStorage.removeItem('ct.lab.background')}catch{}
+  window.dispatchEvent(new Event('lab-background-clear'));
+}
 const views={
-  lab:()=>import('./plugin-lab.js?v=198').then(m=>m.renderLab),
+  lab:()=>loadLab().then(m=>m.renderLab),
   reviews:async()=>reviewStudio.render,
   dashboard:()=>import('./tracker-insights.js?v=194').then(m=>m.openInsights),
   genome:()=>import('./taste-genome.js?v=154').then(m=>m.renderGenome),
@@ -141,6 +147,7 @@ function toggleView(id){
   put(key,next?'on':'off');
   if(get(key,'')!==(next?'on':'off'))return toast('Could not save plug-in setting');
   plugins.setEnabled(id,next);
+  if(id==='lab'&&!next)resetLabBackground();
   if(!next)panels.get(id).replaceChildren();
   if(location.hash.startsWith('#data/'))showData(location.hash.slice(6));
   modal('plugins');
@@ -191,6 +198,7 @@ function pluginSettings(){
   const history=samples.map(({label,message})=>'<p><small>'+esc(label)+'</small><br>'+esc(message)+'</p>').join('');
   return '<h4>Optional views</h4>'+controls+
     (enabled('lab')?row('data-open-lab','Open Plugin Lab'):'')+
+    (hasLabBackground()?row('data-reset-lab','Restore background'):'')+
     '<h4>Display performance</h4><p>'+esc(displayContext())+'</p>'+
     '<p><small>Measures the whole page for five seconds. Compare themes and effects under similar conditions. Results last until reload.</small></p>'+
     row('data-measure'+(measuring?' disabled':''),measuring?'Measuring…':'Measure frame rate','','',ICN.trend)+
@@ -204,6 +212,10 @@ for(const key of Object.keys(views)){
   host.hidden=true;
   $('#dp_body').append(host);
   panels.set(key,host);
+}
+
+if(enabled('lab')&&hasLabBackground()){
+  loadLab().then(m=>enabled('lab')&&m.restoreBackground()).catch(()=>resetLabBackground());
 }
 
 function renderTrail(node,label){
@@ -435,6 +447,7 @@ if(d.go){closePop();if(d.go==='io'){modal('io')}else if(d.go==='plugins'){openPl
 if('x'in d)dlg.close();
 if(d.pg)modal(d.pg);
 if(d.plugin)toggleView(d.plugin);
+if('resetLab' in d){resetLabBackground();modal('plugins')}
 if('openLab' in d){dlg.close();location.hash='#data/lab'}
 if('measure' in d)measureFrames();
 if(d.reset==='theme'){put('custom','');put('theme',DEF);put('mode','dark');refresh()}
