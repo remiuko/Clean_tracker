@@ -78,3 +78,17 @@ Run `npm test` from the root. The checks stop on the first failure. They cover J
 Run `python3 tests/pages_upgrade.py` to audit exact versioned startup URLs and simulate a service-worker cache upgrade plus offline reload under `/pages/demo/`. It uses 164 synthetic titles and no external service. Run `python3 tests/performance.py` for warmed 160-title sorting, filtering, pagination and section-navigation cycles. It prints elapsed time and DOM/resource counts; Chromium's optional JS heap value, when available, and DOM/resource counts are memory proxies, not total browser-process memory. Timings are informational, with no machine-specific latency assertion.
 
 Latest focused Chromium results: `tests/pages_upgrade.py`, `tests/launch.py`, and `tests/library.py` passed; the startup audit found 63 matching local URLs and the offline upgrade retained all 164 synthetic titles. `tests/performance.py` passed 12 measured cycles after 2 warmups (8.474 s in this run), with DOM nodes steady at 2,598 and resource entries at 67. The optional JS heap estimate changed from 4,842,056 to 5,323,911 bytes; it is a browser-specific proxy, not total process memory. Timing and heap values vary by environment.
+
+### View plugins
+
+The tracker registers Reviews, Taste Genome, Title Graph and Tracker Insights
+in `js/07-settings-theme-data.js`. Existing routes and panel hosts stay there.
+The reusable `js/plugin-registry.js` has no dependency on tracker globals or storage.
+Register a trusted loader with `CleanTrackerPlugins.register(id, load)`.
+The first `render(id, host)` resolves the loader to a function taking
+`(host, signal)`. Repeated renders can refresh the same host. Attach cleanup
+to the signal for listeners, timers and ports. Call `deactivate(id)` on exit.
+This cancels pending mounts and aborts the session, while keeping loaded code.
+A failed loader can retry. A failed render aborts its own session.
+This is a lifecycle API for trusted code, not a security sandbox.
+Reviews still uses its existing startup script. The other three load on demand.

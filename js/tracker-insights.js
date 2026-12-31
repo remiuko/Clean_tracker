@@ -25,7 +25,7 @@ export function snapshot(items) {
     }));
 }
 
-export function openInsights(host) {
+export function openInsights(host, signal) {
   if (host.querySelector("iframe")) return;
   const frame = document.createElement("iframe");
   frame.title = "Tracker Insights";
@@ -43,6 +43,7 @@ export function openInsights(host) {
     port.close();
     channel.port2.close();
     host.replaceChildren();
+    signal?.removeEventListener("abort", leave);
     removeEventListener("hashchange", leave);
   }
   const timer = setTimeout(() => {
@@ -51,7 +52,8 @@ export function openInsights(host) {
       "Tracker Insights is unavailable. Reopen this tab when online or use the built-in Trends view.";
     host.append(status);
   }, 15000);
-  addEventListener("hashchange", leave);
+  if (signal) signal.addEventListener("abort", leave, { once: true });
+  else addEventListener("hashchange", leave);
   port.onmessage = ({ data }) => {
     if (data === "ready") {
       const items = list.filter((m) => m.title?.trim());
