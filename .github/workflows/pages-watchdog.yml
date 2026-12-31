@@ -1,0 +1,28 @@
+name: Pages watchdog
+on:
+  schedule:
+    - cron: '13,43 * * * *'
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: pages-watchdog
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 .github/pages.py watch
+        env:
+          GH_TOKEN: ${{ github.token }}

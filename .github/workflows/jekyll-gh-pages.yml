@@ -1,16 +1,30 @@
-# Sample workflow for building and deploying a Jekyll site to GitHub Pages
+run-name: ${{ inputs.recovery && format('Recover Pages {0}', inputs.recovery) || 'Publish Pages' }}
 name: Deploy Jekyll with GitHub Pages dependencies preinstalled
 
 on:
   # Runs on pushes targeting the default branch
   push:
     branches: ["main"]
-    paths-ignore:
-      - '_api/**'
-      - '.github/workflows/main_cleantracker-fu.yml'
+    paths:
+      - 'assets/**'
+      - 'js/**'
+      - 'css/**'
+      - '*.html'
+      - '*.js'
+      - '!server.js'
+      - '*.png'
+      - 'manifest.json'
+      - 'metadata.json'
+      - '.github/workflows/jekyll-gh-pages.yml'
+      - '.github/pages.py'
 
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
+    inputs:
+      recovery:
+        description: Automatic recovery revision (leave blank for manual publishes)
+        type: string
+        required: false
 
 # Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
@@ -27,12 +41,18 @@ concurrency:
 jobs:
   # Build job
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - name: Setup Pages
         uses: actions/configure-pages@v5
+      - name: Stamp site revision
+        run: python3 .github/pages.py stamp
       - name: Build with Jekyll
         uses: actions/jekyll-build-pages@v1
         with:
@@ -52,3 +72,10 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify live release and startup assets
+        run: python3 .github/pages.py verify
