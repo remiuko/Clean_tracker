@@ -77,6 +77,19 @@ function preview(){
         invalidate()
       }
       port.onmessage=({data})=>{
+        if(data.snapshot){
+          // Read only the displayed drawing. Never run a draft to make a thumbnail.
+          let thumbnail=null
+          try{
+            const tile=document.createElement('canvas')
+            tile.width=320
+            tile.height=Math.min(280,Math.max(1,Math.round(320*canvas.height/canvas.width)))
+            tile.getContext('2d').drawImage(canvas,0,0,tile.width,tile.height)
+            thumbnail=tile.toDataURL('image/webp',.8)
+          }catch{}
+          port.postMessage({thumbnail})
+          return
+        }
         ;({playing,accent,speed}=data)
         invalidate()
       }
@@ -143,7 +156,7 @@ nav button{flex:1;text-align:left;min-width:95px}
 nav small{display:block;font-size:10px;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
 .stage{position:relative;overflow:hidden;border-radius:13px;background:#090e1b;height:clamp(280px,48vh,540px)}
 iframe{display:block;width:100%;height:100%;border:0}
-output{position:absolute;top:14px;left:14px;background:#101424cc;color:white;font:12px system-ui;padding:6px 10px;border-radius:8px;max-width:90%;overflow-wrap:anywhere;pointer-events:none}
+output,#previewStatus{position:absolute;top:14px;left:14px;background:#101424cc;color:white;font:12px system-ui;padding:6px 10px;border-radius:8px;max-width:90%;overflow-wrap:anywhere;pointer-events:none}
 output.error{color:#ffb7ae}
 .tools{margin:12px 0}
 input[type=color]{width:32px;height:30px;background:none;border:none;padding:0}
@@ -154,8 +167,35 @@ textarea{font:13px/1.55 monospace;display:block;resize:vertical;tab-size:2;width
 #editor{padding-bottom:54px}
 #run{background:var(--acc);color:var(--bg);font-weight:650}
 @media(max-width:540px){.stage{height:clamp(235px,37svh,350px)}.tools{padding-bottom:48px}nav button{font-size:12px;padding:8px 6px;min-width:0}.tools{gap:8px}button,select{font-size:13px;padding:8px}}
+details{margin:12px 0}
+summary{cursor:pointer;font-weight:600}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(145px,100%),1fr));gap:10px;max-height:45vh;overflow:auto;margin-top:10px}
+#grid:empty{display:none}
+article{background:var(--surf);border:1px solid var(--line);border-radius:10px;overflow:hidden;min-width:0}
+article button{border:none;padding:6px 10px;background:transparent}
+article div{display:flex;justify-content:space-between;align-items:center}
+.preview{width:100%;padding:0;text-align:left}
+.preview span{display:grid;place-items:center;background:#090e1b;color:#bcc3de;aspect-ratio:1.9;font-size:11px}
+.preview img{width:100%;height:100%;object-fit:contain;min-height:0}
+.preview b{display:block;padding:8px 10px 0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.star{font-size:20px;line-height:1.25}
+dialog{width:min(760px,94vw);padding:14px;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:14px}
+dialog::backdrop{background:#050814bb}
+dialog header{margin-bottom:12px}
+#previewTitle{overflow-wrap:anywhere;flex:1}
+#previewStatus:empty{display:none}
 </style>
 <header><h2>Plugin Lab</h2><small>Sample titles only</small></header>
+<details id="gallery">
+<summary>Gallery · <span id="count">0</span></summary>
+<div class="actions"><button id="favourites" aria-pressed="false">★ Favourites</button><small>Tap a card to run a preview. Only run trusted code.</small></div>
+<p id="galleryError" role="status"></p>
+<div id="grid"></div>
+</details>
+<dialog aria-labelledby="previewTitle">
+<header><strong id="previewTitle"></strong><button id="previewMotion"></button><button id="closePreview">Close</button></header>
+<div class="stage"><span id="previewStatus" role="status"></span></div>
+</dialog>
 <nav aria-label="Starter experiments"></nav>
 <div class="stage"><output role="status"></output></div>
 <div class="tools">
@@ -189,14 +229,117 @@ export function renderLab(host,signal){
   const drafts=examples.map(e=>e.draw.toString())
   let playing=!matchMedia('(prefers-reduced-motion: reduce)').matches
   let id=0, frame, port, visible=true
+  const gallery=get('#gallery'), grid=get('#grid'), filter=get('#favourites'), dialog=get('dialog')
+  let quickPort, onlyStars=false
+  function showPreview(row){
+    const stage=get('dialog .stage'), message=get('#previewStatus')
+    const next=document.createElement('iframe')
+    next.title=row.name+' quick preview'
+    next.setAttribute('sandbox','allow-scripts')
+    next.referrerPolicy='no-referrer'
+    const channel=new MessageChannel()
+    quickPort=channel.port1
+    message.textContent='Starting…'
+    quickPort.onmessage=({data})=>{
+      if(!next.isConnected)return
+      message.textContent=data||''
+      if(data)next.remove()
+    }
+    let animate=!matchMedia('(prefers-reduced-motion: reduce)').matches
+    const options=()=>({playing:animate,accent:row.ink,speed:Number(row.speed)})
+    const toggle=get('#previewMotion')
+    toggle.textContent=animate?'Pause':'Play'
+    toggle.onclick=()=>{
+      animate=!animate
+      toggle.textContent=animate?'Pause':'Play'
+      quickPort.postMessage(options())
+    }
+    next.onload=()=>{
+      if(next.isConnected)next.contentWindow.postMessage({...options(),source:row.code},'*',[channel.port2])
+    }
+    get('#previewTitle').textContent=row.name
+    next.srcdoc=documentSource
+    dialog.showModal()
+    update()
+    stage.prepend(next)
+  }
+  get('#closePreview').onclick=()=>dialog.close()
+  dialog.onclose=()=>{
+    quickPort?.close()
+    get('dialog iframe')?.remove()
+    update()
+  }
+  function paintGallery(){
+    get('#count').textContent=records.length
+    grid.replaceChildren()
+    if(!gallery.open)return
+    const rows=records.filter(row=>!onlyStars||row.favourite)
+    if(!rows.length){
+      grid.textContent=onlyStars?'Star a save to see it here.':'Choose Edit code and save your first experiment.'
+      return
+    }
+    for(const row of rows){
+      const card=document.createElement('article')
+      card.innerHTML='<button class="preview"><span></span><b></b></button><div><button class="load">Edit</button><button class="star"></button></div>'
+      const [previewButton,load,star]=card.querySelectorAll('button')
+      const tile=card.querySelector('span')
+      if(row.thumbnail){
+        const image=new Image()
+        image.alt=''
+        image.loading='lazy'
+        image.src=row.thumbnail
+        tile.append(image)
+      }else tile.textContent=examples[row.index].type+' · No snapshot'
+      card.querySelector('b').textContent=row.name
+      previewButton.setAttribute('aria-label','Preview '+row.name)
+      previewButton.onclick=()=>showPreview(row)
+      load.setAttribute('aria-label','Edit '+row.name)
+      load.onclick=()=>{
+        if(busy)return
+        picker.value=row.id
+        if(openSave()){
+          gallery.open=false
+          if(get('#editor').hidden)get('#edit').click()
+          source.focus()
+        }
+      }
+      star.textContent=row.favourite?'★':'☆'
+      star.setAttribute('aria-label','Favourite '+row.name)
+      star.setAttribute('aria-pressed',String(!!row.favourite))
+      star.onclick=()=>refresh({previous:row,next:{...row,favourite:!row.favourite,revision:row.revision+1},star:true})
+      grid.append(card)
+    }
+  }
+  gallery.ontoggle=paintGallery
+  filter.onclick=()=>{
+    onlyStars=!onlyStars
+    filter.setAttribute('aria-pressed',String(onlyStars))
+    paintGallery()
+  }
+  let runningCode, resolveSnapshot
+  function snapshot(values){
+    if(!port||runningCode!==values.code)return Promise.resolve(null)
+    return new Promise(resolve=>{
+      const timer=setTimeout(()=>finish(null),450)
+      function finish(image){
+        clearTimeout(timer)
+        resolveSnapshot=null
+        resolve(image)
+      }
+      resolveSnapshot=finish
+      port.postMessage({snapshot:true})
+    })
+  }
   function settings(){
-    return {playing:playing&&visible,accent:get('input[type=color]').value,speed:Number(get('.tools select').value)}
+    return {playing:playing&&visible&&!dialog.open,accent:get('input[type=color]').value,speed:Number(get('.tools select').value)}
   }
   function update(){
     motion.textContent=playing?'Pause':'Play'
     port?.postMessage(settings())
   }
   function stop(){
+    resolveSnapshot?.(null)
+    runningCode=null
     port?.close()
     frame?.remove()
     frame=port=null
@@ -214,6 +357,8 @@ export function renderLab(host,signal){
     port=channel.port1
     port.onmessage=({data})=>{
       if(next!==frame)return
+      if(data&&typeof data==='object'){resolveSnapshot?.(data.thumbnail);return}
+      if(!data)runningCode=code
       status.className=data?'error':''
       status.textContent=data||'Sample · '+examples[id].type
       if(data)stop()
@@ -223,7 +368,7 @@ export function renderLab(host,signal){
       if(next.isConnected)next.contentWindow.postMessage({...settings(),source:code},'*',[channel.port2])
     }
     next.srcdoc=documentSource
-    get('.stage').prepend(next)
+    get('output').parentElement.prepend(next)
   }
   const name=get('#name'), picker=get('#saved'), notice=get('#notice')
   let active=null, records=[], busy=false
@@ -248,11 +393,22 @@ export function renderLab(host,signal){
     busy=true
     controls()
     try{
+      get('#galleryError').textContent=''
+      const selected=picker.value
+      if(change?.next&&!change.star){
+        const row=change.next
+        const prior=active?.code===row.code&&active.ink===row.ink?active.thumbnail:null
+        row.thumbnail=await snapshot(row)||prior||null
+      }
       records=await experiments(change)
       records.sort((a,b)=>b.updated-a.updated)
       picker.replaceChildren(new Option(records.length?'Choose a save':'No saves yet',''))
       for(const row of records)picker.add(new Option(row.name+' · '+examples[row.index].type,row.id))
-      if(change){
+      paintGallery()
+      if(change?.star){
+        if(active?.id===change.previous.id&&active.revision===change.previous.revision)active=change.next
+        picker.value=selected
+      }else if(change){
         active=change.next
         if(active){
           if(!change.previous&&drafts[id]===active.code)drafts[id]=examples[id].draw.toString()
@@ -268,6 +424,7 @@ export function renderLab(host,signal){
       notice.textContent=error?.message==='Conflict'
         ?'This save changed in another tab. Save a copy or reload.'
         :'Local storage unavailable. Download JS to keep your code.'
+      get('#galleryError').textContent=notice.textContent
     }finally{busy=false;controls()}
   }
   function save(copy){
@@ -278,7 +435,7 @@ export function renderLab(host,signal){
       values.name=values.name.slice(0,53)+' (copy)'
       name.value=values.name
     }
-    const next={...values,id:previous?.id||crypto.randomUUID(),updated:Date.now(),revision:(previous?.revision||0)+1}
+    const next={...values,favourite:!!previous?.favourite,id:previous?.id||crypto.randomUUID(),updated:Date.now(),revision:(previous?.revision||0)+1}
     refresh({previous,next})
   }
   get('#store').onclick=()=>save(false)
@@ -289,7 +446,8 @@ export function renderLab(host,signal){
   name.onkeydown=e=>e.stopPropagation()
   name.oninput=changed
   picker.onchange=controls
-  get('#open').onclick=()=>{
+  get('#open').onclick=openSave
+  function openSave(){
     const row=records.find(item=>item.id===picker.value)
     if(!row||busy||(modified()&&!confirm('Discard unsaved changes to this experiment?')))return
     stop()
@@ -304,6 +462,7 @@ export function renderLab(host,signal){
     notice.textContent='Saved locally'
     highlight()
     controls()
+    return true
   }
   function highlight(){
     get('nav').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===id&&!active)))
@@ -356,8 +515,8 @@ export function renderLab(host,signal){
     visible=entry.isIntersecting
     update()
   })
-  observer.observe(get('.stage'))
-  function dispose(){observer.disconnect();stop();root.remove()}
+  observer.observe(get('output').parentElement)
+  function dispose(){observer.disconnect();quickPort?.close();stop();root.remove()}
   if(signal)signal.addEventListener('abort',dispose,{once:true})
   else window.addEventListener('hashchange',dispose,{once:true})
   update()

@@ -118,7 +118,7 @@ Backgrounding the page cancels the sample.
 Run `python tests/backup_roundtrip.py` to transfer a JSON backup between
 isolated browser profiles and check rejection of malformed records.
 
-### Plugin Lab (v197)
+### Plugin Lab (v198)
 
 Open Plug-ins → Plugin Lab (`#data/lab`) or Settings → Plug-in settings →
 Open Plugin Lab. The standard view switch disables it. Both lab modules
@@ -142,6 +142,14 @@ separate local IndexedDB database, `clean-tracker-lab`, excluded from tracker
 backups and sync. Writes check the loaded revision in the same transaction
 to prevent stale edits or deletes from another tab. Clearing site data removes
 these experiments. Download JS retains code only and does not install it.
+
+Gallery lists local experiments, newest first. Star a card to include it in
+Favourites. Saving captures a small image from the current successful preview
+when its code matches the editor. Older saves and unrun drafts can have no
+snapshot. Run and update to add one. Browsing cards never executes stored
+code. Press a thumbnail to run a trusted drawing in a temporary preview,
+or Edit to load its source without running it. Closing the preview releases
+the temporary frame and resumes the editor's prior playback state.
 
 The host creates a sandboxed opaque-origin frame without same-origin privileges.
 Its static bootstrap runs draft code in a dedicated drawing worker with an
