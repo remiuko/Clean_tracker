@@ -1,9 +1,11 @@
 """Rendering regression checks. Run with python tests/performance.py."""
 from functools import partial
 from http.server import ThreadingHTTPServer
+import json
 from pathlib import Path
 from shutil import which
 from threading import Thread
+from time import perf_counter
 
 from playwright.sync_api import sync_playwright
 
@@ -59,6 +61,53 @@ def check_sort(page):
     }""")
     assert moves == 1
     assert ev("orderOfCards()") == list(range(1, 160))+[0]
+
+    def cycle():
+        ev("so='title';tab='';draw()")
+        ev("so='score';draw()")
+        ev("tab='Reading';draw()")
+        ev("tab='';so='manual';draw()")
+        page.click('#nav [data-nav=reviews]')
+        page.wait_for_function("location.hash.includes('data/reviews')")
+        page.click('#nav [data-nav=lib]')
+        page.wait_for_function("!location.hash || location.hash==='#lib'")
+        page.wait_for_function("document.querySelector('#list article')")
+
+    cycle()
+    cycle()
+    baseline = page.evaluate("""() => ({
+        nodes:document.querySelectorAll('*').length,
+        resources:performance.getEntriesByType('resource').length,
+        heap:performance.memory?.usedJSHeapSize ?? null
+    })""")
+    started = perf_counter()
+    peak_nodes, peak_resources = baseline['nodes'], baseline['resources']
+    for _ in range(12):
+        cycle()
+        sample = page.evaluate("""() => ({
+            nodes:document.querySelectorAll('*').length,
+            resources:performance.getEntriesByType('resource').length
+        })""")
+        peak_nodes = max(peak_nodes, sample['nodes'])
+        peak_resources = max(peak_resources, sample['resources'])
+        assert ev('firstCard===document.querySelector("#list article[data-open=\\"159\\"]")')
+    elapsed = perf_counter()-started
+    final_heap = page.evaluate("performance.memory?.usedJSHeapSize ?? null")
+    assert peak_nodes <= baseline['nodes']+250, (baseline, peak_nodes)
+    assert peak_resources <= baseline['resources']+40, (baseline, peak_resources)
+    print('large-library rendering:', json.dumps({
+        'titles': 160,
+        'warmup_cycles': 2,
+        'measured_cycles': 12,
+        'elapsed_seconds': round(elapsed, 3),
+        'dom_nodes_baseline': baseline['nodes'],
+        'dom_nodes_peak': peak_nodes,
+        'resource_entries_baseline': baseline['resources'],
+        'resource_entries_peak': peak_resources,
+        'js_heap_used_baseline_bytes': baseline['heap'],
+        'js_heap_used_after_bytes': final_heap,
+        'memory_note': 'Chromium-only optional heap estimate; DOM/resource counts are proxies, not total process memory.'
+    }), flush=True)
 
 
 def check_effects(page):
@@ -422,7 +471,8 @@ if __name__ == '__main__':
         Thread(target=server.serve_forever, daemon=True).start()
         url = f'http://127.0.0.1:{server.server_port}/'
         browser = pw.chromium.launch(executable_path=which('chromium'), args=['--enable-unsafe-swiftshader'])
-        page = browser.new_page(service_workers='block')
+        context = browser.new_context(service_workers='block')
+        page = context.new_page()
         page.set_default_timeout(15000)
         errors = []
         page.on('pageerror', lambda e: errors.append(str(e)))
@@ -435,5 +485,6 @@ if __name__ == '__main__':
         check_wallpapers(page)
         check_landscapes(page)
         assert not errors, errors
+        context.close()
         browser.close()
         server.shutdown()
