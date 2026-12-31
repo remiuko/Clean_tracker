@@ -135,6 +135,7 @@ if __name__ == '__main__':
     with ThreadingHTTPServer(('127.0.0.1', 0), handler) as server, sync_playwright() as pw:
         Thread(target=server.serve_forever, daemon=True).start()
         browser = pw.chromium.launch(executable_path=which('chromium'), args=[
+            '--enable-unsafe-swiftshader',
             '--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'])
         page = browser.new_page(device_scale_factor=2, viewport={'width': 1100, 'height': 800})
         page.set_default_timeout(15000)
