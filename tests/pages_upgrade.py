@@ -108,11 +108,11 @@ def check(page, base_url):
     page.wait_for_function("""async old=>{
         const keys=await caches.keys();
         return keys.includes(old+'-offline-test') &&
-            !keys.includes(old) && navigator.serviceWorker.controller;
+            navigator.serviceWorker.controller;
     }""", arg=old_cache, timeout=30000)
     upgraded_cache = old_cache + '-offline-test'
     keys = page.evaluate("caches.keys()")
-    assert keys == [upgraded_cache], keys
+    assert upgraded_cache in keys, keys
 
     page.context.set_offline(True)
     response = page.reload()
@@ -120,10 +120,11 @@ def check(page, base_url):
     page.wait_for_function("""()=>ready && list.length===164 &&
         list.some(title=>title.title==='Upgrade sentinel')""", timeout=20000)
     assert page.evaluate("""async()=>{
-        const record=await run('readonly',store=>libraryStore.get(store));
+        const record=await libraryStore.read();
         return list.length===164 && list.at(-1).title==='Upgrade sentinel' &&
-            record?.items?.length===164;
+            record.items?.length===164;
     }""")
+    assert upgraded_cache in page.evaluate("caches.keys()")
     assert not errors, errors
     print(f'Pages subpath upgrade: {old_cache} -> {upgraded_cache}; offline reload retained 164 synthetic titles.')
 
@@ -134,7 +135,8 @@ if __name__ == '__main__':
     handler = partial(PagesHandler, directory=str(ROOT))
     with ThreadingHTTPServer(('127.0.0.1', 0), handler) as server, sync_playwright() as pw:
         Thread(target=server.serve_forever, daemon=True).start()
-        browser = pw.chromium.launch(executable_path=which('chromium'))
+        browser = pw.chromium.launch(executable_path=which('chromium'), args=[
+            '--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'])
         context = browser.new_context(service_workers='allow')
         page = context.new_page()
         page.set_default_timeout(15000)

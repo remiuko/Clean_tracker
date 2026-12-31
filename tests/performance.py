@@ -63,9 +63,37 @@ def check_sort(page):
     assert ev("orderOfCards()") == list(range(1, 160))+[0]
 
     def cycle():
+        ev("""window.cardsByIndex=Object.fromEntries(
+            [...document.querySelectorAll('#list article')].map(card=>[card.dataset.open,card]))""")
         ev("so='title';tab='';draw()")
-        ev("so='score';draw()")
+        assert ev("""()=>{
+            const cards=[...document.querySelectorAll('#list article')];
+            const reused=cards.filter(card=>cardsByIndex[card.dataset.open]===card);
+            return reused.length>0 && cards.every(card=>
+                !cardsByIndex[card.dataset.open]||cardsByIndex[card.dataset.open]===card)
+        }""")
+        ev("""window.cardsByIndex=Object.fromEntries(
+            [...document.querySelectorAll('#list article')].map(card=>[card.dataset.open,card]))""")
+        ev("so='read';draw()")
+        assert ev("""()=>{
+            const cards=[...document.querySelectorAll('#list article')];
+            const reused=cards.filter(card=>cardsByIndex[card.dataset.open]===card);
+            return reused.length>0 && cards.every(card=>
+                !cardsByIndex[card.dataset.open]||cardsByIndex[card.dataset.open]===card)
+        }""")
+        page.click('#library-pages [data-page="2"]')
+        assert ev("orderOfCards()") == list(range(117, 75, -1))
+        page.click('#library-pages [data-page="1"]')
+        assert ev("orderOfCards()") == list(range(159, 117, -1))
+        ev("""window.sortedCards=Object.fromEntries(
+            [...document.querySelectorAll('#list article')].map(card=>[card.dataset.open,card]))""")
         ev("tab='Reading';draw()")
+        assert ev("""()=>{
+            const cards=[...document.querySelectorAll('#list article')];
+            const reused=cards.filter(card=>sortedCards[card.dataset.open]===card);
+            return reused.length>0 && cards.every(card=>
+                !sortedCards[card.dataset.open]||sortedCards[card.dataset.open]===card)
+        }""")
         ev("tab='';so='manual';draw()")
         page.click('#nav [data-nav=reviews]')
         page.wait_for_function("location.hash.includes('data/reviews')")
@@ -90,7 +118,6 @@ def check_sort(page):
         })""")
         peak_nodes = max(peak_nodes, sample['nodes'])
         peak_resources = max(peak_resources, sample['resources'])
-        assert ev('firstCard===document.querySelector("#list article[data-open=\\"159\\"]")')
     elapsed = perf_counter()-started
     final_heap = page.evaluate("performance.memory?.usedJSHeapSize ?? null")
     assert peak_nodes <= baseline['nodes']+250, (baseline, peak_nodes)
