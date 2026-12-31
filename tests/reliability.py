@@ -19,5 +19,5 @@ if __name__ == '__main__':
     check('node', '--test', *sorted(ROOT.glob('tests/*.mjs')))
     check('npm', '--prefix', '_api', 'test')
     check(sys.executable, '-B', '.github/test_gemini.py')
-    for suite in ('protection', 'launch', 'library', 'performance'):
+    for suite in ('protection', 'launch', 'pages_upgrade', 'library', 'performance'):
         check(sys.executable, f'tests/{suite}.py')
