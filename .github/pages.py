@@ -120,7 +120,7 @@ def main(mode):
     base = f'https://{owner.lower()}.github.io/{name}/'
     site, commit = revision(), command('git', 'rev-parse', 'HEAD')
     if mode == 'stamp':
-        root = Path('_site')
+        root = Path('.')
         startup(root)
         marker = dict(site=site, commit=commit, built=datetime.now(timezone.utc).isoformat())
         (root / 'version.json').write_text(json.dumps(marker) + '\n')

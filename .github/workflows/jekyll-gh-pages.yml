@@ -51,13 +51,13 @@ jobs:
           persist-credentials: false
       - name: Setup Pages
         uses: actions/configure-pages@v5
+      - name: Stamp site revision
+        run: python3 .github/pages.py stamp
       - name: Build with Jekyll
         uses: actions/jekyll-build-pages@v1
         with:
           source: ./
           destination: ./_site
-      - name: Stamp site revision
-        run: python3 .github/pages.py stamp
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
 
