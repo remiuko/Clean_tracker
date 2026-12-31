@@ -118,7 +118,7 @@ Backgrounding the page cancels the sample.
 Run `python tests/backup_roundtrip.py` to transfer a JSON backup between
 isolated browser profiles and check rejection of malformed records.
 
-### Plugin Lab (v199)
+### Plugin Lab (v200)
 
 Open Plug-ins → Plugin Lab (`#data/lab`) or Settings → Plug-in settings →
 Open Plugin Lab. The standard view switch disables it. Both lab modules
@@ -151,15 +151,18 @@ code. Press a thumbnail to run a trusted drawing in a temporary preview,
 or Edit to load its source without running it. Closing the preview releases
 the temporary frame and resumes the editor's prior playback state.
 
-Choose Apply as background on a saved Effect and confirm only trusted code.
-The application remembers its local ID and a fingerprint of the approved
-code, ink and speed in `ct.lab.background`. On startup, only an enabled Lab
-with a selection loads the background module. A changed drawing needs new
-approval. The sandbox uses sample data and follows the tracker motion
-preference. The background layer takes over only after a successful draw.
-Restore background in the Lab or Plug-in settings removes the layer and
-selection. Disabling the Lab also clears it. Theme and Showcase preferences
-remain intact. Chart and Layout experiments remain preview-only.
+Choose Apply as background or Apply to Showcase on a saved Effect. Confirm
+only trusted code. Each target remembers its own local ID and fingerprint
+of the approved code, ink and speed in `ct.lab.background` or `ct.lab.showcase`.
+The tracker loads the effects on startup only when the Lab is enabled and a
+selection exists. A changed drawing needs new approval. Each sandbox uses
+sample data, follows tracker motion preferences and takes over after a
+successful draw. Showcase displays the effect behind carousel images once
+images are present and pauses animation off-screen.
+
+Restore either effect independently in the Lab or Plug-in settings.
+Disabling the Lab clears both selections. Existing theme and Showcase
+preferences remain intact. Chart and Layout experiments remain preview-only.
 
 The host creates a sandboxed opaque-origin frame without same-origin privileges.
 Its static bootstrap runs draft code in a dedicated drawing worker with an

@@ -63,7 +63,7 @@ function preview(){
         last=now
         dirty=false
         pending=true
-        const message={w:innerWidth,h:innerHeight,t,pointer,accent,titles,scale:event.data.background?1:Math.min(2,devicePixelRatio)}
+        const message={w:innerWidth||640,h:innerHeight||280,t,pointer,accent,titles,scale:event.data.background?1:Math.min(2,devicePixelRatio)}
         if(first)message.canvas=offscreen
         timeout=setTimeout(()=>fail('Drawing timed out. Edit the code and run again.'),3000)
         worker.postMessage(message,first?[offscreen]:[])
@@ -96,7 +96,8 @@ function preview(){
         ;({playing,accent,speed}=data)
         invalidate()
       }
-      requestAnimationFrame(paint)
+      if(event.data.background)paint(performance.now())
+      else requestAnimationFrame(paint)
     }catch(e){fail(e.message)}
   },{once:true})
 }
@@ -142,116 +143,140 @@ function experiments(change){
 }
 
 // This layer belongs to the tracker session, independent of the editor route.
-const backgroundKey='ct.lab.background'
-let applied, pending, generation=0
-const announce=message=>window.dispatchEvent(new CustomEvent('lab-background-state',{detail:message}))
 async function fingerprint(row){
   const bytes=new TextEncoder().encode(JSON.stringify([row.id,row.code,row.ink,row.speed]))
   return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).join('.')
 }
-function clearBackground(message=''){
-  generation++
-  pending?.dispose()
-  applied?.dispose()
-  pending=applied=null
-  try{localStorage.removeItem(backgroundKey)}catch{}
-  announce(message)
-}
-window.addEventListener('lab-background-clear',()=>clearBackground())
-
-export async function restoreBackground(){
-  const ticket=generation
-  try{
-    const selection=localStorage.getItem(backgroundKey)
-    if(!selection)return
-    const row=(await experiments()).find(item=>selection.startsWith(item.id+':'))
-    if(ticket!==generation)return
-    if(!row||row.index!==0)return clearBackground()
-    await applyBackground(row,selection)
-  }catch{if(ticket===generation)clearBackground()}
-}
-
-async function applyBackground(row,expected){
-  const ticket=++generation
-  pending?.dispose()
-  pending=null
-  announce('Starting background…')
-  let selection
-  try{selection=row.id+':'+await fingerprint(row)}
-  catch{if(ticket===generation)announce('Unable to verify this save.');return}
-  if(ticket!==generation)return
-  if(expected&&expected!==selection)return clearBackground()
-  const frame=document.createElement('iframe')
-  const style=document.createElement('style')
-  style.textContent=`
-    html:root body,html:root body .main{background:transparent!important}
-    html:root #pgbg{display:none!important}
-    #lab-background{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:-1;pointer-events:none;background:var(--bg)}
-    #lab-background iframe{width:100%;height:100%;border:0;opacity:.52;display:block}
-  `
-  const layer=document.createElement('div')
-  layer.inert=true
-  layer.setAttribute('aria-hidden','true')
-  layer.style.cssText='position:fixed;inset:0;opacity:0;pointer-events:none;z-index:-1'
-  frame.style.cssText='width:100%;height:100%;border:0'
-  frame.setAttribute('sandbox','allow-scripts')
-  frame.referrerPolicy='no-referrer'
-  frame.title='Plugin Lab background'
-  const {port1:port,port2}=new MessageChannel()
-  const root=document.documentElement
-  const options=()=>({playing:!document.hidden&&root.classList.contains('fx-anim'),accent:row.ink,speed:Number(row.speed)})
-  let motion
-  function sync(){
-    const settings=options()
-    if(settings.playing===motion)return
-    motion=settings.playing
-    port.postMessage(settings)
-  }
-  const observer=new MutationObserver(sync)
-  const timer=setTimeout(()=>fail(),7000)
-  const instance={row,dispose(){
-    clearTimeout(timer)
-    observer.disconnect()
-    document.removeEventListener('visibilitychange',sync)
-    port.close()
-    layer.remove()
-    style.remove()
-  }}
-  pending=instance
-  function fail(){
-    if(applied===instance){
-      applied=null
-      try{if(localStorage.getItem(backgroundKey)===selection)localStorage.removeItem(backgroundKey)}catch{}
-    }else if(pending===instance){
-      pending=null
-      if(expected)try{localStorage.removeItem(backgroundKey)}catch{}
-    }else return
-    instance.dispose()
-    announce('Background failed. Check the drawing in the editor.')
-  }
-  port.onmessage=({data})=>{
-    if(data)return fail()
-    if(pending!==instance)return
-    clearTimeout(timer)
-    try{localStorage.setItem(backgroundKey,selection)}catch{fail();return}
+function effectTarget(target,label){
+  const showcase=target==='showcase'
+  const backgroundKey='ct.lab.'+target
+  let applied, pending, generation=0
+  const announce=message=>window.dispatchEvent(new CustomEvent('lab-'+target+'-state',{detail:message}))
+  function clearBackground(message=''){
+    generation++
+    pending?.dispose()
     applied?.dispose()
-    applied=instance
+    pending=applied=null
+    try{localStorage.removeItem(backgroundKey)}catch{}
+    announce(message)
+  }
+  window.addEventListener('lab-'+target+'-clear',()=>clearBackground())
+
+  async function restoreBackground(){
+    const ticket=generation
+    try{
+      const selection=localStorage.getItem(backgroundKey)
+      if(!selection)return
+      const row=(await experiments()).find(item=>selection.startsWith(item.id+':'))
+      if(ticket!==generation)return
+      if(!row||row.index!==0)return clearBackground()
+      await applyBackground(row,selection)
+    }catch{if(ticket===generation)clearBackground()}
+  }
+
+  async function applyBackground(row,expected){
+    const ticket=++generation
+    pending?.dispose()
     pending=null
-    layer.id='lab-background'
-    layer.style.removeProperty('opacity')
-    document.head.append(style)
-    observer.observe(root,{attributes:true,attributeFilter:['class']})
-    document.addEventListener('visibilitychange',sync)
-    sync()
-    announce('')
+    announce('Starting '+label+'…')
+    let selection
+    try{selection=row.id+':'+await fingerprint(row)}
+    catch{if(ticket===generation)announce('Unable to verify this save.');return}
+    if(ticket!==generation)return
+    if(expected&&expected!==selection)return clearBackground()
+    const frame=document.createElement('iframe')
+    const style=document.createElement('style')
+    style.textContent=showcase?`
+      #sc_stage #sc_bg{visibility:hidden!important}
+      #lab-showcase{position:absolute;inset:0;pointer-events:none;background:var(--well);overflow:hidden}
+      #lab-showcase iframe{display:block;opacity:.9}
+    `:`
+      html:root body,html:root body .main{background:transparent!important}
+      html:root #pgbg{display:none!important}
+      #lab-background{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:-1;pointer-events:none;background:var(--bg)}
+      #lab-background iframe{width:100%;height:100%;border:0;opacity:.52;display:block}
+    `
+    const layer=document.createElement('div')
+    layer.inert=true
+    layer.setAttribute('aria-hidden','true')
+    layer.style.cssText='position:fixed;inset:0;opacity:0;pointer-events:none;z-index:-1'
+    frame.style.cssText='width:100%;height:100%;border:0'
+    frame.setAttribute('sandbox','allow-scripts')
+    frame.referrerPolicy='no-referrer'
+    frame.title='Plugin Lab '+target
+    const {port1:port,port2}=new MessageChannel()
+    const root=document.documentElement
+    let visible=!showcase
+    const options=()=>({playing:visible&&!document.hidden&&root.classList.contains('fx-anim'),accent:row.ink,speed:Number(row.speed)})
+    let motion
+    function sync(){
+      const settings=options()
+      if(settings.playing===motion)return
+      motion=settings.playing
+      port.postMessage(settings)
+    }
+    const observer=new MutationObserver(sync)
+    const viewport=showcase?new IntersectionObserver(([entry])=>{
+      visible=entry.isIntersecting
+      sync()
+    }):null
+    const timer=setTimeout(()=>fail(),7000)
+    const instance={row,dispose(){
+      clearTimeout(timer)
+      observer.disconnect()
+      viewport?.disconnect()
+      document.removeEventListener('visibilitychange',sync)
+      port.close()
+      layer.remove()
+      style.remove()
+    }}
+    pending=instance
+    function fail(){
+      if(applied===instance){
+        applied=null
+        try{if(localStorage.getItem(backgroundKey)===selection)localStorage.removeItem(backgroundKey)}catch{}
+      }else if(pending===instance){
+        pending=null
+        if(expected)try{localStorage.removeItem(backgroundKey)}catch{}
+      }else return
+      instance.dispose()
+      announce(label+' failed. Check the drawing in the editor.')
+    }
+    port.onmessage=({data})=>{
+      if(data)return fail()
+      if(pending!==instance)return
+      clearTimeout(timer)
+      try{localStorage.setItem(backgroundKey,selection)}catch{fail();return}
+      applied?.dispose()
+      applied=instance
+      pending=null
+      layer.id='lab-'+target
+      layer.removeAttribute('style')
+      viewport?.observe(layer)
+      document.head.append(style)
+      observer.observe(root,{attributes:true,attributeFilter:['class']})
+      document.addEventListener('visibilitychange',sync)
+      sync()
+      announce('')
+    }
+    frame.onload=()=>{
+      if(pending===instance)frame.contentWindow.postMessage({...options(),background:true,source:row.code},'*',[port2])
+    }
+    frame.srcdoc=documentSource
+    layer.append(frame)
+    if(showcase){
+      layer.style.position='absolute'
+      document.getElementById('sc_bg').after(layer)
+    }else document.body.append(layer)
   }
-  frame.onload=()=>{
-    if(pending===instance)frame.contentWindow.postMessage({...options(),background:true,source:row.code},'*',[port2])
-  }
-  frame.srcdoc=documentSource
-  layer.append(frame)
-  document.body.append(layer)
+
+  return {target,label,apply:applyBackground,clear:clearBackground,restore:restoreBackground,
+    get active(){return applied?.row},
+    get starting(){return !!pending},
+    uses:id=>[pending,applied].some(item=>item?.row.id===id)}
 }
+const targets=[effectTarget('background','Background'),effectTarget('showcase','Showcase')]
+export function restoreBackground(){return Promise.all(targets.map(t=>t.restore()))}
 
 const layout=`
 <style>
@@ -302,6 +327,7 @@ dialog header{margin-bottom:12px}
 </style>
 <header><h2>Plugin Lab</h2><small>Sample titles only</small></header>
 <div id="bgTools" class="actions" hidden><small role="status" id="bgState"></small><button id="restore">Restore background</button></div>
+<div id="scTools" class="actions" hidden><small role="status" id="scState"></small><button id="restoreShowcase">Restore Showcase</button></div>
 <details id="gallery">
 <summary>Gallery · <span id="count">0</span></summary>
 <div class="actions"><button id="favourites" aria-pressed="false">★ Favourites</button><small>Tap a card to run a preview. Only run trusted code.</small></div>
@@ -385,15 +411,22 @@ export function renderLab(host,signal){
     get('dialog iframe')?.remove()
     update()
   }
-  function backgroundState(event){
-    const message=event?.detail||''
-    get('#bgTools').hidden=!message&&!applied&&!pending
-    get('#restore').hidden=!applied&&!pending
-    get('#bgState').textContent=message||(applied?'Background · '+applied.row.name:'Starting background…')
+  const listeners=new AbortController()
+  for(const target of targets){
+    const showcase=target.target==='showcase'
+    const prefix=showcase?'#sc':'#bg'
+    const restore=get(showcase?'#restoreShowcase':'#restore')
+    function state(event){
+      const message=event?.detail||''
+      get(prefix+'Tools').hidden=!message&&!target.active&&!target.starting
+      restore.hidden=!target.active&&!target.starting
+      const hint=showcase&&document.getElementById('sc_stage').hidden?' · Add images to see it':''
+      get(prefix+'State').textContent=message||(target.active?target.label+' · '+target.active.name+hint:'Starting '+target.label+'…')
+    }
+    restore.onclick=()=>target.clear()
+    window.addEventListener('lab-'+target.target+'-state',state,{signal:listeners.signal})
+    state()
   }
-  get('#restore').onclick=()=>clearBackground()
-  window.addEventListener('lab-background-state',backgroundState)
-  backgroundState()
   function paintGallery(){
     get('#count').textContent=records.length
     grid.replaceChildren()
@@ -432,12 +465,12 @@ export function renderLab(host,signal){
       star.setAttribute('aria-label','Favourite '+row.name)
       star.setAttribute('aria-pressed',String(!!row.favourite))
       star.onclick=()=>refresh({previous:row,next:{...row,favourite:!row.favourite,revision:row.revision+1},star:true})
-      if(row.index===0){
+      if(row.index===0)for(const target of targets){
         const apply=document.createElement('button')
-        apply.textContent='Apply as background'
+        apply.textContent=target.target==='showcase'?'Apply to Showcase':'Apply as background'
         apply.style.cssText='width:100%;font-size:12px;border-top:1px solid var(--line);border-radius:0;padding:9px 4px'
         apply.onclick=()=>{
-          if(!busy&&confirm('Run “'+row.name+'” as your tracker background on this device, including after reload? Only apply code you trust.'))applyBackground(row)
+          if(!busy&&confirm('Run “'+row.name+'” as your '+target.target+' effect on this device, including after reload? Only apply code you trust.'))target.apply(row)
         }
         card.append(apply)
       }
@@ -544,9 +577,9 @@ export function renderLab(host,signal){
         picker.value=selected
       }else if(change){
         const old=change.previous
-        if(old&&[pending,applied].some(item=>item?.row.id===old.id)&&
+        if(old&&
           (!change.next||['code','ink','speed'].some(key=>change.next[key]!==old[key])))
-          clearBackground(change.next?'Drawing changed. Apply again to use the new version.':'Background restored.')
+          for(const target of targets)if(target.uses(old.id))target.clear(change.next?'Drawing changed. Apply again to use the new version.':target.label+' restored.')
         active=change.next
         if(active){
           if(!change.previous&&drafts[id]===active.code)drafts[id]=examples[id].draw.toString()
@@ -654,7 +687,7 @@ export function renderLab(host,signal){
     update()
   })
   observer.observe(get('output').parentElement)
-  function dispose(){window.removeEventListener("lab-background-state",backgroundState);observer.disconnect();quickPort?.close();stop();root.remove()}
+  function dispose(){listeners.abort();observer.disconnect();quickPort?.close();stop();root.remove()}
   if(signal)signal.addEventListener('abort',dispose,{once:true})
   else window.addEventListener('hashchange',dispose,{once:true})
   update()
