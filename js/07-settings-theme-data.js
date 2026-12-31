@@ -81,12 +81,123 @@ const dp=el('section','dp');dp.hidden=true;dp.innerHTML='<div class="crumb" id="
 const DT=[['reviews','Reviews',MI.reviews],['genome','Taste Genome',ICN.feather],['constellation','Title Graph','<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="16" r="3"/><circle cx="12" cy="5" r="3"/><circle cx="20" cy="15" r="2"/><path d="M7 14l4-6m3-1 5 6M8 16l10-1"/></svg>'],['dashboard','Tracker Insights',ICN.trend]];
 const views={
   reviews:async()=>reviewStudio.render,
-  dashboard:()=>import('./tracker-insights.js?v=165').then(m=>m.openInsights),
+  dashboard:()=>import('./tracker-insights.js?v=194').then(m=>m.openInsights),
   genome:()=>import('./taste-genome.js?v=154').then(m=>m.renderGenome),
-  constellation:()=>import('./constellation.js?v=158').then(m=>m.renderMap)
+  constellation:()=>import('./constellation.js?v=195').then(m=>m.renderMap)
 };
+const plugins=window.CleanTrackerPlugins;
+const optionalViews=DT.filter(([id])=>id!=='reviews');
+const enabled=id=>!plugins||plugins.isEnabled(id);
+function openPlugins(){
+  const view=optionalViews.find(([id])=>enabled(id));
+  if(view)location.hash='#data/'+view[0];
+  else modal('plugins');
+}
+window.openTrackerPlugins=openPlugins;
+const events=new EventTarget();
+function viewServices(signal){
+  return Object.freeze({
+    version:1,
+    theme:()=>({name:activeThemeName(),mode:mode_()}),
+    titles:()=>{
+      signal.throwIfAborted();
+      return list.map(({title,status,read})=>({title,status,read}));
+    },
+    on:(name,handler)=>events.addEventListener(name,handler,{signal}),
+    frame(callback){
+      if(signal.aborted)return;
+      const cancel=()=>cancelAnimationFrame(id);
+      const id=requestAnimationFrame(time=>{
+        signal.removeEventListener('abort',cancel);
+        if(!signal.aborted)callback(time);
+      });
+      signal.addEventListener('abort',cancel,{once:true});
+    },
+    openDialog(label,content){
+      signal.throwIfAborted();
+      const dialog=el('dialog'), close=el('button');
+      dialog.setAttribute('aria-label',label);
+      close.type='button';
+      close.textContent='Close';
+      close.onclick=()=>dialog.close();
+      dialog.append(content,close);
+      document.body.append(dialog);
+      const dispose=()=>dialog.remove();
+      signal.addEventListener('abort',dispose,{once:true});
+      dialog.onclose=()=>{
+        signal.removeEventListener('abort',dispose);
+        dispose();
+      };
+      dialog.showModal();
+      return dialog;
+    }
+  });
+}
+function toggleView(id){
+  if(!optionalViews.some(([key])=>key===id))return;
+  const next=!enabled(id);
+  const key='plugin.'+id;
+  put(key,next?'on':'off');
+  if(get(key,'')!==(next?'on':'off'))return toast('Could not save plug-in setting');
+  plugins.setEnabled(id,next);
+  if(!next)panels.get(id).replaceChildren();
+  if(location.hash.startsWith('#data/'))showData(location.hash.slice(6));
+  modal('plugins');
+  dlg.querySelector('[data-plugin="'+id+'"]')?.focus();
+}
+
+// Sample browser frame intervals on demand. Never run an idle monitor.
+const samples=[];
+let measuring=false;
+function displayContext(){
+  const effect=document.querySelector('[data-tp="'+SCP.tpl+'"]')?.textContent.trim()||'Effect '+SCP.tpl;
+  return [activeThemeName(),mode_(),effect,window.FX?.animOn()?'Animated':'Still',get('effectQuality','standard')].join(' · ');
+}
+function measureFrames(){
+  if(measuring)return;
+  const label=displayContext(), gaps=[];
+  let first,last,request;
+  measuring=true;
+  function stop(message){
+    cancelAnimationFrame(request);
+    measuring=false;
+    document.removeEventListener('visibilitychange',hidden);
+    samples.unshift({label,message});
+    samples.length=Math.min(samples.length,6);
+    if(dlg.open&&pg==='plugins')modal(pg);
+  }
+  function hidden(){if(document.hidden)stop('Cancelled while hidden')}
+  function frame(t){
+    if(!measuring)return;
+    first??=t;
+    if(last!=null)gaps.push(t-last);
+    last=t;
+    if(t-first<5000){request=requestAnimationFrame(frame);return}
+    if(label!==displayContext())return stop('Display changed during measurement');
+    const fps=Math.round(gaps.length*1000/(t-first));
+    const slow=gaps.filter(ms=>ms>33.34).length;
+    stop(fps+' fps · '+slow+' frames over 33 ms');
+  }
+  document.addEventListener('visibilitychange',hidden);
+  request=requestAnimationFrame(frame);
+  modal('plugins');
+}
+function pluginSettings(){
+  const controls=optionalViews.map(([id,label,icon])=>{
+    const on=enabled(id);
+    return row('data-plugin="'+id+'" role="switch" aria-checked="'+on+'"',label,'',on?'On':'Off',icon);
+  }).join('');
+  const history=samples.map(({label,message})=>'<p><small>'+esc(label)+'</small><br>'+esc(message)+'</p>').join('');
+  return '<h4>Optional views</h4>'+controls+
+    '<h4>Display performance</h4><p>'+esc(displayContext())+'</p>'+
+    '<p><small>Measures the whole page for five seconds. Compare themes and effects under similar conditions. Results last until reload.</small></p>'+
+    row('data-measure'+(measuring?' disabled':''),measuring?'Measuring…':'Measure frame rate','','',ICN.trend)+
+    '<div aria-live="polite">'+history+'</div>';
+}
 const panels=new Map();
 for(const key of Object.keys(views)){
+  plugins?.register(key,views[key],viewServices);
+  if(key!=='reviews'&&get('plugin.'+key,'on')==='off')plugins?.setEnabled(key,false);
   const host=el('div',key);
   host.hidden=true;
   $('#dp_body').append(host);
@@ -112,14 +223,33 @@ function syncNavCurrent(){
   });
 }
 
-function refreshPanel(key){
+async function refreshPanel(key){
   const host=panels.get(key);
-  if(host.busy)return;
-  host.busy=true;
-  views[key]().then(render=>{
-    if(location.hash==='#data/'+key)render(host);
-  }).catch(err=>{console.error(err);host.textContent='Could not load this view. Please reload the page.'}).finally(()=>{host.busy=false});
+  if(host.busy || location.hash!=='#data/'+key)return;
+  if(!enabled(key)){
+    host.innerHTML='<p>This plug-in is turned off.</p><button type="button" data-pg="plugins">Manage plug-ins</button>';
+    return;
+  }
+  const request=host.busy=Symbol();
+  try {
+    if(plugins)await plugins.render(key,host);
+    else {
+      const render=await views[key]();
+      if(location.hash==='#data/'+key)await render(host);
+    }
+  }catch(err){
+    console.error(err);
+    host.textContent='Could not load this view. Please reload the page.';
+  }finally{if(host.busy===request)host.busy=false}
 }
+addEventListener('hashchange',()=>{
+  for(const [key,host] of panels){
+    if(location.hash!=='#data/'+key){
+      plugins?.deactivate(key);
+      host.busy=false;
+    }
+  }
+});
 let dpOn=false;
 function giveBack(){const ins=$('#ins'),tr=$('#trends'),st=$('#stats');
 if(dp.contains(st))$('#warn').before(st);
@@ -131,7 +261,7 @@ if(!classic&&!DT.some(x=>x[0]===k))k='reviews';
 ['#lib','#page','#trends'].forEach(q=>$(q).hidden=true);pop.hidden=true;$('#um_me').setAttribute('aria-expanded','false');me.hidden=true;
 const activeLabel=classic?k[0].toUpperCase()+k.slice(1):(DT.find(x=>x[0]===k)||DT[0])[1];
 renderTrail($('#dp_trail'),activeLabel);
-$('#dp_nav').innerHTML=DT.map(([v,l,ic])=>`<button type="button" data-gd="${v}" class="mi ${v===k?'on':''}" ${v===k?'aria-current="page"':''}><span class="um-ri">${ic}</span><span>${l}</span></button>`).join('');
+$('#dp_nav').innerHTML=DT.filter(([id])=>enabled(id)).map(([v,l,ic])=>`<button type="button" data-gd="${v}" class="mi ${v===k?'on':''}" ${v===k?'aria-current="page"':''}><span class="um-ri">${ic}</span><span>${l}</span></button>`).join('');
 const ins=$('#ins'),tr=$('#trends');
 ins.hidden=tr.hidden=true;
 for(const [key,host] of panels)host.hidden=k!==key;
@@ -178,9 +308,9 @@ const v={'--bg':t[0],'--surf':t[1],'--well':t[2],'--line':t[3],'--ln':t[3],'--ac
 const hasArt=slug!=='main'&&slug!=='github'&&slug!=='comick'&&slug!=='custom';
 let css=document.getElementById('um_theme');if(!css){css=el('style','um_theme');document.head.append(css)}
 css.textContent=`:root,body,.sx,.th,.cm{${Object.entries(v).map(([k,x])=>k+':'+x+'!important').join(';')};color-scheme:${light?'light':'dark'}}body{background:${t[0]}!important;color:var(--t1)}${hasArt?`#nav{color:var(--t1)}.main{background:transparent!important;color:${light?'var(--t1)':'#fff'}!important}`:`#nav{background:${t[0]}!important;color:var(--t1)}.main{background:var(--bg)!important;color:${light?'var(--t1)':'#fff'}!important}`}`;
-arrangeHome();$('#um_me').textContent=initials();setScm()}
+arrangeHome();$('#um_me').textContent=initials();setScm();events.dispatchEvent(new Event('themechange'))}
 const MOON='<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/></svg>',SUN='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
-const row=(a,title,sub,val='',ic='')=>`<button type="button" class="um-row" ${a}>${ic? `<span class="um-ri">${ic}</span>`:''}<span class="um-rt"><b>${title}</b>${sub?`<small>${sub}</small>`:''}</span><em>${val}${document.documentElement.dataset.skin==='ps1'&&a.startsWith('data-pg=')?'':' ›'}</em></button>`;
+const row=(a,title,sub,val='',ic='')=>`<button type="button" class="um-row" ${a}>${ic? `<span class="um-ri">${ic}</span>`:''}<span class="um-rt"><b>${title}</b>${sub?`<small>${sub}</small>`:''}</span><em>${val}${document.documentElement.dataset.skin==='ps1'&&a.startsWith('data-pg=')||a.startsWith('data-plugin=')||a.startsWith('data-measure')?'':' ›'}</em></button>`;
 const seg=(k,cur,list)=>`<div class="um-seg">${list.map(([v,l])=>`<button type="button" data-set="${k}:${v}" aria-pressed="${v===cur}" class="${v===cur?'on':''}">${l}</button>`).join('')}</div>`;
 const ratingSaves=`<button type="button" data-rating-saves class="um-row"><span class="um-ri">${ICN.chart}</span><span class="um-rt"><b>Rating saves</b></span></button>`;
 const diagnostics=`<details class="um-diagnostics">
@@ -196,6 +326,7 @@ document.addEventListener('toggle',e=>{
 },true);
 /** Returns the body of one settings screen: main, theme or visibility. */
 function options(p='main',compact=false){
+if(p==='plugins')return pluginSettings();
 if(p==='theme'){
   const cur=activeThemeName(),mode=mode_(),match=get('match','off');
   const art=artwork(THEME_SKIN[cur]?.[0]);
@@ -232,7 +363,7 @@ return [
   group('Showcase mode',seg('showcase',get('showcase','off'),[['off','Off'],['on','On']])),
   group('Effects',seg('anim',get('anim',(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)?'off':'on'),[['on','Animated'],['off','Still']])),
   group('Effect quality',seg('effectQuality',get('effectQuality','standard'),[['standard','Standard'],['high','High resolution']])),
-  group('Data',row('data-dt','Plug-ins','','',ICN.chart)),
+  group('Data',row('data-dt','Plug-ins','','',ICN.chart)+(plugins?row('data-pg="plugins"','Plug-in settings','','',ICN.sections):'')),
   group('Tools',row('data-dup','Find duplicates','','',ICN.check)+ratingSaves+(compact?'':row('data-alu','Update from AniList','','',ICN.refresh)+diagnostics)),
   group('Layout',seg('view',view,[['grid',ICN.grid+' Grid'],['rows',ICN.list+' List']])),
   group('Covers',seg('q',get('q','900'),[['900',ICN.sharp+' Sharp'],['600',ICN.feather+' Light']]))
@@ -242,10 +373,10 @@ let pg='main';
 const note=()=>{const n=$('#um_note');if(n)n.textContent=['#warn','#note'].map(q=>document.querySelector(q)?.textContent||'').filter(Boolean).join(' ')};
 ['#warn','#note'].forEach(q=>{const e=document.querySelector(q);if(e)new MutationObserver(note).observe(e,{childList:true,subtree:true,characterData:true})});
 /** Opens or refreshes the centred pop-up. p is main, theme, visibility or io. */
-function modal(p){if(pg==='vis')VIS.unmount();const same=pg===p;pg=p;const io=p==='io',sub=p==='theme'||p==='vis',y=same?dlg.querySelector('.um-body')?.scrollTop||0:0;if(box.parentNode&&dlg.contains(box))hold.append(box);
-const T={main:'Settings',theme:'Theme',vis:'Buttons & features',io:'Upload / Import'}[p];
+function modal(p){if(pg==='vis')VIS.unmount();const same=pg===p;pg=p;const io=p==='io',sub=p==='theme'||p==='vis'||p==='plugins',y=same?dlg.querySelector('.um-body')?.scrollTop||0:0;if(box.parentNode&&dlg.contains(box))hold.append(box);
+const T={plugins:'Plug-ins',main:'Settings',theme:'Theme',vis:'Buttons & features',io:'Upload / Import'}[p];
 dlg.toggleAttribute('data-fixed-size',io);
-dlg.innerHTML=`<header>${sub?`<button type="button" data-pg="main" aria-label="Back to Settings">${svgi('<path d="M15 5l-7 7 7 7"/>')}</button>`:''}<h3 id="um_title">${T}</h3><button type="button" data-x aria-label="Close">${svgi('<path d="M6 6l12 12M18 6 6 18"/>')}</button></header><div class="um-body opt">${io?'<p id="um_note" role="status"></p>':options(p,true)}</div><footer>${sub&&p!=='vis'?`<button type="button" data-reset="${p}">Reset ${p}</button>`:'<span></span>'}<button type="button" class="main" data-x>Done</button></footer>`;
+dlg.innerHTML=`<header>${sub?`<button type="button" data-pg="main" aria-label="Back to Settings">${svgi('<path d="M15 5l-7 7 7 7"/>')}</button>`:''}<h3 id="um_title">${T}</h3><button type="button" data-x aria-label="Close">${svgi('<path d="M6 6l12 12M18 6 6 18"/>')}</button></header><div class="um-body opt">${io?'<p id="um_note" role="status"></p>':options(p,true)}</div><footer>${p==='theme'?`<button type="button" data-reset="${p}">Reset ${p}</button>`:'<span></span>'}<button type="button" class="main" data-x>Done</button></footer>`;
 if(io){$('#um_note').before(box)}
 /* A dialog left open by an older non-modal call must be promoted, not mistaken for an already-open modal. */
 if(dlg.open&&!dlg.matches(':modal'))dlg.close();
@@ -294,13 +425,15 @@ addEventListener('keydown',e=>{
 document.addEventListener('click',e=>{const t=e.target.closest('button');
 if(!e.target.closest('.pop,.um'))closePop();if(!t)return;const d=t.dataset;
 if(d.trail==='lib'){location.hash='#lib';return}
-if(d.go){closePop();if(d.go==='io'){modal('io')}else if(d.go==='plugins'){location.hash='#data/genome'}else location.hash='me/'+d.go}
+if(d.go){closePop();if(d.go==='io'){modal('io')}else if(d.go==='plugins'){openPlugins()}else location.hash='me/'+d.go}
 if('x'in d)dlg.close();
 if(d.pg)modal(d.pg);
+if(d.plugin)toggleView(d.plugin);
+if('measure' in d)measureFrames();
 if(d.reset==='theme'){put('custom','');put('theme',DEF);put('mode','dark');refresh()}
 if('dup'in d){dlg.close();closePop();setTimeout(()=>window.shelfDup&&window.shelfDup(),50)}
 if('alu'in d){dlg.close();closePop();setTimeout(()=>window.shelfAlu&&window.shelfAlu(),50)}
-if('dt'in d){dlg.close();closePop();location.hash='data/genome'}
+if('dt'in d){dlg.close();closePop();openPlugins()}
 if(d.gd)location.hash='data/'+d.gd;
 if(d.set){const[k,v]=d.set.split(':');if(k==='view')$(`#views [data-v="${v}"]`).click();else put(k,v);if(k==='q')draw();if(k==='showcase')setTimeout(()=>window.renderShowcase&&renderShowcase(),80);if(k==='match'&&window.PGM)PGM.sync();if((k==='match'||k==='anim'||k==='effectQuality')&&window.FX)FX.sync();refresh()}
 if('new'in d){const n=prompt('Collection name');if(n&&n.trim()){saveCols([...cols(),{n:n.trim(),t:[]}]);show()}}

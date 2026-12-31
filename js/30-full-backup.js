@@ -37,6 +37,8 @@
     if(!data||data.type!=='full-backup'||data.version!==1||!Array.isArray(data.library)||!data.covers||!data.local) throw new Error('not a full backup');
     if(typeof data.local!=='object'||Array.isArray(data.local)||typeof data.covers!=='object'||Array.isArray(data.covers)||
        data.library.some(m=>!m||typeof m!=='object'||Array.isArray(m)))throw Error('Invalid backup');
+    if(data.library.some(m=>typeof m.title!=='string'||!m.title.trim())||
+       Object.values(data.covers).some(d=>typeof d!=='string'))throw Error('Invalid title or picture');
     const next=Object.fromEntries(Object.entries(data.local).filter(([k])=>ours(k)));
     if(Object.values(next).some(v=>typeof v!=='string'))throw Error('Invalid settings');
     const before=settings();

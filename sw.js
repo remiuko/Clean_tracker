@@ -2,7 +2,7 @@
    Bump VER on every release, including HTML-only changes. Update the ?v=
    suffix for every changed script or stylesheet in both index.html and SHELL. */
 
-const VER='clean-shelf-v193';
+const VER='clean-shelf-v195';
 
 const SHELL=[
   './js/atmosphere.js?v=166',
@@ -14,7 +14,7 @@ const SHELL=[
   './css/01-base.css?v=166',
   './css/02-design-system.css?v=166',
   './css/03-arena-visibility-titlepage.css?v=166',
-  './css/04-settings-nav.css?v=174',
+  './css/04-settings-nav.css?v=195',
   './css/05-dialogs-anilist-auth.css?v=166',
   './css/06-studio-trackers.css?v=166',
   './css/07-glass.css?v=86',
@@ -30,7 +30,7 @@ const SHELL=[
   './css/themes.css?v=191',
   './css/editions.css?v=188',
   './css/taste-genome.css?v=166','./js/taste-genome.js?v=154',
-  './css/constellation.css?v=158','./js/constellation.js?v=158',
+  './css/constellation.css?v=158','./js/constellation.js?v=195',
   // scripts (load order)
   './js/00-isolate.js?v=189',
   './js/01-core.js?v=106',
@@ -40,9 +40,10 @@ const SHELL=[
   './js/review-studio.js?v=174',
   './js/05-reviews-insights.js?v=165',
   './js/06-showcase-color-engine.js?v=147',
-  './js/06-showcase.js?v=174',
+  './js/06-showcase.js?v=195',
   './js/shelf-editions.js?v=187',
-  './js/07-settings-theme-data.js?v=192',
+  './js/plugin-registry.js?v=195',
+  './js/07-settings-theme-data.js?v=195',
   './js/08-anilist-backup-reminder.js?v=166',
   './js/09-edit-form.js?v=166',
   './js/10-popup-behaviour.js?v=91',
@@ -75,7 +76,7 @@ const SHELL=[
   './js/desktop.js?v=191',
   './js/28-codrops-rain.js?v=159',
   './js/29-canvas-fx.js?v=145',
-  './js/30-full-backup.js?v=159',
+  './js/30-full-backup.js?v=195',
   './js/vendor/raindrop-fx@1.0.8/bundle/index.js'
 ];
 
