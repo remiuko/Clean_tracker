@@ -103,12 +103,14 @@ def check(page, base_url):
     PagesHandler.upgraded = True
     page.evaluate("""async()=>{
         const registration=await navigator.serviceWorker.getRegistration();
+        window.previousWorker=navigator.serviceWorker.controller;
         await registration.update();
     }""")
     page.wait_for_function("""async old=>{
         const keys=await caches.keys();
-        return keys.includes(old+'-offline-test') &&
-            navigator.serviceWorker.controller;
+        return !keys.includes(old) && keys.includes(old+'-offline-test') &&
+            navigator.serviceWorker.controller !== window.previousWorker &&
+            navigator.serviceWorker.controller?.state === 'activated';
     }""", arg=old_cache, timeout=30000)
     upgraded_cache = old_cache + '-offline-test'
     keys = page.evaluate("caches.keys()")
