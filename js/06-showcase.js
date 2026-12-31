@@ -32,7 +32,8 @@
       return;
     }
     if(k==='plugins') {
-      location.hash='#data/genome';
+      if(window.openTrackerPlugins)window.openTrackerPlugins();
+      else location.hash='#data/genome';
       return;
     }
     if(k==='profile') {

@@ -9,7 +9,7 @@ export function snapshot(items){
   });
 }
 
-export function renderMap(host){
+export function renderMap(host,signal){
   if(host.querySelector('iframe'))return;
   const local=['localhost','127.0.0.1'].includes(location.hostname);
   const url=local?new URL('/Title-graph-/?v=7',location.origin).href:site;
@@ -23,11 +23,13 @@ export function renderMap(host){
   let port;
   const timer=setTimeout(()=>{status.textContent='Graph unavailable. Try the catalogue in a new tab.'},20000);
   function leave(){
-    if(location.hash==='#data/constellation')return;
+    if(!signal&&location.hash==='#data/constellation')return;
+    frame.onload=null;
     clearTimeout(timer);port?.close();host.replaceChildren();
     removeEventListener('hashchange',leave);
   }
-  addEventListener('hashchange',leave);
+  if(signal)signal.addEventListener('abort',leave,{once:true});
+  else addEventListener('hashchange',leave);
   frame.onload=()=>{
     if(!same){
       clearTimeout(timer);status.textContent='Catalogue only on this host.';return;

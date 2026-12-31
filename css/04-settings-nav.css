@@ -243,3 +243,20 @@
   box-shadow:none!important;
   background:transparent!important;
 }
+
+/* Preserve the row's text state in addition to the switch position. */
+#um_dlg [data-plugin] em {
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+#um_dlg [data-plugin] em::after {
+  content:"";
+  width:28px;
+  height:16px;
+  border-radius:9px;
+  background:radial-gradient(circle at 8px 50%,var(--surf) 5px,transparent 6px) var(--t2);
+}
+#um_dlg [data-plugin][aria-checked=true] em::after {
+  background:radial-gradient(circle at 20px 50%,var(--surf) 5px,transparent 6px) var(--acc);
+}

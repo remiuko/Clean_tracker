@@ -43,3 +43,25 @@ test('failed load retries independently and render failures abort resources', as
   plugins.register('working',()=>()=>{});
   await plugins.render('working');
 });
+
+test('disabled views stay unloaded and abort active or pending sessions', async()=>{
+  let loads=0, calls=0, signal;
+  plugins.register('optional',()=>{
+    loads++;
+    return (_,s,api)=>{calls++; signal=s; assert.equal(api.version,1)};
+  },()=>({version:1}));
+  plugins.setEnabled('optional',false);
+  await plugins.render('optional');
+  assert.equal(loads,0);
+  plugins.setEnabled('optional',true);
+  const pending=plugins.render('optional');
+  plugins.setEnabled('optional',false);
+  await pending;
+  assert.equal(calls,0);
+  plugins.setEnabled('optional',true);
+  await plugins.render('optional');
+  plugins.setEnabled('optional',false);
+  assert.ok(signal.aborted);
+  assert.equal(calls,1);
+  assert.equal(plugins.isEnabled('optional'),false);
+});

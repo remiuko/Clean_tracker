@@ -92,3 +92,28 @@ This cancels pending mounts and aborts the session, while keeping loaded code.
 A failed loader can retry. A failed render aborts its own session.
 This is a lifecycle API for trusted code, not a security sandbox.
 Reviews still uses its existing startup script. The other three load on demand.
+
+### Optional views and shared services
+
+Settings → Plug-in settings controls Taste Genome, Title Graph and Tracker
+Insights. Each defaults to on. The tracker persists these choices locally
+under `shelf.ui.plugin.<id>` through the existing storage adapter. Reviews
+is a core page. Turning a view off cancels its session and hides its navigation
+item. Direct links offer a route back to settings.
+
+The registry accepts a third registration argument, a factory taking the
+session signal. The tracker passes the resulting version 1 API as the third
+argument to the view. Call `theme()` for the current name and mode, and
+`titles()` for a detached projection of title, status and reading progress.
+Use `on('themechange', handler)`, `frame(callback)` and
+`openDialog(label, contentNode)` for session-bound resources. Existing
+first-party adapters retain their own data formats and read paths.
+
+Measure frame rate samples requestAnimationFrame intervals for five seconds.
+The last six samples stay in memory only. Each records the selected display
+settings and whole-page performance, including any visible animation.
+Compare the same page and device while changing one setting at a time.
+Backgrounding the page cancels the sample.
+
+Run `python tests/backup_roundtrip.py` to transfer a JSON backup between
+isolated browser profiles and check rejection of malformed records.
