@@ -3,12 +3,14 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+  # The Pages workflow runs these checks before it builds the site.
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: reliability-${{ github.ref }}
+  group: reliability-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

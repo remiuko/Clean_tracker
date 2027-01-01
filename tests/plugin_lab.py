@@ -6,7 +6,7 @@ from shutil import which
 from threading import Thread
 
 from playwright.sync_api import sync_playwright, expect
-from library import Handler
+from pages_upgrade import PREFIX, PagesHandler
 
 
 def check(page, url):
@@ -595,18 +595,21 @@ def check_packages(page,url):
 
 
 if __name__ == '__main__':
-    handler = partial(Handler, directory=str(Path(__file__).resolve().parents[1]))
+    # Use a subpath like GitHub Pages. At the root, the service worker also
+    # answers /Tracker-Insights/ with the tracker's own page.
+    handler = partial(PagesHandler, directory=str(Path(__file__).resolve().parents[1]))
     with ThreadingHTTPServer(('127.0.0.1', 0), handler) as server, sync_playwright() as pw:
         Thread(target=server.serve_forever, daemon=True).start()
         browser = pw.chromium.launch(executable_path=which('chromium'),args=[
             '--no-proxy-server','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'])
+        url = f'http://127.0.0.1:{server.server_port}{PREFIX}'
         page = browser.new_context(reduced_motion='reduce').new_page()
         page.set_default_timeout(15000)
-        check_history(browser.new_page(reduced_motion='reduce'),f'http://127.0.0.1:{server.server_port}/')
-        check(page, f'http://127.0.0.1:{server.server_port}/')
-        check_covers(browser.new_page(reduced_motion='reduce'),f'http://127.0.0.1:{server.server_port}/')
-        check_rail(browser.new_page(reduced_motion='reduce'),f'http://127.0.0.1:{server.server_port}/')
-        check_chart(browser.new_context(reduced_motion='reduce').new_page(),f'http://127.0.0.1:{server.server_port}/')
-        check_packages(browser.new_page(reduced_motion='reduce'),f'http://127.0.0.1:{server.server_port}/')
+        check_history(browser.new_page(reduced_motion='reduce'),url)
+        check(page, url)
+        check_covers(browser.new_page(reduced_motion='reduce'),url)
+        check_rail(browser.new_page(reduced_motion='reduce'),url)
+        check_chart(browser.new_context(reduced_motion='reduce').new_page(),url)
+        check_packages(browser.new_page(reduced_motion='reduce'),url)
         browser.close()
         server.shutdown()

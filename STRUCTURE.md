@@ -73,7 +73,7 @@ js/    loaded in numeric order - they share globals, so keep the order
 
 Use Node 20+, Python 3, Playwright and Chromium. Install the locked API dependencies with `npm ci --prefix _api`, then install Playwright with `python3 -m pip install playwright`. Install a system Chromium on PATH or run `python3 -m playwright install chromium`.
 
-Run `npm test` from the root. The checks stop on the first failure. They cover JavaScript syntax, Node tests, Azure health registration, mocked Gemini reviews, local data protection, offline startup, Pages-subpath cache upgrades, library interactions and rendering performance. The browser tests use isolated disposable contexts. To reproduce a failure, run the last printed command separately.
+Run `npm test` from the root. The checks stop on the first failure. They cover JavaScript syntax, Node tests, Azure health registration, mocked Gemini reviews, local data protection, storage migration, offline startup, Pages-subpath cache upgrades, library interactions and rendering performance. The browser tests use isolated disposable contexts. To reproduce a failure, run the last printed command separately.
 
 Run `python3 tests/pages_upgrade.py` to audit exact versioned startup URLs and simulate a service-worker cache upgrade plus offline reload under `/pages/demo/`. It uses 164 synthetic titles and no external service. Run `python3 tests/performance.py` for warmed 160-title sorting, filtering, pagination and section-navigation cycles. It prints elapsed time and DOM/resource counts; Chromium's optional JS heap value, when available, and DOM/resource counts are memory proxies, not total browser-process memory. Timings are informational, with no machine-specific latency assertion.
 

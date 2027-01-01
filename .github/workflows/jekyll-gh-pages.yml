@@ -39,8 +39,16 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # A failed check stops every publish, including manual and recovery runs.
+  test:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/reliability.yml
+    permissions:
+      contents: read
+
   # Build job
   build:
+    needs: test
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
