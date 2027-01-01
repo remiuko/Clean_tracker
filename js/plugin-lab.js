@@ -358,9 +358,6 @@ p{line-height:1.5;margin:10px 0}
 button,select,textarea,#name{font:inherit;color:inherit;background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
 button,select,input{cursor:pointer}
 button:hover,button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
-nav{margin:14px 0;gap:6px}
-nav button{flex:1;text-align:left;min-width:95px}
-nav small{display:block;font-size:10px;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
 .stage{position:relative;overflow:hidden;border-radius:13px;background:#090e1b;height:clamp(280px,48vh,540px)}
 iframe{display:block;width:100%;height:100%;border:0}
 output,#previewStatus{position:absolute;top:14px;left:14px;background:#101424cc;color:white;font:12px system-ui;padding:6px 10px;border-radius:8px;max-width:90%;overflow-wrap:anywhere;pointer-events:none}
@@ -372,7 +369,7 @@ textarea{font:13px/1.55 monospace;display:block;resize:vertical;tab-size:2;width
 #name,#saved{flex:1;min-width:120px;max-width:100%}
 #notice{overflow-wrap:anywhere}
 #run{background:var(--acc);color:var(--bg);font-weight:650}
-@media(max-width:540px){.stage{height:clamp(235px,37svh,350px)}nav button{font-size:12px;padding:8px 6px;min-width:0}.tools{gap:8px}button,select{font-size:13px;padding:8px}}
+@media(max-width:540px){.stage{height:clamp(235px,37svh,350px)}}
 #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(145px,100%),1fr));gap:10px;max-height:45vh;overflow:auto;margin-top:10px}
 #grid:empty{display:none}
 article{background:var(--surf);border:1px solid var(--line);border-radius:10px;overflow:hidden;min-width:0}
@@ -382,7 +379,7 @@ article div{display:flex;justify-content:space-between;align-items:center}
 .preview span{display:grid;place-items:center;background:#090e1b;color:#bcc3de;aspect-ratio:1.9;font-size:11px}
 .preview img{width:100%;height:100%;object-fit:contain;min-height:0}
 .preview b{display:block;padding:8px 10px 0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.star{font-size:20px;line-height:1.25}
+article .star{font-size:17px;line-height:1;padding-block:3px}
 dialog{width:min(760px,94vw);padding:14px;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:14px}
 dialog::backdrop{background:#050814bb}
 dialog header{margin-bottom:12px}
@@ -401,36 +398,43 @@ dialog header{margin-bottom:12px}
 #comparison mark{background:color-mix(in srgb,var(--acc) 22%,transparent);color:inherit}
 :host{container-type:inline-size;--panel:color-mix(in srgb,var(--surf) 88%,var(--bg));--wash:color-mix(in srgb,var(--acc) 10%,var(--surf))}
 h3{margin:0;font-size:15px}
-svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
-button,select,#name,#importName{min-height:40px;min-width:0;cursor:pointer}
-button{display:inline-flex;justify-content:center;align-items:center;gap:7px}
+svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+:host{
+  --lab-y:max(4px,calc(var(--nx-control-pad-y,7px) - 2px));
+  --lab-x:calc(var(--nx-control-pad-x,11px) - 1px);
+  --lab-size:var(--fs-sm,12.5px);
+  --lab-height:calc(1.45 * var(--lab-size) + 2 * var(--lab-y) + 2px);
+}
+button,select,#name,#importName{
+  min-height:var(--lab-height);min-width:0;max-width:100%;
+  font:500 var(--lab-size)/1.45 system-ui;padding:var(--lab-y) var(--lab-x);
+}
+button{display:inline-flex;justify-content:center;align-items:center;gap:5px;border-radius:var(--nx-control-radius,8px)}
 button:disabled,select:disabled{cursor:default;opacity:.8;color:var(--t2);border-color:var(--line)}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #name,#importName{cursor:text}
-nav{gap:8px;margin:14px 0}
-nav button{justify-content:flex-start;gap:12px;font-weight:580;padding:10px 14px}
+nav{gap:6px;margin:10px 0}
 nav button[aria-pressed=true]{background:var(--wash);color:var(--t1)}
-nav svg{width:24px;height:24px;color:var(--t2)}
+nav svg{color:var(--t2)}
 nav [aria-pressed=true] svg{color:var(--acc)}
-nav small{font-weight:500;margin-bottom:2px}
+nav small{font-size:.86em;margin-right:6px}
 .workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(314px,35%);gap:14px}
 .canvas,.panel{min-width:0;display:flex;flex-direction:column;gap:10px}
-.canvas .stage{flex:1;min-height:265px;height:auto}
+.canvas .stage{flex:1;min-height:220px;height:auto}
 .tools{margin:0;gap:9px;padding:0;justify-content:flex-start}
 .tools label{gap:6px}
 #motion{min-width:68px}
 #edit{margin-left:auto}
-input[type=color]{width:40px;height:40px;border-radius:9px;padding:3px;border:1px solid var(--line)}
+input[type=color]{width:var(--lab-height);height:var(--lab-height);border-radius:9px;padding:3px;border:1px solid var(--line)}
 input[type=color]::-webkit-color-swatch-wrapper{padding:0}
 input[type=color]::-webkit-color-swatch{border:0;border-radius:5px}
-.panel,#editor{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:15px}
+.panel,#editor{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:12px}
 .panel header{gap:6px}
 #notice{max-width:100%;line-height:1.45}
 .pair,.row{display:flex;align-items:center;gap:6px;min-width:0}
-.pair>:first-child,.panel .row button{flex:1;min-width:0;width:0}
-.panel button,#editor button{padding:7px 9px;font-size:13px;white-space:nowrap}
-.panel #copy{flex:1.5}
-.panel :is(input,select){background:var(--bg);padding:7px 9px;font-size:14px}
+.pair>:first-child{flex:1;min-width:0;width:0}
+.row{flex-wrap:wrap}
+.panel :is(input,select){background:var(--bg)}
 .destination{border-top:1px solid var(--line);padding-top:12px;margin-top:2px;flex:1}
 .destination label{font-weight:600;margin-bottom:6px;color:var(--t1)}
 #hint{margin:7px 0 0}
@@ -448,7 +452,7 @@ input[type=color]::-webkit-color-swatch{border:0;border-radius:5px}
 #placements{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
 #placements .actions{margin:0;border:1px solid var(--line);border-radius:9px;padding:4px 5px 4px 10px;gap:6px;max-width:100%}
 #placements small{overflow-wrap:anywhere}
-#placements button,#placements a{font-size:12px;padding:7px}
+#placements a{font-size:12px;padding:7px}
 #placements .idle{border:0;background:var(--surf);padding:7px 10px}
 #placements .live{background:var(--wash)}
 #gallery .actions{margin-top:0}
@@ -471,29 +475,30 @@ article .preview span{aspect-ratio:2.6}
 #gallery .pair{flex-basis:100%;max-width:none;order:3}
 }
 @container(max-width:610px){
-nav button{gap:6px;padding:9px;min-width:0;font-size:13px}
+:host > *{--lab-y:var(--nx-control-pad-y,7px);--lab-x:var(--nx-control-pad-x,11px);--lab-height:calc(1.45 * var(--lab-size) + 2 * var(--lab-y) + 2px)}
+nav small{display:none}
 nav svg{display:none}
 .panel{display:flex;padding:12px}
 .tools{gap:6px}
-.tools button,.tools select{font-size:13px;padding:6px 8px}
+.tools select{padding-inline:6px}
 #motion{min-width:55px}
 .destination{padding-top:10px;border-top:1px solid var(--line)}
 .destination .pair{flex-direction:row-reverse}
 .panel .row:has(#copy){order:1}
-.panel #copy{flex:1.3}
+
 #placements .actions:not(.idle){flex:1 1 100%;justify-content:space-between}
 #name,#importName,textarea{font-size:16px}
 #grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-article button{font-size:12px;padding:5px}
+article button:not(.preview){padding-inline:5px}
 #editor{padding:10px}
 }
 @container(max-width:345px){
 .tools{display:grid;grid-template-columns:1fr 1fr}
 #edit{margin:0}
 .tools label{justify-content:space-between}
-nav button{padding:7px 4px;font-size:12px}
+nav button{padding-inline:6px}
 #grid{grid-template-columns:1fr}
-#editor .row{flex-wrap:wrap}
+
 }
 </style>
 <header class="top"><h2>Plugin Lab</h2><button id="importPlugin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>Import plugin</button></header>

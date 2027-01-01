@@ -31,6 +31,10 @@ def check(page, url):
     for width in [320,390,700,820,1024,1366]:
         page.set_viewport_size({'width':width,'height':844})
         assert lab.evaluate('el=>el.scrollWidth<=el.clientWidth+1'),width
+        if width in (390,1366):
+            heights = lab.locator('nav button,#motion,#store,#apply').evaluate_all(
+                'buttons=>buttons.map(b=>Math.round(b.getBoundingClientRect().height))')
+            assert heights == [34 if width == 390 else 30] * 6, (width, heights)
     lab.locator('#motion').click()
     expect(lab.locator('#motion')).to_have_text('Pause')
     lab.locator('#motion').click()

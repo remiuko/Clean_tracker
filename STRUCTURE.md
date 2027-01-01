@@ -118,7 +118,9 @@ Backgrounding the page cancels the sample.
 Run `python tests/backup_roundtrip.py` to transfer a JSON backup between
 isolated browser profiles and check rejection of malformed records.
 
-### Plugin Lab (v208)
+### Plugin Lab (v209)
+
+Lab controls inherit tracker button spacing, shape and text scale across the shadow boundary.
 
 Open Plug-ins → Plugin Lab (`#data/lab`) or Settings → Plug-in settings →
 Open Plugin Lab. The standard view switch disables it. All Lab modules
