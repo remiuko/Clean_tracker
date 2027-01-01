@@ -1,0 +1,38 @@
+name: Tracker reliability
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  # The Pages workflow runs these checks before it builds the site.
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reliability-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare isolated browser and API tests
+        run: |
+          npm ci --prefix _api --ignore-scripts --no-audit
+          python -m pip install playwright==1.56.0
+          mkdir -p "$RUNNER_TEMP/browser"
+          ln -s "$(command -v google-chrome)" "$RUNNER_TEMP/browser/chromium"
+          echo "$RUNNER_TEMP/browser" >> "$GITHUB_PATH"
+      - name: Run tracker, backup, plugin and deployment checks
+        run: npm test
