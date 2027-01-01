@@ -117,3 +117,129 @@ Backgrounding the page cancels the sample.
 
 Run `python tests/backup_roundtrip.py` to transfer a JSON backup between
 isolated browser profiles and check rejection of malformed records.
+
+### Plugin Lab (v207)
+
+Open Plug-ins → Plugin Lab (`#data/lab`) or Settings → Plug-in settings →
+Open Plugin Lab. The standard view switch disables it. All Lab modules
+are in the offline shell and execute only when requested.
+
+Use **Import plugin** to review a standalone .js drawing or a version 1
+.plugin.json file, then **Add to gallery** to create a separate local save.
+Choose the drawing type for plain JavaScript. Its defaults are #9893ff and
+1×. The file size limit is 512 KiB. Import validates the package structure,
+without compiling code or checking its safety. Review code before running it.
+Gallery Export uses the saved version. Export plugin in the editor includes
+unapplied edits. Neither carries tracker data, local IDs, thumbnails, favourites
+or activation settings. Check the source for personal information before sharing.
+
+See [Lunar Tide](examples/Lunar-Tide.plugin.json) for a standalone example.
+Version 1 requires exactly these fields. Use type effect, layout or chart,
+speed 0.5, 1 or 2, a six-digit hex ink colour and a 1–60 character name.
+
+```json
+{"format":"clean-tracker.plugin","version":1,"name":"Ink","type":"effect","ink":"#9893ff","speed":1,"code":"function draw({ctx,w,h,accent}){ctx.fillStyle=accent;ctx.fillRect(0,0,w,h)}"}
+```
+
+Each example in `js/lab-examples.js` provides one self-contained synchronous
+`draw({ctx,w,h,t,accent,pointer,titles})` function. Coordinates are CSS pixels,
+time is in seconds, pointer coordinates range from zero to one and accent
+is a six-digit hex colour. Four fictional titles provide title, read and
+scores (story, art, world, cast). The worker resets the canvas context before
+each frame. Do not reference imports or outer variables inside draw.
+
+Edit code and press Run or Ctrl/Cmd+Enter to restart. Download JS saves the
+current function, including unapplied edits. Unsaved starter code lasts until you leave or reload the lab.
+
+In Edit code, name an experiment and press Save. Open restores the code,
+starter type, ink and speed without executing the saved code. Run it explicitly.
+Update keeps up to 20 previous versions per save in a separate history store
+in the same database transaction. Changes to name, ink, speed or source count.
+Favourite toggles and unchanged updates do not. History starts with the first
+update after the upgrade. In Edit code → History, select an earlier save to
+compare with the current save, export that version alone or explicitly preview
+its code. Restore version requires a clean editor and preserves the current
+save in history. A changed drawing needs fresh approval before activation.
+Save a copy and imports start independent histories. Deleting a save also
+deletes its history. Exported packages contain one version only.
+Delete asks for confirmation and leaves the code in the editor. Saves use a
+separate local IndexedDB database, `clean-tracker-lab`, excluded from tracker
+backups and sync. Writes check the loaded revision in the same transaction
+to prevent stale edits or deletes from another tab. Clearing site data removes
+these experiments. Download JS retains code only and does not install it.
+
+Gallery lists local experiments, newest first. Star a card to include it in
+Favourites. Saving captures a small image from the current successful preview
+when its code matches the editor. Older saves and unrun drafts can have no
+snapshot. Run and update to add one. Browsing cards never executes stored
+code. Press a thumbnail to run a trusted drawing in a temporary preview,
+or Edit to load its source without running it. Closing the preview releases
+the temporary frame and resumes the editor's prior playback state.
+
+Choose Apply as background, Apply to Showcase or Apply to covers on a saved Effect. Confirm
+only trusted code. Each target remembers its own local ID and fingerprint
+of the approved code, ink and speed in `ct.lab.background`, `ct.lab.showcase` or `ct.lab.covers`.
+The tracker loads the effects on startup only when the Lab is enabled and a
+selection exists. A changed drawing needs new approval. Each sandbox uses
+sample data, follows tracker motion preferences and takes over after a
+successful draw. Showcase displays the effect behind carousel images once
+images are present and pauses animation off-screen.
+
+The cover effect uses one sandboxed worker to draw a 192 × 288 bitmap.
+`js/lab-covers.js` copies it onto visible library cards at 24% opacity.
+The worker receives no library artwork or metadata. Cards keep their original
+images and controls. Animation pauses when no cards are in view.
+
+Restore each effect independently in the Lab or Plug-in settings.
+Disabling the Lab clears all selections. Removing or replacing an active
+plugin stops its worker in other open tabs on the same origin. Reload those
+tabs to start the replacement. Existing theme and Showcase
+preferences remain intact.
+Choose Apply to Insights on a saved Chart and open Tracker Insights in Clean
+Tracker. The local chart sits above the external dashboard and can work
+offline independently. Remove chart clears the selection (`ct.lab.chart`).
+The dashboard must be enabled. Score prism supports the three chart modes.
+Earlier saves retain their original code. Save the new starter for all modes.
+
+Choose a title in Insights, then use Compare with to add up to three more.
+Click a selected title’s × to stop its updates. The drawing receives only
+synthetic samples until you select a title. Your selection and Share names
+choice stay in memory until reload or chart removal. Remove chart terminates
+the worker. A running plugin could remember values already shared across views.
+
+Live `titles` contains copies for the selected titles in display order. Each
+has a `title` alias (Title 1, Title 2, etc.) unless Share names is enabled.
+Only the active metric's fields are included in each update.
+
+- `metric === 'ratings'` includes scores (story, art, world, characters) and average.
+- `metric === 'rank'` includes rank, elo and rankedCount.
+- `metric === 'reading'` includes status, read, total and latest.
+
+Custom charts that assume every field is present should branch on metric.
+Editor samples have no metric. The updated Score prism starter compares
+ratings on a shared radar and reading or rank with horizontal bars.
+Missing numbers are null. A null rankedCount means rankings
+are locked. Clash ranks use the active tracker's fully rated titles, Elo
+and alphabetical tiebreak. Rank is one-based. Latest is used for progress
+only if total is unavailable. No journal, review text or artwork is sent
+to the chart. The separate Tracker Insights embed retains its existing
+snapshot contract.
+
+Select Apply to library on a saved Layout to add a rail above the existing
+grid or list. The tracker keeps control of title links and paging. Layouts
+should arrange one to four titles left to right in equal columns as in
+Cover rail. The approved worker receives title, read and optional cover
+(200 × 300 ImageBitmap) for this group. Cover pixels arrive asynchronously.
+It receives no reviews, notes, original cover files or internal indices.
+The rail follows current filters and sorting, hides during bulk selection
+and when empty, and has its own Restore layout button. The selection lives
+in `ct.lab.library`. Older saves retain their original drawing code. Save
+the updated Cover rail starter to use thumbnail rendering.
+
+The host creates a sandboxed opaque-origin frame without same-origin privileges.
+Its static bootstrap runs draft code in a dedicated drawing worker with an
+OffscreenCanvas and network restrictions. The editor and gallery previews receive synthetic
+data only. The worker receives no registry services, browser storage handles or
+tracker messages. A three-second draw timeout handles stalled frames. Use
+trusted code only. This guard cannot enforce a hard memory limit or protect
+against every hostile script. Test with `python tests/plugin_lab.py`.

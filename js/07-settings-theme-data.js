@@ -78,8 +78,17 @@ const pop=el('div','um_pop','pop');pop.setAttribute('role','menu');pop.setAttrib
 const me=el('section','me');me.hidden=true;me.innerHTML='<div class="crumb" id="me_trail" aria-label="Breadcrumb"></div><div id="me_hd"></div><nav class="snav" aria-label="Profile sections"></nav><div id="me_body"></div>';$('main').append(me);
 /* Plug-ins and unified Reviews pages. */
 const dp=el('section','dp');dp.hidden=true;dp.innerHTML='<div class="crumb" id="dp_trail" aria-label="Breadcrumb"></div><div class="dp-grid"><nav id="dp_nav" class="snav" aria-label="Plug-ins and reviews"></nav><div id="dp_body"></div></div>';$('main').append(dp);
-const DT=[['reviews','Reviews',MI.reviews],['genome','Taste Genome',ICN.feather],['constellation','Title Graph','<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="16" r="3"/><circle cx="12" cy="5" r="3"/><circle cx="20" cy="15" r="2"/><path d="M7 14l4-6m3-1 5 6M8 16l10-1"/></svg>'],['dashboard','Tracker Insights',ICN.trend]];
+const DT=[['reviews','Reviews',MI.reviews],['genome','Taste Genome',ICN.feather],['constellation','Title Graph','<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="16" r="3"/><circle cx="12" cy="5" r="3"/><circle cx="20" cy="15" r="2"/><path d="M7 14l4-6m3-1 5 6M8 16l10-1"/></svg>'],['dashboard','Tracker Insights',ICN.trend],['lab','Plugin Lab','<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6m-5 0v7L4 20q0 1 2 1h12q2 0 2-1l-6-10V3M8 14h8"/></svg>']];
+const loadLab=()=>import('./plugin-lab.js?v=207');
+const hasLabBackground=(target='background')=>{try{return !!localStorage.getItem('ct.lab.'+target)}catch{return false}};
+function resetLabBackground(target){
+  for(const key of target?[target]:['background','showcase','covers','library','chart']){
+    try{localStorage.removeItem('ct.lab.'+key)}catch{}
+    window.dispatchEvent(new Event('lab-'+key+'-clear'));
+  }
+}
 const views={
+  lab:()=>loadLab().then(m=>m.renderLab),
   reviews:async()=>reviewStudio.render,
   dashboard:()=>import('./tracker-insights.js?v=194').then(m=>m.openInsights),
   genome:()=>import('./taste-genome.js?v=154').then(m=>m.renderGenome),
@@ -140,6 +149,8 @@ function toggleView(id){
   put(key,next?'on':'off');
   if(get(key,'')!==(next?'on':'off'))return toast('Could not save plug-in setting');
   plugins.setEnabled(id,next);
+  if(id==='dashboard')window.dispatchEvent(new Event('tracker-chart-update'));
+  if(id==='lab'&&!next)resetLabBackground();
   if(!next)panels.get(id).replaceChildren();
   if(location.hash.startsWith('#data/'))showData(location.hash.slice(6));
   modal('plugins');
@@ -189,6 +200,12 @@ function pluginSettings(){
   }).join('');
   const history=samples.map(({label,message})=>'<p><small>'+esc(label)+'</small><br>'+esc(message)+'</p>').join('');
   return '<h4>Optional views</h4>'+controls+
+    (enabled('lab')?row('data-open-lab','Open Plugin Lab'):'')+
+    (hasLabBackground()?row('data-reset-lab','Restore background'):'')+
+    (hasLabBackground('covers')?row('data-reset-covers','Restore covers'):'')+
+    (hasLabBackground('showcase')?row('data-reset-showcase','Restore Showcase'):'')+
+    (hasLabBackground('library')?row('data-reset-library','Restore layout'):'')+
+    (hasLabBackground('chart')?row('data-reset-chart','Remove chart'):'')+
     '<h4>Display performance</h4><p>'+esc(displayContext())+'</p>'+
     '<p><small>Measures the whole page for five seconds. Compare themes and effects under similar conditions. Results last until reload.</small></p>'+
     row('data-measure'+(measuring?' disabled':''),measuring?'Measuring…':'Measure frame rate','','',ICN.trend)+
@@ -202,6 +219,10 @@ for(const key of Object.keys(views)){
   host.hidden=true;
   $('#dp_body').append(host);
   panels.set(key,host);
+}
+
+if(enabled('lab')&&(hasLabBackground()||hasLabBackground('covers')||hasLabBackground('showcase')||hasLabBackground('library')||hasLabBackground('chart'))){
+  loadLab().then(m=>enabled('lab')&&m.restoreBackground()).catch(()=>resetLabBackground());
 }
 
 function renderTrail(node,label){
@@ -262,6 +283,10 @@ if(!classic&&!DT.some(x=>x[0]===k))k='reviews';
 const activeLabel=classic?k[0].toUpperCase()+k.slice(1):(DT.find(x=>x[0]===k)||DT[0])[1];
 renderTrail($('#dp_trail'),activeLabel);
 $('#dp_nav').innerHTML=DT.filter(([id])=>enabled(id)).map(([v,l,ic])=>`<button type="button" data-gd="${v}" class="mi ${v===k?'on':''}" ${v===k?'aria-current="page"':''}><span class="um-ri">${ic}</span><span>${l}</span></button>`).join('');
+const nav=$('#dp_nav'),selected=nav.querySelector('[aria-current="page"]');
+if(selected&&nav.scrollWidth>nav.clientWidth){
+  nav.scrollLeft+=selected.getBoundingClientRect().left-nav.getBoundingClientRect().left-(nav.clientWidth-selected.offsetWidth)/2;
+}
 const ins=$('#ins'),tr=$('#trends');
 ins.hidden=tr.hidden=true;
 for(const [key,host] of panels)host.hidden=k!==key;
@@ -429,6 +454,12 @@ if(d.go){closePop();if(d.go==='io'){modal('io')}else if(d.go==='plugins'){openPl
 if('x'in d)dlg.close();
 if(d.pg)modal(d.pg);
 if(d.plugin)toggleView(d.plugin);
+if('resetLab' in d){resetLabBackground('background');modal('plugins')}
+if('resetChart' in d){resetLabBackground('chart');modal('plugins')}
+if('resetLibrary' in d){resetLabBackground('library');modal('plugins')}
+if('resetCovers' in d){resetLabBackground('covers');modal('plugins')}
+if('resetShowcase' in d){resetLabBackground('showcase');modal('plugins')}
+if('openLab' in d){dlg.close();location.hash='#data/lab'}
 if('measure' in d)measureFrames();
 if(d.reset==='theme'){put('custom','');put('theme',DEF);put('mode','dark');refresh()}
 if('dup'in d){dlg.close();closePop();setTimeout(()=>window.shelfDup&&window.shelfDup(),50)}
