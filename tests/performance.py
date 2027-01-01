@@ -384,25 +384,11 @@ def check_landscapes(page):
                                     (390,844,(390,219))]:
         page.set_viewport_size(dict(width=width, height=height))
         assert ev("""()=>{
-            const art=sky(), rider=pgbg.querySelector('.island-rider');
-            return [art.clientWidth,art.clientHeight,rider.clientWidth,rider.clientHeight]
-        }""") == list(expected)*2
+            return [sky().clientWidth,sky().clientHeight]
+        }""") == list(expected)
     page.set_viewport_size(original_size)
-    # The same untinted vector sits above the preset and all palette fades.
-    ev("""()=>{
-        window.rider=pgbg.querySelector('.island-rider');
-        window.riderColours=()=>{
-            const c=document.createElement('canvas');
-            c.width=40; c.height=46;
-            const ctx=c.getContext('2d');
-            ctx.drawImage(rider,-1038,-424);
-            return [[15,20],[25,32]].map(([x,y])=>Array.from(ctx.getImageData(x,y,1,1).data))
-        };
-    }""")
-    page.wait_for_function("rider.naturalWidth && getComputedStyle(rider).opacity==='1'")
-    hair, shirt = ev('riderColours()')
-    assert max(hair[:3]) < 55 and hair[3] == 255
-    assert shirt[0] > 185 and shirt[0] > shirt[1] > shirt[2] and shirt[3] == 255
+    # Each painting carries its own rider through fades, without a second outline.
+    assert ev("!pgbg.querySelector('.island-rider')")
     ev("preset('emerald');preset('crimson');preset('palette')")
     src = settled(src)
     assert src.startswith('blob:')
@@ -472,14 +458,13 @@ def check_landscapes(page):
     src = settled(before)
     assert count > 0 and ev('paints') == count
     assert ev('samples()')[1:] == [body,fold,highlight]
-    assert ev("rider.isConnected && getComputedStyle(rider).opacity==='1'")
-    assert ev('riderColours()') == [hair, shirt]
+    assert ev("!pgbg.querySelector('.island-rider')")
     # Scene changes must use the right artwork and retain per-scene preferences.
     for scene in (33,34):
         ev("id=>choose(id)",scene)
         src = settled(src)
         assert src.startswith('blob:'), scene
-        assert ev("document.body.dataset.theme==='palette' && getComputedStyle(rider).opacity==='0'")
+        assert ev("document.body.dataset.theme==='palette'")
         ev("preset('original')")
         src = settled(src)
         assert '/assets/' in src, src

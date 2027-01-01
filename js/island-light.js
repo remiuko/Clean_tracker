@@ -198,28 +198,35 @@ function grade(pixels,w,h,palette,matte,sky,masks) {
       }
     }
   }
-  cloudDetail(pixels,w,h);
+  softenNimbus(pixels,w,h);
 }
-// Restore fine relief in the flying cloud before encoding. Restrict the
-// contrast pass to its painted curls and taper it out along the trail.
-function cloudDetail(data,w,h){
+// Each sky already includes the painted rider. Diffuse the bright rim into
+// its dark fringe in source coordinates, once per grade, before resampling.
+function softenNimbus(data,w,h){
   const sx=w/1672,sy=h/941;
-  const left=Math.floor(1008*sx),top=Math.floor(450*sy);
-  const width=Math.ceil(145*sx),height=Math.ceil(78*sy);
-  const light=new Uint8ClampedArray(width*height);
-  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
-    const i=((top+y)*w+left+x)*4;
-    light[y*width+x]=.299*data[i]+.587*data[i+1]+.114*data[i+2];
+  const left=Math.floor(1004*sx),top=Math.floor(446*sy);
+  const width=Math.ceil(156*sx),height=Math.ceil(85*sy);
+  const patch=new Uint8ClampedArray(width*height*4);
+  for(let y=0;y<height;y++){
+    const start=((top+y)*w+left)*4;
+    patch.set(data.subarray(start,start+4*width),y*4*width);
   }
-  const r=Math.round(2*sx),row=r*width;
+  const r=Math.max(1,Math.round(2*sx)),row=r*width*4;
   for(let y=r;y<height-r;y++)for(let x=r;x<width-r;x++){
+    // Follow the diagonal tail and taper away from the rider and curls.
     const u=x/sx,v=y/sy+.38*u;
-    const mask=smooth(10,28,v)*(1-smooth(74,85,v))*(1-smooth(98,140,u));
-    if(!mask)continue;
-    const k=y*width+x,i=((top+y)*w+left+x)*4;
-    const surrounding=(light[k-r]+light[k+r]+light[k-row]+light[k+row])*.25;
-    const detail=mask*Math.max(-12,Math.min(14,(light[k]-surrounding)*.55));
-    for(let j=0;j<3;j++)data[i+j]+=detail;
+    const distance=((u-56)/49)**2+((v-61)/22)**2;
+    const edge=smooth(.48,.92,distance)*smooth(14,28,v)*(1-smooth(76,85,v))*(1-smooth(96,148,u))
+      *smooth(2,12,u)*smooth(2,14,y/sy)*(1-smooth(74,82,y/sy));
+    if(!edge)continue;
+    const k=(y*width+x)*4,i=((top+y)*w+left+x)*4;
+    for(let j=0;j<3;j++){
+      const a=k+j,b=r*4;
+      const near=(patch[a-b]+patch[a+b]+patch[a-row]+patch[a+row])*.25;
+      const delta=near-patch[a];
+      // More light into the fringe than shadow into the luminous outline.
+      data[i+j]+=edge*delta*(delta>0 ? .48 : .12);
+    }
   }
 }
 async function bitmap(file) {

@@ -108,7 +108,7 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
 .lsc{--f:brightness(var(--lb,1))}
 .lsc img,.lsc-fill{transition:filter .6s ease,opacity .46s cubic-bezier(.25,.1,.25,1)}
 .lsc img{filter:var(--f)}
-.lsc .foreground-layer,.lsc .island-rider{opacity:0}
+.lsc .foreground-layer{opacity:0}
 .lsc-fill{filter:blur(24px) var(--f)}
 @media (prefers-reduced-motion:reduce){.lsc img,.lsc-fill,.lsc-snow .lsc-stage::after{transition:none}}
 .lsc-themes{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -157,8 +157,6 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
     try { await img.decode() } catch(_) { release(img); return }
     if(id!==job||!el) { release(img); return }
     const stage=el.querySelector('.lsc-stage'),fg=stage.querySelector('.foreground-layer');
-    // The rider stays above both skies throughout palette crossfades.
-    const rider=stage.querySelector('.island-rider');
     stage.insertBefore(img,fg);
     const fill=document.createElement('div');
     fill.className='lsc-fill'; fill.style.opacity=0;
@@ -169,12 +167,11 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
         theme()==='aurora'?'107,255,237':'255,155,104';
       stage.style.setProperty('--sun-light','rgba('+glow+',.32)');
     }
-    const snow=scene===15,custom=!!SET[scene].kind,overlay=snow&&theme()!=='palette';
+    const snow=scene===15,overlay=snow&&theme()!=='palette';
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
       if(!img.isConnected) return;
       img.style.opacity=fill.style.opacity=1;
       fg.style.opacity=overlay?'1':'0';
-      rider.style.opacity=snow||custom?'0':'1';
       setTimeout(()=>{
         while(img.previousElementSibling) release(img.previousElementSibling);
         while(fill.previousElementSibling) fill.previousElementSibling.remove();
@@ -212,7 +209,7 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
     const task=pending; pending=null;
     try {
       if(!worker) {
-        worker=new Worker('js/island-light.js?v=212');
+        worker=new Worker('js/island-light.js?v=213');
       }
       // Older Safari can still run the same colour pass in a worker if the
       // page handles decoding and encoding with an ordinary canvas.
@@ -289,10 +286,6 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
     active=key;
     const id=++job,snow=scene===15;
     pending=null;
-    if(!snow&&!kind) {
-      const rider=el.querySelector('.island-rider');
-      if(!rider.src)rider.src='assets/island-rider.svg';
-    }
     if(snow&&!palette) {
       const fg=el.querySelector('.foreground-layer');
       if(!fg.src) fg.src='assets/'+SET[15].fg+'.webp';
@@ -437,7 +430,7 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
     scene=id; colours=palette;
     if(!el) {
       el=document.createElement('div'); el.className='lsc'; el.setAttribute('aria-hidden','true');
-      el.innerHTML='<div class="lsc-stage"><img class="foreground-layer" alt=""><img class="island-rider" alt=""></div>';
+      el.innerHTML='<div class="lsc-stage"><img class="foreground-layer" alt=""></div>';
       host=h; h.prepend(el);
     }
     el.classList.toggle('lsc-snow',scene===15);
