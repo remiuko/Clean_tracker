@@ -371,11 +371,8 @@ textarea{font:13px/1.55 monospace;display:block;resize:vertical;tab-size:2;width
 .actions{margin-top:10px}
 #name,#saved{flex:1;min-width:120px;max-width:100%}
 #notice{overflow-wrap:anywhere}
-#editor{padding-bottom:54px}
 #run{background:var(--acc);color:var(--bg);font-weight:650}
-@media(max-width:540px){.stage{height:clamp(235px,37svh,350px)}.tools{padding-bottom:48px}nav button{font-size:12px;padding:8px 6px;min-width:0}.tools{gap:8px}button,select{font-size:13px;padding:8px}}
-details{margin:12px 0}
-summary{cursor:pointer;font-weight:600}
+@media(max-width:540px){.stage{height:clamp(235px,37svh,350px)}nav button{font-size:12px;padding:8px 6px;min-width:0}.tools{gap:8px}button,select{font-size:13px;padding:8px}}
 #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(145px,100%),1fr));gap:10px;max-height:45vh;overflow:auto;margin-top:10px}
 #grid:empty{display:none}
 article{background:var(--surf);border:1px solid var(--line);border-radius:10px;overflow:hidden;min-width:0}
@@ -402,45 +399,155 @@ dialog header{margin-bottom:12px}
 #comparison p{padding-left:8px}
 #comparison pre{margin:0;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 monospace;max-height:35vh;overflow:auto;background:var(--surf);border-radius:8px}
 #comparison mark{background:color-mix(in srgb,var(--acc) 22%,transparent);color:inherit}
+:host{container-type:inline-size;--panel:color-mix(in srgb,var(--surf) 88%,var(--bg));--wash:color-mix(in srgb,var(--acc) 10%,var(--surf))}
+h3{margin:0;font-size:15px}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+button,select,#name,#importName{min-height:40px;min-width:0;cursor:pointer}
+button{display:inline-flex;justify-content:center;align-items:center;gap:7px}
+button:disabled,select:disabled{cursor:default;opacity:.8;color:var(--t2);border-color:var(--line)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#name,#importName{cursor:text}
+nav{gap:8px;margin:14px 0}
+nav button{justify-content:flex-start;gap:12px;font-weight:580;padding:10px 14px}
+nav button[aria-pressed=true]{background:var(--wash);color:var(--t1)}
+nav svg{width:24px;height:24px;color:var(--t2)}
+nav [aria-pressed=true] svg{color:var(--acc)}
+nav small{font-weight:500;margin-bottom:2px}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(314px,35%);gap:14px}
+.canvas,.panel{min-width:0;display:flex;flex-direction:column;gap:10px}
+.canvas .stage{flex:1;min-height:265px;height:auto}
+.tools{margin:0;gap:9px;padding:0;justify-content:flex-start}
+.tools label{gap:6px}
+#motion{min-width:68px}
+#edit{margin-left:auto}
+input[type=color]{width:40px;height:40px;border-radius:9px;padding:3px;border:1px solid var(--line)}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+input[type=color]::-webkit-color-swatch{border:0;border-radius:5px}
+.panel,#editor{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:15px}
+.panel header{gap:6px}
+#notice{max-width:100%;line-height:1.45}
+.pair,.row{display:flex;align-items:center;gap:6px;min-width:0}
+.pair>:first-child,.panel .row button{flex:1;min-width:0;width:0}
+.panel button,#editor button{padding:7px 9px;font-size:13px;white-space:nowrap}
+.panel #copy{flex:1.5}
+.panel :is(input,select){background:var(--bg);padding:7px 9px;font-size:14px}
+.destination{border-top:1px solid var(--line);padding-top:12px;margin-top:2px;flex:1}
+.destination label{font-weight:600;margin-bottom:6px;color:var(--t1)}
+#hint{margin:7px 0 0}
+#apply,#testCode{background:var(--acc);color:var(--bg);border-color:transparent;font-weight:650}
+#apply:hover,#testCode:hover{filter:brightness(1.1)}
+#run,#store{color:var(--acc);background:var(--wash);font-weight:600}
+#remove:enabled:hover{color:#e46f70}
+#editor,#activePanel,#gallery{margin-top:18px}
+#editor textarea{margin:10px 0;background:var(--bg)}
+.stage img{width:100%;height:100%;object-fit:contain;position:absolute;inset:0}
+#run:disabled{opacity:.65}
+#gallery{padding-bottom:48px}
+#editor p,#galleryError:empty{margin:0}
+#activePanel,#gallery{border-top:1px solid var(--line);padding-top:14px}
+#placements{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+#placements .actions{margin:0;border:1px solid var(--line);border-radius:9px;padding:4px 5px 4px 10px;gap:6px;max-width:100%}
+#placements small{overflow-wrap:anywhere}
+#placements button,#placements a{font-size:12px;padding:7px}
+#placements .idle{border:0;background:var(--surf);padding:7px 10px}
+#placements .live{background:var(--wash)}
+#gallery .actions{margin-top:0}
+#gallery h3 span{color:var(--t2);margin-left:4px;font-weight:500}
+#gallery .pair{flex:1;max-width:350px}
+#gallery header{justify-content:flex-start}
+#favourites{margin-left:auto}
+#grid{grid-template-columns:repeat(auto-fill,minmax(min(195px,100%),1fr));max-height:55vh}
+#grid .empty{grid-column:1/-1;background:var(--surf);padding:14px;margin:0;border-radius:9px;font-size:13px}
+.preview{display:block;padding:0 0 6px}
+article .applySaved{width:100%;font-size:12px;border-top:1px solid var(--line);border-radius:0}
+article .preview span{aspect-ratio:2.6}
+@container(max-width:750px){
+.workspace{grid-template-columns:minmax(0,1fr);gap:12px}
+.canvas .stage{min-height:clamp(165px,23svh,275px)}
+.panel{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
+.panel header{grid-column:1/-1}
+.destination{grid-column:2;grid-row:2/4;margin:0;border:0;padding:0}
+.panel>.row:last-child{grid-column:1/-1}
+#gallery .pair{flex-basis:100%;max-width:none;order:3}
+}
+@container(max-width:610px){
+nav button{gap:6px;padding:9px;min-width:0;font-size:13px}
+nav svg{display:none}
+.panel{display:flex;padding:12px}
+.tools{gap:6px}
+.tools button,.tools select{font-size:13px;padding:6px 8px}
+#motion{min-width:55px}
+.destination{padding-top:10px;border-top:1px solid var(--line)}
+.destination .pair{flex-direction:row-reverse}
+.panel .row:has(#copy){order:1}
+.panel #copy{flex:1.3}
+#placements .actions:not(.idle){flex:1 1 100%;justify-content:space-between}
+#name,#importName,textarea{font-size:16px}
+#grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+article button{font-size:12px;padding:5px}
+#editor{padding:10px}
+}
+@container(max-width:345px){
+.tools{display:grid;grid-template-columns:1fr 1fr}
+#edit{margin:0}
+.tools label{justify-content:space-between}
+nav button{padding:7px 4px;font-size:12px}
+#grid{grid-template-columns:1fr}
+#editor .row{flex-wrap:wrap}
+}
 </style>
-<header><h2>Plugin Lab</h2><small>Sample titles only</small><button id="importPlugin">Import plugin</button></header>
+<header class="top"><h2>Plugin Lab</h2><button id="importPlugin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>Import plugin</button></header>
 <input id="pluginFile" type="file" accept=".json,.js,application/json,text/javascript" hidden>
 <p role="status" id="transfer" hidden></p>
+<nav aria-label="Starter experiments"></nav>
+<div class="workspace">
+<section class="canvas">
+<div class="stage"><output role="status"></output></div>
+<div class="tools">
+<button id="motion"></button>
+<label>Speed <select><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+<label>Ink <input type="color" value="#9893ff"></label>
+<button id="edit" aria-expanded="false" aria-controls="editor">Edit code</button>
+</div>
+</section>
+<section class="panel">
+<header><strong id="kind">Effect</strong><small id="notice" role="status"></small></header>
+<div class="pair"><input id="name" type="text" aria-label="Experiment name" placeholder="Experiment name" maxlength="60"><button id="store">Save</button></div>
+<div class="row"><button id="copy">Save a copy</button><button id="history">History</button><button id="remove">Delete</button></div>
+<div class="destination">
+<label for="target">Use in tracker</label>
+<div class="pair"><select id="target"></select><button id="apply">Apply</button></div>
+<p id="hint"></p>
+</div>
+<div class="row"><button id="run">Run</button><button id="exportPlugin">Export plugin</button></div>
+</section>
+</div>
+<section id="editor" hidden>
+<header><strong>Drawing function</strong><div class="row"><button id="reset">Reset code</button><button id="save">Download JS</button><button id="testCode">Run code</button></div></header>
+<textarea aria-label="Drawing function" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
+<p>Ctrl / ⌘ + Enter to run. Preview uses sample titles only. Run only code you trust.</p>
+</section>
+<section id="activePanel">
+<header><h3>In use</h3><small id="usage"></small></header>
+<div id="placements">
 <div id="bgTools" class="actions" hidden><small role="status" id="bgState"></small><button id="restore">Restore background</button></div>
 <div id="scTools" class="actions" hidden><small role="status" id="scState"></small><button id="restoreShowcase">Restore Showcase</button></div>
 <div id="coverTools" class="actions" hidden><small role="status" id="coverState"></small><button id="restoreCovers">Restore covers</button></div>
 <div id="railTools" class="actions" hidden><small role="status" id="railState"></small><button id="restoreRail">Restore layout</button></div>
 <div id="chartTools" class="actions" hidden><small role="status" id="chartState"></small><a style="color:var(--acc)" href="#data/dashboard">Tracker Insights</a><button id="restoreChart">Remove chart</button></div>
-<details id="gallery">
-<summary>Gallery · <span id="count">0</span></summary>
-<div class="actions"><button id="favourites" aria-pressed="false">★ Favourites</button><small>Tap a card to run a preview. Only run trusted code.</small></div>
+</div></section>
+<section id="gallery">
+<header><h3>Gallery <span id="count">0</span></h3>
+<div class="pair"><select id="saved" aria-label="Saved experiments"></select><button id="open">Open</button></div>
+<button id="favourites" aria-pressed="false">★ Favourites</button></header>
 <p id="galleryError" role="status"></p>
 <div id="grid"></div>
-</details>
+<p>Tap a thumbnail to preview trusted code. Saves and history stay in this browser. Export plugins separately from tracker backups.</p>
+</section>
 <dialog aria-labelledby="previewTitle">
 <header><strong id="previewTitle"></strong><button id="previewMotion"></button><button id="closePreview">Close</button></header>
 <div class="stage"><span id="previewStatus" role="status"></span></div>
 </dialog>
-<nav aria-label="Starter experiments"></nav>
-<div class="stage"><output role="status"></output></div>
-<div class="tools">
-<div class="actions" style="margin:0">
-<button id="motion"></button>
-<label>Speed <select><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
-<label>Ink <input type="color" value="#9893ff"></label>
-</div>
-<button id="edit" aria-expanded="false" aria-controls="editor">Edit code</button>
-</div>
-<section id="editor" hidden>
-<div class="actions"><select id="saved" aria-label="Saved experiments"></select><button id="open">Open</button></div>
-<div class="actions"><input id="name" type="text" aria-label="Experiment name" placeholder="Experiment name" maxlength="60">
-<button id="store">Save</button><button id="copy">Save a copy</button><button id="history" hidden>History</button><button id="remove">Delete</button></div>
-<p id="notice" role="status"></p>
-<p>Use draw() to paint the canvas. Move or touch the preview to change pointer.x and pointer.y. Run only code you trust.</p>
-<textarea aria-label="Drawing function" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
-<div class="actions"><button id="run">Run</button><button id="reset">Reset code</button><button id="save">Download JS</button><button id="exportPlugin">Export plugin</button></div>
-<p>Saves stay in this browser, outside tracker backups. Export plugin keeps the drawing, type, ink and speed. Download JS saves only the code.</p>
-</section>
 <dialog id="versions" aria-labelledby="versionsTitle">
 <header><strong id="versionsTitle">Version history</strong><button id="closeVersions">Close</button></header>
 <select id="versionList" aria-label="Earlier save"></select>
@@ -521,10 +628,15 @@ export function renderLab(host,signal){
     const restore=get(covers?'#restoreCovers':chart?'#restoreChart':library?'#restoreRail':showcase?'#restoreShowcase':'#restore')
     function state(event){
       const message=event?.detail||''
-      get(prefix+'Tools').hidden=!message&&!target.active&&!target.starting
+      const box=get(prefix+'Tools')
+      box.hidden=false
+      box.classList.toggle('idle',!message&&!target.active&&!target.starting)
+      box.classList.toggle('live',!!target.active)
+      if(chart)box.querySelector('a').hidden=!target.active
+      get('#usage').textContent=targets.filter(t=>t.active).length+' of '+targets.length+' active'
       restore.hidden=!target.active&&!target.starting
       const hint=showcase&&document.getElementById('sc_stage').hidden?' · Add images to see it':''
-      get(prefix+'State').textContent=message||(target.active?target.label+' · '+target.active.name+hint:'Starting '+target.label+'…')
+      get(prefix+'State').textContent=message||(target.active?target.label+' · '+target.active.name+hint:target.starting?'Starting '+target.label+'…':target.label+' · Off')
     }
     restore.onclick=()=>target.clear()
     window.addEventListener('lab-'+target.target+'-state',state,{signal:listeners.signal})
@@ -533,10 +645,17 @@ export function renderLab(host,signal){
   function paintGallery(){
     get('#count').textContent=records.length
     grid.replaceChildren()
-    if(!gallery.open)return
+    filter.disabled=picker.disabled=!records.length
+    if(!records.length){
+      onlyStars=false
+      filter.setAttribute('aria-pressed','false')
+    }
     const rows=records.filter(row=>!onlyStars||row.favourite)
     if(!rows.length){
-      grid.textContent=onlyStars?'Star a save to see it here.':'Choose Edit code and save your first experiment.'
+      const empty=document.createElement('p')
+      empty.className='empty'
+      empty.textContent=onlyStars?'No favourites yet. Turn off Favourites and star a saved plugin.':'Your gallery is empty. Save any starter above or import a plugin.'
+      grid.append(empty)
       return
     }
     for(const row of rows){
@@ -564,9 +683,9 @@ export function renderLab(host,signal){
         if(busy)return
         picker.value=row.id
         if(openSave()){
-          gallery.open=false
           if(get('#editor').hidden)get('#edit').click()
-          source.focus()
+          source.focus({preventScroll:true})
+          get('#editor').scrollIntoView({block:'nearest'})
         }
       }
       star.textContent=row.favourite?'★':'☆'
@@ -578,17 +697,13 @@ export function renderLab(host,signal){
         if(row.index!==(chart?1:library?2:0))continue
         const apply=document.createElement('button')
         apply.textContent=target.target==='covers'?'Apply to covers':chart?'Apply to Insights':library?'Apply to library':target.target==='showcase'?'Apply to Showcase':'Apply as background'
-        apply.style.cssText='width:100%;font-size:12px;border-top:1px solid var(--line);border-radius:0;padding:9px 4px'
-        apply.onclick=()=>{
-          const access=target.target==='covers'?'Adds a translucent overlay to library covers. Original images stay unchanged. ':chart?'In Insights, choose up to four titles. The chart receives only the selected view (ratings, Clash rank or reading). Sharing names is optional. ':library?'This layout receives up to four title names, chapters and cover thumbnails at a time. ':''
-          if(!busy&&confirm(access+'Run “'+row.name+'” as your '+target.target+' effect on this device, including after reload? Only apply code you trust.'))target.apply(row)
-        }
+        apply.className='applySaved'
+        apply.onclick=()=>{if(!busy&&approve(target,row.name))target.apply(row)}
         card.append(apply)
       }
       grid.append(card)
     }
   }
-  gallery.ontoggle=paintGallery
   filter.onclick=()=>{
     onlyStars=!onlyStars
     filter.setAttribute('aria-pressed',String(onlyStars))
@@ -621,6 +736,7 @@ export function renderLab(host,signal){
     port?.close()
     frame?.remove()
     frame=port=null
+    get('.canvas .stage img')?.remove()
   }
   function run(){
     stop()
@@ -657,13 +773,46 @@ export function renderLab(host,signal){
     const values=current()
     return active&&Object.keys(values).some(key=>values[key]!==active[key])
   }
+  const destination=get('#target')
+  const hints={
+    background:'Behind the tracker, without changing your theme.',
+    showcase:'Behind the images in your Showcase carousel.',
+    covers:'A light overlay on visible covers. Your images stay intact.',
+    library:'A filmstrip above your library with up to four covers.',
+    chart:'Choose titles and data in Tracker Insights after applying.'
+  }
+  function approve(target,title){
+    const access=target.target==='chart'?'Choose up to four titles in Insights. Only the selected view is shared. Names are optional. ':
+      target.target==='library'?'The layout receives up to four title names, chapters and cover thumbnails at a time. ':''
+    return confirm(access+'Run “'+title+'” in '+target.label+' on this device, including after reload? Only apply code you trust.')
+  }
+  function destinations(){
+    const choices=targets.filter(t=>id===(t.target==='chart'?1:t.target==='library'?2:0))
+    const prior=destination.value
+    destination.replaceChildren(...choices.map(t=>new Option(t.target==='chart'?'Insights':t.label,t.target)))
+    if(choices.some(t=>t.target===prior))destination.value=prior
+    get('#kind').textContent=examples[id].type
+    destination.onchange()
+  }
+  destination.onchange=()=>{get('#hint').textContent=hints[destination.value]}
+  get('#apply').onclick=async()=>{
+    const target=targets.find(t=>t.target===destination.value)
+    if(busy||!target)return
+    const needsSave=!active||modified()
+    if(!name.value.trim()){notice.textContent='Enter a name first.';name.focus();return}
+    if(!approve(target,name.value.trim()))return
+    if(needsSave&&!(await save(false)))return
+    if(root.isConnected&&active&&!modified())target.apply(active)
+  }
   function controls(){
     get('#store').textContent=active?'Update':'Save'
-    get('#history').hidden=get('#copy').hidden=get('#remove').hidden=!active
+    get('#apply').textContent=!active?'Save & apply':modified()?'Update & apply':'Apply'
     get('#open').disabled=busy||!picker.value
-    for(const selector of ['#store','#copy','#history','#remove','#importPlugin','#addPlugin'])get(selector).disabled=busy
+    for(const selector of ['#store','#apply','#importPlugin','#addPlugin'])get(selector).disabled=busy
+    for(const selector of ['#copy','#history','#remove'])get(selector).disabled=busy||!active
   }
   function changed(){
+    controls()
     notice.textContent=modified()||!active?'Unsaved changes':'Saved locally'
   }
   async function refresh(change){
@@ -682,6 +831,11 @@ export function renderLab(host,signal){
       records.sort((a,b)=>b.updated-a.updated)
       picker.replaceChildren(new Option(records.length?'Choose a save':'No saves yet',''))
       for(const row of records)picker.add(new Option(row.name+' · '+examples[row.index].type,row.id))
+      if(!change&&!active&&name.value===examples[id].name)name.value=uniqueName(name.value,records)
+      if(change?.next&&!change.star&&onlyStars&&!change.next.favourite){
+        onlyStars=false
+        filter.setAttribute('aria-pressed','false')
+      }
       paintGallery()
       if(change?.imported){
         picker.value=selected
@@ -724,7 +878,7 @@ export function renderLab(host,signal){
       name.value=values.name
     }
     const next={...values,favourite:!!previous?.favourite,id:previous?.id||crypto.randomUUID(),updated:Date.now(),revision:(previous?.revision||0)+1}
-    refresh({previous,next})
+    return refresh({previous,next})
   }
   const versions=historyDialog(get,{
     read:id=>experiments(null,id),preview:showPreview,download:exportPlugin,
@@ -743,7 +897,7 @@ export function renderLab(host,signal){
   name.onkeydown=e=>e.stopPropagation()
   name.oninput=changed
   picker.onchange=controls
-  get('#open').onclick=openSave
+  get('#open').onclick=()=>{if(openSave())get('.workspace').scrollIntoView({block:'nearest'})}
   function openSave(){
     const row=records.find(item=>item.id===picker.value)
     if(!row||busy||(modified()&&!confirm('Discard unsaved changes to this experiment?')))return
@@ -758,6 +912,12 @@ export function renderLab(host,signal){
     get('input[type=color]').value=row.ink
     get('.tools select').value=row.speed
     status.className=''
+    if(row.thumbnail){
+      const still=document.createElement('img')
+      still.alt=''
+      still.src=row.thumbnail
+      status.parentElement.prepend(still)
+    }
     status.textContent='Press Run to preview this save.'
     notice.textContent='Saved locally'
     highlight()
@@ -765,13 +925,14 @@ export function renderLab(host,signal){
     return true
   }
   function highlight(){
+    destinations()
     get('nav').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===id&&!active)))
   }
   function choose(index){
     if(busy||(modified()&&!confirm('Discard unsaved changes to this experiment?')))return
     active=null
-    name.value=''
-    notice.textContent=''
+    name.value=uniqueName(examples[index].name,records)
+    notice.textContent='Starter'
     controls()
     id=index
     source.value=drafts[id]
@@ -780,7 +941,8 @@ export function renderLab(host,signal){
   }
   examples.forEach((example,index)=>{
     const b=document.createElement('button')
-    b.innerHTML='<small>'+example.type+'</small>'+example.name
+    const path=['M2 8q5-6 10 0t10 0M2 13q5-6 10 0t10 0M2 18q5-6 10 0t10 0','M12 2 22 12 12 22 2 12ZM12 6l6 6-6 3-4-3ZM12 2v20M2 12h20','M7 4h10v16H7zM3 6v12M21 6v12'][index]
+    b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg><span><small>'+example.type+'</small>'+example.name+'</span>'
     b.onclick=()=>choose(index)
     get('nav').append(b)
   })
@@ -789,7 +951,10 @@ export function renderLab(host,signal){
     if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run()}
   }
   source.oninput=()=>{if(!active)drafts[id]=source.value;changed()}
-  get('#run').onclick=run
+  get('#testCode').onclick=get('#run').onclick=()=>{
+    run()
+    get('.canvas').scrollIntoView({block:'nearest'})
+  }
   get('#reset').onclick=()=>{
     if(source.value!==examples[id].draw.toString()&&!confirm('Discard edits to this drawing?'))return
     source.value=examples[id].draw.toString()
@@ -848,8 +1013,8 @@ export function renderLab(host,signal){
     importer.close()
     onlyStars=false
     filter.setAttribute('aria-pressed','false')
-    gallery.open=true
     paintGallery()
+    gallery.scrollIntoView({block:'nearest'})
     grid.scrollTop=0
     report('Added “'+next.name+'” to the gallery. Choose Edit to inspect it before running.')
   }
@@ -864,7 +1029,8 @@ export function renderLab(host,signal){
     const editor=get('#editor')
     editor.hidden=!editor.hidden
     get('#edit').setAttribute('aria-expanded',String(!editor.hidden))
-    if(!editor.hidden)source.focus()
+    get('#edit').textContent=editor.hidden?'Edit code':'Hide code'
+    if(!editor.hidden)editor.scrollIntoView({block:'nearest'})
   }
   motion.onclick=()=>{playing=!playing;update()}
   get('.tools select').onchange=get('input[type=color]').oninput=()=>{update();changed()}
@@ -873,7 +1039,15 @@ export function renderLab(host,signal){
     update()
   })
   observer.observe(get('output').parentElement)
-  function dispose(){listeners.abort();observer.disconnect();quickPort?.close();stop();root.remove()}
+  const sidebar=document.getElementById('dp_nav')
+  const fitNav=new ResizeObserver(()=>{
+    const current=sidebar.querySelector('[aria-current="page"]')
+    if(current&&sidebar.scrollWidth>sidebar.clientWidth){
+      sidebar.scrollLeft+=current.getBoundingClientRect().left-sidebar.getBoundingClientRect().left-(sidebar.clientWidth-current.offsetWidth)/2
+    }
+  })
+  if(sidebar)fitNav.observe(sidebar)
+  function dispose(){fitNav.disconnect();listeners.abort();observer.disconnect();quickPort?.close();stop();root.remove()}
   if(signal)signal.addEventListener('abort',dispose,{once:true})
   else window.addEventListener('hashchange',dispose,{once:true})
   update()

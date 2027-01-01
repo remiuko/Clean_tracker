@@ -118,11 +118,18 @@ Backgrounding the page cancels the sample.
 Run `python tests/backup_roundtrip.py` to transfer a JSON backup between
 isolated browser profiles and check rejection of malformed records.
 
-### Plugin Lab (v207)
+### Plugin Lab (v208)
 
 Open Plug-ins → Plugin Lab (`#data/lab`) or Settings → Plug-in settings →
 Open Plugin Lab. The standard view switch disables it. All Lab modules
 are in the offline shell and execute only when requested.
+
+Select a starter and adjust speed and ink beside the preview. Give it a
+name and choose **Save**, or choose a destination under **Use in tracker**
+and confirm **Save & apply**. The **In use** section shows all five
+destinations and their restore controls. Gallery and export are always
+available. Only the drawing source and code-specific tools need **Edit code**.
+Saving enables History, Save a copy and Delete.
 
 Use **Import plugin** to review a standalone .js drawing or a version 1
 .plugin.json file, then **Add to gallery** to create a separate local save.
