@@ -229,7 +229,10 @@ def check_wallpapers(page):
         localStorage.setItem('shelf.ui.anim','off')
         scApply({primary:'#346dee',secondary:'#8e43cb',accent:'#3ae2ee',highlight:'#ffeedd'})
     }""")
-    for i,name in [(20,'Fluid'),(26,'Starwater'),(27,'Embers'),(28,'Caustics'),(29,'Eclipse')]:
+    assert page.locator('#sc_backgrounds button').all_text_contents() == ['Island','Astral Blade','Sand Dunes']
+    assert page.evaluate('SC_VALID_TPL') == [5,6,7,8,11,13,14,16,20,26,29,33,34]
+    assert not page.locator('[data-tp="27"],[data-tp="28"]').count()
+    for i,name in [(20,'Fluid'),(26,'Starwater'),(29,'Eclipse')]:
         page.evaluate("id=>document.querySelector('[data-tp=\"'+id+'\"]').click()",i)
         page.wait_for_function("pgbg.querySelector('canvas.fxcv')?.width>0")
         if i == 26:
@@ -264,7 +267,7 @@ def check_wallpapers(page):
         return cheap && (lightDevice || style.backdropFilter.includes('blur'))
     }""")
     assert not page.locator('.scsb .sctabs strong').count()
-    assert page.locator('.scsb .sctabs svg').count()==24
+    assert page.locator('.scsb .sctabs button:has(svg)').count()==13
     page.locator('.sc-export summary', has_text='CSS preview').click()
     assert page.locator('#sc_mock').is_visible() and page.locator('#sc_css').is_visible()
     page.locator('.sc-export summary', has_text='CSS preview').click()
@@ -288,8 +291,10 @@ def check_wallpapers(page):
 
 def check_landscapes(page):
     ev = page.evaluate
+    ev("scLs('sc.tpl','27')")
     page.reload()
     page.wait_for_function("ready")
+    assert ev("SCP.tpl") == 13
     ev("""()=>{
         localStorage.setItem('shelf.ui.match','on');
         document.body.style.minHeight='3400px';
@@ -470,7 +475,7 @@ def check_landscapes(page):
     assert ev("rider.isConnected && getComputedStyle(rider).opacity==='1'")
     assert ev('riderColours()') == [hair, shirt]
     # Scene changes must use the right artwork and retain per-scene preferences.
-    for scene in (23,24,25,30,31,32,33,34,35,36,37):
+    for scene in (33,34):
         ev("id=>choose(id)",scene)
         src = settled(src)
         assert src.startswith('blob:'), scene

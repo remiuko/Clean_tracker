@@ -4,17 +4,8 @@ const SCENES=(() => {
   const SET={
     16:{presets:{palette:['Follow palette','kame-pastel'],pastel:['Pastel','kame-pastel'],magenta:['Magenta','kame-magenta'],crimson:['Crimson','kame-crimson'],
       emerald:['Emerald aurora','kame-emerald'],night:['Night aurora','kame-night']}},
-    23:{kind:'shrine',ext:'jpg',presets:{palette:['Follow palette','shrine-bay'],original:['Original','shrine-bay']}},
-    24:{kind:'arch',ext:'jpg',presets:{palette:['Follow palette','sky-arch'],original:['Original','sky-arch']}},
-    25:{kind:'lantern',ext:'jpg',presets:{palette:['Follow palette','lantern-ridge'],original:['Original','lantern-ridge']}},
-    30:{kind:'bamboo',ext:'jpg',presets:{palette:['Follow palette','bamboo-rain'],original:['Original','bamboo-rain']}},
-    31:{kind:'conservatory',ext:'jpg',presets:{palette:['Follow palette','conservatory'],original:['Original','conservatory']}},
-    32:{kind:'tidepool',ext:'jpg',presets:{palette:['Follow palette','tide-pool'],original:['Original','tide-pool']}},
     33:{kind:'astral',ext:'webp',presets:{palette:['Follow palette','astral-blade'],original:['Original','astral-blade']}},
     34:{kind:'dunes',ext:'webp',presets:{palette:['Follow palette','desert-dunes'],original:['Original','desert-dunes']}},
-    35:{kind:'icecave',ext:'webp',presets:{palette:['Follow palette','glacial-ice'],original:['Original','glacial-ice']}},
-    36:{kind:'archive',ext:'webp',presets:{palette:['Follow palette','spirit-archive'],original:['Original','spirit-archive']}},
-    37:{kind:'obsidian',ext:'webp',presets:{palette:['Follow palette','obsidian-glass'],original:['Original','obsidian-glass']}}
   };
   const fileOf=(id,key)=>SET[id].presets[key][1]+'.'+(SET[id].ext||'webp');
   const KEY='shelf.scene.v3';
@@ -221,7 +212,7 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
     const task=pending; pending=null;
     try {
       if(!worker) {
-        worker=new Worker('js/island-light.js?v=166');
+        worker=new Worker('js/island-light.js?v=212');
       }
       // Older Safari can still run the same colour pass in a worker if the
       // page handles decoding and encoding with an ordinary canvas.
@@ -392,70 +383,6 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
           if(lightDevice&&i%2)continue;
           light(x,y,.55,.98,'#ffffff',3.4+i*.49,(i*.37)%1,1,0,1);
         }
-      }else if(scene===23){
-        // Horizon break glow, bay shimmer path, and cliffside stone lanterns.
-        light(63.5,55.5,24,18,'#ffe8c8',7.5,.1,.36,0,1.05,2);
-        light(15.5,74.5,4.2,7.2,'#ffcb7d',4.1,.2,.55,0,1);
-        light(27.5,76.5,4.4,7.5,'#ffcb7d',4.7,.65,.58,0,1);
-        for(let i=0;i<(lightDevice?6:11);i++){
-          const x=59+(i*3.1)%11,y=64+(i*1.6)%15;
-          light(x,y,4+i%3,.55+i%2*.22,'#fff2de',3.4+i%5*.48,(i*.31)%1,.62,18,1.25,3);
-        }
-        for(const [i,[x,y]] of [[36,66.5],[47,65],[79.5,65.5],[97,76]].entries()){
-          light(x,y,.65,1.1,'#ffe9b8',3.8+i*.55,(i*.41)%1,.8,0,1);
-        }
-      }else if(scene===24){
-        // Backlit arch glow, soft rays, and drifting sunlight across cloud tops.
-        light(84,45,28,32,'#fff0c2',7.2,0,.38,0,1.08,2);
-        light(77,48,14,22,'#fff6dc',6.8,.4,.32,0,1.04,3);
-        light(68,18,22,10,'#e8f4ff',9.5,.25,.22,12,1.15,3);
-        light(86,26,18,14,'#fff4d6',8.4,.7,.26,10,1.1,2);
-        for(const [i,[x,y,w,h]] of [[32,62,18,5],[52,56,16,4],[18,78,22,6],[46,74,14,4]].entries()){
-          if(lightDevice&&i%2)continue;
-          light(x,y,w,h,'#fff2d9',8+i*1.1,(i*.33)%1,.24,10,1.12,3);
-        }
-      }else if(scene===25){
-        // Warm paper lantern halo, drifting aurora bands, and twinkling stars.
-        light(22.3,68.5,8.5,14.5,'#ffcf85',4.4,.1,.52,0,1.02);
-        light(22.3,73.5,14,6,'#ffca80',5.2,.35,.22,0,1);
-        for(const [i,[x,y,w,h,c]] of [[46,39,26,14,'#b8ffe9'],[62,27,28,16,'#a3fff0'],[78,22,26,18,'#9be7ff'],[88,35,20,12,'#c7fff3']].entries()){
-          if(lightDevice&&i===3)continue;
-          light(x,y,w,h,c,9.5+i*1.4,(i*.29)%1,.18,9,1.14,i%2?3:2);
-        }
-        light(63,79,22,6,'#dbe8ff',8.5,.5,.18,8,1.1,3);
-        for(const [i,[x,y]] of [[5.2,11.8],[14.8,12.5],[26.5,5.5],[38.9,7.9],[47.2,12.8],[55.5,7.2],[64.8,4],[80.6,17.2],[91.5,14.8],[95,21.5]].entries()){
-          if(lightDevice&&i%2)continue;
-          light(x,y,.58,1.02,'#ffffff',3.1+i*.43,(i*.37)%1,.95,0,1);
-        }
-      }else if(scene===30){
-        // Warm wooden lantern halo, wet stone bounce, and drifting twilight bamboo mist.
-        light(69.2,61.5,8.2,13.5,'#ffcb7e',4.2,.1,.58,0,1.02);
-        light(65,80,18,7.5,'#ffc576',5.2,.35,.28,0,1.05);
-        light(49.5,24,22,16,'#ffd9a8',8.2,.2,.28,6,1.08,2);
-        light(49,54,28,18,'#cce6ff',9.4,.4,.22,12,1.16,3);
-        light(50,68,24,14,'#d5ecff',8.6,.7,.20,10,1.14,3);
-        for(const [i,[x,y,w,h]] of [[49,78,12,2.5],[48,88,16,3],[52,72,9,1.8]].entries()){
-          light(x,y,w,h,'#e6f2ff',4.5+i*.8,(i*.35)%1,.32,12,1.2,3);
-        }
-      }else if(scene===31){
-        // Crescent moon halo, warm candlelit conservatory windows, cloud-sea glow, and stars.
-        light(21.8,17.8,12,18,'#d9eeff',6.8,.15,.44,0,1.04,3);
-        light(28,68,30,12,'#ffcfa8',8.5,.3,.30,8,1.12,2);
-        for(const [i,[x,y]] of [[57,56],[66,56],[78,57],[89,57]].entries()){
-          light(x,y,7.5,12,'#ffcc80',3.8+i*.6,(i*.29)%1,.42,0,1);
-        }
-        for(const [i,[x,y]] of [[9.5,5.5],[16.8,3.8],[29.8,9.2],[35.5,5.5],[43.2,12],[51.2,4.8],[58.5,7.5]].entries()){
-          if(lightDevice&&i%2)continue;
-          light(x,y,.58,1.02,'#ffffff',3.2+i*.46,(i*.37)%1,.95,0,1);
-        }
-      }else if(scene===32){
-        // Glowing horizon break, sunlit cumulus rim, and shimmering glass tide pools.
-        light(34.5,47.5,26,16,'#ffe8c8',7.4,.1,.38,0,1.06,2);
-        light(68,31,24,18,'#fff0df',8.8,.35,.26,6,1.08,3);
-        for(const [i,[x,y,w,h]] of [[44,79,14,2.8],[59,75,11,2.2],[34,65,12,2.1],[22,69,10,1.9],[11,58,11,1.8],[48,56,14,1.9]].entries()){
-          if(lightDevice&&i%2)continue;
-          light(x,y,w,h,'#fff3e2',3.6+i*.52,(i*.31)%1,.50,15,1.22,3);
-        }
       }else if(scene===33){
         // Colossal moon halo, mirror-water path shimmer, and drifting wind-mote petals along the arc.
         light(73.5,49.5,26,34,'#e4f0ff',7.6,.1,.32,0,1.06,3);
@@ -470,31 +397,6 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
         // Minimalist breathing sheen sweeping softly along the sculptural dune ridge.
         light(59,36,28,22,'#fff2e2',8.8,.15,.20,10,1.08,3);
         light(55,66,26,20,'#e8f0ff',9.6,.55,.16,12,1.10,2);
-      }else if(scene===35){
-        // Translucent glacial archway glow, glassy meltwater mirror reflection, and subtle crystal glints.
-        light(48.5,36.5,28,24,'#c9f0ff',7.4,.1,.30,0,1.06,3);
-        light(48.5,79,28,16,'#bfe9ff',8.2,.45,.26,8,1.10,2);
-        for(const [i,[x,y,w,h]] of [[48,74,16,2.2],[38,84,12,1.9],[60,86,12,1.9]].entries()){
-          if(lightDevice&&i===2)continue;
-          light(x,y,w,h,'#e6faff',4.2+i*.7,(i*.33)%1,.36,14,1.2,3);
-        }
-      }else if(scene===36){
-        // Constellation dome & portal star twinkle, drifting light shafts, polished floor glow, and warm railing lantern.
-        light(78.6,82.8,7.4,11.5,'#ffcf82',4.0,.08,.60,0,1.03);
-        light(80,91,14,6,'#ffca7a',5.0,.3,.24,0,1.02);
-        light(50.5,56,24,28,'#d4eaff',7.6,.15,.26,0,1.06,3);
-        light(36,40,14,26,'#c8e2ff',8.6,.35,.18,8,1.10,2);
-        light(64,40,14,26,'#c8e2ff',9.2,.65,.18,8,1.10,3);
-        light(50,86,28,8,'#d6ecff',6.8,.4,.22,10,1.12,3);
-        for(const [i,[x,y]] of [[43,14],[48,22],[56,16],[60,25],[46,48],[53,53],[49,64],[55,44]].entries()){
-          if(lightDevice&&i%2)continue;
-          light(x,y,.65,1.05,'#ffffff',3.1+i*.44,(i*.37)%1,.92,0,1);
-        }
-      }else if(scene===37){
-        // Refined slow grazing sheen gliding along the frosted smoked-glass ribbons.
-        light(62,56,28,18,'#dce8ff',8.6,.15,.22,12,1.10,3);
-        light(85,72,22,20,'#e8e6ff',9.4,.45,.20,10,1.08,2);
-        light(24,24,22,18,'#d4e4ff',10.2,.7,.16,10,1.08,3);
       }else{
         // Only open stretches of sea, clear of the shoreline and rider.
         for(let i=0;i<16;i+=lightDevice?2:1){
