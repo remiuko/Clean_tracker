@@ -91,11 +91,11 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
 .lsc-custom .lsc-stage img{object-fit:cover;object-position:center;mask-image:none;-webkit-mask-image:none}
 .lsc-custom .lsc-fill{display:none}
 .sctb:is([data-t="16"],[data-t="23"],[data-t="24"],[data-t="25"],[data-t="30"],[data-t="31"],[data-t="32"],[data-t="33"],[data-t="34"],[data-t="35"],[data-t="36"],[data-t="37"])::before,.sctb:is([data-t="16"],[data-t="23"],[data-t="24"],[data-t="25"],[data-t="30"],[data-t="31"],[data-t="32"],[data-t="33"],[data-t="34"],[data-t="35"],[data-t="36"],[data-t="37"])>.wisp{display:none!important}
-.lsc-motion{position:absolute;inset:0;container-type:size;overflow:hidden;pointer-events:none}
-.lsc-motion>div{position:absolute;inset:0}
+.flight-layer,.lsc-motion{position:absolute;inset:0;container-type:size;overflow:hidden;pointer-events:none}
+.flight-layer>div,.lsc-motion>div{position:absolute;inset:0}
 @supports(width:1cqw){
   .lsc-snow .lsc-motion>div{margin:auto;width:min(100%,177.77778cqh);height:min(100%,56.25cqw)}
-  .lsc:not(.lsc-snow):not(.lsc-custom) .lsc-motion>div{
+  .flight-layer>div,.lsc:not(.lsc-snow):not(.lsc-custom) .lsc-motion>div{
     inset:auto auto 0 35%;transform:translateX(-35%);
     width:max(100%,177.77778cqh);height:max(100%,56.25cqw)
   }
@@ -104,9 +104,10 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
     width:max(100%,177.77778cqh);height:max(100%,56.25cqw)
   }
 }
+.flight-layer canvas{position:absolute;left:calc(100% * 1000 / 1672);top:calc(100% * 400 / 941);width:calc(100% * 160 / 1672);height:calc(100% * 128 / 941);filter:var(--f)}
 .lsc-motion i{position:absolute;display:block}
 .lsc{--f:brightness(var(--lb,1))}
-.lsc img,.lsc-fill{transition:filter .6s ease,opacity .46s cubic-bezier(.25,.1,.25,1)}
+.flight-layer,.lsc img,.lsc-fill{transition:filter .6s ease,opacity .46s cubic-bezier(.25,.1,.25,1)}
 .lsc img{filter:var(--f)}
 .lsc .foreground-layer{opacity:0}
 .lsc-fill{filter:blur(24px) var(--f)}
@@ -148,8 +149,66 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
   // Only one repaint in flight. Coalesce rapid cover changes and keep the
   // currently displayed painting until its replacement is fully decoded.
   function release(img) {
-    if(img.src.startsWith('blob:')) URL.revokeObjectURL(img.src);
+    if(img.src?.startsWith('blob:')) URL.revokeObjectURL(img.src);
     img.remove();
+  }
+  // A small registered tile shares the sky's cover geometry and crossfade.
+  // Sample light after grading so cached skies and fixed presets work alike.
+  let flightArt;
+  async function flightLayer(sky){
+    if(!CSS.supports('width:1cqw'))return;
+    const art=await (flightArt??=load('assets/island-flight.png'));
+    const tile=document.createElement('canvas');
+    const w=tile.width=art.naturalWidth,h=tile.height=art.naturalHeight;
+    const ctx=tile.getContext('2d',{willReadFrequently:true});
+    ctx.drawImage(art,0,0);
+    const frame=ctx.getImageData(0,0,w,h),p=frame.data;
+    const sx=sky.naturalWidth/1672,sy=sky.naturalHeight/941;
+    ctx.drawImage(sky,1000*sx,400*sy,160*sx,128*sy,0,0,160,128);
+    const skyData=ctx.getImageData(0,0,160,128).data;
+    const sample=(x,y)=>skyData.slice(4*(y*160+x),4*(y*160+x)+3);
+    const ambient=sample(37,44),rim=sample(70,63),core=sample(48,100);
+    // Trace the shoulder only. The sunset behind it also contains orange.
+    ctx.clearRect(0,0,w,h);
+    ctx.fill(new Path2D('M191 263 Q194 246 192 226 Q204 208 223 209 L236 202 Q263 204 282 235 L280 242 Q249 233 225 244 L222 240 Q204 243 191 263Z'));
+    const sleeve=ctx.getImageData(0,0,w,h).data;
+    const inkBase=[17,7,8],inkLight=[.64,.87,1];
+    const yellow=new Int16Array(w*h);
+    for(let k=0;k<yellow.length;k++)yellow[k]=p[k*4+1]-p[k*4+2];
+    const clamp=t=>Math.max(0,Math.min(1,t));
+    for(let i=0;i<p.length;i+=4){
+      const x=(i/4%w)*160/w,y=Math.floor(i/4/w)*128/h;
+      const r=p[i],g=p[i+1],b=p[i+2];
+      // The yellow paint has a pronounced green-blue separation. Its
+      // original shading controls the distance between the two sky tones.
+      const shirt=sleeve[i+3]/255;
+      const k=i/4;
+      const cloud=clamp((yellow[k]-37)/42)*clamp((y-48)/5)*(1-shirt);
+      // Partly covered rim pixels contain red from the original sunset.
+      // Use rim light there, without flattening similarly dark inner curls.
+      const outside=cloud && Math.min(yellow[k-6],yellow[k+6],yellow[k-w*6],yellow[k+w*6])<37;
+      const tone=outside?1:clamp((g-149)/88);
+      const head=x>41&&x<73&&y>24&&y<66;
+      const hair=head?clamp((136-r)/72):0;
+      const rider=Math.max(hair,shirt)*(1-cloud);
+      const opacity=Math.max(rider,cloud)*clamp((158-x)/36);
+      if(!opacity){p[i+3]=0;continue}
+      for(let j=0;j<3;j++){
+        const local=ambient[j]*.8+rim[j]*.2;
+        const ink=inkBase[j]+inkLight[j]*g;
+        const cloth=j===2?b*.68:p[i+j];
+        const shade=hair>.1&&!shirt?ink*.91+local*.09:cloth*.74+local*.26;
+        const lit=core[j]+(rim[j]-core[j])*tone;
+        p[i+j]=rider ? shade+(lit-shade)*cloud : lit;
+      }
+      p[i+3]=255*opacity;
+    }
+    ctx.putImageData(frame,0,0);
+    const layer=document.createElement('div');
+    layer.className='flight-layer';
+    layer.style.opacity=0;
+    layer.appendChild(document.createElement('div')).appendChild(tile);
+    return layer;
   }
   async function show(id,src) {
     const img=new Image();
@@ -157,7 +216,10 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
     try { await img.decode() } catch(_) { release(img); return }
     if(id!==job||!el) { release(img); return }
     const stage=el.querySelector('.lsc-stage'),fg=stage.querySelector('.foreground-layer');
+    const detail=scene===16?await flightLayer(img).catch(()=>{flightArt=null}):null;
+    if(id!==job||!el){release(img);return}
     stage.insertBefore(img,fg);
+    if(detail)stage.insertBefore(detail,fg);
     const fill=document.createElement('div');
     fill.className='lsc-fill'; fill.style.opacity=0;
     fill.style.backgroundImage='url("'+src+'")';
@@ -171,6 +233,7 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
       if(!img.isConnected) return;
       img.style.opacity=fill.style.opacity=1;
+      if(detail)detail.style.opacity=1;
       fg.style.opacity=overlay?'1':'0';
       setTimeout(()=>{
         while(img.previousElementSibling) release(img.previousElementSibling);

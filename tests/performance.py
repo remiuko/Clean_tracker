@@ -387,7 +387,19 @@ def check_landscapes(page):
             return [sky().clientWidth,sky().clientHeight]
         }""") == list(expected)
     page.set_viewport_size(original_size)
-    # Each painting carries its own rider through fades, without a second outline.
+    # A single detail layer should track lighting without losing the base hues.
+    def rider_tones():
+        hair, shirt = ev("""()=>{
+            const tiles=pgbg.querySelectorAll('.flight-layer canvas');
+            if(tiles.length!==1)throw Error('Expected one flight tile');
+            const c=tiles[0],ctx=c.getContext('2d');
+            return [[53,44],[63,56]].map(([x,y])=>Array.from(
+                ctx.getImageData(x*c.width/160,y*c.height/128,1,1).data))
+        }""")
+        assert max(hair[:3]) < 65 and hair[3] > 200, hair
+        assert shirt[0] > shirt[1]+45 and shirt[1] > shirt[2] and shirt[3]>180, shirt
+        return hair,shirt
+
     assert ev("!pgbg.querySelector('.island-rider')")
     ev("preset('emerald');preset('crimson');preset('palette')")
     src = settled(src)
@@ -420,6 +432,7 @@ def check_landscapes(page):
     }""")
     src = settled(src)
     assert ev('flightContrast()') > 30
+    warm_hair, warm_shirt = rider_tones()
     sky, body, fold, highlight = ev('samples()')
     assert sky[2] > sky[0] + 20
     assert all(r > g > b for r,g,b in [body,fold,highlight])
@@ -427,6 +440,8 @@ def check_landscapes(page):
     ev("scApply({primary:'#242424',secondary:'#545454',accent:'#888888',highlight:'#eeeeee'});FX.sync()")
     assert settled(src).startswith('blob:')
     assert ev('flightContrast()') > 30
+    hair, shirt = rider_tones()
+    assert hair != warm_hair and shirt != warm_shirt
     sky, *clouds = ev('samples()')
     assert max(sky)-min(sky) > 20
     assert all(max(rgb)-min(rgb)<6 for rgb in clouds)
@@ -464,7 +479,7 @@ def check_landscapes(page):
         ev("id=>choose(id)",scene)
         src = settled(src)
         assert src.startswith('blob:'), scene
-        assert ev("document.body.dataset.theme==='palette'")
+        assert ev("document.body.dataset.theme==='palette' && !pgbg.querySelector('.flight-layer')")
         ev("preset('original')")
         src = settled(src)
         assert '/assets/' in src, src
