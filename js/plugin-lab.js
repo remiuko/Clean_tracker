@@ -185,15 +185,27 @@ function effectTarget(target,label){
   const backgroundKey='ct.lab.'+target
   let applied, pending, generation=0
   const announce=message=>window.dispatchEvent(new CustomEvent('lab-'+target+'-state',{detail:message}))
-  function clearBackground(message=''){
+  function stopTarget(message=''){
     generation++
     pending?.dispose()
     applied?.dispose()
     pending=applied=null
-    try{localStorage.removeItem(backgroundKey)}catch{}
     announce(message)
   }
+  function clearBackground(message=''){
+    try{localStorage.removeItem(backgroundKey)}catch{}
+    stopTarget(message)
+  }
   window.addEventListener('lab-'+target+'-clear',()=>clearBackground())
+
+  // A revocation in another tab must stop this worker without clearing
+  // a replacement approved there or executing the replacement here.
+  window.addEventListener('storage',event=>{
+    if(event.storageArea!==localStorage||(event.key!==null&&event.key!==backgroundKey))return
+    const current=localStorage.getItem(backgroundKey)
+    if(current&&current===(pending||applied)?.selection)return
+    stopTarget(applied||pending?'Selection changed in another tab.':'')
+  })
 
   async function restoreBackground(){
     const ticket=generation
@@ -201,7 +213,7 @@ function effectTarget(target,label){
       const selection=localStorage.getItem(backgroundKey)
       if(!selection)return
       const row=(await experiments()).find(item=>selection.startsWith(item.id+':'))
-      if(ticket!==generation)return
+      if(ticket!==generation||localStorage.getItem(backgroundKey)!==selection)return
       if(!row||row.index!==(chart?1:library?2:0))return clearBackground()
       await applyBackground(row,selection)
     }catch{if(ticket===generation)clearBackground()}
@@ -216,6 +228,7 @@ function effectTarget(target,label){
     try{selection=row.id+':'+await fingerprint(row)}
     catch{if(ticket===generation)announce('Unable to verify this save.');return}
     if(ticket!==generation)return
+    if(expected&&localStorage.getItem(backgroundKey)!==expected)return stopTarget()
     if(expected&&expected!==selection)return clearBackground()
     const frame=document.createElement('iframe')
     const style=document.createElement('style')
@@ -254,7 +267,7 @@ function effectTarget(target,label){
       sync()
     }):null
     const timer=setTimeout(()=>fail(),7000)
-    const instance={row,dispose(){
+    const instance={row,selection,dispose(){
       clearTimeout(timer)
       observer.disconnect()
       viewport?.disconnect()
@@ -268,11 +281,12 @@ function effectTarget(target,label){
     function fail(){
       if(applied===instance){
         applied=null
-        try{if(localStorage.getItem(backgroundKey)===selection)localStorage.removeItem(backgroundKey)}catch{}
       }else if(pending===instance){
         pending=null
-        if(expected)try{localStorage.removeItem(backgroundKey)}catch{}
       }else return
+      if(applied?.selection!==selection){
+        try{if(localStorage.getItem(backgroundKey)===selection)localStorage.removeItem(backgroundKey)}catch{}
+      }
       instance.dispose()
       announce(label+' failed. Check the drawing in the editor.')
     }
@@ -283,7 +297,11 @@ function effectTarget(target,label){
       }else if(data||covers)return fail()
       if(pending!==instance)return
       clearTimeout(timer)
-      try{localStorage.setItem(backgroundKey,selection)}catch{fail();return}
+      try{
+        if(expected){
+          if(localStorage.getItem(backgroundKey)!==expected)return stopTarget()
+        }else localStorage.setItem(backgroundKey,selection)
+      }catch{fail();return}
       applied?.dispose()
       applied=instance
       pending=null

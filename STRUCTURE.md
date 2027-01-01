@@ -118,7 +118,7 @@ Backgrounding the page cancels the sample.
 Run `python tests/backup_roundtrip.py` to transfer a JSON backup between
 isolated browser profiles and check rejection of malformed records.
 
-### Plugin Lab (v206)
+### Plugin Lab (v207)
 
 Open Plug-ins → Plugin Lab (`#data/lab`) or Settings → Plug-in settings →
 Open Plugin Lab. The standard view switch disables it. All Lab modules
@@ -191,7 +191,9 @@ The worker receives no library artwork or metadata. Cards keep their original
 images and controls. Animation pauses when no cards are in view.
 
 Restore each effect independently in the Lab or Plug-in settings.
-Disabling the Lab clears all selections. Existing theme and Showcase
+Disabling the Lab clears all selections. Removing or replacing an active
+plugin stops its worker in other open tabs on the same origin. Reload those
+tabs to start the replacement. Existing theme and Showcase
 preferences remain intact.
 Choose Apply to Insights on a saved Chart and open Tracker Insights in Clean
 Tracker. The local chart sits above the external dashboard and can work

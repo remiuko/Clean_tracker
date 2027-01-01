@@ -488,8 +488,14 @@ def check_chart(page,url):
     page.evaluate('location.hash="lib"')
     expect(chart).to_be_hidden()
     page.evaluate('location.hash="data/dashboard"')
+    other=page.context.new_page()
+    other.goto(page.url)
+    other_chart=other.locator('#lab-chart')
+    expect(other_chart).to_be_visible(timeout=10000)
     chart.get_by_text('Remove chart').click()
     expect(chart).to_have_count(0)
+    expect(other_chart).to_have_count(0)
+    other.close()
     assert not page.evaluate("localStorage.getItem('ct.lab.chart')")
     assert not errors,errors
 
@@ -570,7 +576,7 @@ if __name__ == '__main__':
         check(page, f'http://127.0.0.1:{server.server_port}/')
         check_covers(browser.new_page(reduced_motion='reduce'),f'http://127.0.0.1:{server.server_port}/')
         check_rail(browser.new_page(reduced_motion='reduce'),f'http://127.0.0.1:{server.server_port}/')
-        check_chart(browser.new_page(reduced_motion='reduce'),f'http://127.0.0.1:{server.server_port}/')
+        check_chart(browser.new_context(reduced_motion='reduce').new_page(),f'http://127.0.0.1:{server.server_port}/')
         check_packages(browser.new_page(reduced_motion='reduce'),f'http://127.0.0.1:{server.server_port}/')
         browser.close()
         server.shutdown()
