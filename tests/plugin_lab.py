@@ -209,6 +209,53 @@ def check(page, url):
     assert not errors, errors
 
 
+def check_covers(page,url):
+    errors=[]
+    page.on('pageerror',lambda e:errors.append(str(e)))
+    page.goto(url)
+    page.wait_for_function('ready && navigator.serviceWorker.controller')
+    page.context.set_offline(True)
+    page.evaluate('location.hash="data/lab"')
+    lab=page.locator('#lab')
+    lab.locator('#edit').click()
+    lab.locator('#name').fill('Cover ink')
+    lab.locator('textarea').fill('function draw({ctx,w,h,t}){ctx.fillStyle=t>0?"#108060":"#ea8060";ctx.fillRect(0,0,w,h)}')
+    lab.locator('#store').click()
+    lab.locator('summary').click()
+    apply=lab.get_by_text('Apply to covers')
+    page.once('dialog',lambda d:d.dismiss())
+    apply.click()
+    expect(page.locator('#lab-covers')).to_have_count(0)
+    page.once('dialog',lambda d:d.accept())
+    apply.click()
+    expect(lab.locator('#coverState')).to_contain_text('Cover ink')
+    page.evaluate('location.hash="lib"')
+    page.reload()
+    page.wait_for_function('ready')
+    expect(page.locator('#lab-covers iframe')).to_have_count(1)
+    page.evaluate("""()=>{
+      list=['Arctic','Fire'].map(title=>clean({title,kind:TRK.def()}))
+      draw()
+    }""")
+    overlays=page.locator('#list .lab-cover')
+    expect(overlays).to_have_count(2)
+    assert overlays.first.evaluate("el=>el.getContext('2d').getImageData(5,5,1,1).data[0]")==234
+    page.evaluate("document.documentElement.classList.add('fx-anim')")
+    page.wait_for_function("document.querySelector('.lab-cover').getContext('2d').getImageData(5,5,1,1).data[0]===16",timeout=5000)
+    page.fill('#q','Arctic')
+    expect(overlays).to_have_count(1)
+    page.locator('#list .cv').click()
+    page.wait_for_selector('#page')
+    page.evaluate('location.hash="data/lab"')
+    lab.locator('#restoreCovers').click()
+    expect(page.locator('#lab-covers')).to_have_count(0)
+    assert not page.evaluate("localStorage.getItem('ct.lab.covers')")
+    page.evaluate('location.hash="lib"')
+    page.wait_for_selector('#list .cv')
+    expect(overlays).to_have_count(0)
+    assert not errors,errors
+
+
 def check_rail(page,url):
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
@@ -397,6 +444,7 @@ if __name__ == '__main__':
         page = browser.new_context(reduced_motion='reduce').new_page()
         page.set_default_timeout(15000)
         check(page, f'http://127.0.0.1:{server.server_port}/')
+        check_covers(browser.new_page(reduced_motion='reduce'),f'http://127.0.0.1:{server.server_port}/')
         check_rail(browser.new_page(reduced_motion='reduce'),f'http://127.0.0.1:{server.server_port}/')
         check_chart(browser.new_page(reduced_motion='reduce'),f'http://127.0.0.1:{server.server_port}/')
         check_packages(browser.new_page(reduced_motion='reduce'),f'http://127.0.0.1:{server.server_port}/')

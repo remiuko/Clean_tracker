@@ -118,7 +118,7 @@ Backgrounding the page cancels the sample.
 Run `python tests/backup_roundtrip.py` to transfer a JSON backup between
 isolated browser profiles and check rejection of malformed records.
 
-### Plugin Lab (v203)
+### Plugin Lab (v204)
 
 Open Plug-ins → Plugin Lab (`#data/lab`) or Settings → Plug-in settings →
 Open Plugin Lab. The standard view switch disables it. All five lab modules
@@ -168,16 +168,21 @@ code. Press a thumbnail to run a trusted drawing in a temporary preview,
 or Edit to load its source without running it. Closing the preview releases
 the temporary frame and resumes the editor's prior playback state.
 
-Choose Apply as background or Apply to Showcase on a saved Effect. Confirm
+Choose Apply as background, Apply to Showcase or Apply to covers on a saved Effect. Confirm
 only trusted code. Each target remembers its own local ID and fingerprint
-of the approved code, ink and speed in `ct.lab.background` or `ct.lab.showcase`.
+of the approved code, ink and speed in `ct.lab.background`, `ct.lab.showcase` or `ct.lab.covers`.
 The tracker loads the effects on startup only when the Lab is enabled and a
 selection exists. A changed drawing needs new approval. Each sandbox uses
 sample data, follows tracker motion preferences and takes over after a
 successful draw. Showcase displays the effect behind carousel images once
 images are present and pauses animation off-screen.
 
-Restore either effect independently in the Lab or Plug-in settings.
+The cover effect uses one sandboxed worker to draw a 192 × 288 bitmap.
+`js/lab-covers.js` copies it onto visible library cards at 24% opacity.
+The worker receives no library artwork or metadata. Cards keep their original
+images and controls. Animation pauses when no cards are in view.
+
+Restore each effect independently in the Lab or Plug-in settings.
 Disabling the Lab clears all selections. Existing theme and Showcase
 preferences remain intact.
 Choose Apply to Insights on a saved Chart and open Tracker Insights in Clean
