@@ -65,7 +65,7 @@ js/    loaded in numeric order - they share globals, so keep the order
 
 ## Module contracts
 - Showcase changes: subscribe with `scOnChange(fn)` (js/06-showcase.js). Do not reassign `scApply` or `scSetTpl`.
-- After any change run `node tests/smoke.test.js`.
+- Run the relevant checks in `tests/` after a change, and `npm test` before release.
 - 30-full-backup.js (full device backup and restore)
 - 00-isolate.js (runs first; keeps this app's storage separate from Manhwa Shelf)
 
