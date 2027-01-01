@@ -447,6 +447,13 @@ input[type=color]::-webkit-color-swatch{border:0;border-radius:5px}
 .stage img{width:100%;height:100%;object-fit:contain;position:absolute;inset:0}
 #run:disabled{opacity:.65}
 #gallery{padding-bottom:48px}
+.top .row{margin-left:auto}
+@container(max-width:440px){
+  .top{gap:6px}
+  .top h2{font-size:19px}
+  .top button{padding-inline:8px}
+  #importPlugin span{display:none}
+}
 #editor p,#galleryError:empty{margin:0}
 #activePanel,#gallery{border-top:1px solid var(--line);padding-top:14px}
 #placements{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
@@ -501,7 +508,9 @@ nav button{padding-inline:6px}
 
 }
 </style>
-<header class="top"><h2>Plugin Lab</h2><button id="importPlugin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>Import plugin</button></header>
+<header class="top"><h2>Plugin Lab</h2><div class="row">
+<button id="myPlugins" aria-controls="gallery">My Plugins</button>
+<button id="importPlugin" aria-label="Import plugin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>Import<span>plugin</span></button></div></header>
 <input id="pluginFile" type="file" accept=".json,.js,application/json,text/javascript" hidden>
 <p role="status" id="transfer" hidden></p>
 <nav aria-label="Starter experiments"></nav>
@@ -542,7 +551,7 @@ nav button{padding-inline:6px}
 <div id="chartTools" class="actions" hidden><small role="status" id="chartState"></small><a style="color:var(--acc)" href="#data/dashboard">Tracker Insights</a><button id="restoreChart">Remove chart</button></div>
 </div></section>
 <section id="gallery">
-<header><h3>Gallery <span id="count">0</span></h3>
+<header><h3 tabindex="-1">Gallery <span id="count">0</span></h3>
 <div class="pair"><select id="saved" aria-label="Saved experiments"></select><button id="open">Open</button></div>
 <button id="favourites" aria-pressed="false">★ Favourites</button></header>
 <p id="galleryError" role="status"></p>
@@ -709,6 +718,18 @@ export function renderLab(host,signal){
       grid.append(card)
     }
   }
+  function showAllPlugins(){
+    if(onlyStars){
+      onlyStars=false
+      filter.setAttribute('aria-pressed','false')
+      paintGallery()
+    }
+    grid.scrollTop=0
+    get('#gallery h3').focus({preventScroll:true})
+    gallery.style.scrollMarginTop=((document.getElementById("nav")?.offsetHeight||0)+8)+"px"
+    gallery.scrollIntoView({block:'start'})
+  }
+  get('#myPlugins').onclick=showAllPlugins
   filter.onclick=()=>{
     onlyStars=!onlyStars
     filter.setAttribute('aria-pressed',String(onlyStars))
@@ -1016,11 +1037,7 @@ export function renderLab(host,signal){
     const added=await refresh({next,imported:true})
     if(!added){get('#importError').textContent='Could not save the plugin locally.';return}
     importer.close()
-    onlyStars=false
-    filter.setAttribute('aria-pressed','false')
-    paintGallery()
-    gallery.scrollIntoView({block:'nearest'})
-    grid.scrollTop=0
+    showAllPlugins()
     report('Added “'+next.name+'” to the gallery. Choose Edit to inspect it before running.')
   }
   get('#save').onclick=()=>{
