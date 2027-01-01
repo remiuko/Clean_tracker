@@ -1,3 +1,4 @@
+import {archive,readHistory,historyDialog,limit} from './lab-history.js?v=205'
 import {mountCovers} from './lab-covers.js?v=204'
 import {encodePlugin,readPlugin,uniqueName} from './lab-package.js?v=203'
 import {prepareChart,mountChart} from './lab-chart.js?v=202'
@@ -131,20 +132,24 @@ const documentSource=`<!doctype html><meta http-equiv="Content-Security-Policy" 
 <canvas></canvas><script>(${preview.toString()})()</script>`
 
 // Keep executable drafts outside tracker backups and library transactions.
-function experiments(change){
+function experiments(change,historyId){
   return new Promise((resolve,reject)=>{
-    const request=indexedDB.open('clean-tracker-lab',1)
-    request.onupgradeneeded=()=>request.result.createObjectStore('experiments',{keyPath:'id'})
+    const request=indexedDB.open('clean-tracker-lab',2)
+    request.onupgradeneeded=({oldVersion})=>{
+      if(!oldVersion)request.result.createObjectStore('experiments',{keyPath:'id'})
+      request.result.createObjectStore('history',{keyPath:['id','revision']})
+    }
     request.onerror=()=>reject(request.error)
     request.onsuccess=()=>{
       const db=request.result
       try{
-        const tx=db.transaction('experiments',change?'readwrite':'readonly')
+        const tx=db.transaction(['experiments','history'],change?'readwrite':'readonly')
         const store=tx.objectStore('experiments')
         let rows, conflict=false
         tx.oncomplete=()=>resolve(rows.result)
         tx.onabort=()=>reject(conflict?Error('Conflict'):tx.error)
-        if(!change)rows=store.getAll()
+        if(historyId)rows=readHistory(tx.objectStore('history'),historyId)
+        else if(!change)rows=store.getAll()
         else{
           const {previous,next}=change
           const write=()=>{
@@ -156,7 +161,10 @@ function experiments(change){
           if(previous){
             const current=store.get(previous.id)
             current.onsuccess=()=>{
-              if(current.result?.revision===previous.revision)write()
+              if(current.result?.revision===previous.revision){
+                archive(tx.objectStore('history'),current.result,next)
+                write()
+              }
               else{conflict=true;tx.abort()}
             }
           }else write()
@@ -369,6 +377,13 @@ dialog header{margin-bottom:12px}
 #importName{font:inherit;cursor:text;min-width:0;width:100%;padding:9px;border-radius:8px;background:var(--surf);border:1px solid var(--line);color:inherit}
 #transfer,#importError{overflow-wrap:anywhere}
 #importer{max-height:90dvh;overflow:auto}
+#versions{width:min(960px,94vw);max-height:90dvh;overflow:auto}
+#versionList{max-width:100%}
+#comparison>div:first-child{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:12px}
+#comparison section{min-width:0;overflow-wrap:anywhere}
+#comparison p{padding-left:8px}
+#comparison pre{margin:0;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 monospace;max-height:35vh;overflow:auto;background:var(--surf);border-radius:8px}
+#comparison mark{background:color-mix(in srgb,var(--acc) 22%,transparent);color:inherit}
 </style>
 <header><h2>Plugin Lab</h2><small>Sample titles only</small><button id="importPlugin">Import plugin</button></header>
 <input id="pluginFile" type="file" accept=".json,.js,application/json,text/javascript" hidden>
@@ -401,13 +416,23 @@ dialog header{margin-bottom:12px}
 <section id="editor" hidden>
 <div class="actions"><select id="saved" aria-label="Saved experiments"></select><button id="open">Open</button></div>
 <div class="actions"><input id="name" type="text" aria-label="Experiment name" placeholder="Experiment name" maxlength="60">
-<button id="store">Save</button><button id="copy">Save a copy</button><button id="remove">Delete</button></div>
+<button id="store">Save</button><button id="copy">Save a copy</button><button id="history" hidden>History</button><button id="remove">Delete</button></div>
 <p id="notice" role="status"></p>
 <p>Use draw() to paint the canvas. Move or touch the preview to change pointer.x and pointer.y. Run only code you trust.</p>
 <textarea aria-label="Drawing function" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
 <div class="actions"><button id="run">Run</button><button id="reset">Reset code</button><button id="save">Download JS</button><button id="exportPlugin">Export plugin</button></div>
 <p>Saves stay in this browser, outside tracker backups. Export plugin keeps the drawing, type, ink and speed. Download JS saves only the code.</p>
 </section>
+<dialog id="versions" aria-labelledby="versionsTitle">
+<header><strong id="versionsTitle">Version history</strong><button id="closeVersions">Close</button></header>
+<select id="versionList" aria-label="Earlier save"></select>
+<p id="versionNote" role="status"></p>
+<div id="comparison" hidden>
+<div><section><strong>Earlier save</strong><p id="pastMeta"></p><pre tabindex="0" id="pastCode"></pre></section>
+<section><strong id="currentStamp"></strong><p id="currentMeta"></p><pre tabindex="0" id="currentCode"></pre></section></div>
+<div class="actions"><button id="previewVersion">Preview earlier</button><button id="exportVersion">Export earlier</button><button id="restoreVersion">Restore version</button></div>
+<p>Last ${limit} earlier saves on this device. Preview runs code. Only preview drawings you trust.</p>
+</div></dialog>
 <dialog id="importer" aria-labelledby="importTitle">
 <header><strong id="importTitle">Review plugin</strong><small id="importMeta"></small></header>
 <p>Import creates a separate save. Only run code you trust.</p>
@@ -616,9 +641,9 @@ export function renderLab(host,signal){
   }
   function controls(){
     get('#store').textContent=active?'Update':'Save'
-    get('#copy').hidden=get('#remove').hidden=!active
+    get('#history').hidden=get('#copy').hidden=get('#remove').hidden=!active
     get('#open').disabled=busy||!picker.value
-    for(const selector of ['#store','#copy','#remove','#importPlugin','#addPlugin'])get(selector).disabled=busy
+    for(const selector of ['#store','#copy','#history','#remove','#importPlugin','#addPlugin'])get(selector).disabled=busy
   }
   function changed(){
     notice.textContent=modified()||!active?'Unsaved changes':'Saved locally'
@@ -630,7 +655,7 @@ export function renderLab(host,signal){
     try{
       get('#galleryError').textContent=''
       const selected=picker.value
-      if(change?.next&&!change.star&&!change.imported){
+      if(change?.next&&!change.star&&!change.imported&&!change.restore){
         const row=change.next
         const prior=active?.code===row.code&&active.ink===row.ink?active.thumbnail:null
         row.thumbnail=await snapshot(row)||prior||null
@@ -656,12 +681,14 @@ export function renderLab(host,signal){
         if(active){
           if(!change.previous&&drafts[id]===active.code)drafts[id]=examples[id].draw.toString()
           picker.value=active.id
+          if(change.restore)loadEditor(active)
           changed()
         }else{
           drafts[id]=source.value
           notice.textContent='Save deleted. Code remains in the editor.'
         }
         highlight()
+        return true
       }
     }catch(error){
       notice.textContent=error?.message==='Conflict'
@@ -681,10 +708,19 @@ export function renderLab(host,signal){
     const next={...values,favourite:!!previous?.favourite,id:previous?.id||crypto.randomUUID(),updated:Date.now(),revision:(previous?.revision||0)+1}
     refresh({previous,next})
   }
+  const versions=historyDialog(get,{
+    read:id=>experiments(null,id),preview:showPreview,download:exportPlugin,
+    restore(previous,row){
+      if(previous!==active||modified()||busy)return false
+      const next={...row,favourite:previous.favourite,revision:previous.revision+1,updated:Date.now()}
+      return refresh({previous,next,restore:true})
+    }
+  })
+  get('#history').onclick=()=>versions(active,modified())
   get('#store').onclick=()=>save(false)
   get('#copy').onclick=()=>save(true)
   get('#remove').onclick=()=>{
-    if(active&&confirm('Delete “'+active.name+'” from this browser?'))refresh({previous:active,next:null})
+    if(active&&confirm('Delete “'+active.name+'” and all its versions from this browser?'))refresh({previous:active,next:null})
   }
   name.onkeydown=e=>e.stopPropagation()
   name.oninput=changed
@@ -693,6 +729,9 @@ export function renderLab(host,signal){
   function openSave(){
     const row=records.find(item=>item.id===picker.value)
     if(!row||busy||(modified()&&!confirm('Discard unsaved changes to this experiment?')))return
+    return loadEditor(row)
+  }
+  function loadEditor(row){
     stop()
     active=row
     id=row.index

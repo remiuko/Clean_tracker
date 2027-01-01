@@ -118,10 +118,10 @@ Backgrounding the page cancels the sample.
 Run `python tests/backup_roundtrip.py` to transfer a JSON backup between
 isolated browser profiles and check rejection of malformed records.
 
-### Plugin Lab (v204)
+### Plugin Lab (v205)
 
 Open Plug-ins → Plugin Lab (`#data/lab`) or Settings → Plug-in settings →
-Open Plugin Lab. The standard view switch disables it. All five lab modules
+Open Plugin Lab. The standard view switch disables it. All Lab modules
 are in the offline shell and execute only when requested.
 
 Use **Import plugin** to review a standalone .js drawing or a version 1
@@ -153,7 +153,15 @@ current function, including unapplied edits. Unsaved starter code lasts until yo
 
 In Edit code, name an experiment and press Save. Open restores the code,
 starter type, ink and speed without executing the saved code. Run it explicitly.
-Update replaces the current save. Save a copy creates an independent record.
+Update keeps up to 20 previous versions per save in a separate history store
+in the same database transaction. Changes to name, ink, speed or source count.
+Favourite toggles and unchanged updates do not. History starts with the first
+update after the upgrade. In Edit code → History, select an earlier save to
+compare with the current save, export that version alone or explicitly preview
+its code. Restore version requires a clean editor and preserves the current
+save in history. A changed drawing needs fresh approval before activation.
+Save a copy and imports start independent histories. Deleting a save also
+deletes its history. Exported packages contain one version only.
 Delete asks for confirmation and leaves the code in the editor. Saves use a
 separate local IndexedDB database, `clean-tracker-lab`, excluded from tracker
 backups and sync. Writes check the loaded revision in the same transaction

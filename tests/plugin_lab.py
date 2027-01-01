@@ -209,6 +209,97 @@ def check(page, url):
     assert not errors, errors
 
 
+def check_history(page,url):
+    errors=[]
+    page.on('pageerror',lambda e:errors.append(str(e)))
+    page.goto(url)
+    page.wait_for_function('ready && navigator.serviceWorker.controller')
+    page.context.set_offline(True)
+    # Existing v1 data must survive the first open and the first update.
+    page.evaluate("""()=>new Promise((resolve,reject)=>{
+      const req=indexedDB.open('clean-tracker-lab',1)
+      req.onerror=()=>reject(req.error)
+      req.onupgradeneeded=()=>req.result.createObjectStore('experiments',{keyPath:'id'}).add({
+        name:'Ink',code:'function draw(){}',revision:1,updated:Date.now(),id:'old',index:0,ink:'#221166',speed:'1'
+      })
+      req.onsuccess=()=>{req.result.close();resolve()}
+    })""")
+    page.evaluate('location.hash="data/lab"')
+    lab=page.locator('#lab')
+    lab.locator('#edit').click()
+    lab.locator('#saved').select_option('old')
+    lab.locator('#open').click()
+    lab.locator('#history').click()
+    expect(lab.locator('#versionNote')).to_contain_text('No earlier')
+    lab.locator('#closeVersions').click()
+    code=lab.locator('textarea')
+    newer='function draw(){ /* <b>safe</b> */ }'
+    code.fill(newer)
+    lab.locator('#name').fill('New ink')
+    lab.locator('.tools select').select_option('2')
+    lab.locator('#store').click()
+    expect(lab.locator('#notice')).to_have_text('Saved locally')
+    lab.locator('summary').click()
+    lab.locator('.star').click()
+    expect(lab.locator('.star')).to_have_attribute('aria-pressed','true')
+    page.once('dialog',lambda d:d.accept())
+    lab.get_by_text('Apply as background').click()
+    expect(page.locator('#lab-background')).to_have_count(1)
+    page.reload()
+    lab.locator('#edit').click()
+    lab.locator('#saved').select_option('old')
+    lab.locator('#open').click()
+    code.fill('draft')
+    lab.locator('#history').click()
+    expect(lab.locator('#restoreVersion')).to_be_disabled()
+    expect(lab.locator('#versionNote')).to_contain_text('discard')
+    lab.locator('#closeVersions').click()
+    expect(code).to_have_value('draft')
+    code.fill(newer)
+    lab.locator('#history').click()
+    expect(lab.locator('#versionList option')).to_have_count(1)
+    expect(lab.locator('#currentCode mark')).to_contain_text('<b>safe</b>')
+    expect(lab.locator('#pastCode')).to_have_text('function draw(){}')
+    lab.locator('#previewVersion').click()
+    expect(lab.locator('#previewStatus')).to_be_empty()
+    lab.locator('#closePreview').click()
+    with page.expect_download() as download:
+        lab.locator('#exportVersion').click()
+    assert download.value.suggested_filename=='Ink.plugin.json'
+    page.once('dialog',lambda d:d.accept())
+    lab.locator('#restoreVersion').click()
+    expect(code).to_have_value('function draw(){}')
+    expect(lab.locator('#name')).to_have_value('Ink')
+    expect(lab.locator('.tools select')).to_have_value('1')
+    expect(page.locator('#lab-background')).to_have_count(0)
+    expect(lab.locator('iframe')).to_have_count(0)
+    lab.locator('#history').click()
+    expect(lab.locator('#versionList option')).to_have_count(2)
+    expect(lab.locator('#pastCode')).to_have_text(newer)
+    lab.locator('#closeVersions').click()
+    for i in range(21):
+        lab.locator('#name').fill(f'Ink {i}')
+        lab.locator('#store').click()
+        expect(lab.locator('#notice')).to_have_text('Saved locally')
+    lab.locator('#history').click()
+    expect(lab.locator('#versionList option')).to_have_count(20)
+    lab.locator('#versionList').select_option(index=19)
+    expect(lab.locator('#pastMeta')).to_contain_text('Ink 0 ·')
+    lab.locator('#closeVersions').click()
+    page.once('dialog',lambda d:d.accept())
+    lab.locator('#remove').click()
+    expect(lab.locator('#notice')).to_contain_text('deleted')
+    assert page.evaluate('''()=>new Promise(resolve=>{
+      const req=indexedDB.open('clean-tracker-lab')
+      req.onsuccess=()=>{
+        const count=req.result.transaction('history').objectStore('history').count()
+        count.onsuccess=()=>resolve(count.result)
+        req.result.close()
+      }
+    })''')==0
+    assert not errors,errors
+
+
 def check_covers(page,url):
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
@@ -443,6 +534,7 @@ if __name__ == '__main__':
             '--no-proxy-server','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'])
         page = browser.new_context(reduced_motion='reduce').new_page()
         page.set_default_timeout(15000)
+        check_history(browser.new_page(reduced_motion='reduce'),f'http://127.0.0.1:{server.server_port}/')
         check(page, f'http://127.0.0.1:{server.server_port}/')
         check_covers(browser.new_page(reduced_motion='reduce'),f'http://127.0.0.1:{server.server_port}/')
         check_rail(browser.new_page(reduced_motion='reduce'),f'http://127.0.0.1:{server.server_port}/')
