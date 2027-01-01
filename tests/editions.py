@@ -8,11 +8,11 @@ from threading import Thread
 from playwright.sync_api import sync_playwright
 from library import Handler
 
-ILLUSTRATED = ['Folio', 'Vespers', 'Cloud Sect', 'Jianghu']
+ILLUSTRATED = ['Vespers']
 EDITIONS = ['Apex 07', *ILLUSTRATED, 'Transit']
 CORE = ['Main', 'GitHub', 'Ukiyo-e', 'PS1 CRT', 'Comick']
 REMOVED = {'Kintsugi', 'Botanical Press', 'Stained Glass', 'Bauhaus',
-           'Cassette Deck', 'Moon Pool', 'Rushes', 'Par Avion'}
+           'Cassette Deck', 'Moon Pool', 'Rushes', 'Par Avion', 'Folio', 'Cloud Sect', 'Jianghu'}
 
 
 def check(page, url):
@@ -21,11 +21,12 @@ def check(page, url):
     page.route('**/*', lambda r: r.continue_() if r.request.url.startswith(url) else r.abort())
     page.goto(url)
     page.wait_for_function('ready')
-    page.evaluate("localStorage.setItem('shelf.ui.theme','Moon Pool')")
-    page.reload()
-    page.wait_for_function('ready')
-    assert page.locator('html').get_attribute('data-skin') == 'main'
-    assert page.evaluate("localStorage.getItem('shelf.ui.theme')") == 'Moon Pool'
+    for old in ['Moon Pool', 'Folio', 'Cloud Sect', 'Jianghu']:
+        page.evaluate("name=>localStorage.setItem('shelf.ui.theme',name)", old)
+        page.reload()
+        page.wait_for_function('ready')
+        assert page.locator('html').get_attribute('data-skin') == 'main'
+        assert page.evaluate("localStorage.getItem('shelf.ui.theme')") == old
     page.locator('#um_set').tap()
     page.locator('#um_dlg [data-pg=theme]').tap()
     names = page.locator('#um_dlg .um-card').evaluate_all(
@@ -60,7 +61,7 @@ def check(page, url):
                         && rects.slice(1,5).every((r,i) => r.left >= rects[i].right)
                         && rects.slice(6).every((r,i) => r.right <= rects[i+5].left);
                 }'''), (name, width)
-            if name in ('Folio', 'Transit', 'Ukiyo-e'):
+            if name in ('Transit', 'Ukiyo-e'):
                 assert page.locator('#tabs').evaluate("""async el => {
                     const img = new Image();
                     img.src = getComputedStyle(el, '::before').backgroundImage.slice(5,-2);
@@ -103,27 +104,27 @@ def check(page, url):
     page.locator('#um_dlg [data-set="theme:Comick"]').tap()
     assert page.locator('html[data-edition]').count() == 0
     assert not page.locator('#theme_bg').is_visible()
-    page.locator('#um_dlg [data-set="theme:Cloud Sect"]').tap()
-    page.locator('#um_dlg [data-set="art.summit:off"]').tap()
+    page.locator('#um_dlg [data-set="theme:Vespers"]').tap()
+    page.locator('#um_dlg [data-set="art.vespers:off"]').tap()
     assert not page.locator('#theme_bg').is_visible()
-    page.locator('#um_dlg [data-set="theme:Folio"]').tap()
+    page.locator('#um_dlg [data-set="theme:Ukiyo-e"]').tap()
     assert page.locator('#theme_bg').is_visible()
-    page.locator('#um_dlg [data-set="art.folio:off"]').tap()
+    page.locator('#um_dlg [data-set="art.ukiyoe:off"]').tap()
     assert not page.locator('#theme_bg').is_visible()
-    page.locator('#um_dlg [data-set="theme:Cloud Sect"]').tap()
+    page.locator('#um_dlg [data-set="theme:Vespers"]').tap()
     assert not page.locator('#theme_bg').is_visible()
-    page.locator('#um_dlg [data-set="art.summit:fill"]').tap()
+    page.locator('#um_dlg [data-set="art.vespers:fill"]').tap()
     page.wait_for_function('navigator.serviceWorker.controller !== null')
     page.context.set_offline(True)
     page.reload()
     page.wait_for_function('ready')
-    assert page.locator('html').get_attribute('data-skin') == 'summit'
+    assert page.locator('html').get_attribute('data-skin') == 'vespers'
     assert page.locator('#theme_bg').is_visible()
     assert page.evaluate("""async () => {
         const image = new Image();
         image.src = getComputedStyle(document.querySelector('#theme_bg'),'::before').backgroundImage.slice(5,-2);
         await image.decode();
-        return image.naturalWidth > 1400 && image.src.endsWith('/summit.webp');
+        return image.naturalWidth > 1400 && image.src.endsWith('/vespers.webp');
     }""")
     page.locator('#view-painting').tap()
     page.locator('#painting-view:popover-open').wait_for()
@@ -131,10 +132,10 @@ def check(page, url):
     assert not page.locator('#painting-view').is_visible()
     page.locator('#um_set').tap()
     page.locator('#um_dlg [data-pg=theme]').tap()
-    page.locator('#um_dlg [data-set="theme:Folio"]').tap()
+    page.locator('#um_dlg [data-set="theme:Ukiyo-e"]').tap()
     assert not page.locator('#theme_bg').is_visible()
     page.evaluate('um_dlg.close()')
-    for name in ['Folio', 'Transit', 'Ukiyo-e', 'Apex 07']:
+    for name in ['Transit', 'Ukiyo-e', 'Apex 07']:
         page.locator('#um_set').tap()
         page.locator('#um_dlg [data-pg=theme]').tap()
         page.locator(f'#um_dlg [data-set="theme:{name}"]').tap()

@@ -198,28 +198,35 @@ function grade(pixels,w,h,palette,matte,sky,masks) {
       }
     }
   }
-  cloudDetail(pixels,w,h);
+  softenNimbus(pixels,w,h);
 }
-// Restore fine relief in the flying cloud before encoding. Restrict the
-// contrast pass to its painted curls and taper it out along the trail.
-function cloudDetail(data,w,h){
+// Each sky already includes the painted rider. Diffuse the bright rim into
+// its dark fringe in source coordinates, once per grade, before resampling.
+function softenNimbus(data,w,h){
   const sx=w/1672,sy=h/941;
-  const left=Math.floor(1008*sx),top=Math.floor(450*sy);
-  const width=Math.ceil(145*sx),height=Math.ceil(78*sy);
-  const light=new Uint8ClampedArray(width*height);
-  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
-    const i=((top+y)*w+left+x)*4;
-    light[y*width+x]=.299*data[i]+.587*data[i+1]+.114*data[i+2];
+  const left=Math.floor(1004*sx),top=Math.floor(446*sy);
+  const width=Math.ceil(156*sx),height=Math.ceil(85*sy);
+  const patch=new Uint8ClampedArray(width*height*4);
+  for(let y=0;y<height;y++){
+    const start=((top+y)*w+left)*4;
+    patch.set(data.subarray(start,start+4*width),y*4*width);
   }
-  const r=Math.round(2*sx),row=r*width;
+  const r=Math.max(1,Math.round(2*sx)),row=r*width*4;
   for(let y=r;y<height-r;y++)for(let x=r;x<width-r;x++){
+    // Follow the diagonal tail and taper away from the rider and curls.
     const u=x/sx,v=y/sy+.38*u;
-    const mask=smooth(10,28,v)*(1-smooth(74,85,v))*(1-smooth(98,140,u));
-    if(!mask)continue;
-    const k=y*width+x,i=((top+y)*w+left+x)*4;
-    const surrounding=(light[k-r]+light[k+r]+light[k-row]+light[k+row])*.25;
-    const detail=mask*Math.max(-12,Math.min(14,(light[k]-surrounding)*.55));
-    for(let j=0;j<3;j++)data[i+j]+=detail;
+    const distance=((u-56)/49)**2+((v-61)/22)**2;
+    const edge=smooth(.48,.92,distance)*smooth(14,28,v)*(1-smooth(76,85,v))*(1-smooth(96,148,u))
+      *smooth(2,12,u)*smooth(2,14,y/sy)*(1-smooth(74,82,y/sy));
+    if(!edge)continue;
+    const k=(y*width+x)*4,i=((top+y)*w+left+x)*4;
+    for(let j=0;j<3;j++){
+      const a=k+j,b=r*4;
+      const near=(patch[a-b]+patch[a+b]+patch[a-row]+patch[a+row])*.25;
+      const delta=near-patch[a];
+      // More light into the fringe than shadow into the luminous outline.
+      data[i+j]+=edge*delta*(delta>0 ? .48 : .12);
+    }
   }
 }
 async function bitmap(file) {
@@ -348,53 +355,9 @@ function gradeCustom(image,palette,kind){
       const r=data[i],g=data[i+1],b=data[i+2];
       const l=.299*r+.587*g+.114*b;
       const k=Math.min(255,Math.round(l))*3;
-      // Preserve crisp dark silhouettes (rocks, pines, torii, stone arch) while
-      // grading clouds, sky, mist, horizon light and water reflections richly.
       let strength=smooth(18,92,l)*.82;
       let glow=0;
-      if(kind==='shrine'){
-        const water=smooth(.57,.66,v);
-        strength=Math.max(strength*(1-.14*water),smooth(28,110,l)*.72*water);
-        // Softly steer the glowing horizon break and bay shimmer toward accent
-        const dH=((u-.60)/.24)**2+((v-.56)/.15)**2;
-        glow=(1-smooth(.08,1,dH))*smooth(140,235,l)*.65;
-        // Keep the small cliffside lanterns softly radiant
-        const dL1=((u-.155)/.04)**2+((v-.755)/.06)**2;
-        const dL2=((u-.275)/.04)**2+((v-.785)/.06)**2;
-        if((dL1<1||dL2<1)&&l>115) strength*=.25;
-      }else if(kind==='arch'){
-        const dA=((u-.80)/.24)**2+((v-.44)/.22)**2;
-        glow=(1-smooth(.06,1,dA))*smooth(150,240,l)*.72;
-        // Keep mossy cliff edge darker and crisper
-        if(u>.56&&v>.58) strength*=smooth(25,130,l)*.55;
-      }else if(kind==='lantern'){
-        // Accent-rich aurora ribbons across the upper sky
-        const aurora=(1-smooth(.42,.66,v))*smooth(68,185,l);
-        glow=aurora*.85;
-        strength=smooth(14,82,l)*.78;
-        // Keep the glowing paper lantern warm and crisp
-        const dL=((u-.222)/.048)**2+((v-.68)/.085)**2;
-        if(dL<1&&l>120) strength*=.18;
-      }else if(kind==='bamboo'){
-        // Grade twilight mist, canopy light, and wet stone reflections while keeping the lantern warm
-        const mist=smooth(.20,.65,l);
-        glow=mist*(1-smooth(.55,.85,Math.abs(u-.5)*2))*.52;
-        strength=smooth(12,86,l)*.78;
-        const dL=((u-.692)/.055)**2+((v-.615)/.11)**2;
-        if(dL<1&&l>115) strength*=.15;
-      }else if(kind==='conservatory'){
-        // Grade starry indigo sky, cloud sea, and crepuscular rays while keeping amber windows glowing
-        const cloudSea=smooth(.55,.78,v);
-        glow=(1-smooth(.25,.55,v))*smooth(80,220,l)*.55+cloudSea*smooth(90,220,l)*.48;
-        strength=smooth(14,92,l)*.78;
-        if(u>.52&&u<.94&&v>.42&&v<.68&&l>125) strength*=.16;
-      }else if(kind==='tidepool'){
-        // Grade sky, cumulus clouds, horizon break, and tide-pool reflections while keeping basalt crisp
-        const dH=((u-.345)/.26)**2+((v-.475)/.18)**2;
-        const pool=smooth(.56,.68,v)*smooth(38,140,l);
-        glow=(1-smooth(.06,1,dH))*smooth(135,240,l)*.68+pool*.42;
-        strength=smooth(16,90,l)*.82;
-      }else if(kind==='astral'){
+      if(kind==='astral'){
         // Grade luminous moon, mirror water path, and sweeping wind trail while keeping blade silhouette crisp
         const moon=((u-.735)/.16)**2+((v-.495)/.22)**2;
         const path=smooth(.54,.68,v)*smooth(65,195,l);
@@ -404,25 +367,6 @@ function gradeCustom(image,palette,kind){
         // Full silky tonal curve across minimalist dunes while keeping micro-ripple texture razor crisp
         glow=smooth(78,195,l)*.78;
         strength=smooth(10,72,l)*.88;
-      }else if(kind==='icecave'){
-        // Grade crystalline ice arches and mirror floor reflection while keeping outer cavern deep obsidian
-        const arch=((u-.485)/.24)**2+((v-.36)/.26)**2;
-        const pool=smooth(.64,.78,v)*smooth(24,140,l);
-        glow=(1-smooth(.08,1,arch))*smooth(62,210,l)*.76+pool*.58;
-        strength=smooth(10,76,l)*.86;
-      }else if(kind==='archive'){
-        // Grade celestial oculus, arched star portal, shafts, and mirror floor while keeping the warm railing lantern
-        const oculus=((u-.505)/.17)**2+((v-.21)/.17)**2;
-        const portal=((u-.505)/.14)**2+((v-.56)/.22)**2;
-        const floor=smooth(.74,.86,v)*smooth(40,165,l);
-        glow=(1-smooth(.08,1,oculus))*smooth(62,210,l)*.76+(1-smooth(.08,1,portal))*smooth(68,215,l)*.78+floor*.46;
-        strength=smooth(12,80,l)*.82;
-        const dLan=((u-.786)/.042)**2+((v-.828)/.075)**2;
-        if(dLan<1&&l>115) strength*=.12;
-      }else if(kind==='obsidian'){
-        // Preserve deep velvet void while tinting frosted smoked-glass ribbons and pearlescent rim light
-        glow=smooth(55,195,l)*.82;
-        strength=smooth(16,74,l)*.86;
       }
       if(strength<=.002&&glow<=.002) continue;
       for(let j=0;j<3;j++){

@@ -825,7 +825,7 @@ const scJ=(k,d) => {
   }
 };
 
-const SC_VALID_TPL=[5,6,7,8,11,13,14,16,20,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37];
+const SC_VALID_TPL=[5,6,7,8,11,13,14,16,20,26,29,33,34];
 const SCP={ tpl: SC_VALID_TPL.includes(+scLs('sc.tpl'))? +scLs('sc.tpl'):13,pal: scJ('sc.pal2',{}),tok: null };
 SCP.rg=scJ('sc.rg',{});
 SCP.ov=scJ('sc.ov',{});
@@ -1077,20 +1077,9 @@ const SCT={
   20: { css: 'radial-gradient(ellipse at 30% 70%,var(--color-highlight),var(--color-secondary) 22%,var(--color-accent) 48%,var(--bg-base))' },
   26: { css: 'url("assets/starwater.jpg?v=2") center/cover no-repeat' },
   16: { css: 'url("assets/kame-pastel.webp") center/cover no-repeat' },
-  23: { css: 'url("assets/shrine-bay.jpg") center/cover no-repeat' },
-  24: { css: 'url("assets/sky-arch.jpg") center/cover no-repeat' },
-  25: { css: 'url("assets/lantern-ridge.jpg") center/cover no-repeat' },
-  27: { css: 'radial-gradient(ellipse at 50% 95%,color-mix(in srgb,var(--color-accent) 42%,transparent),transparent 58%),linear-gradient(180deg,color-mix(in srgb,var(--bg-base) 88%,#000),color-mix(in srgb,var(--color-primary) 35%,#090507))' },
-  28: { css: 'radial-gradient(ellipse at 45% 40%,color-mix(in srgb,var(--color-accent) 32%,transparent),transparent 60%),linear-gradient(160deg,color-mix(in srgb,var(--color-primary) 65%,#04121b),color-mix(in srgb,var(--bg-base) 88%,#000))' },
   29: { css: 'radial-gradient(circle at 50% 50%,#030306 16%,color-mix(in srgb,var(--color-highlight) 58%,transparent) 18%,color-mix(in srgb,var(--color-accent) 42%,transparent) 26%,color-mix(in srgb,var(--color-primary) 24%,transparent) 42%,var(--bg-base) 68%)' },
-  30: { css: 'url("assets/bamboo-rain.jpg") center/cover no-repeat' },
-  31: { css: 'url("assets/conservatory.jpg") center/cover no-repeat' },
-  32: { css: 'url("assets/tide-pool.jpg") center/cover no-repeat' },
   33: { css: 'url("assets/astral-blade.webp") center/cover no-repeat' },
   34: { css: 'url("assets/desert-dunes.webp") center/cover no-repeat' },
-  35: { css: 'url("assets/glacial-ice.webp") center/cover no-repeat' },
-  36: { css: 'url("assets/spirit-archive.webp") center/cover no-repeat' },
-  37: { css: 'url("assets/obsidian-glass.webp") center/cover no-repeat' }
 };
 
 (() => {

@@ -4,17 +4,8 @@ const SCENES=(() => {
   const SET={
     16:{presets:{palette:['Follow palette','kame-pastel'],pastel:['Pastel','kame-pastel'],magenta:['Magenta','kame-magenta'],crimson:['Crimson','kame-crimson'],
       emerald:['Emerald aurora','kame-emerald'],night:['Night aurora','kame-night']}},
-    23:{kind:'shrine',ext:'jpg',presets:{palette:['Follow palette','shrine-bay'],original:['Original','shrine-bay']}},
-    24:{kind:'arch',ext:'jpg',presets:{palette:['Follow palette','sky-arch'],original:['Original','sky-arch']}},
-    25:{kind:'lantern',ext:'jpg',presets:{palette:['Follow palette','lantern-ridge'],original:['Original','lantern-ridge']}},
-    30:{kind:'bamboo',ext:'jpg',presets:{palette:['Follow palette','bamboo-rain'],original:['Original','bamboo-rain']}},
-    31:{kind:'conservatory',ext:'jpg',presets:{palette:['Follow palette','conservatory'],original:['Original','conservatory']}},
-    32:{kind:'tidepool',ext:'jpg',presets:{palette:['Follow palette','tide-pool'],original:['Original','tide-pool']}},
     33:{kind:'astral',ext:'webp',presets:{palette:['Follow palette','astral-blade'],original:['Original','astral-blade']}},
     34:{kind:'dunes',ext:'webp',presets:{palette:['Follow palette','desert-dunes'],original:['Original','desert-dunes']}},
-    35:{kind:'icecave',ext:'webp',presets:{palette:['Follow palette','glacial-ice'],original:['Original','glacial-ice']}},
-    36:{kind:'archive',ext:'webp',presets:{palette:['Follow palette','spirit-archive'],original:['Original','spirit-archive']}},
-    37:{kind:'obsidian',ext:'webp',presets:{palette:['Follow palette','obsidian-glass'],original:['Original','obsidian-glass']}}
   };
   const fileOf=(id,key)=>SET[id].presets[key][1]+'.'+(SET[id].ext||'webp');
   const KEY='shelf.scene.v3';
@@ -100,11 +91,11 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
 .lsc-custom .lsc-stage img{object-fit:cover;object-position:center;mask-image:none;-webkit-mask-image:none}
 .lsc-custom .lsc-fill{display:none}
 .sctb:is([data-t="16"],[data-t="23"],[data-t="24"],[data-t="25"],[data-t="30"],[data-t="31"],[data-t="32"],[data-t="33"],[data-t="34"],[data-t="35"],[data-t="36"],[data-t="37"])::before,.sctb:is([data-t="16"],[data-t="23"],[data-t="24"],[data-t="25"],[data-t="30"],[data-t="31"],[data-t="32"],[data-t="33"],[data-t="34"],[data-t="35"],[data-t="36"],[data-t="37"])>.wisp{display:none!important}
-.lsc-motion{position:absolute;inset:0;container-type:size;overflow:hidden;pointer-events:none}
-.lsc-motion>div{position:absolute;inset:0}
+.flight-layer,.lsc-motion{position:absolute;inset:0;container-type:size;overflow:hidden;pointer-events:none}
+.flight-layer>div,.lsc-motion>div{position:absolute;inset:0}
 @supports(width:1cqw){
   .lsc-snow .lsc-motion>div{margin:auto;width:min(100%,177.77778cqh);height:min(100%,56.25cqw)}
-  .lsc:not(.lsc-snow):not(.lsc-custom) .lsc-motion>div{
+  .flight-layer>div,.lsc:not(.lsc-snow):not(.lsc-custom) .lsc-motion>div{
     inset:auto auto 0 35%;transform:translateX(-35%);
     width:max(100%,177.77778cqh);height:max(100%,56.25cqw)
   }
@@ -113,11 +104,12 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
     width:max(100%,177.77778cqh);height:max(100%,56.25cqw)
   }
 }
+.flight-layer canvas{position:absolute;left:calc(100% * 1000 / 1672);top:calc(100% * 400 / 941);width:calc(100% * 160 / 1672);height:calc(100% * 128 / 941);filter:var(--f)}
 .lsc-motion i{position:absolute;display:block}
 .lsc{--f:brightness(var(--lb,1))}
-.lsc img,.lsc-fill{transition:filter .6s ease,opacity .46s cubic-bezier(.25,.1,.25,1)}
+.flight-layer,.lsc img,.lsc-fill{transition:filter .6s ease,opacity .46s cubic-bezier(.25,.1,.25,1)}
 .lsc img{filter:var(--f)}
-.lsc .foreground-layer,.lsc .island-rider{opacity:0}
+.lsc .foreground-layer{opacity:0}
 .lsc-fill{filter:blur(24px) var(--f)}
 @media (prefers-reduced-motion:reduce){.lsc img,.lsc-fill,.lsc-snow .lsc-stage::after{transition:none}}
 .lsc-themes{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -157,8 +149,66 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
   // Only one repaint in flight. Coalesce rapid cover changes and keep the
   // currently displayed painting until its replacement is fully decoded.
   function release(img) {
-    if(img.src.startsWith('blob:')) URL.revokeObjectURL(img.src);
+    if(img.src?.startsWith('blob:')) URL.revokeObjectURL(img.src);
     img.remove();
+  }
+  // A small registered tile shares the sky's cover geometry and crossfade.
+  // Sample light after grading so cached skies and fixed presets work alike.
+  let flightArt;
+  async function flightLayer(sky){
+    if(!CSS.supports('width:1cqw'))return;
+    const art=await (flightArt??=load('assets/island-flight.png'));
+    const tile=document.createElement('canvas');
+    const w=tile.width=art.naturalWidth,h=tile.height=art.naturalHeight;
+    const ctx=tile.getContext('2d',{willReadFrequently:true});
+    ctx.drawImage(art,0,0);
+    const frame=ctx.getImageData(0,0,w,h),p=frame.data;
+    const sx=sky.naturalWidth/1672,sy=sky.naturalHeight/941;
+    ctx.drawImage(sky,1000*sx,400*sy,160*sx,128*sy,0,0,160,128);
+    const skyData=ctx.getImageData(0,0,160,128).data;
+    const sample=(x,y)=>skyData.slice(4*(y*160+x),4*(y*160+x)+3);
+    const ambient=sample(37,44),rim=sample(70,63),core=sample(48,100);
+    // Trace the shoulder only. The sunset behind it also contains orange.
+    ctx.clearRect(0,0,w,h);
+    ctx.fill(new Path2D('M191 263 Q194 246 192 226 Q204 208 223 209 L236 202 Q263 204 282 235 L280 242 Q249 233 225 244 L222 240 Q204 243 191 263Z'));
+    const sleeve=ctx.getImageData(0,0,w,h).data;
+    const inkBase=[17,7,8],inkLight=[.64,.87,1];
+    const yellow=new Int16Array(w*h);
+    for(let k=0;k<yellow.length;k++)yellow[k]=p[k*4+1]-p[k*4+2];
+    const clamp=t=>Math.max(0,Math.min(1,t));
+    for(let i=0;i<p.length;i+=4){
+      const x=(i/4%w)*160/w,y=Math.floor(i/4/w)*128/h;
+      const r=p[i],g=p[i+1],b=p[i+2];
+      // The yellow paint has a pronounced green-blue separation. Its
+      // original shading controls the distance between the two sky tones.
+      const shirt=sleeve[i+3]/255;
+      const k=i/4;
+      const cloud=clamp((yellow[k]-37)/42)*clamp((y-48)/5)*(1-shirt);
+      // Partly covered rim pixels contain red from the original sunset.
+      // Use rim light there, without flattening similarly dark inner curls.
+      const outside=cloud && Math.min(yellow[k-6],yellow[k+6],yellow[k-w*6],yellow[k+w*6])<37;
+      const tone=outside?1:clamp((g-149)/88);
+      const head=x>41&&x<73&&y>24&&y<66;
+      const hair=head?clamp((136-r)/72):0;
+      const rider=Math.max(hair,shirt)*(1-cloud);
+      const opacity=Math.max(rider,cloud)*clamp((158-x)/36);
+      if(!opacity){p[i+3]=0;continue}
+      for(let j=0;j<3;j++){
+        const local=ambient[j]*.8+rim[j]*.2;
+        const ink=inkBase[j]+inkLight[j]*g;
+        const cloth=j===2?b*.68:p[i+j];
+        const shade=hair>.1&&!shirt?ink*.91+local*.09:cloth*.74+local*.26;
+        const lit=core[j]+(rim[j]-core[j])*tone;
+        p[i+j]=rider ? shade+(lit-shade)*cloud : lit;
+      }
+      p[i+3]=255*opacity;
+    }
+    ctx.putImageData(frame,0,0);
+    const layer=document.createElement('div');
+    layer.className='flight-layer';
+    layer.style.opacity=0;
+    layer.appendChild(document.createElement('div')).appendChild(tile);
+    return layer;
   }
   async function show(id,src) {
     const img=new Image();
@@ -166,9 +216,10 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
     try { await img.decode() } catch(_) { release(img); return }
     if(id!==job||!el) { release(img); return }
     const stage=el.querySelector('.lsc-stage'),fg=stage.querySelector('.foreground-layer');
-    // The rider stays above both skies throughout palette crossfades.
-    const rider=stage.querySelector('.island-rider');
+    const detail=scene===16?await flightLayer(img).catch(()=>{flightArt=null}):null;
+    if(id!==job||!el){release(img);return}
     stage.insertBefore(img,fg);
+    if(detail)stage.insertBefore(detail,fg);
     const fill=document.createElement('div');
     fill.className='lsc-fill'; fill.style.opacity=0;
     fill.style.backgroundImage='url("'+src+'")';
@@ -178,12 +229,12 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
         theme()==='aurora'?'107,255,237':'255,155,104';
       stage.style.setProperty('--sun-light','rgba('+glow+',.32)');
     }
-    const snow=scene===15,custom=!!SET[scene].kind,overlay=snow&&theme()!=='palette';
+    const snow=scene===15,overlay=snow&&theme()!=='palette';
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
       if(!img.isConnected) return;
       img.style.opacity=fill.style.opacity=1;
+      if(detail)detail.style.opacity=1;
       fg.style.opacity=overlay?'1':'0';
-      rider.style.opacity=snow||custom?'0':'1';
       setTimeout(()=>{
         while(img.previousElementSibling) release(img.previousElementSibling);
         while(fill.previousElementSibling) fill.previousElementSibling.remove();
@@ -221,7 +272,7 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
     const task=pending; pending=null;
     try {
       if(!worker) {
-        worker=new Worker('js/island-light.js?v=166');
+        worker=new Worker('js/island-light.js?v=213');
       }
       // Older Safari can still run the same colour pass in a worker if the
       // page handles decoding and encoding with an ordinary canvas.
@@ -298,10 +349,6 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
     active=key;
     const id=++job,snow=scene===15;
     pending=null;
-    if(!snow&&!kind) {
-      const rider=el.querySelector('.island-rider');
-      if(!rider.src)rider.src='assets/island-rider.svg';
-    }
     if(snow&&!palette) {
       const fg=el.querySelector('.foreground-layer');
       if(!fg.src) fg.src='assets/'+SET[15].fg+'.webp';
@@ -392,70 +439,6 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
           if(lightDevice&&i%2)continue;
           light(x,y,.55,.98,'#ffffff',3.4+i*.49,(i*.37)%1,1,0,1);
         }
-      }else if(scene===23){
-        // Horizon break glow, bay shimmer path, and cliffside stone lanterns.
-        light(63.5,55.5,24,18,'#ffe8c8',7.5,.1,.36,0,1.05,2);
-        light(15.5,74.5,4.2,7.2,'#ffcb7d',4.1,.2,.55,0,1);
-        light(27.5,76.5,4.4,7.5,'#ffcb7d',4.7,.65,.58,0,1);
-        for(let i=0;i<(lightDevice?6:11);i++){
-          const x=59+(i*3.1)%11,y=64+(i*1.6)%15;
-          light(x,y,4+i%3,.55+i%2*.22,'#fff2de',3.4+i%5*.48,(i*.31)%1,.62,18,1.25,3);
-        }
-        for(const [i,[x,y]] of [[36,66.5],[47,65],[79.5,65.5],[97,76]].entries()){
-          light(x,y,.65,1.1,'#ffe9b8',3.8+i*.55,(i*.41)%1,.8,0,1);
-        }
-      }else if(scene===24){
-        // Backlit arch glow, soft rays, and drifting sunlight across cloud tops.
-        light(84,45,28,32,'#fff0c2',7.2,0,.38,0,1.08,2);
-        light(77,48,14,22,'#fff6dc',6.8,.4,.32,0,1.04,3);
-        light(68,18,22,10,'#e8f4ff',9.5,.25,.22,12,1.15,3);
-        light(86,26,18,14,'#fff4d6',8.4,.7,.26,10,1.1,2);
-        for(const [i,[x,y,w,h]] of [[32,62,18,5],[52,56,16,4],[18,78,22,6],[46,74,14,4]].entries()){
-          if(lightDevice&&i%2)continue;
-          light(x,y,w,h,'#fff2d9',8+i*1.1,(i*.33)%1,.24,10,1.12,3);
-        }
-      }else if(scene===25){
-        // Warm paper lantern halo, drifting aurora bands, and twinkling stars.
-        light(22.3,68.5,8.5,14.5,'#ffcf85',4.4,.1,.52,0,1.02);
-        light(22.3,73.5,14,6,'#ffca80',5.2,.35,.22,0,1);
-        for(const [i,[x,y,w,h,c]] of [[46,39,26,14,'#b8ffe9'],[62,27,28,16,'#a3fff0'],[78,22,26,18,'#9be7ff'],[88,35,20,12,'#c7fff3']].entries()){
-          if(lightDevice&&i===3)continue;
-          light(x,y,w,h,c,9.5+i*1.4,(i*.29)%1,.18,9,1.14,i%2?3:2);
-        }
-        light(63,79,22,6,'#dbe8ff',8.5,.5,.18,8,1.1,3);
-        for(const [i,[x,y]] of [[5.2,11.8],[14.8,12.5],[26.5,5.5],[38.9,7.9],[47.2,12.8],[55.5,7.2],[64.8,4],[80.6,17.2],[91.5,14.8],[95,21.5]].entries()){
-          if(lightDevice&&i%2)continue;
-          light(x,y,.58,1.02,'#ffffff',3.1+i*.43,(i*.37)%1,.95,0,1);
-        }
-      }else if(scene===30){
-        // Warm wooden lantern halo, wet stone bounce, and drifting twilight bamboo mist.
-        light(69.2,61.5,8.2,13.5,'#ffcb7e',4.2,.1,.58,0,1.02);
-        light(65,80,18,7.5,'#ffc576',5.2,.35,.28,0,1.05);
-        light(49.5,24,22,16,'#ffd9a8',8.2,.2,.28,6,1.08,2);
-        light(49,54,28,18,'#cce6ff',9.4,.4,.22,12,1.16,3);
-        light(50,68,24,14,'#d5ecff',8.6,.7,.20,10,1.14,3);
-        for(const [i,[x,y,w,h]] of [[49,78,12,2.5],[48,88,16,3],[52,72,9,1.8]].entries()){
-          light(x,y,w,h,'#e6f2ff',4.5+i*.8,(i*.35)%1,.32,12,1.2,3);
-        }
-      }else if(scene===31){
-        // Crescent moon halo, warm candlelit conservatory windows, cloud-sea glow, and stars.
-        light(21.8,17.8,12,18,'#d9eeff',6.8,.15,.44,0,1.04,3);
-        light(28,68,30,12,'#ffcfa8',8.5,.3,.30,8,1.12,2);
-        for(const [i,[x,y]] of [[57,56],[66,56],[78,57],[89,57]].entries()){
-          light(x,y,7.5,12,'#ffcc80',3.8+i*.6,(i*.29)%1,.42,0,1);
-        }
-        for(const [i,[x,y]] of [[9.5,5.5],[16.8,3.8],[29.8,9.2],[35.5,5.5],[43.2,12],[51.2,4.8],[58.5,7.5]].entries()){
-          if(lightDevice&&i%2)continue;
-          light(x,y,.58,1.02,'#ffffff',3.2+i*.46,(i*.37)%1,.95,0,1);
-        }
-      }else if(scene===32){
-        // Glowing horizon break, sunlit cumulus rim, and shimmering glass tide pools.
-        light(34.5,47.5,26,16,'#ffe8c8',7.4,.1,.38,0,1.06,2);
-        light(68,31,24,18,'#fff0df',8.8,.35,.26,6,1.08,3);
-        for(const [i,[x,y,w,h]] of [[44,79,14,2.8],[59,75,11,2.2],[34,65,12,2.1],[22,69,10,1.9],[11,58,11,1.8],[48,56,14,1.9]].entries()){
-          if(lightDevice&&i%2)continue;
-          light(x,y,w,h,'#fff3e2',3.6+i*.52,(i*.31)%1,.50,15,1.22,3);
-        }
       }else if(scene===33){
         // Colossal moon halo, mirror-water path shimmer, and drifting wind-mote petals along the arc.
         light(73.5,49.5,26,34,'#e4f0ff',7.6,.1,.32,0,1.06,3);
@@ -470,31 +453,6 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
         // Minimalist breathing sheen sweeping softly along the sculptural dune ridge.
         light(59,36,28,22,'#fff2e2',8.8,.15,.20,10,1.08,3);
         light(55,66,26,20,'#e8f0ff',9.6,.55,.16,12,1.10,2);
-      }else if(scene===35){
-        // Translucent glacial archway glow, glassy meltwater mirror reflection, and subtle crystal glints.
-        light(48.5,36.5,28,24,'#c9f0ff',7.4,.1,.30,0,1.06,3);
-        light(48.5,79,28,16,'#bfe9ff',8.2,.45,.26,8,1.10,2);
-        for(const [i,[x,y,w,h]] of [[48,74,16,2.2],[38,84,12,1.9],[60,86,12,1.9]].entries()){
-          if(lightDevice&&i===2)continue;
-          light(x,y,w,h,'#e6faff',4.2+i*.7,(i*.33)%1,.36,14,1.2,3);
-        }
-      }else if(scene===36){
-        // Constellation dome & portal star twinkle, drifting light shafts, polished floor glow, and warm railing lantern.
-        light(78.6,82.8,7.4,11.5,'#ffcf82',4.0,.08,.60,0,1.03);
-        light(80,91,14,6,'#ffca7a',5.0,.3,.24,0,1.02);
-        light(50.5,56,24,28,'#d4eaff',7.6,.15,.26,0,1.06,3);
-        light(36,40,14,26,'#c8e2ff',8.6,.35,.18,8,1.10,2);
-        light(64,40,14,26,'#c8e2ff',9.2,.65,.18,8,1.10,3);
-        light(50,86,28,8,'#d6ecff',6.8,.4,.22,10,1.12,3);
-        for(const [i,[x,y]] of [[43,14],[48,22],[56,16],[60,25],[46,48],[53,53],[49,64],[55,44]].entries()){
-          if(lightDevice&&i%2)continue;
-          light(x,y,.65,1.05,'#ffffff',3.1+i*.44,(i*.37)%1,.92,0,1);
-        }
-      }else if(scene===37){
-        // Refined slow grazing sheen gliding along the frosted smoked-glass ribbons.
-        light(62,56,28,18,'#dce8ff',8.6,.15,.22,12,1.10,3);
-        light(85,72,22,20,'#e8e6ff',9.4,.45,.20,10,1.08,2);
-        light(24,24,22,18,'#d4e4ff',10.2,.7,.16,10,1.08,3);
       }else{
         // Only open stretches of sea, clear of the shoreline and rider.
         for(let i=0;i<16;i+=lightDevice?2:1){
@@ -535,7 +493,7 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
     scene=id; colours=palette;
     if(!el) {
       el=document.createElement('div'); el.className='lsc'; el.setAttribute('aria-hidden','true');
-      el.innerHTML='<div class="lsc-stage"><img class="foreground-layer" alt=""><img class="island-rider" alt=""></div>';
+      el.innerHTML='<div class="lsc-stage"><img class="foreground-layer" alt=""></div>';
       host=h; h.prepend(el);
     }
     el.classList.toggle('lsc-snow',scene===15);

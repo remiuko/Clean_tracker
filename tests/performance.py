@@ -229,7 +229,10 @@ def check_wallpapers(page):
         localStorage.setItem('shelf.ui.anim','off')
         scApply({primary:'#346dee',secondary:'#8e43cb',accent:'#3ae2ee',highlight:'#ffeedd'})
     }""")
-    for i,name in [(20,'Fluid'),(26,'Starwater'),(27,'Embers'),(28,'Caustics'),(29,'Eclipse')]:
+    assert page.locator('#sc_backgrounds button').all_text_contents() == ['Island','Astral Blade','Sand Dunes']
+    assert page.evaluate('SC_VALID_TPL') == [5,6,7,8,11,13,14,16,20,26,29,33,34]
+    assert not page.locator('[data-tp="27"],[data-tp="28"]').count()
+    for i,name in [(20,'Fluid'),(26,'Starwater'),(29,'Eclipse')]:
         page.evaluate("id=>document.querySelector('[data-tp=\"'+id+'\"]').click()",i)
         page.wait_for_function("pgbg.querySelector('canvas.fxcv')?.width>0")
         if i == 26:
@@ -264,7 +267,7 @@ def check_wallpapers(page):
         return cheap && (lightDevice || style.backdropFilter.includes('blur'))
     }""")
     assert not page.locator('.scsb .sctabs strong').count()
-    assert page.locator('.scsb .sctabs svg').count()==24
+    assert page.locator('.scsb .sctabs button:has(svg)').count()==13
     page.locator('.sc-export summary', has_text='CSS preview').click()
     assert page.locator('#sc_mock').is_visible() and page.locator('#sc_css').is_visible()
     page.locator('.sc-export summary', has_text='CSS preview').click()
@@ -288,8 +291,10 @@ def check_wallpapers(page):
 
 def check_landscapes(page):
     ev = page.evaluate
+    ev("scLs('sc.tpl','27')")
     page.reload()
     page.wait_for_function("ready")
+    assert ev("SCP.tpl") == 13
     ev("""()=>{
         localStorage.setItem('shelf.ui.match','on');
         document.body.style.minHeight='3400px';
@@ -379,25 +384,23 @@ def check_landscapes(page):
                                     (390,844,(390,219))]:
         page.set_viewport_size(dict(width=width, height=height))
         assert ev("""()=>{
-            const art=sky(), rider=pgbg.querySelector('.island-rider');
-            return [art.clientWidth,art.clientHeight,rider.clientWidth,rider.clientHeight]
-        }""") == list(expected)*2
+            return [sky().clientWidth,sky().clientHeight]
+        }""") == list(expected)
     page.set_viewport_size(original_size)
-    # The same untinted vector sits above the preset and all palette fades.
-    ev("""()=>{
-        window.rider=pgbg.querySelector('.island-rider');
-        window.riderColours=()=>{
-            const c=document.createElement('canvas');
-            c.width=40; c.height=46;
-            const ctx=c.getContext('2d');
-            ctx.drawImage(rider,-1038,-424);
-            return [[15,20],[25,32]].map(([x,y])=>Array.from(ctx.getImageData(x,y,1,1).data))
-        };
-    }""")
-    page.wait_for_function("rider.naturalWidth && getComputedStyle(rider).opacity==='1'")
-    hair, shirt = ev('riderColours()')
-    assert max(hair[:3]) < 55 and hair[3] == 255
-    assert shirt[0] > 185 and shirt[0] > shirt[1] > shirt[2] and shirt[3] == 255
+    # A single detail layer should track lighting without losing the base hues.
+    def rider_tones():
+        hair, shirt = ev("""()=>{
+            const tiles=pgbg.querySelectorAll('.flight-layer canvas');
+            if(tiles.length!==1)throw Error('Expected one flight tile');
+            const c=tiles[0],ctx=c.getContext('2d');
+            return [[53,44],[63,56]].map(([x,y])=>Array.from(
+                ctx.getImageData(x*c.width/160,y*c.height/128,1,1).data))
+        }""")
+        assert max(hair[:3]) < 65 and hair[3] > 200, hair
+        assert shirt[0] > shirt[1]+45 and shirt[1] > shirt[2] and shirt[3]>180, shirt
+        return hair,shirt
+
+    assert ev("!pgbg.querySelector('.island-rider')")
     ev("preset('emerald');preset('crimson');preset('palette')")
     src = settled(src)
     assert src.startswith('blob:')
@@ -429,6 +432,7 @@ def check_landscapes(page):
     }""")
     src = settled(src)
     assert ev('flightContrast()') > 30
+    warm_hair, warm_shirt = rider_tones()
     sky, body, fold, highlight = ev('samples()')
     assert sky[2] > sky[0] + 20
     assert all(r > g > b for r,g,b in [body,fold,highlight])
@@ -436,6 +440,8 @@ def check_landscapes(page):
     ev("scApply({primary:'#242424',secondary:'#545454',accent:'#888888',highlight:'#eeeeee'});FX.sync()")
     assert settled(src).startswith('blob:')
     assert ev('flightContrast()') > 30
+    hair, shirt = rider_tones()
+    assert hair != warm_hair and shirt != warm_shirt
     sky, *clouds = ev('samples()')
     assert max(sky)-min(sky) > 20
     assert all(max(rgb)-min(rgb)<6 for rgb in clouds)
@@ -467,14 +473,13 @@ def check_landscapes(page):
     src = settled(before)
     assert count > 0 and ev('paints') == count
     assert ev('samples()')[1:] == [body,fold,highlight]
-    assert ev("rider.isConnected && getComputedStyle(rider).opacity==='1'")
-    assert ev('riderColours()') == [hair, shirt]
+    assert ev("!pgbg.querySelector('.island-rider')")
     # Scene changes must use the right artwork and retain per-scene preferences.
-    for scene in (23,24,25,30,31,32,33,34,35,36,37):
+    for scene in (33,34):
         ev("id=>choose(id)",scene)
         src = settled(src)
         assert src.startswith('blob:'), scene
-        assert ev("document.body.dataset.theme==='palette' && getComputedStyle(rider).opacity==='0'")
+        assert ev("document.body.dataset.theme==='palette' && !pgbg.querySelector('.flight-layer')")
         ev("preset('original')")
         src = settled(src)
         assert '/assets/' in src, src

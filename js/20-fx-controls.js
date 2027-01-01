@@ -1,9 +1,9 @@
 /* Manhwa shelf - Effect sliders, Animate setting, live WebGL sky */
 /* FX: per-effect sliders (speed, intensity, backdrop dim), the Animate setting, and a live WebGL sky */
 const FX=(() => {
-  const KEY='shelf.fx.v1',DEF={ s: 50,i: 50,d: 0 },NAMES={ 20:'Fluid',26:'Starwater',27:'Embers',28:'Caustics',29:'Eclipse',13: 'Signature Flow',5: 'Sky',6: 'Rain',7: 'Topology',8: 'Halo Ring',14: 'Warp',11: 'Lava flow',16:'Island',23:'Shrine Bay',24:'Sky Arch',25:'Lantern Ridge',30:'Bamboo Rain',31:'Conservatory',32:'Tide Pool',33:'Astral Blade',34:'Sculpture Dunes',35:'Ice Vault',36:'Spirit Archive',37:'Obsidian Glass' },
-    INT={ 20:'Relief',26:'Ripple shimmer',27:'Ember density',28:'Web contrast',29:'Corona glow',13: 'Ribbon count',5: 'Cloud cover & shear',6: 'Rain density',7: 'Line density',8: 'Glow strength',14: 'Star density',11: 'Cell density',16:'Shimmer',23:'Water shimmer',24:'Arch glow',25:'Aurora & glow',30:'Lantern & mist',31:'Candle & stars',32:'Pool shimmer',33:'Moon & wind',34:'Crest glow',35:'Ice glow',36:'Stars & lantern',37:'Rim glow' },
-    SPD={ 20:'Flow speed',26:'Ripple speed',27:'Drift speed',28:'Flow speed',29:'Corona speed',13: 'Flow speed',5: 'Wind speed',6: 'Rain speed',7: 'Flow speed',8: 'Swirl speed',14: 'Warp speed',11: 'Wave speed',16:'Ripple speed',23:'Ripple speed',24:'Drift speed',25:'Twinkle speed',30:'Mist drift',31:'Twinkle speed',32:'Ripple speed',33:'Wind drift',34:'Light drift',35:'Shimmer speed',36:'Twinkle speed',37:'Rim drift' },
+  const KEY='shelf.fx.v1',DEF={ s: 50,i: 50,d: 0 },NAMES={ 20:'Fluid',26:'Starwater',29:'Eclipse',13: 'Signature Flow',5: 'Sky',6: 'Rain',7: 'Topology',8: 'Halo Ring',14: 'Warp',11: 'Lava flow',16:'Island',33:'Astral Blade',34:'Sand Dunes' },
+    INT={ 20:'Relief',26:'Ripple shimmer',29:'Corona glow',13: 'Ribbon count',5: 'Cloud cover & shear',6: 'Rain density',7: 'Line density',8: 'Glow strength',14: 'Star density',11: 'Cell density',16:'Shimmer',33:'Moon & wind',34:'Crest glow' },
+    SPD={ 20:'Flow speed',26:'Ripple speed',29:'Corona speed',13: 'Flow speed',5: 'Wind speed',6: 'Rain speed',7: 'Flow speed',8: 'Swirl speed',14: 'Warp speed',11: 'Wave speed',16:'Ripple speed',33:'Wind drift',34:'Light drift' },
     root=document.documentElement,mq=window.matchMedia? matchMedia('(prefers-reduced-motion:reduce)'):null;
   const rd=(k,d) => { try { const v=localStorage.getItem(k); return v==null? d:v } catch(_) { return d } };
   let vals={}; try { vals=JSON.parse(rd(KEY,'{}'))||{} } catch(_) { vals={} }
@@ -266,92 +266,6 @@ void main(){
  col*=mix(.74,1.06,smoothstep(.04,.52,lum));
  gl_FragColor=vec4(fin(col,gl_FragCoord.xy),1.);
 }`;
-  const embers=COMMON+`
-vec3 sparkLayer(vec2 p,float t,float scale,float speed,float density,float sz,float blur){
- vec2 q=p*scale;
- q.y-=t*speed;
- q.x+=sin(q.y*.42+t*.35)*.45;
- vec2 id=floor(q),f=fract(q)-.5;
- float h=h21(id);
- if(h<1.-density)return vec3(0.);
- float h2=h21(id+19.3),h3=h21(id+43.7);
- float sway=.22*sin(t*(1.4+h2*1.8)+h*31.);
- vec2 o=vec2((h2-.5)*.55+sway,(h3-.5)*.55);
- vec2 d=f-o;
- // Slight vertical stretch hints at upward rising speed
- d.y*=.68;
- float r=length(d);
- float heat=clamp(1.-h*.65,0.,1.);
- float pulse=.55+.45*sin(t*(2.8+h3*3.4)+h*91.);
- float core=exp(-r*r/(sz*sz));
- float halo=exp(-r*r/(sz*sz*blur*blur))*.42;
- vec3 c=mix(uMid,uCloudLit,heat);
- c=mix(c,uSun,smoothstep(.35,.95,core)*heat);
- c=mix(c,vec3(1.),smoothstep(.78,.99,core)*.55);
- return c*(core*1.15+halo)*pulse;
-}
-void main(){
- vec2 uv=gl_FragCoord.xy/uRes.xy;
- vec2 p=(uv-.5)*vec2(uRes.x/max(1.,uRes.y),1.);
- float t=uTime*.78;
- float k=clamp(uIntensity,0.,2.);
- // Smoldering dusk base with gentle rising heat haze
- float haze=fbm(vec2(p.x*1.8+sin(p.y*2.-t*.35)*.25,p.y*2.2-t*.42));
- vec3 col=mix(uHorizon*.22,uZenith*.16,uv.y);
- float warmBed=exp(-uv.y*2.6);
- col+=mix(uZenith,uMid,.55)*warmBed*(.28+.32*haze);
- col+=uCloudLit*smoothstep(.35,.92,haze)*warmBed*.22*(.5+.5*k);
- // Three depth layers of drifting embers
- float dens=clamp(.22+.24*k,.10,.62);
- float fadeY=smoothstep(.0,.12,uv.y)*(1.-smoothstep(.72,1.08,uv.y));
- vec3 sp=vec3(0.);
- sp+=sparkLayer(p+vec2(2.1,0.),t,6.5,1.15,dens*.75,.075,4.2)*.55;
- sp+=sparkLayer(p+vec2(9.4,3.7),t,11.5,1.75,dens,.052,3.4)*.88;
- sp+=sparkLayer(p+vec2(5.2,7.1),t,19.0,2.55,dens*.85,.042,2.8)*1.05;
- col+=sp*mix(.38,1.,fadeY)*(.65+.55*k);
- col*=1.-.28*dot(p,p);
- gl_FragColor=vec4(fin(col,gl_FragCoord.xy),1.);
-}`;
-  const caustics=COMMON+`
-float causticWeb(vec2 uv,float t){
- vec2 p=mod(uv*6.2831853,6.2831853)-250.;
- vec2 i=p;
- float c=1.0;
- float inten=.0048;
- for(int n=0;n<4;n++){
-  float tt=t*(1.-(3.2/float(n+1)));
-  i=p+vec2(cos(tt-i.x)+sin(tt+i.y),sin(tt-i.y)+cos(tt+i.x));
-  float dx=max(abs(sin(i.x+tt)),.0001);
-  float dy=max(abs(cos(i.y+tt)),.0001);
-  c+=1./max(.0001,length(vec2(p.x*inten/dx,p.y*inten/dy)));
- }
- c/=4.;
- c=1.17-pow(max(0.,c),1.4);
- return clamp(pow(max(0.,abs(c)),8.),0.,1.);
-}
-void main(){
- vec2 uv=gl_FragCoord.xy/uRes.xy;
- float asp=uRes.x/max(1.,uRes.y);
- vec2 q=vec2(uv.x*asp,uv.y)*.92;
- float t=uTime*.32;
- float k=clamp(uIntensity,0.,2.);
- // Dual-layer optical caustic web with slight chromatic edge split
- float w=causticWeb(q+vec2(.02*t,-.012*t),t);
- float wR=causticWeb(q+vec2(.02*t+.006,-.012*t),t);
- float wB=causticWeb(q+vec2(.02*t-.006,-.012*t),t);
- float w2=causticWeb(q*1.55+vec2(-.018*t,.015*t)+vec2(3.1,1.7),t*.82);
- vec3 waterBase=mix(uHorizon*.28,uZenith*.55,smoothstep(0.,1.,uv.y));
- waterBase=mix(waterBase,uMid*.72,fbm(q*1.4+t*.12)*.42);
- vec3 webHue=mix(uCloudLit,uSun,.52);
- vec3 col=waterBase;
- vec3 dispWeb=vec3(wR,w,wB);
- col+=mix(uMid,uCloudLit,.65)*w2*(.26+.28*k);
- col+=mix(webHue,vec3(1.),.35)*dispWeb*(.45+.58*k);
- // Subtle surface depth falloff keeping edges calm and legible
- col*=mix(.72,1.08,smoothstep(.0,.85,uv.y));
- col*=1.-.22*dot(uv-.5,uv-.5)*2.;
- gl_FragColor=vec4(fin(col,gl_FragCoord.xy),1.);
-}`;
   const eclipse=COMMON+`
 void main(){
  vec2 uv=gl_FragCoord.xy/uRes.xy;
@@ -396,7 +310,7 @@ void main(){
  col=mix(col,moonBody,disc);
  gl_FragColor=vec4(fin(col,gl_FragCoord.xy),1.);
 }`;
-  const SH={ 20:fluid,26:starwater,27:embers,28:caustics,29:eclipse,5: FS };
+  const SH={ 20:fluid,26:starwater,29:eclipse,5: FS };
   const RATE={ 5: 1.47 };
   const UN=['uAir','uBodies','uLight','uWindOffset','uRes','uTime','uIntensity','uDim','uZenith','uMid','uCloudLit','uSun','uHorizon','uTex','uTexReady'];
   let cv,gl,U,vsh,ok=null,curT=0,progs={},bad={},gone=false,ro,io,host=null,raf=0,last=0,T=0,vis=true,cs=null,tgt=null,origSync=null;

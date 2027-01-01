@@ -30,7 +30,7 @@ def check(p, url):
         await scAdd([new File([await new Promise(r=>c.toBlob(r))],'sample.png',{type:'image/png'})]);
     }""")
     wait("SC.n===1 && !scPendingCount && SCP.cur && !SC.drag && SC.goal==null")
-    ev("scSetTpl(23,false)")
+    ev("scSetTpl(33,false)")
     p.tap('#sc_studio>summary')
     p.tap('#sc_weather summary')
     assert not any('weather-particles' in req or 'steerkit' in req for req in requests)
@@ -38,7 +38,7 @@ def check(p, url):
     wait("paints>1")
     assert ev("""()=>{
       window.weather=sc_bg.querySelector('.weather-layer');
-      return weather && getComputedStyle(weather).pointerEvents==='none' && SCP.tpl===23
+      return weather && getComputedStyle(weather).pointerEvents==='none' && SCP.tpl===33
     }""")
     p.locator('#sc_weather [name=wind]').fill('-80')
     p.locator('#sc_weather [name=density]').fill('78')

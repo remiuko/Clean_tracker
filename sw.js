@@ -2,7 +2,7 @@
    Bump VER on every release, including HTML-only changes. Update the ?v=
    suffix for every changed script or stylesheet in both index.html and SHELL. */
 
-const VER='clean-shelf-v210';
+const VER='clean-shelf-v214';
 
 const SHELL=[
   './js/atmosphere.js?v=166',
@@ -18,17 +18,17 @@ const SHELL=[
   './css/05-dialogs-anilist-auth.css?v=166',
   './css/06-studio-trackers.css?v=166',
   './css/07-glass.css?v=86',
-  './css/08-fx-layout-polish.css?v=180',
+  './css/08-fx-layout-polish.css?v=212',
   './css/09-windows.css?v=104',
   './css/10-notion-editor.css?v=166',
-  './css/11-ui-fixes.css?v=174',
+  './css/11-ui-fixes.css?v=212',
   './css/12-customizer.css?v=187',
   './css/13-reading.css?v=166',
   './css/14-shelves.css?v=166',
   './css/15-verdict.css?v=166',
   './css/16-materials.css?v=174',
   './css/themes.css?v=191',
-  './css/editions.css?v=188',
+  './css/editions.css?v=211',
   './css/taste-genome.css?v=166','./js/taste-genome.js?v=154',
   './css/constellation.css?v=158','./js/constellation.js?v=195',
   // scripts (load order)
@@ -40,8 +40,8 @@ const SHELL=[
   './js/review-studio.js?v=174',
   './js/05-reviews-insights.js?v=165',
   './js/06-showcase-color-engine.js?v=147',
-  './js/06-showcase.js?v=195',
-  './js/shelf-editions.js?v=187',
+  './js/06-showcase.js?v=212',
+  './js/shelf-editions.js?v=211',
   './js/plugin-registry.js?v=195',
   './js/plugin-lab.js?v=210','./js/lab-history.js?v=205','./js/lab-covers.js?v=204','./js/lab-package.js?v=203','./js/lab-examples.js?v=206','./js/lab-library.js?v=201','./js/lab-chart.js?v=206',
   './js/07-settings-theme-data.js?v=210',
@@ -58,13 +58,12 @@ const SHELL=[
   './js/18-webgl-sky.js?v=86',
   './js/19-glass-header.js?v=86',
   './js/wallpaper-light.js?v=143',
-  './js/island-light.js?v=166',
+  './js/island-light.js?v=213',
   './assets/desktop-icons.svg',
-  './assets/island-rider.svg',
-  './js/31-landscapes.js?v=166',
+  './js/31-landscapes.js?v=214',
   './js/showcase-weather.js?v=180',
   './js/sky-cycle.js?v=180',
-  './js/20-fx-controls.js?v=180',
+  './js/20-fx-controls.js?v=212',
   './js/21-ui-pass.js?v=91',
   './js/22-window-manager.js?v=187',
   './js/visual-search.js?v=151','./js/visual-worker.js?v=151','./js/visual-dna.js?v=151','./css/visual-search.css?v=166',
