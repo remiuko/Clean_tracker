@@ -423,6 +423,14 @@ def check_chart(page,url):
     page.reload()
     page.wait_for_function('ready')
     expect(chart).to_be_visible()
+    page.evaluate('''()=>{
+      window.chartMessages=[]
+      const post=MessagePort.prototype.postMessage
+      MessagePort.prototype.postMessage=function(data,...args){
+        if(data?.books||data?.resetData)window.chartMessages.push(structuredClone(data))
+        return post.call(this,data,...args)
+      }
+    }''')
     page.evaluate("""()=>{
       const scores={story:9.5,art:8,world:7,characters:8.5}
       list=['Ember','Orbit','Tide'].map((title,i)=>clean({
@@ -432,7 +440,13 @@ def check_chart(page,url):
       draw()
     }""")
     expect(chart.locator('iframe')).to_have_attribute('sandbox','allow-scripts')
+    expect(note).to_contain_text('Choose a title')
+    assert page.evaluate('chartMessages.length')==0
+    primary=chart.get_by_label('Chart title')
+    primary.select_option(label='Ember')
     expect(note).to_contain_text('Story 9.5')
+    first=page.evaluate('chartMessages.at(-1).books[0]')
+    assert set(first)=={'title','metric','scores','average'} and first['title']=='Title 1'
     chart.get_by_text('Clash rank').click()
     expect(note).to_have_text('Clash rankings locked')
     page.evaluate("""()=>{
@@ -442,15 +456,33 @@ def check_chart(page,url):
       draw()
     }""")
     expect(note).to_have_text('#1 of 2 · 1540 Elo')
-    chart.locator('select').select_option(label='Orbit')
+    primary.select_option(label='Orbit')
     expect(note).to_have_text('#2 of 2 · 1500 Elo')
     chart.get_by_text('Reading').click()
     expect(note).to_contain_text('Chapter 33 · Latest 50 · Total —')
     page.evaluate('list[1].read=41;draw()')
     expect(note).to_contain_text('Chapter 41')
-    chart.locator('select').select_option(label='Tide')
+    primary.select_option(label='Tide')
     chart.get_by_text('Ratings').click()
     expect(note).to_have_text('Story 5 · Art — · World — · Cast —')
+    chart.get_by_label('Compare with').select_option(label='Orbit')
+    expect(note).to_contain_text('Title 2 · Story 9.5')
+    chart.get_by_label('Share names').check()
+    expect(note).to_contain_text('Orbit · Story 9.5')
+    chart.get_by_text('Reading').click()
+    assert page.evaluate('chartMessages.at(-1).books.map(b=>b.title)')==['Tide','Orbit']
+    assert page.evaluate('chartMessages.at(-1).books.every(b=>b.metric==="reading"&&!b.scores)')
+    page.evaluate('list[1].read=45;draw()')
+    expect(note).to_contain_text('Chapter 45')
+    chart.get_by_label('Stop sharing Orbit').click()
+    expect(note).not_to_contain_text('Chapter 45')
+    page.evaluate('list.splice(2,1);draw()')
+    expect(note).to_contain_text('Choose a title')
+    expect(chart.get_by_label('Share names')).not_to_be_checked()
+    assert page.evaluate('chartMessages.at(-1).resetData')
+    before=page.evaluate('chartMessages.length')
+    page.evaluate('list[0].story=3;draw()')
+    assert page.evaluate('chartMessages.length')==before
     page.set_viewport_size({'width':390,'height':844})
     assert chart.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
     page.evaluate('location.hash="lib"')

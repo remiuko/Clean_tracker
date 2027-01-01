@@ -1,9 +1,9 @@
 import {archive,readHistory,historyDialog,limit} from './lab-history.js?v=205'
 import {mountCovers} from './lab-covers.js?v=204'
 import {encodePlugin,readPlugin,uniqueName} from './lab-package.js?v=203'
-import {prepareChart,mountChart} from './lab-chart.js?v=202'
+import {prepareChart,mountChart} from './lab-chart.js?v=206'
 import {prepareRail,mountRail} from './lab-library.js?v=201'
-import {examples} from './lab-examples.js?v=202'
+import {examples} from './lab-examples.js?v=206'
 
 // This code runs inside the opaque-origin frame. Only the worker runs draft code.
 function preview(){
@@ -32,7 +32,7 @@ function preview(){
       const script=source+'\n'+`
         let canvas,ctx,books
         self.onmessage=({data})=>{
-          if(data.books){
+          if(data.books||data.resetData){
             books?.forEach(book=>book.cover?.close())
             books=data.books
             return
@@ -98,8 +98,8 @@ function preview(){
         invalidate()
       }
       port.onmessage=({data})=>{
-        if(data.books){
-          worker.postMessage(data,data.books.map(book=>book.cover).filter(Boolean))
+        if(data.books||data.resetData){
+          worker.postMessage(data,(data.books||[]).map(book=>book.cover).filter(Boolean))
           if(!data.keepFocus)pointer.x=.5
           invalidate()
           return
@@ -562,7 +562,7 @@ export function renderLab(host,signal){
         apply.textContent=target.target==='covers'?'Apply to covers':chart?'Apply to Insights':library?'Apply to library':target.target==='showcase'?'Apply to Showcase':'Apply as background'
         apply.style.cssText='width:100%;font-size:12px;border-top:1px solid var(--line);border-radius:0;padding:9px 4px'
         apply.onclick=()=>{
-          const access=target.target==='covers'?'Adds a translucent overlay to library covers. Original images stay unchanged. ':chart?'The chart receives a selected title’s name, ratings, rank, Elo and reading progress. ':library?'This layout receives up to four title names, chapters and cover thumbnails at a time. ':''
+          const access=target.target==='covers'?'Adds a translucent overlay to library covers. Original images stay unchanged. ':chart?'In Insights, choose up to four titles. The chart receives only the selected view (ratings, Clash rank or reading). Sharing names is optional. ':library?'This layout receives up to four title names, chapters and cover thumbnails at a time. ':''
           if(!busy&&confirm(access+'Run “'+row.name+'” as your '+target.target+' effect on this device, including after reload? Only apply code you trust.'))target.apply(row)
         }
         card.append(apply)

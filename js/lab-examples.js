@@ -29,6 +29,61 @@ export const examples = [
   {name:'Score prism', type:'Chart', draw:function draw({ctx, w, h, t, accent, titles, pointer}) {
   ctx.fillStyle='#101221'
   ctx.fillRect(0,0,w,h)
+  if(titles.length>1&&titles[0].metric){
+    const colors=[accent,'#64dcc5','#ffc184','#f29ec4']
+    const mode=titles[0].metric
+    ctx.textAlign='center'
+    ctx.textBaseline='middle'
+    ctx.font='12px system-ui'
+    if(mode==='ratings'){
+      const radius=Math.min(w*.33,h*.29),cx=w/2,cy=h*.43
+      const position=(i,value)=>[cx+radius*value*Math.sin(i*Math.PI/2),cy-radius*value*Math.cos(i*Math.PI/2)]
+      function trace(values,color){
+        ctx.strokeStyle=color
+        ctx.beginPath()
+        values.forEach((v,i)=>ctx.lineTo(...position(i,v/10)))
+        ctx.closePath()
+        ctx.stroke()
+      }
+      for(let n=2;n<=10;n+=2)trace([n,n,n,n],'#ffffff27')
+      ctx.fillStyle='#dce1fc'
+      ;['Story','Art','World','Cast'].forEach((label,i)=>ctx.fillText(label,...position(i,1.22)))
+      titles.forEach((book,j)=>{
+        ctx.lineWidth=2
+        ctx.fillStyle=colors[j]
+        if(book.scores.every(Number.isFinite)){
+          trace(book.scores,colors[j])
+          ctx.fillStyle=colors[j]+'16'
+          ctx.fill()
+        }
+        ctx.fillStyle=colors[j]
+        book.scores.forEach((v,i)=>{
+          if(v==null)return
+          ctx.beginPath()
+          ctx.arc(...position(i,v/10),3,0,Math.PI*2)
+          ctx.fill()
+        })
+        ctx.fillText(book.title,w*(j+.5)/titles.length,h-22,w/titles.length-10)
+      })
+    }else{
+      const rank=mode==='rank'
+      const step=h/(titles.length+1)
+      titles.forEach((book,i)=>{
+        const y=step*(i+1),limit=rank?book.rankedCount:book.total||book.latest
+        const value=rank?book.rank:book.read
+        const ratio=limit>0&&value!=null?Math.max(0,Math.min(1,rank?(limit-value+1)/limit:value/limit)):0
+        ctx.fillStyle='#30364d'
+        ctx.fillRect(22,y,w-44,7)
+        ctx.fillStyle=colors[i]
+        ctx.fillRect(22,y,(w-44)*ratio,7)
+        ctx.textAlign='left'
+        ctx.fillText(book.title,22,y-14,w*.5)
+        ctx.textAlign='right'
+        ctx.fillText(value==null?'—':(rank?'#':'Ch. ')+value+(limit?' / '+limit:''),w-22,y-14,w*.32)
+      })
+    }
+    return
+  }
   const item=titles[Math.min(titles.length-1,Math.floor(pointer.x*titles.length))]
   ctx.translate(w/2,h/2)
   const r=Math.min(w*.33,h*.31)

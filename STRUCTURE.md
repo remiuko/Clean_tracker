@@ -118,7 +118,7 @@ Backgrounding the page cancels the sample.
 Run `python tests/backup_roundtrip.py` to transfer a JSON backup between
 isolated browser profiles and check rejection of malformed records.
 
-### Plugin Lab (v205)
+### Plugin Lab (v206)
 
 Open Plug-ins → Plugin Lab (`#data/lab`) or Settings → Plug-in settings →
 Open Plugin Lab. The standard view switch disables it. All Lab modules
@@ -199,10 +199,24 @@ offline independently. Remove chart clears the selection (`ct.lab.chart`).
 The dashboard must be enabled. Score prism supports the three chart modes.
 Earlier saves retain their original code. Save the new starter for all modes.
 
-An approved chart receives a single selected title in `titles[0]`. Its
-`metric` is ratings, rank or reading. Fields are title, scores (story, art,
-world, characters), average, rank, elo, rankedCount, status, read, total
-and latest. Missing numbers are null. A null rankedCount means rankings
+Choose a title in Insights, then use Compare with to add up to three more.
+Click a selected title’s × to stop its updates. The drawing receives only
+synthetic samples until you select a title. Your selection and Share names
+choice stay in memory until reload or chart removal. Remove chart terminates
+the worker. A running plugin could remember values already shared across views.
+
+Live `titles` contains copies for the selected titles in display order. Each
+has a `title` alias (Title 1, Title 2, etc.) unless Share names is enabled.
+Only the active metric's fields are included in each update.
+
+- `metric === 'ratings'` includes scores (story, art, world, characters) and average.
+- `metric === 'rank'` includes rank, elo and rankedCount.
+- `metric === 'reading'` includes status, read, total and latest.
+
+Custom charts that assume every field is present should branch on metric.
+Editor samples have no metric. The updated Score prism starter compares
+ratings on a shared radar and reading or rank with horizontal bars.
+Missing numbers are null. A null rankedCount means rankings
 are locked. Clash ranks use the active tracker's fully rated titles, Elo
 and alphabetical tiebreak. Rank is one-based. Latest is used for progress
 only if total is unavailable. No journal, review text or artwork is sent
