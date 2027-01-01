@@ -47,7 +47,7 @@ def check(p, url):
     assert not p.locator('.weather-layer').count()
     ev("document.querySelector('[data-condition=snow]').click()")
     wait("pgbg.querySelector('.weather-layer')")
-    ev("scSetTpl(23,false)")
+    ev("scSetTpl(33,false)")
     assert ev("sc_cycle.hidden && !pgbg.hasAttribute('data-cycle') && !pgbg.querySelector('.weather-layer')")
     ev("scSetTpl(5,false)")
     p.reload()

@@ -1,0 +1,9 @@
+{
+  "format": "clean-tracker.plugin",
+  "version": 1,
+  "name": "Lunar Tide",
+  "type": "effect",
+  "code": "function draw({ctx,w,h,t,accent,pointer}){\n  const x=w*(.65+.09*(pointer.x-.5))\n  const y=h*(.32+.08*(pointer.y-.5))\n  const radius=Math.min(w,h)*.115\n  const sky=ctx.createLinearGradient(0,0,0,h)\n  sky.addColorStop(0,'#080d22')\n  sky.addColorStop(.57,'#303e65')\n  sky.addColorStop(.58,'#131e38')\n  sky.addColorStop(1,'#06091b')\n  ctx.fillStyle=sky\n  ctx.fillRect(0,0,w,h)\n  const glow=ctx.createRadialGradient(x,y,radius*.3,x,y,radius*4)\n  glow.addColorStop(0,accent+'bb')\n  glow.addColorStop(1,accent+'00')\n  ctx.fillStyle=glow\n  ctx.fillRect(0,0,w,h)\n  for(let i=1;i<100;i++){\n    ctx.globalAlpha=.36+.32*Math.cos(t*.7+i*5.73)\n    ctx.fillStyle='#d5eeff'\n    ctx.fillRect((i*.618%1)*w,(i*i*.0177%1)*h*.54,1.3,1.3)\n  }\n  ctx.globalAlpha=1\n  ctx.fillStyle='#fff3dc'\n  ctx.beginPath()\n  ctx.arc(x,y,radius,0,Math.PI*2)\n  ctx.fill()\n  for(let j=0;j<4;j++){\n    ctx.fillStyle=['#404866','#283250','#1a2341','#0d152d'][j]\n    ctx.beginPath()\n    ctx.moveTo(0,h*.58)\n    for(let i=0;i<=240;i++){\n      const u=i/240\n      const v=u*11+j*4.2+t*.015\n      const ridge=.09+.045*Math.sin(v)+.025*Math.sin(3.2*v)+.009*Math.cos(12*v)\n      ctx.lineTo(w*u,h*(.58-ridge*(1-j*.2)*(.3+Math.abs(u-.65)*2)))\n    }\n    ctx.lineTo(w,h*.58)\n    ctx.fill()\n  }\n  for(let i=1;i<150;i++){\n    const d=i/150,phase=t*(.6+d)+i*8.7\n    const cx=x+Math.sin(phase)*radius*d*.6\n    const width=radius*(.18+Math.sin(phase*1.7)*.12+.7*(1-d))\n    ctx.fillStyle=i%3?accent:'#ffedd2'\n    ctx.globalAlpha=(1-d)*(.32+.29*Math.sin(phase))\n    ctx.fillRect(cx-width,h*(.58+.42*d),width*2,1+d)\n    ctx.globalAlpha=.12\n    ctx.fillRect((i*.618%1)*w+Math.sin(phase)*8,h*(.58+.42*d),w*.055,1)\n  }\n}",
+  "ink": "#a6caff",
+  "speed": 1
+}

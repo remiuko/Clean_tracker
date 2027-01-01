@@ -122,7 +122,7 @@ html:not(.g1):not(.g2):not(.g3) #sc .scsb,#sc .scsb{position:absolute;left:0;top
   width:100%;max-width:none;box-sizing:border-box;gap:3px;
   margin:0;padding:0;overflow:visible;background:transparent;border:0;
 }
-.scsb>#sc_backgrounds{grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line);border-radius:0;padding-top:8px}
+.scsb>#sc_backgrounds{grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-radius:0;padding-top:8px}
 .scsb>.sctabs button{
   display:flex;align-items:center;justify-content:flex-start;gap:8px;
   min-width:0;min-height:36px;padding:6px 10px;border-radius:7px;
@@ -147,7 +147,7 @@ html:not(.g1):not(.g2):not(.g3) #sc .scsb,#sc .scsb{position:absolute;left:0;top
 .scsb .sc-export[open]{display:grid;gap:8px}
 @container(max-width:420px){
   .scsb .lsc-themes button{font-size:11px}
-  .scsb>#sc_tabs button{flex-direction:column;justify-content:center;gap:4px;font-size:11px;padding:6px 0}
+  .scsb>.sctabs button{flex-direction:column;justify-content:center;gap:4px;font-size:11px;padding:6px 0}
   .scsb>.fxp .fxg{grid-template-columns:1fr;gap:3px}
   .scsb .fxr{grid-template-columns:minmax(0,1fr) 46%;gap:10px;align-items:center}
   .scsb .fxr input{height:30px}
