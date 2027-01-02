@@ -73,6 +73,8 @@
     "js/themes/comick/theme.css": 45,
     "js/themes/apex/theme.css": 49,
     "js/themes/vespers/theme.css": 65,
-    "js/themes/transit/theme.css": 39
+    "js/themes/transit/theme.css": 39,
+    "js/themes/nocturne/theme.css": 131,
+    "js/themes/renaissance/theme.css": 335
   }
 }
