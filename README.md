@@ -1,4 +1,47 @@
-# Clean_tracker
+# Clean Tracker
+
+An offline manhwa tracker: https://remiuko.github.io/Clean_tracker/. Plain HTML, CSS and JavaScript with no build step. Your library stays in your browser. Merging to `main` publishes the site.
+
+## Change something
+
+Each part is one folder. Ask any AI tool to read [AGENTS.md](AGENTS.md) first: it holds the rules, and [STRUCTURE.md](STRUCTURE.md) maps the files.
+
+| To | Do this |
+|---|---|
+| Change a theme | Edit `js/themes/<name>/` |
+| Change an effect or background | Edit `js/visuals/<name>/` |
+| Change one screen | Edit `js/screens/<name>/` |
+| Change shared buttons or dialogs | Edit `css/core/buttons.css` or `css/core/windows.css` |
+
+### Add an effect
+
+1. Run `node tools/new.mjs canvas "Name"` for lines and shapes, or `shader "Name"` for clouds, water and light. It makes a working folder in `js/visuals/` and adds it to the menu.
+2. Edit `visual.js` in that folder. Sliders, pausing, frame rate and quality are handled for you.
+3. Open **Plug-ins → Plugin Lab** in the tracker to see it and time it. Choose **Test all** to compare it with the others.
+
+### Add a theme
+
+1. Run `node tools/new.mjs theme "Name"`.
+2. Set the colours in `theme.js`, and the look and button layout in `theme.css`.
+
+### Remove either
+
+Delete the folder and its line in `js/visuals/list.js` or `js/themes/list.js`. Anyone using it gets the first in the list.
+
+### Without a command line
+
+Copy a file from `tools/starters/` into a new folder, replace `NAME`, `KEY` and `ID` in it, and add the folder to `list.js`. When asked to change something, an AI tool can do all of this for you.
+
+### Before it goes live
+
+Run `node tools/bump.mjs` so browsers fetch the new files, and open a pull request. GitHub runs every test, and the site changes only after a merge to `main`.
+
+## Plug-ins
+
+Views opened from the Plug-ins page load only when opened, so they don't slow the tracker. Title Graph is the model for a separate one: its own repository and page, shown inside the tracker, with a copy of only the titles and scores it needs. `js/screens/plugins/plugins.js` lists them, and STRUCTURE.md describes what a view receives.
+
+**Plugin Lab** previews and times the real effects and backgrounds, and lets you try your own drawing before it goes in the tracker.
+
 ## Showcase colours
 
 New images are analysed on device by [Focal](https://remiuko.github.io/Colour-extraction-test/). Existing images are analysed as you browse. Open the palette window to copy a colour, reanalyse the current image or **Reanalyse all** across trackers. Saved custom colours and region picks stay in place until you choose **Use automatic** and analysis succeeds.
@@ -29,7 +72,7 @@ This is a contrast heuristic, so bright reflections may light up and small or ha
 
 ## Taste Genome
 
-Open **Insights → Taste Genome** to explore the selected shelf. Expand a genre or review tag to see its titles. All calculations run on your device and leave ratings and rankings unchanged.
+Open **Plug-ins → Taste Genome** to explore the selected shelf. Expand a genre or review tag to see its titles. All calculations run on your device and leave ratings and rankings unchanged.
 
 A genre needs two rated titles. Each title contributes its current rating or, if unrated, its average scored review. Three extra votes at the shelf average soften small samples. Clash results can shift the difference by up to half a point. Only decisive matches between titles on this shelf with the genre on one side count towards that adjustment.
 
@@ -39,7 +82,7 @@ Run `node tests/taste.mjs` and `python tests/taste.py` to check scoring and navi
 
 ## Title Graph
 
-Open **Insights → Title Graph** to explore your shelves alongside catalogue matches. The route stays at `#data/constellation` for old links. The iframe loads the independent [Title Graph](https://remiuko.github.io/Title-graph-/) on demand. Personal + links, Personal titles and My backlog compare different sets. Use Open in Clean Tracker on a personal title to return to its title page.
+Open **Plug-ins → Title Graph** to explore your shelves alongside catalogue matches. The route stays at `#data/constellation` for old links. The iframe loads the independent [Title Graph](https://remiuko.github.io/Title-graph-/) on demand. Personal + links, Personal titles and My backlog compare different sets. Use Open in Clean Tracker on a personal title to return to its title page.
 
 The same-origin frame receives a temporary snapshot of titles, AniList IDs, formats, genres, backlog flags, scores and review tags. Leaving the view releases it. The full review text, covers and notes stay out of this snapshot. The separate-tab option uses a one-time BroadcastChannel.
 

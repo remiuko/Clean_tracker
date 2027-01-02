@@ -28,7 +28,7 @@ def check(p):
     assert p.locator('[data-gd=constellation]').inner_text().strip()=='Title Graph'
     p.set_viewport_size({'width':375,'height':820})
     assert p.evaluate("document.querySelector('#constellation').scrollWidth<=document.querySelector('#constellation').clientWidth+1")
-    p.click('[data-gd=analytics]')
+    p.evaluate("location.hash='#data/analytics'")
     p.wait_for_selector('#constellation iframe',state='detached')
     p.click('[data-gd=constellation]')
     p.wait_for_selector('#constellation iframe')
