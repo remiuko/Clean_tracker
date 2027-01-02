@@ -15,6 +15,7 @@ Read only the relevant section of `STRUCTURE.md` (file map, module contracts, Pl
 - Most scripts are plain scripts sharing globals, so load order in `index.html` matters. Lazy-loaded features such as `plugin-lab.js` are ES modules.
 - CSS order matters too: later files override earlier ones.
 - Fix code in the file that owns it, not in a new patch layer.
+- React to library edits with the `shelf-change`, `shelf-draw` and `shelf-page` events. Do not reassign `save`, `draw` or `page`.
 - Subscribe to Showcase changes with `scOnChange(fn)`. Do not reassign `scApply` or `scSetTpl`.
 - Keep the existing look, themes and custom layouts unless asked to change them.
 - Respect reduced motion, touch and small screens. Clean up listeners, workers, animation frames and object URLs.

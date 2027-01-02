@@ -2,7 +2,7 @@
    Bump VER on every release, including HTML-only changes. Update the ?v=
    suffix for every changed script or stylesheet in both index.html and SHELL. */
 
-const VER='clean-shelf-v220';
+const VER='clean-shelf-v221';
 
 const SHELL=[
   './js/atmosphere.js?v=166',
@@ -35,8 +35,8 @@ const SHELL=[
   './js/00-isolate.js?v=189',
   './js/01-core.js?v=216',
   './js/library-merge.js?v=216',
-  './js/02-storage-sync.js?v=219',
-  './js/03-library-render.js?v=219',
+  './js/02-storage-sync.js?v=221',
+  './js/03-library-render.js?v=221',
   './js/04-import-export.js?v=219',
   './js/review-studio.js?v=219',
   './js/05-reviews-insights.js?v=219',
@@ -45,15 +45,15 @@ const SHELL=[
   './js/shelf-editions.js?v=211',
   './js/plugin-registry.js?v=195',
   './js/plugin-lab.js?v=220','./js/lab-history.js?v=205','./js/lab-covers.js?v=204','./js/lab-package.js?v=203','./js/lab-examples.js?v=206','./js/lab-library.js?v=219','./js/lab-chart.js?v=206',
-  './js/07-settings-theme-data.js?v=220',
-  './js/08-anilist-backup-reminder.js?v=219',
+  './js/07-settings-theme-data.js?v=221',
+  './js/08-anilist-backup-reminder.js?v=221',
   './js/09-edit-form.js?v=166',
   './js/10-popup-behaviour.js?v=91',
-  './js/11-announce-undo-titlepage.js?v=219',
+  './js/11-announce-undo-titlepage.js?v=221',
   './js/12-arena.js?v=219','./js/rating-saves.js?v=216',
   './js/13-visibility.js?v=216',
   './js/14-studio-trackers.js?v=216',
-  './js/15-covers-find-dialog.js?v=219',
+  './js/15-covers-find-dialog.js?v=221',
   './js/16-number-boxes.js?v=86',
   './js/17-match-showcase.js?v=174',
   './js/18-webgl-sky.js?v=86',

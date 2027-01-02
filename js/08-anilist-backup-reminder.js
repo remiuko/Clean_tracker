@@ -77,8 +77,7 @@ const show=() => {
   if(bk.hidden) return;
   bk.innerHTML=`<span>${days>=7? 'Your last full backup was '+Math.floor(days)+' days ago.':ch+' changes since your last full backup.'} Your library lives only on this device.</span><button class="main" data-bk="now">Back up now</button><button data-bk="later">Later</button>`;
 };
-const sv=save;
-save=function() { sv.apply(this,arguments); p('chg',+g('chg',0)+1); show() };
+addEventListener('shelf-change',() => { p('chg',+g('chg',0)+1); show() });
 bk.onclick=e => {
   const a=e.target.closest('[data-bk]')?.dataset.bk;
   if(a==='now') $('#fbx').click();
@@ -117,8 +116,7 @@ svb.onclick=e => {
     draw()
   }
 };
-const dr=draw;
-draw=function() { dr.apply(this,arguments); renderSv() };
+addEventListener('shelf-draw',renderSv);
 renderSv();
 /* ---- reading log: counts chapters added to "read" per day, for pace, streaks and the yearly summary ---- */
 const lk='shelf.log',ll=() => { try { return JSON.parse(localStorage.getItem(lk)||'{}') } catch(_) { return {} } },day=t => { const d=new Date(t); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0') };
@@ -427,18 +425,15 @@ window.shelfAlu=() => {
 };
 })();
 
-const sv2=save;
-save=function() {
-  const rows=list.map(m=>JSON.stringify(m));
-  if(ready&&pT!==null) {
+addEventListener('shelf-change',({ detail: { rows } }) => {
+  if(pT!==null) {
     const t=tot(),d=t-pT;
     // Imports, deletes and bulk edits change the title count, so they are not logged as reading.
     if(d>0&&list.length===pN&&d<=200) { const L=ll(),k=day(Date.now()); L[k]=(L[k]||0)+d; try { localStorage.setItem(lk,JSON.stringify(L)) } catch(_) { } }
     if(list.length<pN) showUndo(pN-list.length);
     pT=t; pN=list.length; snap=rows
   }
-  return sv2.call(this,rows)
-};
+});
 // Titles and chapters that arrive from another tab are not this tab's reading or deletions.
 addEventListener('shelf-library-merged',({ detail: { before,after } }) => {
   const now=JSON.parse(after);
@@ -446,9 +441,7 @@ addEventListener('shelf-library-merged',({ detail: { before,after } }) => {
   // Undo must take back only what was done here.
   if(undoSnap) undoSnap=JSON.stringify(mergeLibrary(JSON.parse(before),JSON.parse(undoSnap),now).map(entry => entry.value))
 });
-const ins0=insights;
-insights=function() {
-  ins0.apply(this,arguments);
+addEventListener('shelf-draw',() => {
   const el=$('#ins');
   if(!insOn||!list.length||!el) return;
   const L=ll(),now=new Date(),sum=(a,b) => { let n=0; for(let i=a;i<b;i++) n+=L[day(Date.now()-i*864e5)]||0; return n },
@@ -464,7 +457,7 @@ insights=function() {
   const y=document.createElement('div');
   y.setAttribute('data-g','i'); y.innerHTML=`<h3>${yr} so far</h3><p class="cap">${yl} chapter${yl===1? '':'s'} logged · ${added} title${added===1? '':'s'} added</p>${top? `<p class="cap">Top-rated new title: ${esc(top.title)} (${avg(top).toFixed(2)})</p>`:''}<p class="cap">Chapter history starts the day this was added, so older reading isn’t counted.</p>`;
   el.append(c,y)
-};
+});
 /* ---- new-chapter check: runs the AniList refresh on open, at most every 12 hours ---- */
 setTimeout(async () => {
   if(!ready||!list.some(m => m.al)||navigator.onLine===false||Date.now()-(+g('chk',0))<432e5) return;
