@@ -3,7 +3,7 @@ const PAGES=(() => {
 const {get,put}=PREFS;
 const el=(tag,id,cls)=>{const e=document.createElement(tag);if(id)e.id=id;if(cls)e.className=cls;return e};
 const dp=el('section','dp');dp.hidden=true;dp.innerHTML='<div class="crumb" id="dp_trail" aria-label="Breadcrumb"></div><div class="dp-grid"><nav id="dp_nav" class="snav" aria-label="Plug-ins and reviews"></nav><div id="dp_body"></div></div>';$('main').append(dp);
-const DT=[['reviews','Reviews',MENU_ICONS.reviews],['genome','Taste Genome',ICN.feather],['constellation','Title Graph','<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="16" r="3"/><circle cx="12" cy="5" r="3"/><circle cx="20" cy="15" r="2"/><path d="M7 14l4-6m3-1 5 6M8 16l10-1"/></svg>'],['dashboard','Tracker Insights',ICN.trend],['lab','Plugin Lab','<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6m-5 0v7L4 20q0 1 2 1h12q2 0 2-1l-6-10V3M8 14h8"/></svg>']];
+const DT=[['reviews','Reviews',MENU_ICONS.reviews],['genome','Taste Genome',ICN.feather],['constellation','Title Graph','<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="16" r="3"/><circle cx="12" cy="5" r="3"/><circle cx="20" cy="15" r="2"/><path d="M7 14l4-6m3-1 5 6M8 16l10-1"/></svg>'],['dashboard','Tracker Insights',ICN.trend],['calendar','Calendar','<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>'],['lab','Plugin Lab','<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6m-5 0v7L4 20q0 1 2 1h12q2 0 2-1l-6-10V3M8 14h8"/></svg>']];
 const loadLab=()=>import('../plugin-lab/plugin-lab.js?v=230');
 const hasLabBackground=(target='background')=>{try{return !!localStorage.getItem('ct.lab.'+target)}catch{return false}};
 function resetLabBackground(target){
@@ -16,6 +16,7 @@ const views={
   lab:()=>loadLab().then(m=>m.renderLab),
   reviews:async()=>reviewStudio.render,
   dashboard:()=>import('../insights/tracker-insights.js?v=230').then(m=>m.openInsights),
+  calendar:()=>import('../calendar/calendar.js?v=235').then(m=>m.renderCalendar),
   genome:()=>import('../taste-genome/taste-genome.js?v=230').then(m=>m.renderGenome),
   constellation:()=>import('../title-graph/title-graph.js?v=230').then(m=>m.renderMap)
 };

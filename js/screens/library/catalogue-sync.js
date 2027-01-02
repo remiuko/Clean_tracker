@@ -3,6 +3,7 @@
    MangaBaka turns AniList ids into MangaUpdates ids. Both ask to be credited, see credit(). */
 const CHAPTER_API='https://cleantracker-fu-ambhdvc9dpg9atef.uksouth-01.azurewebsites.net/api/chapters?ids=';
 const MATCHES=KEY+'.chapter-ids',MATCH_RETRY=30*864e5;
+const RELEASES=KEY+'.releases';
 
 /** Runs job over items, a few at a time. A job that returns false stops the rest. */
 async function inParallel(items,width,job) {
@@ -63,6 +64,19 @@ async function matchChapterIds(items) {
   return { ids: saved,failed }
 }
 
+/** The days new chapters came out: AniList id to [date, first chapter, last chapter], oldest first. Kept on this device only. */
+function savedReleases() {
+  try { return JSON.parse(localStorage.getItem(RELEASES))||{} } catch(_) { return {} }
+}
+
+/** Remembers the release days just found, and forgets titles that left the library. */
+function keepReleases(found) {
+  if(!Object.keys(found).length) return;
+  const linked=new Set(list.map(m => String(m.al)));
+  const all=Object.entries({ ...savedReleases(),...found }).filter(([al]) => linked.has(al));
+  try { localStorage.setItem(RELEASES,JSON.stringify(Object.fromEntries(all))) } catch(_) { }
+}
+
 /** Raises `latest` to the newest English chapter. Never lowers it, so a number typed by hand is kept. */
 async function syncChapters(items,progress) {
   const { ids,failed }=await matchChapterIds(items),byId=new Map();
@@ -70,7 +84,7 @@ async function syncChapters(items,progress) {
     const id=ids[m.al];
     if(typeof id==='string') byId.set(id,[...(byId.get(id)||[]),m])
   });
-  const out={ raised: 0,found: 0,failed };
+  const out={ raised: 0,found: 0,failed },releases={};
   let done=0;
   await inParallel(chunks([...byId.keys()],5),2,async part => {
     try {
@@ -81,6 +95,8 @@ async function syncChapters(items,progress) {
         const hit=answer.chapters[id]&&answer.chapters[id].any;
         if(!hit||!(hit.chapter>0)) continue;
         out.found++;
+        const days=(answer.chapters[id].recent||[]).map(x => [x.date,x.from,x.chapter]);
+        byId.get(id).forEach(m => releases[m.al]=days.length? days:[[hit.date,hit.chapter,hit.chapter]]);
         byId.get(id).forEach(m => { if(hit.chapter>(+m.latest||0)) { m.latest=hit.chapter; out.raised++ } })
       }
       progress(done+=part.length,byId.size);
@@ -88,6 +104,7 @@ async function syncChapters(items,progress) {
       if(answer.retryAfter) return false
     } catch(_) { out.failed=true; return false }
   });
+  keepReleases(releases);
   return out
 }
 
