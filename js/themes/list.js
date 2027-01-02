@@ -3,7 +3,7 @@
    Anyone who was using a removed theme gets Main. Folder names are in saved settings, so don't rename them.
    Raise THEMES_VERSION whenever a .js or .css file inside these folders changes.
      offline: pictures the theme needs without a connection. Paintings are saved when they are first shown. */
-const THEMES_VERSION=227;
+const THEMES_VERSION=238;
 const THEMES_LIST=[
   { name:'main' },
   { name:'github' },
@@ -12,6 +12,8 @@ const THEMES_LIST=[
   { name:'comick' },
   { name:'apex' },
   { name:'vespers' },
+  { name:'nocturne' },
+  { name:'renaissance' },
   { name:'transit' }
 ];
 

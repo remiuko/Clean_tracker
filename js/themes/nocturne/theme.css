@@ -1,0 +1,376 @@
+/* Nocturne. Its colours are in theme.js. Every rule here starts with this theme, so nothing else changes. */
+html:is([data-skin='nocturne'], [data-plate='nocturne']) {
+  --noc-font-ui: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  --noc-font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --noc-radius: 10px;
+  --noc-btn-radius: 8px;
+  --noc-dlg-radius: 12px;
+  --noc-amber: #f2a65a;
+  --noc-amber-soft: rgba(242, 166, 90, 0.16);
+  --noc-amber-line: rgba(242, 166, 90, 0.56);
+  --noc-cerulean: #78bce0;
+  --noc-glass: rgba(9, 20, 30, 0.58);
+  --noc-glass-strong: rgba(8, 18, 28, 0.78);
+  --noc-glass-nav: rgba(7, 16, 24, 0.72);
+  --noc-glass-hover: rgba(18, 36, 52, 0.74);
+  --noc-glass-active: rgba(242, 166, 90, 0.16);
+  --noc-line: rgba(186, 222, 245, 0.16);
+  --noc-line-strong: rgba(186, 222, 245, 0.3);
+  --noc-ink: #edf5fb;
+  --noc-ink-soft: #b2cde0;
+  --noc-ink-muted: #7fa2ba;
+  --noc-cta-bg: #f2a65a;
+  --noc-cta-fg: #0b1620;
+  --noc-cta-hover: #f7b874;
+  --noc-shadow: 0 12px 32px rgba(2, 8, 14, 0.42);
+  --noc-shadow-sm: 0 4px 16px rgba(2, 8, 14, 0.28);
+  --noc-badge-bg: rgba(7, 16, 24, 0.84);
+  --skin-radius: var(--noc-radius);
+  --skin-btn-radius: var(--noc-btn-radius);
+  --bar-fill: var(--noc-glass);
+  --pane-line: var(--noc-line);
+  --surf: var(--noc-glass-strong);
+  --acc: var(--noc-amber);
+  --t1: var(--noc-ink);
+  --t2: var(--noc-ink-soft);
+  --t3: var(--noc-ink-muted);
+  --trim: inset 0 0 0 1px var(--noc-line);
+  color-scheme: dark;
+}
+
+html:is([data-skin='nocturne'], [data-plate='nocturne'])[data-mode='light'] {
+  --noc-amber: #b8611e;
+  --noc-amber-soft: rgba(184, 97, 30, 0.12);
+  --noc-amber-line: rgba(184, 97, 30, 0.5);
+  --noc-cerulean: #24668a;
+  --noc-glass: rgba(244, 248, 251, 0.74);
+  --noc-glass-strong: rgba(246, 250, 253, 0.9);
+  --noc-glass-nav: rgba(242, 247, 251, 0.82);
+  --noc-glass-hover: rgba(255, 255, 255, 0.9);
+  --noc-glass-active: rgba(184, 97, 30, 0.12);
+  --noc-line: rgba(16, 42, 62, 0.14);
+  --noc-line-strong: rgba(16, 42, 62, 0.26);
+  --noc-ink: #0d2130;
+  --noc-ink-soft: #314e63;
+  --noc-ink-muted: #527086;
+  --noc-cta-bg: #b8611e;
+  --noc-cta-fg: #fdf9f4;
+  --noc-cta-hover: #9f5217;
+  --noc-shadow: 0 12px 32px rgba(13, 33, 48, 0.14);
+  --noc-shadow-sm: 0 4px 16px rgba(13, 33, 48, 0.08);
+  --noc-badge-bg: rgba(244, 248, 251, 0.9);
+  color-scheme: light;
+}
+
+/* Theme picker swatch */
+[data-set='theme:Nocturne'] .sw {
+  background:
+    radial-gradient(circle at 68% 42%, rgba(242, 166, 90, 0.85) 0%, rgba(242, 166, 90, 0) 24%),
+    linear-gradient(180deg, rgba(88, 138, 168, 0.25) 0%, rgba(7, 16, 24, 0.72) 100%),
+    url('nocturne-small.webp') 62% center / cover no-repeat !important;
+  border: 1px solid rgba(186, 222, 245, 0.28) !important;
+}
+
+/* The painting's own shape, and the part to keep in view */
+html[data-skin='nocturne'] {
+  --art-ratio: calc(16 / 9);
+  --focus-x: 62%;
+}
+
+/* Full-bleed misty pagoda artwork */
+html[data-skin='nocturne'][data-painted]:not([data-plain-theme]) #theme_bg::before {
+  inset: 0 !important;
+  background-position: 62% center !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+  filter: saturate(1.04) brightness(0.92);
+}
+
+html[data-skin='nocturne'][data-painted][data-mode='light']:not([data-plain-theme]) #theme_bg::before {
+  filter: saturate(0.94) brightness(1.06) contrast(0.94);
+}
+
+html[data-skin='nocturne'][data-painted]:not([data-plain-theme]) #theme_bg::after {
+  inset: 0 !important;
+  background:
+    radial-gradient(ellipse 68% 60% at 66% 42%, transparent 0%, rgba(7, 16, 24, 0.2) 72%, rgba(7, 16, 24, 0.54) 100%),
+    linear-gradient(180deg, rgba(7, 16, 24, 0.42) 0%, rgba(7, 16, 24, 0.08) 26%, rgba(7, 16, 24, 0.34) 68%, rgba(7, 16, 24, 0.72) 100%) !important;
+}
+
+html[data-skin='nocturne'][data-painted][data-mode='light']:not([data-plain-theme]) #theme_bg::after {
+  background:
+    radial-gradient(ellipse 72% 62% at 66% 42%, rgba(232, 240, 246, 0.16) 0%, rgba(232, 240, 246, 0.58) 76%, rgba(232, 240, 246, 0.84) 100%),
+    linear-gradient(180deg, rgba(232, 240, 246, 0.64) 0%, rgba(232, 240, 246, 0.42) 32%, rgba(232, 240, 246, 0.72) 72%, rgba(232, 240, 246, 0.9) 100%) !important;
+}
+
+html[data-skin='nocturne'][data-edition] body {
+  font-family: var(--noc-font-ui);
+  color: var(--noc-ink);
+}
+
+html[data-skin='nocturne'][data-edition] :is(.cnt, .rk, .rnk, .num, #shown, #scc, .shelf-count, .stat-v) {
+  font-family: var(--noc-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-skin='nocturne'][data-edition] :is(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--noc-amber) !important;
+  outline-offset: 2px !important;
+}
+
+@layer window-material {
+  /* Header — sleek frosted mist bar */
+  html[data-skin='nocturne'][data-edition][data-mode] #nav {
+    background: var(--noc-glass-nav) !important;
+    background-color: var(--noc-glass-nav) !important;
+    backdrop-filter: blur(16px) saturate(1.22) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(1.22) !important;
+    border-bottom: 1px solid var(--noc-line) !important;
+    box-shadow: 0 4px 24px rgba(2, 8, 14, 0.22) !important;
+  }
+
+  html[data-skin='nocturne'][data-edition][data-mode] #nav :is(#trk, .nl, .sch) {
+    background: var(--noc-glass) !important;
+    border: 1px solid var(--noc-line) !important;
+    border-radius: var(--noc-btn-radius) !important;
+    box-shadow: none !important;
+  }
+
+  html[data-skin='nocturne'][data-edition][data-mode] #nav .sch input {
+    color: var(--noc-ink) !important;
+    font-family: var(--noc-font-ui) !important;
+  }
+
+  html[data-skin='nocturne'][data-edition][data-mode] #nav .sch input::placeholder {
+    color: var(--noc-ink-muted) !important;
+  }
+
+  html[data-skin='nocturne'][data-edition][data-mode] #nav :is(#trk button, .nl button, .um button, #um_me) {
+    background: transparent !important;
+    border-radius: calc(var(--noc-btn-radius) - 2px) !important;
+    color: var(--noc-ink-soft) !important;
+    font-family: var(--noc-font-ui) !important;
+    font-weight: 500 !important;
+    box-shadow: none !important;
+    transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease !important;
+  }
+
+  html[data-skin='nocturne'][data-edition][data-mode] #nav :is(.um button, #um_me) {
+    background: var(--noc-glass) !important;
+    border: 1px solid var(--noc-line) !important;
+    border-radius: var(--noc-btn-radius) !important;
+  }
+
+  html[data-skin='nocturne'][data-edition][data-mode] #nav :is(#trk button, .nl button, .um button, #um_me):hover {
+    background: var(--noc-glass-hover) !important;
+    color: var(--noc-ink) !important;
+    border-color: var(--noc-line-strong) !important;
+  }
+
+  html[data-skin='nocturne'][data-edition][data-mode] #nav #trk button:is(.on, [aria-pressed='true'], [aria-selected='true']) {
+    background: var(--noc-glass-active) !important;
+    border: 1px solid var(--noc-amber-line) !important;
+    color: var(--noc-ink) !important;
+  }
+
+  html[data-skin='nocturne'][data-edition][data-mode] #nav .nl button:is(.on, [aria-current='page']) {
+    color: var(--noc-ink) !important;
+    background: var(--noc-glass-active) !important;
+    box-shadow: inset 0 -2px 0 var(--noc-amber) !important;
+  }
+
+  /* Showcase & library frosted bars */
+  html[data-skin='nocturne'][data-edition][data-mode] #lib :is(.sct, .head > div:first-child, #tabs, #sorts, #views, #io, #selbar) {
+    background: var(--noc-glass) !important;
+    backdrop-filter: blur(14px) saturate(1.18) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(1.18) !important;
+    border: 1px solid var(--noc-line) !important;
+    border-radius: var(--noc-radius) !important;
+    box-shadow: var(--noc-shadow-sm) !important;
+  }
+
+  html[data-skin='nocturne'][data-edition][data-mode] #lib #io {
+    padding: 4px !important;
+    gap: 2px !important;
+  }
+
+  html[data-skin='nocturne'][data-edition][data-mode] #lib .find {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    width: fit-content !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+
+  html[data-skin='nocturne'][data-edition][data-mode] #lib .head h2 {
+    font-family: var(--noc-font-ui) !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.02em !important;
+    color: var(--noc-ink) !important;
+  }
+
+  html[data-skin='nocturne'][data-edition][data-mode] #lib :is(#shown, #sc_hint, #scc, .shelf-heading small) {
+    color: var(--noc-ink-soft) !important;
+  }
+
+  html[data-skin='nocturne'][data-edition][data-mode] #lib #tabs button,
+  html[data-skin='nocturne'][data-edition][data-mode] #lib #sorts button,
+  html[data-skin='nocturne'][data-edition][data-mode] #lib #views button,
+  html[data-skin='nocturne'][data-edition][data-mode] #lib #fb,
+  html[data-skin='nocturne'][data-edition][data-mode] #lib #io button,
+  html[data-skin='nocturne'][data-edition][data-mode] #lib #selbar button,
+  html[data-skin='nocturne'][data-edition][data-mode] #lib .head > div:last-child button,
+  html[data-skin='nocturne'][data-edition][data-mode] #sc :is(.sct button, #nx_customize, #view-painting) {
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    border-radius: var(--noc-btn-radius) !important;
+    color: var(--noc-ink-soft) !important;
+    font-family: var(--noc-font-ui) !important;
+    font-weight: 500 !important;
+    box-shadow: none !important;
+    transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease !important;
+  }
+
+  html[data-skin='nocturne'][data-edition][data-mode] #lib :is(#fb, .head > div:last-child button),
+  html[data-skin='nocturne'][data-edition][data-mode] #sc :is(.sct button, #nx_customize, #view-painting) {
+    background: var(--noc-glass) !important;
+    backdrop-filter: blur(12px) saturate(1.16) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(1.16) !important;
+    border-color: var(--noc-line) !important;
+    color: var(--noc-ink) !important;
+    box-shadow: var(--noc-shadow-sm) !important;
+  }
+
+  html[data-skin='nocturne'][data-edition][data-mode] #lib :is(#tabs, #sorts, #views, #io, #selbar, .head > div:last-child) button:hover,
+  html[data-skin='nocturne'][data-edition][data-mode] #lib #fb:hover,
+  html[data-skin='nocturne'][data-edition][data-mode] #sc :is(.sct button, #nx_customize, #view-painting):hover {
+    background: var(--noc-glass-hover) !important;
+    border-color: var(--noc-line-strong) !important;
+    color: var(--noc-ink) !important;
+  }
+
+  html[data-skin='nocturne'][data-edition][data-mode] #lib :is(#tabs, #sorts, #views) button:is(.on, [aria-pressed='true'], [aria-selected='true']),
+  html[data-skin='nocturne'][data-edition][data-mode] #lib #fb:is(.on, [aria-expanded='true']) {
+    background: var(--noc-glass-active) !important;
+    border-color: var(--noc-amber-line) !important;
+    color: var(--noc-ink) !important;
+  }
+
+  html[data-skin='nocturne'][data-edition][data-mode] #lib #tabs button::after {
+    background: var(--noc-amber) !important;
+  }
+
+  /* Primary lantern-amber CTA */
+  html[data-skin='nocturne'][data-edition][data-mode] #lib #tabrow #add,
+  html[data-skin='nocturne'][data-edition][data-mode] #lib #list .lib-empty button.main {
+    background: var(--noc-cta-bg) !important;
+    border: 1px solid var(--noc-cta-bg) !important;
+    border-radius: var(--noc-btn-radius) !important;
+    color: var(--noc-cta-fg) !important;
+    font-weight: 600 !important;
+    box-shadow: 0 6px 18px rgba(242, 166, 90, 0.24) !important;
+    transition: background-color 140ms ease, transform 140ms ease, box-shadow 140ms ease !important;
+  }
+
+  html[data-skin='nocturne'][data-edition][data-mode] #lib #tabrow #add:hover,
+  html[data-skin='nocturne'][data-edition][data-mode] #lib #list .lib-empty button.main:hover {
+    background: var(--noc-cta-hover) !important;
+    border-color: var(--noc-cta-hover) !important;
+    transform: translateY(-1px) !important;
+  }
+
+  /* Clean frosted cards, empty state, shelf items & resume strip */
+  html[data-skin='nocturne'][data-edition][data-mode] #lib #list:not(.rows) article:not(.pick),
+  html[data-skin='nocturne'][data-edition][data-mode] #lib #list.rows .row,
+  html[data-skin='nocturne'][data-edition][data-mode] #lib .shelf-item,
+  html[data-skin='nocturne'][data-edition][data-mode] #lib .lib-empty,
+  html[data-skin='nocturne'][data-edition][data-mode] #strip-resume {
+    /* No blur here: one for each card halves the scrolling speed, and the mist behind them looks the same without it. */
+    background: var(--noc-glass) !important;
+    border: 1px solid var(--noc-line) !important;
+    border-radius: var(--noc-radius) !important;
+    box-shadow: var(--noc-shadow-sm) !important;
+    transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease !important;
+  }
+
+  html[data-skin='nocturne'][data-edition][data-mode] #lib #list:not(.rows) article:not(.pick):hover,
+  html[data-skin='nocturne'][data-edition][data-mode] #lib #list.rows .row:hover,
+  html[data-skin='nocturne'][data-edition][data-mode] #lib .shelf-item:hover {
+    background: var(--noc-glass-hover) !important;
+    border-color: var(--noc-line-strong) !important;
+    transform: translateY(-2px) !important;
+  }
+
+  html[data-skin='nocturne'][data-edition][data-mode] #strip-resume {
+    border-bottom: 2px solid var(--noc-amber) !important;
+  }
+
+  html[data-skin='nocturne'][data-edition][data-mode] #lib :is(.rk, .rnk, .rank) {
+    background: var(--noc-badge-bg) !important;
+    color: var(--noc-amber) !important;
+    border: 1px solid var(--noc-amber-line) !important;
+    border-radius: 6px !important;
+    font-family: var(--noc-font-mono) !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+
+  /* Shelf headings */
+  html[data-skin='nocturne'][data-edition][data-mode] #lib .shelf-heading {
+    background: var(--noc-glass) !important;
+    backdrop-filter: blur(12px) saturate(1.14) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(1.14) !important;
+    border: 1px solid var(--noc-line) !important;
+    border-radius: var(--noc-radius) !important;
+    padding: 8px 12px !important;
+  }
+
+  html[data-skin='nocturne'][data-edition][data-mode] #lib .shelf-heading h2 {
+    color: var(--noc-ink) !important;
+  }
+
+  /* Frosted dialogs & popovers */
+  html[data-skin='nocturne'][data-edition][data-mode] :is(#um_dlg, dialog, .dlg, .um-pop, .nx-pop) {
+    background: var(--noc-glass-strong) !important;
+    backdrop-filter: blur(22px) saturate(1.24) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(1.24) !important;
+    border: 1px solid var(--noc-line-strong) !important;
+    border-radius: var(--noc-dlg-radius) !important;
+    box-shadow: var(--noc-shadow) !important;
+    color: var(--noc-ink) !important;
+  }
+
+  html[data-skin='nocturne'][data-edition][data-mode] #um_dlg button {
+    border-radius: var(--noc-btn-radius) !important;
+  }
+
+  html[data-skin='nocturne'][data-edition][data-mode] #um_dlg button:is(.on, [aria-pressed='true'], [aria-selected='true'], [data-on='true']) {
+    background: var(--noc-glass-active) !important;
+    border-color: var(--noc-amber-line) !important;
+    color: var(--noc-ink) !important;
+    box-shadow: none !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html[data-skin='nocturne'][data-edition][data-mode] :is(button, article, .row, .shelf-item) {
+      transition: none !important;
+      transform: none !important;
+    }
+  }
+}
+
+/* How far into a title you are, under the chapter */
+html[data-skin='nocturne'] #lib #strip-resume .shelf-item[style*='--gauge']::after {
+  content: '';
+  background: linear-gradient(90deg, var(--noc-amber) var(--gauge), var(--noc-line-strong) 0);
+}
+
+/* Space between the card edge and the words under a cover */
+html[data-skin='nocturne'] #lib #list:not(.rows) article :is(h2 a, .ch) {
+  margin-left: 8px;
+}
+html[data-skin='nocturne'] #lib #list:not(.rows) article .nx-q {
+  margin: 0 5px 5px 0;
+}

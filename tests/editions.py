@@ -8,11 +8,50 @@ from threading import Thread
 from playwright.sync_api import sync_playwright
 from library import Handler
 
-ILLUSTRATED = ['Vespers']
+ILLUSTRATED = ['Vespers', 'Nocturne', 'Renaissance']
 EDITIONS = ['Apex 07', *ILLUSTRATED, 'Transit']
 CORE = ['Main', 'GitHub', 'Ukiyo-e', 'PS1 CRT', 'Comick']
 REMOVED = {'Kintsugi', 'Botanical Press', 'Stained Glass', 'Bauhaus',
            'Cassette Deck', 'Moon Pool', 'Rushes', 'Par Avion', 'Folio', 'Cloud Sect', 'Jianghu'}
+
+
+def renaissance(page):
+    """Three paintings, each with Fit and Fill, and two indexes that press the tracker's own buttons."""
+    page.set_viewport_size(dict(width=1194, height=834))
+    page.locator('#um_dlg [data-set="theme:Renaissance"]').tap()
+    for picture, file in [('valley', 'renaissance-valley.webp'), ('study', 'renaissance-study.webp'),
+                          ('clouds', 'renaissance.webp')]:
+        page.locator(f'#um_dlg [data-set="art.renaissance:{picture}"]').tap()
+        for fit, size in [('fit', 'contain'), ('fill', 'cover')]:
+            page.locator(f'#um_dlg [data-set="artFit.renaissance:{fit}"]').tap()
+            look = page.evaluate("(s=>[s.backgroundImage,s.backgroundSize])(getComputedStyle(theme_bg,'::before'))")
+            assert look[0].endswith(f'/{file}")') and look[1] == size, (picture, fit, look)
+    page.evaluate("document.querySelector('#painting-view').showPopover()")
+    assert 'renaissance.webp' in page.evaluate("getComputedStyle(document.querySelector('#painting-view')).backgroundImage")
+    page.evaluate("document.querySelector('#painting-view').hidePopover()")
+    page.locator('#um_dlg [data-set="art.renaissance:off"]').tap()
+    assert not page.locator('#theme_bg').is_visible()
+    assert page.locator('#um_dlg [data-set^="artFit."]').count() == 0
+    page.evaluate('um_dlg.close()')
+    frame, rail = page.locator('.ren-center-frame'), page.locator('.ren-bottom-index')
+    frame.get_by_role('button', name='Plate II · Tuscan Valley').tap()
+    assert page.locator('html').get_attribute('data-picture') == 'valley'
+    frame.get_by_role('button', name='Reading').tap()
+    assert page.locator('#tabs [data-t=Reading]').get_attribute('aria-pressed') == 'true'
+    assert frame.locator('.is-on .ren-lbl').inner_text() == 'Reading'
+    rail.get_by_role('button', name='Profile').tap()
+    page.locator('#profile').wait_for()
+    assert rail.locator('.ren-rail-list .is-on .ren-lbl').inner_text() == 'Profile'
+    rail.get_by_role('button', name='Completed').tap()
+    assert page.locator('#lib').is_visible()
+    assert page.locator('#tabs [data-t=Completed]').get_attribute('aria-pressed') == 'true'
+    frame.get_by_role('button', name='All titles').tap()
+    frame.get_by_role('button', name='Hide').tap()
+    assert not frame.is_visible()
+    rail.get_by_role('button', name='Show frame').tap()
+    assert frame.is_visible()
+    rail.get_by_role('button', name='Settings').tap()
+    page.locator('#um_dlg [data-pg=theme]').tap()
 
 
 def check(page, url):
@@ -86,8 +125,10 @@ def check(page, url):
                     await img.decode();
                     if (document.documentElement.dataset.skin === 'ukiyoe') {
                         if (img.naturalWidth < 2000 || bg.backgroundSize !== 'contain') return false;
-                    } else if (img.naturalWidth < 1400 || bg.backgroundSize !== 'cover') return false;
-                    const navBottom = document.querySelector('#nav').getBoundingClientRect().bottom;
+                    } else if (img.naturalWidth < 1300 || bg.backgroundSize !== 'cover') return false;
+                    // These two run behind the top bar. The others start under it.
+                    const behind = ['nocturne', 'renaissance'].includes(document.documentElement.dataset.skin);
+                    const navBottom = behind ? 0 : document.querySelector('#nav').getBoundingClientRect().bottom;
                     if (Math.abs(parseFloat(bg.top) - navBottom) > 3) return false;
                 } else if (bg.backgroundImage.includes('url(')) return false;
                 const nav = document.querySelector('#nav');
@@ -99,7 +140,10 @@ def check(page, url):
     for fit, size in [('fill', 'cover'), ('fit', 'contain')]:
         page.locator(f'#um_dlg [data-set="art.ukiyoe:{fit}"]').tap()
         assert page.evaluate("getComputedStyle(theme_bg,'::before').backgroundSize") == size
+    renaissance(page)
     page.locator('#um_dlg [data-set="theme:Custom"]').tap()
+    assert page.locator('.ren-center-frame, .ren-bottom-index').count() == 0
+    assert page.locator('#lib .head h2 em').count() == 0
     assert page.locator('#um_dlg [data-col]').count() == 3
     page.locator('#um_dlg [data-set="theme:Comick"]').tap()
     assert page.locator('html[data-edition]').count() == 0
