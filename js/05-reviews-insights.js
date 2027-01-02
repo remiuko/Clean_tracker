@@ -170,7 +170,7 @@ function composeReview(m){
  <div class="rmeta"><select data-d="mode" aria-label="Mode"><option ${d.mode==='Reading'? 'selected':''}>Reading</option><option ${d.mode==='Finished'? 'selected':''}>Finished</option><option ${d.mode==='Re-reading'? 'selected':''}>Re-reading</option></select><input data-d="context" value="${esc(d.context)}" placeholder="Context, e.g. Tournament arc" aria-label="Context"></div>
  <textarea data-d="text" rows="3" placeholder="Your thoughts at this point in the story…">${esc(d.text)}</textarea>
  <div class="tags">${chips('good')}${chips('bad')}${tagSel('good')}${tagSel('bad')}</div>
- ${d.attachments.length? `<div class="atts">${d.attachments.map((k,j) => `<div><img loading="lazy" decoding="async" src="${src({ cover: k })}" alt="Attachment ${j+1}"><button type="button" data-rv="unattach:${j}" aria-label="Remove attachment">×</button></div>`).join('')}</div>`:''}
+ ${d.attachments.length? `<div class="atts">${d.attachments.map((k,j) => `<div><img decoding="async" data-cover="${esc(k)}" alt="Attachment ${j+1}"><button type="button" data-rv="unattach:${j}" aria-label="Remove attachment">×</button></div>`).join('')}</div>`:''}
  <input type="file" id="reviewFiles" accept="image/*" multiple hidden>
  <div class="ract"><button type="button" data-rv="draft">Save draft</button><button type="button" data-rv="discard">${armD? 'Tap again':'Discard'}</button><button type="button" data-rv="attach">${clip}Attach</button>${d.id? '<button type="button" data-rv="cancel">Cancel</button>':''}<button type="button" class="post" data-rv="post">${d.id? 'Save':'Post'}</button></div></div>`;
 
@@ -203,7 +203,7 @@ function reviewRow(m,x,index){
         ${x.context?`<span>${esc(x.context)}</span>`:''}
       </div>
       ${x.text.length>300?`<details class="full-review"><summary>${esc(x.text.slice(0,155))}…</summary><p>${esc(x.text)}</p></details>`:x.text?`<p>${esc(x.text)}</p>`:''}
-      ${at.length?`<div class="review-photos">${at.map(k=>`<img src="${src({cover:k})}" alt="Review attachment">`).join('')}</div>`:''}
+      ${at.length?`<div class="review-photos">${at.map(k=>`<img data-cover="${esc(k)}" alt="Review attachment">`).join('')}</div>`:''}
       ${reviewTags(x)}
     </article>`
 }

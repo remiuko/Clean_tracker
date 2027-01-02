@@ -32,8 +32,8 @@ def check(page, url):
             if(key==='data/users/me/shelf')readOrder.push('titles');
             return get.call(this,key)
         };
-        const getAll=IDBObjectStore.prototype.getAll;
-        IDBObjectStore.prototype.getAll=function(...args){
+        const getAll=IDBObjectStore.prototype.getAllKeys;
+        IDBObjectStore.prototype.getAllKeys=function(...args){
             if(args[0]?.lower==='data/users/me/shelf/covers/')readOrder.push('art');
             return getAll.apply(this,args)
         };

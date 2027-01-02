@@ -32,8 +32,8 @@ def check(page):
         assert page.locator('.vs-results span').first.inner_text()==title
     page.click('.vs-close')
     page.wait_for_selector('#visualSearch',state='detached')
-    page.evaluate("""()=>{
-        covers.testcover3=covers.testcover0;
+    page.evaluate("""async()=>{
+        await putCover('testcover3',covers.testcover0);
         for(let i=0;i<42;i++)list.push(clean({...list[1],title:'Extra '+i}));
         draw()
     }""")

@@ -1,8 +1,8 @@
 import {fingerprint,compare,width,height} from './visual-dna.js?v=151';
 
 const cache=new WeakMap();
-const hasArt=m=>/^data:image\//.test(covers[m.cover]);
-const source=m=>covers[m.cover+'_th'+thSize()]||covers[m.cover];
+const hasArt=m=>hasCover(m.cover);
+const source=m=>{const small=m.cover+'_th'+thSize();return hasCover(small)?small:m.cover};
 
 export async function findSimilar(reference){
   if(!list.includes(reference)||!hasArt(reference)||document.querySelector('#visualSearch'))return;
@@ -23,7 +23,7 @@ export async function findSimilar(reference){
     </div>`;
   const get=s=>dialog.querySelector(s);
   const results=get('.vs-results'),progress=get('.vs-progress');
-  get('.vs-reference img').src=source(reference);
+  get('.vs-reference img').dataset.cover=source(reference);
   get('.vs-reference strong').textContent=reference.title;
   const rows=[],others=scopedList().filter(m=>m!==reference&&hasArt(m));
   let mode='overall',worker,pending,skipped=0;
@@ -49,8 +49,8 @@ export async function findSimilar(reference){
     rows.sort((a,b)=>b.scores[mode]-a.scores[mode]);
     for(const {m,scores} of rows.slice(0,12)){
       const button=document.createElement('button');
-      button.innerHTML='<img loading="lazy" alt=""><span></span><b></b>';
-      button.querySelector('img').src=source(m);
+      button.innerHTML='<img alt=""><span></span><b></b>';
+      button.querySelector('img').dataset.cover=source(m);
       button.querySelector('span').textContent=m.title;
       button.querySelector('b').textContent=Math.round(100*scores[mode])+'%';
       button.onclick=()=>{
@@ -73,20 +73,21 @@ export async function findSimilar(reference){
       worker=new Worker(new URL('./visual-worker.js?v=151',import.meta.url),{type:'module'});
   }catch{}
   async function read(m){
-    const art=covers[m.cover],hit=cache.get(m);
+    const art=artOf(m.cover),hit=cache.get(m);
     if(hit?.art===art)return hit.data;
     let data;
     if(worker){
-      data=await new Promise(resolve=>{
+      const picture=await loadCover(source(m));
+      if(worker)data=await new Promise(resolve=>{
         const timer=setTimeout(stop,12000);
         pending=value=>{clearTimeout(timer);pending=null;resolve(value)};
         worker.onmessage=e=>pending(e.data);
         worker.onerror=stop;
-        worker.postMessage(source(m));
+        worker.postMessage(picture);
       });
     }
     if(!data&&dialog.open){
-      const img=await decodeCover(art);
+      const img=await decodeCover(await loadCover(m.cover));
       if(!dialog.open)return;
       const canvas=document.createElement('canvas');
       canvas.width=width;canvas.height=height;
@@ -94,7 +95,7 @@ export async function findSimilar(reference){
       ctx.drawImage(img,0,0,width,height);
       data=fingerprint(ctx.getImageData(0,0,width,height).data);
     }
-    if(data&&art===covers[m.cover])cache.set(m,{art,data});
+    if(data&&art===artOf(m.cover))cache.set(m,{art,data});
     return data;
   }
   try{

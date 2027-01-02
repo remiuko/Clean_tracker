@@ -212,10 +212,8 @@ async function start() {
     // Queue the small title snapshot before the much larger image transaction.
     const titles=ref.load();
     let displayed=false,coverError=false;
-    const artwork=covRef.onSnapshot(sn=>{
-      sn.docs.forEach(d=>covers[d.id]=d.data().d);
-      if(displayed)draw()
-    },()=>{coverError=true;warn('Couldn’t load covers. Reload to try again.')});
+    const artwork=readArtwork().then(()=>{if(displayed)draw()},
+      ()=>{coverError=true;warn('Couldn’t load covers. Reload to try again.')});
     await Promise.all([titles,ui]).then(async ([items])=>{
       // Large image collections must not block access to the title list.
       await Promise.race([artwork,new Promise(done=>setTimeout(done,140))]);
@@ -292,14 +290,12 @@ function showMerged(merged) {
   loadNewCovers()
 }
 
-/** Loads pictures another tab added since this one opened. */
-function loadNewCovers() {
-  const keys=new Set(list.flatMap(m => [m.cover,...extra(m),...(m.reviews||[]).flatMap(r => r.attachments||[]),...(m.reviewDraft?.attachments||[])]));
-  for(const k of keys) if(k&&covRef&&!(k in covers)) covRef.doc(k).onSnapshot(s => {
-    if(!s.exists||k in covers) return;
-    covers[k]=s.data().d;
-    queueDraw()
-  },() => {})
+/** Finds pictures another tab added since this one opened. */
+async function loadNewCovers() {
+  if(!covRef) return;
+  const known=coverKeys.size;
+  try { noteCovers(await run('readonly',o => o.getAllKeys(coverRange()))) } catch(_) { return }
+  if(coverKeys.size!==known) queueDraw()
 }
 
 /**
@@ -363,13 +359,100 @@ function save(rows=list.map(m=>JSON.stringify(m))) {
 }
 
 
+/* ---- pictures. Title covers and review photos stay in the database until something shows them.
+   coverKeys names every saved picture. `covers` holds the ones in memory: Showcase images, pictures
+   that could not be saved, and the most recently used of the rest. ---- */
+const COVER_PATH='data/users/me/shelf/covers/',COVER_MEMORY=24e6;
+const coverRange=() => IDBKeyRange.bound(COVER_PATH,COVER_PATH+'\uffff');
+const coverKeys=new Set(),coverReads=new Map(),coverStamps=new Map(),recentCovers=new Map();
+let recentSize=0;
+const isPicture=d => typeof d==='string'&&/^data:image\//.test(d);
+const noteCovers=paths => paths.forEach(p => coverKeys.add(p.slice(COVER_PATH.length)));
+
+/** True if this picture exists, in memory or saved. */
+const hasCover=k => !!k&&(coverKeys.has(k)||isPicture(covers[k]));
+/** Identifies a picture's current contents without reading it. Empty if there is none. */
+const artOf=k => hasCover(k)? k+':'+(coverStamps.get(k)||0):'';
+
+/** Lists the saved pictures and loads the Showcase ones, which are needed at once. */
+function readArtwork() {
+  return run('readonly',o => {
+    const keys=o.getAllKeys(coverRange()),index=o.get(COVER_PATH+'showcase');
+    keys.onsuccess=() => noteCovers(keys.result);
+    index.onsuccess=() => {
+      const saved=index.result?.d;
+      if(typeof saved!=='string') return;
+      covers.showcase=saved;
+      let images=[];
+      try { images=JSON.parse(saved) } catch(_) { }
+      if(Array.isArray(images)) for(const image of images) for(const end of ['','t','m','s']) {
+        const k=String(image?.id)+end,picture=o.get(COVER_PATH+k);
+        picture.onsuccess=() => { if(picture.result) covers[k]=picture.result.d }
+      }
+    };
+    return keys
+  })
+}
+
+/** Marks a saved picture as just used, and lets go of the oldest ones beyond the memory limit. */
+function keepRecent(k) {
+  recentSize-=recentCovers.get(k)||0;
+  recentCovers.delete(k);
+  recentCovers.set(k,covers[k].length);
+  recentSize+=covers[k].length;
+  for(const [old,size] of recentCovers) {
+    if(recentSize<=COVER_MEMORY||old===k) break;
+    recentCovers.delete(old);
+    recentSize-=size;
+    delete covers[old]
+  }
+}
+
 /**
- * Stores one image.
+ * Reads one picture, from memory if it is there.
  *
  * Args:
  *   k (string): Image key.
- *   d (string): Data URL.
+ *
+ * Returns:
+ *   Promise<string>: Data URL, or an empty string if there is no such picture.
  */
+async function loadCover(k) {
+  if(isPicture(covers[k])) {
+    if(recentCovers.has(k)) keepRecent(k);
+    return covers[k]
+  }
+  if(!covRef||!coverKeys.has(k)) return '';
+  if(!coverReads.has(k)) {
+    coverReads.set(k,run('readonly',o => o.get(COVER_PATH+k)).then(saved => {
+      // It may have been replaced or removed during the read.
+      if(!isPicture(covers[k])) {
+        if(!coverKeys.has(k)||!isPicture(saved?.d)) return '';
+        covers[k]=saved.d;
+        keepRecent(k)
+      }
+      return covers[k]
+    },() => '').finally(() => coverReads.delete(k)))
+  }
+  return coverReads.get(k)
+}
+
+/** Every picture in this library, for exports. */
+async function allCovers() {
+  if(!covRef) return { ...covers };
+  let keys;
+  const saved=await run('readonly',o => { keys=o.getAllKeys(coverRange()); return o.getAll(coverRange()) });
+  return { ...Object.fromEntries(keys.result.map((p,i) => [p.slice(COVER_PATH.length),saved[i]?.d])),...covers }
+}
+
+/** Forgets a picture here. The saved copy is removed by the caller. */
+function forgetCover(k) {
+  recentSize-=recentCovers.get(k)||0;
+  recentCovers.delete(k);
+  coverKeys.delete(k);
+  delete covers[k]
+}
+
 /**
  * Redraws at most once per frame, however many images were just saved.
  */
@@ -416,43 +499,56 @@ const checkedThumbs=new Set();
 function checkLibraryThumb(event) {
   const img=event.target,k=img.dataset?.th;
   if(!k) return;
-  const key=k+'_th'+thSize(),cached=covers[key];
-  if(!cached||checkedThumbs.has(key)||img.getAttribute('src')!==cached) return;
+  const key=k+'_th'+thSize();
+  if(img._thumb!==key||checkedThumbs.has(key)) return;
   if(event.type==='load') {
     try {
       if(hasCoverArt(img)) { checkedThumbs.add(key); return }
     } catch(_) { /* Use the original if the thumbnail can't be read. */ }
   }
-  delete covers[key];
-  const original=thumb({cover:k});
-  document.querySelectorAll(`#lib img[src][data-th="${CSS.escape(k)}"]`).forEach(copy=>copy.src=original);
+  forgetCover(key);
+  loadThumb(k).then(original=>{
+    if(original)document.querySelectorAll(`#lib img[src][data-th="${CSS.escape(k)}"]`).forEach(copy=>{copy._thumb='';copy.src=original})
+  });
   if(covRef) covRef.doc(key).delete().catch(()=>{});
 }
 for(const event of ['load','error']) $('#lib').addEventListener(event,checkLibraryThumb,true);
 
 /**
- * Returns a small copy of a cover for the library, making it in the background.
+ * Reads a small copy of a cover for the library, making one in the background if needed.
  *
  * Args:
- *   m (Object): Title record.
+ *   k (string): Cover key.
  *
  * Returns:
- *   string: The thumbnail if ready, otherwise the original image.
+ *   Promise<string>: The thumbnail if ready, otherwise the original image.
  */
 const thQueue=new Set(),attemptedThumbs=new Set();
 const thSize=() => { try { return localStorage.getItem('shelf.ui.q')==='600'? 600:900 } catch(e) { return 900 } };
 let thBusy=false;
-function thumb(m) {
-  const t=covers[m.cover+'_th'+thSize()];
-  if(t) return t;
-  const d=covers[m.cover];
-  if(!/^data:image\//.test(d))return "";
+async function loadThumb(k) {
+  const key=k+'_th'+thSize(),small=hasCover(key)&&await loadCover(key);
+  if(small) return small;
+  const d=await loadCover(k);
   // Small images are already light, and GIFs must stay animated.
-  if(d.length>120000&&!d.startsWith('data:image/gif')&&!attemptedThumbs.has(m.cover+'_th'+thSize())) {
-    thQueue.add(m.cover);
+  if(d.length>120000&&!d.startsWith('data:image/gif')&&!attemptedThumbs.has(key)) {
+    thQueue.add(k);
     nextThumb()
   }
   return d
+}
+
+/**
+ * Puts a cover into an image: the full picture for data-cover, a small copy for data-th.
+ * A picture already in memory appears at once, so redrawing a page does not blink.
+ */
+async function showCover(img) {
+  const full=img.dataset.cover,k=full||img.dataset.th,key=full||k+'_th'+thSize();
+  img._wanted=true;
+  const d=isPicture(covers[key])? covers[key]:await (full? loadCover(k):loadThumb(k));
+  if(!d||!img._wanted||img.hasAttribute('src')||(img.dataset.cover||img.dataset.th)!==k) return;
+  img._thumb=!full&&d===covers[key]? key:'';
+  img.src=d
 }
 
 /**
@@ -466,11 +562,11 @@ function thumb(m) {
  */
 const coverGlows=new Map();
 function coverGlow(key,img,host) {
-  const art=covers[key],saved=coverGlows.get(key);
+  const art=artOf(key),saved=coverGlows.get(key);
   const show=url => host.style.setProperty('--glow',`url("${url}")`);
   if(saved?.art===art){show(saved.url);return}
   const make=() => {
-    if(!img.naturalWidth||covers[key]!==art) return;
+    if(!img.naturalWidth||artOf(key)!==art) return;
     const small=document.createElement('canvas'),soft=document.createElement('canvas');
     try {
       small.width=8;small.height=12;soft.width=48;soft.height=72;
@@ -502,7 +598,7 @@ function nextThumb() {
     if(renderActivity.paused){thBusy=false;return}
     try {
       attemptedThumbs.add(k+'_th'+size);
-      const original=covers[k],im=await decodeCover(original);
+      const stamp=artOf(k),im=await decodeCover(await loadCover(k));
       if(im.naturalWidth<=size) return; // Already small enough. Avoid a second JPEG encode.
       const c=document.createElement('canvas');
       try {
@@ -522,12 +618,16 @@ function nextThumb() {
           reader.readAsDataURL(blob)
         },'image/jpeg',.9));
         const out=await checkCoverJPEG(encoded);
-        if(covers[k]!==original) return;
+        if(artOf(k)!==stamp) return;
         const key=k+'_th'+size;
         checkedThumbs.add(key);
         covers[key]=out;
-        if(size===thSize()) document.querySelectorAll(`img[src][data-th="${CSS.escape(k)}"]`).forEach(e => e.src=out);
-        if(covRef) await covRef.doc(key).set({ d: out })
+        if(size===thSize()) document.querySelectorAll(`img[src][data-th="${CSS.escape(k)}"]`).forEach(e => { e._thumb=key; e.src=out });
+        if(covRef) {
+          await covRef.doc(key).set({ d: out });
+          coverKeys.add(key);
+          keepRecent(key)
+        }
       } finally { c.width=c.height=0 }
     } catch(e) { /* Leave the original displayed if conversion fails. */ }
     finally {
@@ -542,10 +642,22 @@ function nextThumb() {
 
 addEventListener('shelf-render-activity',nextThumb);
 
+/**
+ * Stores one image.
+ *
+ * Args:
+ *   k (string): Image key. Showcase keys start with s and stay in memory.
+ *   d (string): Data URL.
+ */
 async function putCover(k,d,refresh=queueDraw) {
   covers[k]=d;
+  coverStamps.set(k,(coverStamps.get(k)||0)+1);
   try {
-    if(covRef) await covRef.doc(k).set({ d }); else localStorage.setItem(KEY+'.c',JSON.stringify(covers))
+    if(covRef) {
+      await covRef.doc(k).set({ d });
+      coverKeys.add(k);
+      if(covers[k]===d&&!k.startsWith('s')) keepRecent(k)
+    } else localStorage.setItem(KEY+'.c',JSON.stringify(covers))
   } catch(e) {
     warn('That cover couldn’t be saved.')
   }
@@ -554,7 +666,7 @@ async function putCover(k,d,refresh=queueDraw) {
 
 const extra=m => String(m.gallery||'').split(',').filter(k => /^[\w-]+$/.test(k));
 
-const imgs=m => [m.cover,...extra(m)].filter(k => k&&src({ cover: k }));
+const imgs=m => [m.cover,...extra(m)].filter(hasCover);
 
 let lbm=null,lbn=0,arm=false;
 
@@ -569,7 +681,7 @@ function lightbox(i) {
 function draw_lb() {
   const k=imgs(lbm);
   arm=false;
-  $('#lb').innerHTML=`<div class="ctl"><span id="cnt"></span><button data-a="close">Close</button></div><div class="track">${k.map((x,n) => `<img src="${src({ cover: x })}" alt="Image ${n+1}">`).join('')}</div><div class="ctl"><button data-a="prev">‹ Prev</button><button data-a="next">Next ›</button><button data-a="cover">Make cover</button><button data-a="del">Remove</button><button data-a="add">Add images</button></div>`;
+  $('#lb').innerHTML=`<div class="ctl"><span id="cnt"></span><button data-a="close">Close</button></div><div class="track">${k.map((x,n) => `<img data-cover="${esc(x)}" data-eager alt="Image ${n+1}">`).join('')}</div><div class="ctl"><button data-a="prev">‹ Prev</button><button data-a="next">Next ›</button><button data-a="cover">Make cover</button><button data-a="del">Remove</button><button data-a="add">Add images</button></div>`;
 
   const t=$('#lb .track');
   t.onscroll=() => {

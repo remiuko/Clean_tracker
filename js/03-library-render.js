@@ -45,11 +45,6 @@ async function shrink(file,o={}) {
   }
 }
 
-const src=m => {
-  const d=covers[m.cover];
-  return /^data:image\//.test(d)? esc(d):''
-};
-
 const avg=m => {
   const a=CATS.map(k => m[k]).filter(v => v!==''&&v!=null).map(Number).filter(Number.isFinite);
   return a.length? a.reduce((x,y) => x+y,0)/a.length:null
@@ -107,14 +102,29 @@ const coverLoader=typeof IntersectionObserver==='function'?new IntersectionObser
   for(const {target:img,isIntersecting} of entries){
     if(!img.isConnected)continue;
     if(isIntersecting){
-      if(!img.hasAttribute('src'))img.src=thumb({cover:img.dataset.th})
-    }else img.removeAttribute('src')
+      showCover(img);
+      // Library cards reserve the space, so only they can let go off screen.
+      if(img.dataset.cover)coverLoader.unobserve(img)
+    }else if(img.dataset.th){img._wanted=false;img.removeAttribute('src')}
   }
 },{rootMargin:'900px 0px'}):null;
+
+// Any view can add <img data-cover="key">. It loads when it comes near the screen,
+// or straight away with data-eager or when the picture is already in memory.
+new MutationObserver(records=>{
+  for(const {addedNodes} of records)for(const node of addedNodes){
+    if(node.nodeType!==1)continue;
+    for(const img of node.matches('img[data-cover]')?[node]:node.querySelectorAll('img[data-cover]')){
+      if('eager' in img.dataset||!coverLoader||isPicture(covers[img.dataset.cover]))showCover(img);
+      else coverLoader.observe(img)
+    }
+  }
+}).observe(document.body,{childList:true,subtree:true});
 
 function releaseCover(img){
   if(!img||!coverLoader)return;
   coverLoader.unobserve(img);
+  img._wanted=false;
   img.removeAttribute('src')
 }
 
@@ -171,15 +181,15 @@ function renderLibraryCards(rows){
       else cv.style.removeProperty('--read');
       entry.read=m.read;entry.total=m.total;entry.latest=m.latest;entry.rel=m.rel
     }
-    const art=covers[m.cover];
+    const art=artOf(m.cover);
     if(entry.cover!==m.cover||entry.art!==art||entry.quality!==quality){
       const old=cv.firstElementChild;
       releaseCover(old);
-      if(/^data:image\//.test(art)){
+      if(art){
         const img=new Image();
         img.alt='';img.draggable=false;img.decoding='async';img.dataset.th=m.cover;
         old.replaceWith(img);
-        if(!coverLoader)img.src=thumb(m);
+        if(!coverLoader)showCover(img);
         entry.img=img;entry.styled=false
       }else{
         const placeholder=document.createElement('span');
@@ -370,7 +380,7 @@ window.trackerRailPage=(offset,filter)=>{
   const total=selOn?0:matchedTitles.length;
   offset=filter===libraryFilter?Math.max(0,Math.min(offset,4*Math.floor((total-1)/4))):0;
   const items=matchedTitles.slice(offset,Math.min(total,offset+4)).map(({m,i})=>({
-    title:String(m.title),read:Number(m.read)||0,index:i,src:m.cover?thumb(m):''
+    title:String(m.title),read:Number(m.read)||0,index:i,cover:String(m.cover),art:artOf(m.cover)
   }));
   return {total,offset,filter:libraryFilter,items}
 };
@@ -678,9 +688,9 @@ function page() {
   const trophy='<svg viewBox="0 0 24 24" width="17" height="17" stroke="currentColor" fill="none" stroke-width="1.8" aria-hidden="true"><path d="M6 3h12v6a6 6 0 0 1-12 0zM6 5H2v2q0 5 5 5m11-7h4v2q0 5-5 5m-5 3v5m-5 1h10"/></svg>';
   const fa=document.activeElement,fk=fa&&fa.dataset&&fa.dataset.d,fp=fa&&fa.selectionStart;
   $('#page').innerHTML=`<button class="back" data-p="back">← Back</button>
-    <div class="hd title-hero">${src(m)?'<div class="cover-glow" aria-hidden="true"></div>':''}
+    <div class="hd title-hero">${hasCover(m.cover)?'<div class="cover-glow" aria-hidden="true"></div>':''}
       <div class="cover-column">
-        <button class="cv" data-p="cover" aria-label="Cover images">${src(m)?`<img src="${src(m)}" alt="" style="${look(m)}">`:'<span class="ph">Add cover</span>'}</button>
+        <button class="cv" data-p="cover" aria-label="Cover images">${hasCover(m.cover)?`<img data-cover="${esc(m.cover)}" data-eager alt="" style="${look(m)}">`:'<span class="ph">Add cover</span>'}</button>
         <button class="all-covers" data-p="cover"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5-11 11"/></svg>${count?'View all covers ('+count+')':'Add images'}</button>
       </div>
       <div class="book-info">
@@ -813,7 +823,7 @@ function open_(i,section='',manual=false) {
 
   pic=[];
 
-  $('#f').innerHTML=`<label>Title<div class="tsw"><input name="title" value="${esc(m.title)}" required autocomplete="off" placeholder="${manual?'Enter title':'Type to search '+(window.TRK&&(editing===null? TRK.nov():TRK.nov(m))? 'novels':'AniList')}"><span class="tsi" aria-hidden="true">⌕</span><div id="ts_res" hidden></div></div></label><input type="hidden" name="genre" value="${esc(m.genre)}"><input type="hidden" name="al" value="${esc(m.al||'')}"><input type="hidden" name="mal" value="${esc(m.mal||'')}"><input type="hidden" name="latest" value="${esc(m.latest)}"><div id="frame"><img id="prev" alt="Cover preview, drag to reposition" draggable="false" style="${look(m)}" ${src(m)? `src="${src(m)}"`:'hidden'}></div><input type="hidden" name="pos" value="${xy(m.pos).join(' ')}"><input type="hidden" name="fit" value="${m.fit==='contain'? 'contain':'cover'}"><div class="cvp"><div class="cvr"><small>Drag the preview to reposition</small><button type="button" id="rs" class="ghost">Reset</button></div><div class="cvr"><span>Cover size</span><div class="seg" role="group" aria-label="Cover size"><button type="button" data-fit="cover" aria-pressed="${m.fit==='contain'? 'false':'true'}">Fill</button><button type="button" data-fit="contain" aria-pressed="${m.fit==='contain'? 'true':'false'}">Fit</button></div></div><div class="zrow"><div class="cvr"><span>Zoom</span><b id="zv"></b></div><input type="range" class="zr" name="zoom" min="1" max="3" step="0.05" value="${zoomOf(m)}" aria-label="Zoom"></div><div class="cvr"><span>Cover quality</span><div class="seg" role="group" aria-label="Cover quality"><button type="button" data-cq="standard" title="Up to about 400 KB" aria-pressed="${cq()==='high'? 'false':'true'}">Standard</button><button type="button" data-cq="high" title="Up to about 800 KB" aria-pressed="${cq()==='high'? 'true':'false'}">High</button></div></div></div><label class="addpic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8M3 17l5-5 5 5 4-4 4 4M19 2v6m-3-3h6"/><circle cx="9" cy="8" r="1"/></svg><span>${src(m)? 'Add images':'Add cover'}</span><input type="file" id="pic" accept="image/*" multiple></label><small id="picn"></small><div class="two"><label>Status<select name="status">${TABS.map(s => `<option value="${s}" ${s===m.status? 'selected':''}>${L(s)}</option>`).join('')}</select></label><label>Release<select name="rel"><option value="">Unknown</option>${RELS.map(r => `<option value="${r}" ${r===m.rel? 'selected':''}>${r}</option>`).join('')}</select></label></div><div class="two">${inp('read','Chapters read')}${inp('total','Total chapters')}</div><label>Link (where you read it)<input name="link" type="url" inputmode="url" autocomplete="off" placeholder="Paste a page link" value="${esc(m.link||'')}"></label><small id="f_rn"></small>
+  $('#f').innerHTML=`<label>Title<div class="tsw"><input name="title" value="${esc(m.title)}" required autocomplete="off" placeholder="${manual?'Enter title':'Type to search '+(window.TRK&&(editing===null? TRK.nov():TRK.nov(m))? 'novels':'AniList')}"><span class="tsi" aria-hidden="true">⌕</span><div id="ts_res" hidden></div></div></label><input type="hidden" name="genre" value="${esc(m.genre)}"><input type="hidden" name="al" value="${esc(m.al||'')}"><input type="hidden" name="mal" value="${esc(m.mal||'')}"><input type="hidden" name="latest" value="${esc(m.latest)}"><div id="frame"><img id="prev" alt="Cover preview, drag to reposition" draggable="false" style="${look(m)}" ${hasCover(m.cover)? `data-cover="${esc(m.cover)}" data-eager`:'hidden'}></div><input type="hidden" name="pos" value="${xy(m.pos).join(' ')}"><input type="hidden" name="fit" value="${m.fit==='contain'? 'contain':'cover'}"><div class="cvp"><div class="cvr"><small>Drag the preview to reposition</small><button type="button" id="rs" class="ghost">Reset</button></div><div class="cvr"><span>Cover size</span><div class="seg" role="group" aria-label="Cover size"><button type="button" data-fit="cover" aria-pressed="${m.fit==='contain'? 'false':'true'}">Fill</button><button type="button" data-fit="contain" aria-pressed="${m.fit==='contain'? 'true':'false'}">Fit</button></div></div><div class="zrow"><div class="cvr"><span>Zoom</span><b id="zv"></b></div><input type="range" class="zr" name="zoom" min="1" max="3" step="0.05" value="${zoomOf(m)}" aria-label="Zoom"></div><div class="cvr"><span>Cover quality</span><div class="seg" role="group" aria-label="Cover quality"><button type="button" data-cq="standard" title="Up to about 400 KB" aria-pressed="${cq()==='high'? 'false':'true'}">Standard</button><button type="button" data-cq="high" title="Up to about 800 KB" aria-pressed="${cq()==='high'? 'true':'false'}">High</button></div></div></div><label class="addpic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8M3 17l5-5 5 5 4-4 4 4M19 2v6m-3-3h6"/><circle cx="9" cy="8" r="1"/></svg><span>${hasCover(m.cover)? 'Add images':'Add cover'}</span><input type="file" id="pic" accept="image/*" multiple></label><small id="picn"></small><div class="two"><label>Status<select name="status">${TABS.map(s => `<option value="${s}" ${s===m.status? 'selected':''}>${L(s)}</option>`).join('')}</select></label><label>Release<select name="rel"><option value="">Unknown</option>${RELS.map(r => `<option value="${r}" ${r===m.rel? 'selected':''}>${r}</option>`).join('')}</select></label></div><div class="two">${inp('read','Chapters read')}${inp('total','Total chapters')}</div><label>Link (where you read it)<input name="link" type="url" inputmode="url" autocomplete="off" placeholder="Paste a page link" value="${esc(m.link||'')}"></label><small id="f_rn"></small>
 <div class="bar"><button class="main" value="save">Save title</button><button value="x" formnovalidate>Cancel</button>${i===null? '':'<button type="button" id="del">Delete</button>'}</div>`;
 
   dlgEl.returnValue='';
@@ -1358,9 +1368,9 @@ function renderShelves(tracker,filtered,query){
     root.hidden=false;
     const title=HOME.sections[id][0],items=rows.slice(0,10);
     const key=JSON.stringify([caption,items.map(({m,i,a})=>[i,m.title,m.cover,m.read,m.total,m.latest,m.readAt,m.bm,m.pos,m.zoom,m.fit,m.coverShape,a,elo?ARENA.eloOf(m):0])]);
-    if(root.shelfKey===key&&items.every(({m},j)=>root.images[j]===covers[m.cover]))continue;
+    if(root.shelfKey===key&&items.every(({m},j)=>root.images[j]===artOf(m.cover)))continue;
     root.shelfKey=key;
-    root.images=items.map(({m})=>covers[m.cover]);
+    root.images=items.map(({m})=>artOf(m.cover));
     root.setAttribute('aria-label',title);
     root.innerHTML=`<div class="shelf-heading"><h2><button class="fold-shelf" aria-controls="strip-${id}">${title}<svg aria-hidden="true" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></button></h2><small>${caption}</small>
       <button aria-label="Previous titles in ${title}" disabled>‹</button><button aria-label="More titles in ${title}">›</button></div>
@@ -1371,8 +1381,8 @@ function renderShelves(tracker,filtered,query){
         // Visual scales have a known denominator. Never convert Elo into a percentage.
         const gauge=id==='ranking'&&!elo?a*10:id==='resume'&&total?percent:null;
         const scale=gauge!==null&&Number.isFinite(gauge)?`style="--gauge:${Math.max(0,Math.min(100,gauge))}%"`:'';
-        return `<a href="${titleLink(m)}" class="shelf-item" ${scale} data-shape="${esc(m.coverShape||'')}">${id==='resume'&&covers[m.cover]?'<div class="cover-glow" aria-hidden="true"></div>':''}
-          <div class="shelf-art">${covers[m.cover]?`<img alt="" draggable="false" loading="lazy" decoding="async" data-th="${esc(m.cover)}" style="${look(m)}">`:`<span>${esc(m.title.slice(0,1))}</span>`}
+        return `<a href="${titleLink(m)}" class="shelf-item" ${scale} data-shape="${esc(m.coverShape||'')}">${id==='resume'&&hasCover(m.cover)?'<div class="cover-glow" aria-hidden="true"></div>':''}
+          <div class="shelf-art">${hasCover(m.cover)?`<img alt="" draggable="false" loading="lazy" decoding="async" data-th="${esc(m.cover)}" style="${look(m)}">`:`<span>${esc(m.title.slice(0,1))}</span>`}
             ${id==='ranking'?`<b>#${j+1}</b>`:''}
             ${id==='resume'&&total?`<i style="--progress:${percent}%">${percent}%</i>`:''}
           </div>
@@ -1396,7 +1406,7 @@ function renderShelves(tracker,filtered,query){
     const cards=strip.querySelectorAll('.shelf-item');
     cards.forEach((card,j)=>{
       const img=card.querySelector('img');
-      if(img)img.src=thumb(items[j].m);
+      if(img)showCover(img);
       const glow=card.querySelector('.cover-glow');
       if(img&&glow)coverGlow(items[j].m.cover,img,glow);
     });
