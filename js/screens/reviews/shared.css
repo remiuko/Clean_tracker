@@ -1,0 +1,604 @@
+/* Review cards and controls that the title page and the Reviews screen both show. */
+#page .review-feed {
+  background: var(--guard-surface, var(--surf));
+  border: 1px solid var(--guard-border, var(--line));
+  border-radius: 14px;
+  min-width: 0;
+  padding: 0;
+}
+:is(#page, #reviews, #review-editor) .title-metrics,
+:is(#page, #reviews, #review-editor) .review-meta,
+:is(#page, #reviews, #review-editor) .review-tags,
+:is(#page, #reviews, #review-editor) .legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+:is(#page, #reviews, #review-editor) .title-metrics {
+  margin: 14px 0;
+  color: var(--t2);
+  font-size: 14px;
+  gap: 10px;
+}
+:is(#page, #reviews, #review-editor) .title-metrics b {
+  color: var(--t1);
+}
+:is(#page, #reviews, #review-editor) .trophy,
+:is(#page, #reviews, #review-editor) .review-meta > span,
+:is(#page, #reviews, #review-editor) .rec,
+:is(#page, #reviews, #review-editor) .rating-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  border-radius: 5px;
+  padding: 5px 8px;
+  font-size: 13px;
+  background: var(--chip);
+}
+:is(#page, #reviews, #review-editor) .trophy,
+:is(#page, #reviews, #review-editor) .review-meta .review-mode {
+  color: var(--violet);
+  background: color-mix(in srgb, #9466ff 12%, transparent);
+}
+:is(#page, #reviews, #review-editor) .rating-mark {
+  white-space: pre;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--score-dim);
+  font-variant-numeric: tabular-nums;
+}
+:is(#page, #reviews, #review-editor) .rating-mark span:first-child {
+  color: var(--score-star);
+}
+:is(#page, #reviews, #review-editor) .rating-mark b {
+  font-size: inherit;
+  font-weight: 700;
+  color: var(--score-ink);
+}
+:is(#page, #reviews, #review-editor) .yes {
+  --tone: #32cd78;
+}
+:is(#page, #reviews, #review-editor) .mixed {
+  --tone: #f2ba32;
+}
+:is(#page, #reviews, #review-editor) .no {
+  --tone: #ff646c;
+}
+:is(#page, #reviews, #review-editor) .rec,
+:is(#page, #reviews, #review-editor) .review-tags span {
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 11%, transparent);
+  font-weight: 600;
+}
+/* Keep the feed and verdict together when title blocks are reordered. */
+:is(#page, #reviews, #review-editor) .review-feed {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--side);
+  gap: var(--gutter);
+  border: 0;
+  background: none;
+  align-items: start;
+  box-shadow: none;
+}
+:is(#page, #reviews, #review-editor) .review-list {
+  min-width: 0;
+}
+:is(#page, #reviews, #review-editor) .feed-head {
+  padding: 0 0 14px;
+  border: none;
+  flex-wrap: wrap;
+}
+:is(#page, #reviews, #review-editor) .review-card,
+:is(#page, #reviews, #review-editor) .reader-verdict {
+  border-radius: 11px;
+  padding: 20px;
+  background: var(--tile);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+:is(#page, #reviews, #review-editor) :is(.review-card, .reader-verdict, .review-filters) {
+  scroll-margin-top: 90px;
+}
+:is(#page, #reviews, #review-editor) .review-by {
+  padding-right: calc(16px + 2 * var(--nx-control-pad-x, 8px));
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+:is(#page, #reviews, #review-editor) .review-by small {
+  display: block;
+  color: var(--t2);
+  margin-top: 4px;
+}
+:is(#page, #reviews, #review-editor) .pinned {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--acc);
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+:is(#page, #reviews, #review-editor) .review-meta {
+  margin-top: 14px;
+  color: var(--t2);
+}
+:is(#page, #reviews, #review-editor) .review-card p,
+:is(#page, #reviews, #review-editor) .top-quote p {
+  line-height: 1.6;
+  white-space: pre-wrap;
+  margin: 14px 0;
+  font-size: 16px;
+}
+:is(#page, #reviews, #review-editor) .review-card .review-tags:not(:empty) {
+  margin-top: 12px;
+}
+:is(#page, #reviews, #review-editor) .review-tags span {
+  padding: 5px 10px;
+  font-weight: 500;
+  font-size: 13px;
+  border-radius: 18px;
+}
+:is(#page, #reviews, #review-editor) .review-more {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 calc(var(--nx-control-pad-x, 8px) + 1px);
+  margin: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  font-family: inherit;
+  font-size: var(--nx-control-font, 12px);
+  font-weight: 600;
+  line-height: 1;
+  color: #f4f1f2;
+  text-shadow:
+    0 1px 4px #000,
+    0 0 8px #000;
+}
+:is(#page, #reviews, #review-editor) .review-feed [hidden],
+:is(#page, #reviews, #review-editor) .review-popup[hidden] {
+  display: none !important;
+}
+:is(#page, #reviews, #review-editor) .review-feed .reviewbox {
+  margin: 0 0 14px;
+}
+:is(#page, #reviews, #review-editor) .reader-verdict h3 {
+  font-size: 21px;
+  margin: 0 0 18px;
+}
+:is(#page, #reviews, #review-editor) .reader-verdict h4 {
+  margin: 22px 0 10px;
+}
+:is(#page, #reviews, #review-editor) .decision {
+  font-size: 14px;
+  color: var(--t2);
+}
+:is(#page, #reviews, #review-editor) .decision b,
+:is(#page, #reviews, #review-editor) .decision strong,
+:is(#page, #reviews, #review-editor) .top-quote strong {
+  color: var(--tone);
+}
+:is(#page, #reviews, #review-editor) .decision b {
+  font: 700 23px monospace;
+}
+:is(#page, #reviews, #review-editor) .decision strong {
+  margin-left: 6px;
+}
+:is(#page, #reviews, #review-editor) .ratio {
+  display: flex;
+  border-radius: 10px;
+  overflow: hidden;
+  height: 9px;
+  margin: 16px 0 10px;
+}
+:is(#page, #reviews, #review-editor) .ratio i,
+:is(#page, #reviews, #review-editor) .legend span:before {
+  background: var(--tone);
+}
+:is(#page, #reviews, #review-editor) .legend {
+  color: var(--t2);
+  font-size: 13px;
+  gap: 8px 14px;
+}
+:is(#page, #reviews, #review-editor) .legend span:before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+:is(#page, #reviews, #review-editor) .histogram {
+  display: flex;
+  gap: 4px;
+  align-items: flex-end;
+  text-align: center;
+  color: var(--t2);
+  font-size: 12px;
+}
+:is(#page, #reviews, #review-editor) .histogram span {
+  flex: 1;
+}
+:is(#page, #reviews, #review-editor) .histogram i {
+  display: block;
+  min-height: 2px;
+  background: var(--violet);
+  opacity: 0.72;
+  border-radius: 3px 3px 0 0;
+  margin-bottom: 4px;
+}
+:is(#page, #reviews, #review-editor) .top-quote {
+  background: var(--chip);
+  padding: 14px;
+  margin-top: 16px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+:is(#page, #reviews, #review-editor) .top-quote strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+:is(#page, #reviews, #review-editor) .top-quote p {
+  font-size: 14px;
+}
+:is(#page, #reviews, #review-editor) .all-reviews {
+  margin-top: 12px;
+  padding: 9px 12px;
+}
+:is(#page, #reviews, #review-editor)[data-nx-page-layout="stacked"] .review-feed {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (max-width: 950px) {
+  :is(#page, #reviews, #review-editor) .review-feed {
+    grid-template-columns: minmax(0, 1fr) 255px;
+  }
+  :is(#page, #reviews, #review-editor) .review-card,
+  :is(#page, #reviews, #review-editor) .reader-verdict {
+    padding: 15px;
+  }
+  :is(#page, #reviews, #review-editor) .hd.title-hero {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  :is(#page, #reviews, #review-editor) .title-side {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 730px) {
+  :is(#page, #reviews, #review-editor) .review-feed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :is(#page, #reviews, #review-editor) .cover-column {
+    width: clamp(92px, 26vw, 160px);
+  }
+  :is(#page, #reviews, #review-editor) .all-covers {
+    font-size: 12px;
+    padding: 6px 2px;
+  }
+  :is(#page, #reviews, #review-editor) .all-covers svg {
+    display: none;
+  }
+  :is(#page, #reviews, #review-editor) .hd.title-hero {
+    padding: 12px;
+    gap: 12px;
+  }
+  :is(#page, #reviews, #review-editor) .title-hero .book-info h2 {
+    padding-right: 0;
+    margin-bottom: 10px;
+  }
+}
+/* Title detail */
+/* Title controls keep their own opaque palette as the artwork and theme change. */
+:is(#page, #reviews, #review-editor) {
+  --tile: color-mix(in srgb, var(--t1) 5%, var(--guard-surface, var(--surf)));
+  --chip: color-mix(in srgb, var(--t1) 8%, var(--surf));
+  --side: clamp(220px, 23%, var(--nx-page-aside-width, 404px));
+  --gutter: min(2.1vw, var(--nx-page-column-gap, 32px));
+  --control-bg: #282b30;
+  --control-fg: #f1f3fb;
+  --control-soft: #dcdde2;
+  --control-muted: #d6dbeb;
+  --control-faint: #bdc4d8;
+  --control-well: #222634;
+  --control-edge: #383b40;
+  --score-ink: #e9eaf0;
+  --score-dim: #aeb3bf;
+  --score-star: #f5bb30;
+  --title-cover: min(calc(var(--nx-page-cover-width, 196px) * 1.28), 25vw);
+  --primary-bg: #a58afa;
+  --primary-fg: #21143e;
+  --violet: #c6b4ff;
+}
+html[data-mode="light"]:where(:not(.pgm)) :is(#page, #reviews, #review-editor) {
+  --control-bg: #e8ecf1;
+  --control-fg: #181b21;
+  --control-soft: #2b303a;
+  --control-muted: #3d4451;
+  --control-faint: #535c6b;
+  --control-well: #f4f6f9;
+  --control-edge: #cfd6df;
+  --score-ink: #181b21;
+  --score-dim: #4b5563;
+  --score-star: #a85b00;
+  --violet: #5f3dc4;
+}
+:is(#page, #reviews, #review-editor) :is(button, .reading-site a, .reviewbox select, .reviewbox .rs, .review-popup) {
+  --acc: var(--primary-bg);
+  --nx-accent: var(--primary-bg);
+  --t1: var(--control-fg);
+  --t2: var(--control-muted);
+  --t3: var(--control-faint);
+  --well: var(--control-well);
+  --surf: var(--control-bg);
+  --line: var(--control-edge);
+  color-scheme: dark;
+}
+html[data-mode="light"]:where(:not(.pgm))
+  :is(#page, #reviews, #review-editor)
+  :is(button, .reviewbox select, .reviewbox .rs, .review-popup) {
+  color-scheme: light;
+}
+:is(#page, #reviews, #review-editor)
+  :is(
+    .all-covers,
+    .hd [data-share],
+    .all-reviews,
+    .feed-sort,
+    .review-filters button,
+    .plan-label button,
+    .top-quote button,
+    .reviewbox .ract button,
+    .reviewbox .tags button,
+    .reviewbox .tag-select,
+    .reviewbox .rmeta select
+  ),
+:is(#page, #reviews, #review-editor) > .back {
+  background: var(--control-bg);
+  border-color: var(--control-edge);
+  color: var(--control-fg);
+  box-shadow: none;
+}
+:is(#page, #reviews, #review-editor) :is(.plan-label button, .top-quote button) {
+  padding: 6px 9px;
+  border-radius: 7px;
+}
+:is(#page, #reviews, #review-editor) .top-quote button {
+  display: block;
+  margin-left: auto;
+  border: 0;
+  background: #362d53;
+  color: #e0d6ff;
+  border-color: #655394;
+  box-shadow: none;
+}
+:is(#page, #reviews, #review-editor) .hd .cover-column .cv {
+  background: #222634;
+  color: var(--control-fg);
+  border-color: var(--control-edge);
+}
+:is(#page, #reviews, #review-editor) .reviewbox .ract button.post {
+  background: var(--primary-bg);
+  color: var(--primary-fg);
+  box-shadow: none;
+  border-color: transparent;
+}
+/* Match the library's nx-menu geometry with a fixed surface on title pages. */
+:is(#page, #reviews, #review-editor) .review-popup {
+  margin: 0;
+  inset: auto;
+  background: #222634;
+  border-color: #434959;
+  color: #f1f3fb;
+  min-width: min(210px, 92vw);
+  line-height: 1.4;
+}
+:is(#page, #reviews, #review-editor) .review-popup button,
+:is(#page, #reviews, #review-editor) .score-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: var(--nx-control-pad-y, 8px) var(--nx-control-pad-x, 10px);
+  font: inherit;
+  font-size: var(--nx-control-font, 13.5px);
+  background: none;
+  box-shadow: none;
+  color: inherit;
+}
+:is(#page, #reviews, #review-editor) .review-popup button:is(:hover, :focus-visible) {
+  background: #ffffff14;
+}
+:is(#page, #reviews, #review-editor) .review-popup button.dng {
+  color: #ff9fa9;
+}
+:is(#page, #reviews, #review-editor) .review-popup i {
+  width: 18px;
+  text-align: center;
+  font-style: normal;
+  color: #adb3c4;
+}
+:is(#page, #reviews, #review-editor) .score-row {
+  gap: 6px;
+  font-size: 14px;
+}
+:is(#page, #reviews, #review-editor) .review-popup hr {
+  background: #434959;
+}
+:is(#page, #reviews, #review-editor) .reviewbox .ract [data-rv="discard"],
+:is(#page, #reviews, #review-editor) .reviewbox .atts button {
+  background: #492531;
+  color: #ffb8c4;
+  border-color: #834455;
+  box-shadow: none;
+}
+:is(#page, #reviews, #review-editor) .reviewbox .rs label {
+  background: var(--control-bg);
+  border-color: var(--control-edge);
+}
+:is(#page, #reviews, #review-editor) .reviewbox .rs select {
+  color: var(--control-fg);
+}
+:is(#page, #reviews, #review-editor) .reviewbox .rs option {
+  background: var(--control-bg);
+}
+:is(#page, #reviews, #review-editor) :is(button:not(.cv, .rating-toggle), .title-actions a):hover {
+  filter: brightness(1.13);
+}
+:is(#page, #reviews, #review-editor) :is(button, .reading-site a, select):focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px #281c48;
+}
+:is(#page, #reviews, #review-editor) .rating-toggle {
+  padding: 0 2px;
+  min-height: 30px;
+  background: none;
+  box-shadow: none;
+  font-weight: 600;
+  color: var(--score-ink);
+  font-size: 14px;
+  -webkit-tap-highlight-color: transparent;
+}
+:is(#page, #reviews, #review-editor) .rating-toggle:is([aria-expanded="true"], :focus:not(:focus-visible)) {
+  outline: none;
+  box-shadow: none;
+}
+/* Solid fills also keep pressed scores, status pills and verdicts readable. */
+:is(#page, #reviews, #review-editor) .title-hero .jctl b,
+:is(#page, #reviews, #review-editor) .title-side .gn span,
+:is(#page, #reviews, #review-editor) .rvl span,
+:is(#page, #reviews, #review-editor) .review-meta > span:not(.rec, .review-mode) {
+  background: var(--control-bg) !important;
+  color: var(--control-soft) !important;
+  border-color: var(--control-edge);
+}
+:is(#page, #reviews, #review-editor) .hd .jctl span {
+  background: var(--control-bg) !important;
+  color: var(--control-soft) !important;
+}
+:is(#page, #reviews, #review-editor) .hd .jctl span::before {
+  background: hsl(var(--h) 68% 57%);
+}
+:is(#page, #reviews, #review-editor) .trophy,
+:is(#page, #reviews, #review-editor) .review-meta .review-mode,
+:is(#page, #reviews, #review-editor) .pinned {
+  background: var(--control-bg);
+  color: var(--control-soft);
+}
+:is(#page, #reviews, #review-editor)
+  :is(.review-tags span, .reviewbox .tags button):is(.yes, .good, [data-rv="custom:good"]) {
+  background: #133f32;
+  color: #79efad;
+  box-shadow: none;
+}
+:is(#page, #reviews, #review-editor) :is(.title-metrics, .review-meta) .rec {
+  background: var(--control-bg);
+  color: var(--control-soft);
+  font-weight: 500;
+}
+:is(#page, #reviews, #review-editor) .rec :is(svg, .mixed-symbol),
+:is(#page, #reviews, #review-editor) .trophy svg {
+  color: var(--tone, var(--violet));
+}
+:is(#page, #reviews, #review-editor)
+  :is(.review-tags span, .reviewbox .tags button):is(.no, .bad, [data-rv="custom:bad"]) {
+  background: #492531;
+  color: #ffabb6;
+  box-shadow: none;
+}
+:is(#page, #reviews, #review-editor) .review-tags small {
+  margin-left: 4px;
+  color: inherit;
+}
+body:has(:is(#page, #reviews, #review-editor):not([hidden])) #nx_customize {
+  --nx-accent: #c6b4ff;
+  background: #303543;
+  border-color: #655394;
+  color: #f1f3fb;
+}
+#page .hd > [data-share],
+#page > .back {
+  background: transparent;
+  box-shadow: none;
+  border: none;
+}
+#page .hd > [data-share],
+#page .hd > .title-hub {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: var(--control-fg);
+}
+:is(#page, #reviews, #review-editor) .review-card {
+  position: relative;
+  margin-bottom: 14px;
+  border-radius: 7px;
+}
+:is(#page, #reviews, #review-editor) .feed-head h3 {
+  font-size: inherit;
+  font-weight: 600;
+}
+:is(#page, #reviews, #review-editor) .review-feed,
+:is(#page, #reviews, #review-editor) .review-list,
+:is(#page, #reviews, #review-editor) .reader-verdict {
+  height: auto;
+  max-height: none;
+  overflow: visible;
+}
+:is(#page, #reviews, #review-editor) :is(.reader-verdict, .review-card) .review-tags :is(span.yes, span.no) {
+  background: color-mix(in srgb, var(--tone) 9%, transparent);
+  color: color-mix(in srgb, var(--tone) 75%, var(--t1));
+  font-weight: 500;
+}
+:is(#page, #reviews, #review-editor) .review-list .rvch {
+  width: 100%;
+  height: auto;
+  max-height: none;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 9px;
+  margin: 0 0 14px;
+  background: none;
+  border: 0;
+  overflow: visible;
+}
+:is(#page, #reviews, #review-editor) .review-list .rvch b {
+  font-size: 13px;
+  font-weight: 500;
+}
+:is(#page, #reviews, #review-editor) .review-list .rvl {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+:is(#page, #reviews) .review-card p {
+  color: color-mix(in srgb, var(--t1) 80%, var(--t2));
+}
+html[data-mode="light"]:not(.pgm) :is(#page, #reviews, #review-editor) .review-more {
+  color: var(--t1);
+  text-shadow: none;
+}
+html[data-mode="light"]:not(.pgm):not([data-edition]) :is(#page, #reviews) .studio-tabs button[aria-pressed="true"] {
+  color: var(--violet);
+}
+#reviews [data-new-review],
+#page [data-studio="write"],
+#review-editor button.post {
+  background: var(--acc);
+  color: var(--primary-fg);
+  font-weight: 600;
+  padding: 10px 14px;
+  border-radius: 10px;
+}

@@ -1,0 +1,367 @@
+/* Buttons, tabs, chips, tags and form controls that several screens share. A button that belongs to one screen is in that screen's file. */
+button {
+  cursor: pointer;
+}
+button.main {
+  background: #5dc269;
+  color: #0b0d10;
+  border-color: #5dc269;
+  font-weight: 700;
+}
+label {
+  display: block;
+  font-size: 13px;
+  color: #a8b0ba;
+  margin-bottom: 8px;
+}
+.seg button {
+  white-space: nowrap;
+  border-color: transparent;
+  background: none;
+  color: #a8b0ba;
+}
+button.main {
+  background: none;
+  border: 0;
+  color: #8d979b;
+  font-weight: 600;
+  font-size: 13px;
+}
+.seg button {
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 4px;
+  color: #71797d;
+}
+.seg button[aria-pressed="true"] {
+  background: #343b3e;
+  color: #e3e8ea;
+}
+.seg {
+  display: flex;
+  margin-bottom: 12px;
+  background: #2b3134;
+  border-radius: 6px;
+  padding: 3px;
+  gap: 2px;
+  width: max-content;
+  max-width: 100%;
+  margin: 0 0 12px;
+  overflow-x: auto;
+}
+.rt label {
+  margin: 0;
+}
+.rt input {
+  padding: 6px;
+  width: 100%;
+}
+.chip.good {
+  background: #1d3a26;
+  color: #6fd47c;
+}
+.chip.bad {
+  background: #40221f;
+  color: #ee8a85;
+}
+.tags .chip {
+  margin: 0;
+}
+.empty {
+  font-size: 13px;
+  color: var(--t3);
+}
+.tag.good {
+  color: #7fcf8b;
+  border-color: #26402d;
+  background: #0f1a13;
+}
+.tag.bad {
+  color: #e8928d;
+  border-color: #46282a;
+  background: #1a1112;
+}
+button:hover:not(:disabled) {
+  border-color: #334155;
+}
+button.main {
+  background: none;
+  border-color: transparent;
+  color: var(--t2);
+  font-weight: 500;
+  font-size: 13px;
+}
+button.main:hover {
+  color: var(--t1);
+  background: var(--well);
+}
+.seg button {
+  border: 0;
+  border-radius: 4px;
+  color: var(--t2);
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 5px 11px;
+  background: none;
+}
+.seg button[aria-pressed="true"] {
+  background: var(--surf);
+  color: var(--t1);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+/* detail */
+#page .back {
+  margin-bottom: 12px;
+  background: none;
+  border: 0;
+  color: var(--t2);
+  padding: 4px 0;
+}
+.tag {
+  border: 1px solid;
+  padding: 0 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 20px;
+}
+.tag.good,
+.chip.good {
+  color: var(--g);
+  border: 1px solid rgba(34, 197, 94, 0.3);
+  background: rgba(34, 197, 94, 0.08);
+}
+.tag.bad,
+.chip.bad {
+  color: var(--rd);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  background: rgba(239, 68, 68, 0.08);
+}
+.tag.good::before,
+.chip.good::before {
+  content: "+ ";
+}
+.tag.bad::before,
+.chip.bad::before {
+  content: "− ";
+}
+.chip {
+  display: inline-block;
+  border: 0;
+  margin: 0 6px 6px 0;
+  font-size: 13px;
+  border-radius: 4px;
+  padding: 2px 9px;
+}
+html.pgm .main {
+  background: transparent !important;
+}
+html.pgm .seg button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--acc) 18%, transparent) !important;
+  color: var(--acc) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acc) 50%, transparent) !important;
+}
+.ic {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: -3px;
+}
+.head > div:last-child button.ic1 {
+  width: 34px;
+  padding: 0;
+}
+.head > div:last-child button.ic1 .ic {
+  width: 17px;
+  height: 17px;
+}
+.gn {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+html:not(.g1):not(.g2):not(.g3) #sc .sct button,
+html:not(.g1):not(.g2):not(.g3) #fb {
+  border-radius: 10px !important;
+}
+html:not(.g1):not(.g2):not(.g3) .seg button[aria-pressed="true"],
+html:not(.g1):not(.g2):not(.g3) #tabs button[aria-pressed="true"]:not(.rt),
+html:not(.g1):not(.g2):not(.g3) .sctabs button[aria-pressed="true"] {
+  background: rgba(255, 255, 255, 0.15) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+html[data-mode="light"]:where(:not(.pgm))
+  :is(
+    #nav .sch,
+    #nav .um button,
+    #nav #trk,
+    #me .snav button,
+    #dp_nav button,
+    #me_hd,
+    #me_hd h2,
+    #dp .lead,
+    #dp .vh h2,
+    #dp .vh small,
+    #lib .head h2,
+    #lib .head small,
+    #list article:not([data-shape="landscape"]) h2,
+    #list article:not([data-shape="landscape"]) .meta,
+    #ar_top h2,
+    #ar_top h3,
+    #ar_top .ar_meta,
+    #ar_top .mut,
+    #page > .back,
+    #me > .back,
+    #dp > .back
+  ) {
+  text-shadow: none !important;
+}
+/* Title detail page: header, details rail, journey, AI overview, reviews */
+#page > .back,
+#me > .back,
+#dp > .back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: 0;
+  padding: 4px 0 12px;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  color: var(--guard-text-muted) !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+}
+#page > .back:hover,
+#me > .back:hover,
+#dp > .back:hover {
+  color: var(--guard-text) !important;
+}
+body[data-nx-button-shape="square"] {
+  --nx-control-radius: 3px;
+}
+body[data-nx-button-shape="rounded"] {
+  --nx-control-radius: 10px;
+}
+body[data-nx-button-shape="pill"] {
+  --nx-control-radius: 999px;
+}
+body[data-nx-button-size="compact"] {
+  --nx-control-pad-y: 5px;
+  --nx-control-pad-x: 8px;
+  --nx-control-font: 12px;
+}
+body[data-nx-button-size="comfortable"] {
+  --nx-control-pad-y: 7px;
+  --nx-control-pad-x: 11px;
+  --nx-control-font: 13px;
+}
+body[data-nx-button-size="large"] {
+  --nx-control-pad-y: 10px;
+  --nx-control-pad-x: 15px;
+  --nx-control-font: 14px;
+}
+body[data-nx-button-style="subtle"] button {
+  box-shadow: none;
+}
+body[data-nx-button-style="balanced"] button {
+  transition:
+    background-color 0.14s,
+    border-color 0.14s,
+    transform 0.14s;
+}
+body[data-nx-button-style="solid"] button:not([data-nx-close]) {
+  border-color: color-mix(in srgb, var(--nx-accent) 45%, var(--line));
+}
+body[data-nx-button-style="solid"] button.main {
+  background: color-mix(in srgb, var(--nx-accent) 12%, transparent);
+  color: var(--t1);
+}
+body[data-nx-button-style="solid"] button.main:hover {
+  background: color-mix(in srgb, var(--nx-accent) 22%, transparent);
+}
+/* Avoid changing compact icon hit-targets and small fixed-action controls. */
+body[data-nx-button-size] #nav button,
+body[data-nx-button-size] .nx-q button,
+body[data-nx-button-size] .nx-menu button {
+  padding: initial;
+  font-size: initial;
+}
+@media (max-width: 700px) {
+  body[data-nx-button-size="large"] button {
+    min-height: 40px;
+  }
+}
+#dlg progress,
+#page progress {
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border: 0;
+  display: block;
+  border-radius: 9px;
+  overflow: hidden;
+  background: var(--well);
+  margin: 8px 0 0;
+  accent-color: var(--acc);
+}
+progress::-webkit-progress-bar {
+  background: var(--well);
+}
+progress::-webkit-progress-value {
+  background: var(--acc);
+  border-radius: 9px;
+}
+body.selecting #nx_customize,
+body.selecting #btt {
+  display: none !important;
+}
+:is(#page, #reviews, #review-editor) > .back {
+  padding: 7px 12px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  text-shadow: none;
+  color: var(--control-fg) !important;
+}
+#nav :is(#sel_b, #sync_b, #sv_b),
+#lib .head button:not(:hover) {
+  border-color: transparent;
+  box-shadow: none;
+}
+#page > .back {
+  padding-inline: 0;
+  position: relative;
+  z-index: 1;
+}
+/* Keep numeric readouts rock-steady as counts and chapters change */
+:is(.nums b, #shown, .tile, .ch, .ar_tr .e, .ar_num, #ed-count, .review-filters button span, .rvl span, .fb-cnt) {
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Tactile press feel on controls (respects reduced motion) */
+  :is(
+    #nav .um button,
+    #lib .head button,
+    #fb,
+    .nx-q button,
+    #btt,
+    #list .lib-empty button,
+    #page .no-results button
+  ):active {
+    transform: scale(0.96);
+  }
+}
+/* Subtle keyboard-only focus indicators */
+:is(#nav a, #nav button, #dp_nav button, #me .snav button, .crumb a, .seg button):focus-visible {
+  outline: 1.5px solid color-mix(in srgb, var(--t1, #f8fafc) 38%, transparent) !important;
+  outline-offset: 1px !important;
+}

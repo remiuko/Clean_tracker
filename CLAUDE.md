@@ -13,7 +13,7 @@ Read only the relevant section of `STRUCTURE.md` (file map, module contracts, Pl
 ## Code rules
 
 - Most scripts are plain scripts sharing globals, so load order in `index.html` matters. Lazy-loaded features such as `plugin-lab.js` are ES modules.
-- CSS order matters too: later files override earlier ones.
+- CSS order matters too: later files override earlier ones. Each screen has one style file, `js/screens/<name>/<name>.css`. Shared buttons are in `css/core/buttons.css`.
 - Put new code in the folder for its part (see “Where things go” in `STRUCTURE.md`). Only the file that declares a variable may replace it; `node --test tests/separation.mjs` checks this.
 - Fix code in the file that owns it, not in a new patch layer.
 - React to library edits with the `shelf-change`, `shelf-draw` and `shelf-page` events. Do not reassign `save`, `draw` or `page`.

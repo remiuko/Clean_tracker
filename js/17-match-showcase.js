@@ -1,39 +1,12 @@
 /* Manhwa shelf - Page background and effect follow the selected showcase image */
 /* Match showcase: the page background, and the chosen effect, follow the image selected in the showcase */
 const PGM=(() => {
-  const css=document.createElement('style'),sty=document.createElement('style'),L=document.createElement('div');
-  css.id='pgm_base';
-  css.textContent=`#pgbg{position:fixed;inset:0;z-index:-1;pointer-events:none;display:none;transition:--color-primary .34s,--color-secondary .34s,--color-accent .34s,--color-highlight .34s,--bg-base .34s}
-html.pgm #pgbg{display:block}
-#pgbg::after{content:"";position:absolute;inset:0;pointer-events:none;background:rgba(0,0,0,.1)}
-html.pgm body{background:transparent!important}
-html.pgm #nav{background:color-mix(in srgb,var(--bg) 72%,transparent)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-html.pgm .main{background:transparent!important}
-/* merge: with Match showcase on, the showcase has no backdrop of its own; the page background shows straight through it */
-html.pgm .scbg,html.pgm .scbg.sctb{background:none!important;background-color:transparent!important}
-html.pgm .scbg::before{display:none!important}
-html.pgm .scbg>i{display:none!important}
-html.pgm .scs{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
-html.pgm .scbg::after{background:linear-gradient(180deg,rgba(0,0,0,.26),rgba(0,0,0,0))!important}
-.um-hint{margin:6px 0 10px;font-size:12px;color:var(--t2)}
-html.pgm{accent-color:var(--acc)}
-html.pgm ::selection{background:color-mix(in srgb,var(--acc) 40%,transparent)}
-html.pgm :focus-visible{outline:2px solid var(--acc)!important;outline-offset:2px}
-html.pgm input,html.pgm textarea{caret-color:var(--acc)}
-html.pgm #add,html.pgm .main2,html.pgm .pick.on .ck,html.pgm .sx .reviewbox .ract button.post{background:var(--acc2)!important;border-color:var(--acc2)!important;color:var(--acc2-on)!important}
-html.pgm #add:hover{background:color-mix(in srgb,var(--acc2) 82%,#fff)!important;color:var(--acc2-on)!important}
-html.pgm .seg button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 18%,transparent)!important;color:var(--acc)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 50%,transparent)!important}
-html.pgm #tabs button[aria-pressed=true]:not(.rt){background:var(--sec-act)!important;color:var(--sec-act-on)!important;box-shadow:inset 0 0 0 1px var(--sec-line)!important}
-html.pgm .sctabs button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
-html.pgm .nums>div,html.pgm .ins>div{background:var(--sec-card)!important;border-color:var(--sec-line)!important}
-html.pgm .nums span,html.pgm .ins h3{color:var(--sec-text)!important}
-html.pgm .tile{background:color-mix(in srgb,var(--acc2) 22%,transparent)!important;color:var(--acc)!important}
-html.pgm .lnk{color:var(--acc)}`;
+  const sty=document.createElement('style'),L=document.createElement('div');
   sty.id='pgm_vars';
   L.id='pgbg';
   L.className='sctb';
   L.setAttribute('aria-hidden','true');
-  document.head.append(css,sty);
+  document.head.append(sty);
   document.body.prepend(L);
   /* retire the old fixed sunset page background: anyone who had it selected goes back to theme colours */
   try { if(localStorage.getItem('shelf.ui.match')==='fs') localStorage.setItem('shelf.ui.match','off') } catch(_) { }
@@ -59,7 +32,7 @@ html.pgm .lnk{color:var(--acc)}`;
       t2=scMix('#e2e8f0',b,.22),t3=scMix('#cbd5e1',b,.36),
       v={ '--bg': b,'--surf': surf,'--well': scMix(b,'#000000',.25),'--line': line,'--ln': line,'--acc': ensure(hi,surf,4.5),'--acc2': fill,'--acc2-on': txt(fill),'--sec-card': card,'--sec-line': scMix(line,se,.55),'--sec-text': ensure(scMix(se,'#ffffff',.4),card,4.5),'--sec-act': tabBg,'--sec-act-on': txt(tabBg),'--t1': '#F1F5F9','--tx': '#e6e9ec','--t2': t2,'--t3': t3 };
     sty.textContent=`:root,body,.sx,.th,.cm{${Object.entries(v).map(([k,x]) => k+':'+x+'!important').join(';')};color-scheme:dark}html.pgm{background:${b}!important}`;
-    document.head.append(css,sty)
+    document.head.append(sty)
   }
   return { sync,on }
 })();

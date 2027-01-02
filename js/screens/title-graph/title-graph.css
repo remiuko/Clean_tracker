@@ -1,0 +1,36 @@
+/* Title Graph. */
+#constellation {
+  min-width: 0;
+  background: #1c1c1e;
+  color: #f6f6ff;
+  border: 1px solid #ffffff20;
+  border-radius: 16px;
+  overflow: hidden;
+}
+#constellation iframe {
+  display: block;
+  border: 0;
+  width: 100%;
+  height: clamp(470px, 72vh, 1100px);
+  height: clamp(470px, 72svh, 1100px);
+}
+#constellation .graph-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  background: #111113;
+  padding: 8px 16px 14px;
+  font-size: 13px;
+}
+#constellation span {
+  color: #babac3;
+  margin-right: auto;
+}
+#constellation a {
+  color: #d9d2ff;
+  text-decoration: none;
+}
+#constellation a:hover {
+  text-decoration: underline;
+}

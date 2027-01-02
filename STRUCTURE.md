@@ -23,21 +23,26 @@ Rules between parts:
 - `tests/separation.json` is the full list of places where one part still reaches into another: replaced variables, changed objects, files that need each other, settings saved by several files, styles written inside scripts, style files that cover an area, and `!important` counts. Each entry is `to fix`, or the reason it stays.
 - `node --test tests/separation.mjs` fails on anything new. After fixing entries, run `node tests/separation.mjs --prune` to take them off.
 
-css/   loaded in numeric order - later files override earlier ones, so keep the order
+Styles load in the order listed in `index.html`, and later files override earlier ones, so keep that order.
 js/    loaded in numeric order - they share globals, so keep the order
 
-## css/
-- 01-base.css
-- 02-design-system.css
-- 03-arena-visibility-titlepage.css
-- 04-settings-nav.css
-- 05-dialogs-anilist-auth.css
-- 06-studio-trackers.css
-- 07-glass.css
-- 08-fx-layout-polish.css
-- 09-windows.css
-- 10-notion-editor.css
-- 11-ui-fixes.css
+## Styles
+
+Each screen's styles are in its own folder, next to its code: `js/screens/<name>/<name>.css`. To restyle one screen, edit that file only.
+
+| File | Holds |
+|---|---|
+| `css/core/base.css` | colours, text and page layout that every screen uses |
+| `css/core/buttons.css` | buttons, tabs, chips, tags and form controls that several screens share |
+| `css/core/windows.css` | dialogs, panels and their glass or solid surfaces |
+| `css/core/shared.css` | the few rules that cover several screens on purpose |
+| `js/screens/<name>/<name>.css` | one screen: `library`, `title-page`, `navigation`, `showcase`, `edit-form`, `reviews`, `settings`, `rankings`, `insights`, `data`, `customizer`, `taste-genome`, `title-graph`, `visual-search` |
+| `js/screens/reviews/shared.css` | review cards, which also show on the title page |
+| `css/themes.css`, `css/editions.css`, `css/desktop.css` | themes. `desktop.css` is PS1 CRT |
+
+- A button used on one screen belongs to that screen. Move it to `buttons.css` only when a second screen needs it.
+- Change a rule where it is. Don't add a second rule elsewhere to override it.
+- `node --test tests/separation.mjs` fails when a file starts styling another screen, or gains `!important`.
 
 ## js/
 - 01-core.js
@@ -99,8 +104,8 @@ Check with `node --test tests/visuals.mjs`, then `python3 tests/performance.py`.
 - Run `python tests/editions.py` to check the picker, responsive layout and offline artwork.
 
 ## Rules of thumb
-- New feature: add css/NN-name.css and js/NN-name.js, add the <link>/<script> to index.html in order, add both to SHELL in sw.js, bump VER.
-- Fixing something: edit the file that owns it. The *-fixes / ui-pass files are older patch layers; fold their rules into the owning file when you touch them.
+- New feature: put its code and styles in `js/screens/<name>/`, add the <link>/<script> to index.html, add both to SHELL in sw.js, bump VER.
+- Fixing something: edit the file that owns it. `js/21-ui-pass.js` is an older patch layer; fold its code into the owning file when you touch it.
 - Scripts are plain (non-module) scripts: top-level const/let/function are shared across files.
 
 ## Module contracts
