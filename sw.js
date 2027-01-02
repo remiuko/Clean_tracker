@@ -2,7 +2,7 @@
    Bump VER on every release, including HTML-only changes. Update the ?v=
    suffix for every changed script or stylesheet in both index.html and SHELL. */
 
-const VER='clean-shelf-v216';
+const VER='clean-shelf-v217';
 
 const SHELL=[
   './js/atmosphere.js?v=166',
@@ -37,7 +37,7 @@ const SHELL=[
   './js/library-merge.js?v=216',
   './js/02-storage-sync.js?v=216',
   './js/03-library-render.js?v=216',
-  './js/04-import-export.js?v=216',
+  './js/04-import-export.js?v=217',
   './js/review-studio.js?v=174',
   './js/05-reviews-insights.js?v=165',
   './js/06-showcase-color-engine.js?v=147',
@@ -78,13 +78,10 @@ const SHELL=[
   './js/28-codrops-rain.js?v=159',
   './js/29-canvas-fx.js?v=145',
   './js/30-full-backup.js?v=216',
-  './js/vendor/raindrop-fx@1.0.8/bundle/index.js'
-];
-
-const LIBS=[
-  'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/fuse.js/7.0.0/fuse.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js'
+  './js/vendor/raindrop-fx@1.0.8/bundle/index.js',
+  './js/vendor/fuse.js@7.0.0/fuse.min.js?v=217',
+  './js/vendor/sortablejs@1.15.2/Sortable.min.js?v=217',
+  './js/vendor/read-excel-file@9.3.35/read-excel-file.min.js?v=217'
 ];
 
 const HOSTS=['cdnjs.cloudflare.com','cdn.jsdelivr.net','fonts.googleapis.com','fonts.gstatic.com'];
@@ -95,7 +92,7 @@ const PAGE_KEY='./index.html';
 /* The HTML, styles and application scripts are essential: if any fail to cache,
    installation must fail so the currently working service worker remains active. */
 const REQUIRED_SHELL = SHELL.filter(u => !/^\.\/IMG_/.test(u));
-const OPTIONAL_ASSETS = [ '../Colour-extraction-test/focal_palette.js?v=10','../Colour-extraction-test/theme.js?v=12', ...SHELL.filter(u => /^\.\/IMG_/.test(u)), ...LIBS ];
+const OPTIONAL_ASSETS = [ '../Colour-extraction-test/focal_palette.js?v=10','../Colour-extraction-test/theme.js?v=12', ...SHELL.filter(u => /^\.\/IMG_/.test(u)) ];
 
 self.addEventListener('install',e => {
   e.waitUntil((async () => {
@@ -163,7 +160,7 @@ async function page(req) {
 async function asset(req) {
   const cache=await caches.open(VER);
   const hit=await cache.match(req);
-  if(hit&&(shellURLs.has(req.url)||LIBS.includes(req.url)))return hit;
+  if(hit&&shellURLs.has(req.url))return hit;
   try{
     const response=await fetch(req);
     if(!response.ok)return hit||response;
