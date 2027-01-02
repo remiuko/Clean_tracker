@@ -40,12 +40,23 @@ function clean(o) {
 }
 
 // Keep the original library document as a checkpoint. Small edits overwrite only
-// the changed slots. A revision check prevents applying indices to a reordered
-// library from another tab. All reads and replacements use one transaction.
+// the changed slots. If another tab saved since this one last read, the edits are
+// merged into its library instead (js/library-merge.js). All reads and replacements
+// use one transaction.
 const libraryStore=(()=>{
   const base='data/users/me/shelf',meta=base+'/revision',prefix=base+'/edits/';
   const range=()=>IDBKeyRange.bound(prefix,prefix+'\uffff');
-  let previous=null,revision=0,edits=0;
+  // previous: what this tab's list last matched. legacy: the saved document predates slots.
+  // behind: the saved library holds changes this tab's list doesn't show yet.
+  let previous=[],legacy=true,revision=0,edits=0,behind=false;
+  const parse=rows=>rows.map(row=>clean(JSON.parse(row)));
+  function assemble(data,changes){
+    for(const {index,item} of changes){
+      if(!data.items?.[index])throw Error('Invalid title edit');
+      data.items[index]=item
+    }
+    return data.items
+  }
   async function read(include){
     let changes,version;
     const data=await run('readonly',store=>{
@@ -57,11 +68,7 @@ const libraryStore=(()=>{
     // Older clients replace the entire document. Never replay leftover edits
     // against a legacy document whose title ordering may be different.
     if(!data?.incremental)return {items:data?.items,version:version.result||0};
-    for(const {index,item} of changes.result){
-      if(!data?.items?.[index])throw Error('Invalid title edit');
-      data.items[index]=item
-    }
-    return {items:data.items,version:version.result||0,incremental:true}
+    return {items:assemble(data,changes.result),version:version.result||0,incremental:true,edits:changes.result.length}
   }
   const newVersion=()=>crypto.getRandomValues(new Uint32Array(4)).join('-');
   function replace(store,items,version=newVersion()){
@@ -69,15 +76,30 @@ const libraryStore=(()=>{
     store.put(version,meta);
     return store.put({items,incremental:true},base)
   }
+  function matched(data){
+    revision=data.version;
+    previous=(data.items||[]).map(item=>JSON.stringify(item));
+    legacy=!data.incremental;
+    edits=data.edits||0;
+    behind=false
+  }
   async function load(){
     const data=await read();
-    revision=data.version;
-    previous=data.incremental?data.items.map(item=>JSON.stringify(item)):null;
+    matched(data);
     return data.items
+  }
+  const isBehind=async()=>behind||((await run('readonly',store=>store.get(meta)))||0)!==revision;
+  /** Merges the saved library into the live list. Returns null if `idle` says it can't change now. */
+  async function merged(idle){
+    const data=await read();
+    if(!data.items||!idle())return null;
+    const result=mergeLibrary(parse(previous),JSON.parse(JSON.stringify(list)),data.items.map(clean));
+    matched(data);
+    return result
   }
   async function write(rows){
     const changed=[];
-    let full=!previous||rows.length!==previous.length;
+    let full=legacy||rows.length!==previous.length,lags=false;
     if(!full){
       rows.forEach((s,i)=>{if(s!==previous[i])changed.push(i)});
       if(!changed.length)return;
@@ -87,7 +109,20 @@ const libraryStore=(()=>{
     await run('readwrite',store=>{
       const check=store.get(meta);
       check.onsuccess=()=>{
-        if((check.result||0)!==revision){store.transaction.abort();return}
+        if(behind||(check.result||0)!==revision){
+          const changes=store.getAll(range()),saved=store.get(base);
+          saved.onsuccess=()=>{
+            const data=saved.result,mine=rows.map(s=>JSON.parse(s));
+            // No saved library at all means storage was cleared, not that every title was deleted.
+            if(!data?.items)return replace(store,mine,next);
+            const theirs=(data.incremental?assemble(data,changes.result):data.items).map(clean);
+            const items=mergeLibrary(parse(previous),mine,theirs).map(entry=>clean(entry.value));
+            lags=items.length!==rows.length||items.some((m,i)=>JSON.stringify(m)!==rows[i]);
+            full=true;
+            replace(store,items,next)
+          };
+          return
+        }
         if(full)replace(store,rows.map(s=>JSON.parse(s)),next);
         else{
           for(const index of changed)store.put({index,item:JSON.parse(rows[index])},prefix+index);
@@ -97,10 +132,12 @@ const libraryStore=(()=>{
       return check
     });
     previous=rows;
+    legacy=false;
+    behind=lags;
     revision=next;
     edits=full?0:edits+changed.length
   }
-  return {read,replace,load,write,isCurrent:version=>revision===version}
+  return {read,replace,load,write,merged,isBehind,isCurrent:version=>!behind&&revision===version}
 })();
 
 let ready=false,ref=null,dl_=null,pending=false,writing=false;
@@ -198,31 +235,97 @@ async function start() {
 }
 
 
+/* ---- several open tabs: each save tells the others, and each tab catches up when it is idle ---- */
+const tabs=window.BroadcastChannel? new BroadcastChannel('ct-library'):null;
+let catchUp=false,recheck=false;   // recheck: another tab saved while this one was already checking
+
+/** True while redrawing could disturb something the person is doing here. */
+function tabBusy() {
+  const el=document.activeElement;
+  return !ready||pending||imp||formOpen||document.querySelector('dialog[open],.sortable-chosen')||
+    el&&el.id!=='q'&&el.matches('input:not([type=checkbox],[type=radio],[type=range],[type=button]),textarea,select,[contenteditable]:not([contenteditable=false])')
+}
+
 /**
- * Writes the list to the database, repeating if it changed mid-write.
+ * Puts a merged library on screen. Titles keep their objects, so open views stay attached.
+ *
+ * Args:
+ *   merged (Array): Result of mergeLibrary for the current list.
+ */
+function showMerged(merged) {
+  const before=JSON.stringify(list),old=list,picked=new Set([...sel].map(i => old[i])),
+    route=/^#t-(\d+)$/.exec(location.hash),shown=route&&old[+route[1]];
+  const next=merged.map(({ value,mine }) => {
+    value=clean(value);
+    const m=old[mine];
+    if(!m) return value;
+    for(const k of Object.keys(value)) if(JSON.stringify(m[k])!==JSON.stringify(value[k])) m[k]=value[k];
+    return m
+  });
+  const after=JSON.stringify(next);
+  if(after===before) return;
+  list=next;
+  sel=new Set(list.flatMap((m,i) => picked.has(m)? [i]:[]));
+  if(shown) {
+    const i=list.indexOf(shown);
+    if(i<0) location.hash=''; else if(i!==+route[1]) history.replaceState(history.state,'','#t-'+i)
+  }
+  statsCache=null;
+  dispatchEvent(new CustomEvent('shelf-library-merged',{ detail: { before,after } }));
+  draw();
+  loadNewCovers()
+}
+
+/** Loads pictures another tab added since this one opened. */
+function loadNewCovers() {
+  const keys=new Set(list.flatMap(m => [m.cover,...extra(m),...(m.reviews||[]).flatMap(r => r.attachments||[]),...(m.reviewDraft?.attachments||[])]));
+  for(const k of keys) if(k&&covRef&&!(k in covers)) covRef.doc(k).onSnapshot(s => {
+    if(!s.exists||k in covers) return;
+    covers[k]=s.data().d;
+    queueDraw()
+  },() => {})
+}
+
+/**
+ * Writes the list to the database, repeating if it changed mid-write, then
+ * shows changes from other tabs unless the person is busy here.
  */
 async function push(rows) {
-  pending=rows;
+  if(rows) pending=rows;
   if(writing) return;
   writing=true;
-  SYNC.p=1;
-  syncUI();
-  while(pending) {
-    const snapshot=pending;
-    pending=false;
-    try {
-      await ref.write(snapshot);
-      warn('');
-      SYNC.pe=false
-    } catch(e) {
-      SYNC.pe=true;
-      warn('Couldn’t save. Export a backup, then reload.')
+  do {
+    if(pending) { SYNC.p=1; syncUI() }
+    while(pending) {
+      const snapshot=pending;
+      pending=false;
+      try {
+        await ref.write(snapshot);
+        warn('');
+        SYNC.pe=false;
+        tabs?.postMessage('saved')
+      } catch(e) {
+        SYNC.pe=true;
+        warn('Couldn’t save. Export a backup, then reload.')
+      }
     }
-  }
-  writing=false;
-  SYNC.p=0;
-  syncUI()
+    if(SYNC.p) { SYNC.p=0; syncUI() }
+    recheck=false;
+    try {
+      if(catchUp=await ref.isBehind()) {
+        const merged=tabBusy()? null:await ref.merged(() => !tabBusy());
+        if(merged) { catchUp=false; showMerged(merged) }
+      }
+    } catch(e) { catchUp=true; console.warn('Could not load changes from another tab',e) }
+  } while(pending||recheck);
+  writing=false
 }
+const checkTabs=() => { if(ready&&ref) { recheck=true; push() } };
+if(tabs) tabs.onmessage=checkTabs;
+addEventListener('pageshow',checkTabs);
+document.addEventListener('visibilitychange',() => { if(!document.hidden) checkTabs() });
+// An editor or text box held changes back. Let its own save run first.
+for(const event of ['close','focusout']) document.addEventListener(event,() => { if(catchUp) setTimeout(checkTabs) },true);
 
 
 /**

@@ -797,6 +797,10 @@ $('#f').addEventListener('click',e => {
   reframe()
 });
 
+// True until the form's close event has run, which is after the dialog itself is gone.
+// `editing` is a list position, so the list must not change before then.
+let formOpen=false;
+
 function open_(i,section='',manual=false) {
   if(!ready) return;
   editing=i;
@@ -814,6 +818,7 @@ function open_(i,section='',manual=false) {
   dlgEl.returnValue='';
   window.setupTitleEditor(m,section);
   dlgEl.showModal();
+  formOpen=true;
   window.sizeEditorTitle()
 }
 window.openManualAdd=(prefill='') => {
@@ -824,6 +829,7 @@ window.openManualAdd=(prefill='') => {
 };
 
 $('#dlg').onclose=() => {
+  formOpen=false;
   $('#dlg').classList.remove('manual-add');
   if($('#dlg').returnValue!=='save') return;
   const fd=Object.fromEntries(new FormData($('#f')));

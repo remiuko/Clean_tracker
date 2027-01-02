@@ -1,0 +1,107 @@
+/* Clean Tracker - three-way merge, so edits made in two open tabs are all kept */
+/**
+ * Combines two edited copies of the library that started from the same one.
+ * When in doubt it keeps data: an edit beats a deletion, and reviews changed
+ * on both sides are both kept. If one plain field differs, `mine` wins.
+ *
+ * Args:
+ *   base (Array): The library both copies started from.
+ *   mine (Array): This tab's copy.
+ *   theirs (Array): The saved copy.
+ *
+ * Returns:
+ *   Array: {value, mine} per title, where `mine` is its index in this tab's copy or -1.
+ */
+function mergeLibrary(base,mine,theirs) {
+  const text=v => JSON.stringify(v)??'',same=(a,b) => text(a)===text(b);
+
+  /** Pairs the rows of two lists, by the strongest key first. Each row is used once. */
+  function pair(from,to,keys) {
+    const found=new Map(),used=new Set();
+    for(const { key,unique } of keys) {
+      const index=(rows,skip) => {
+        const groups=new Map();
+        rows.forEach((row,i) => {
+          const k=skip(i)? '':key(row);
+          if(k) groups.has(k)? groups.get(k).push(i):groups.set(k,[i])
+        });
+        return groups
+      };
+      const left=index(from,i => found.has(i)),right=index(to,i => used.has(i));
+      for(const [k,a] of left) {
+        const b=right.get(k);
+        if(!b||unique&&(a.length>1||b.length>1)) continue;
+        a.slice(0,b.length).forEach((i,n) => { found.set(i,b[n]); used.add(b[n]) })
+      }
+    }
+    return found
+  }
+  const exact={ key: text },identity={ key: m => m.added+'|'+m.title },
+    strong=[exact,identity,{ key: m => m.added? String(m.added):'',unique: true },{ key: m => m.title,unique: true }];
+
+  /** Merges lists of reviews or notes. Returns the rows kept from both sides. */
+  function mergeRows(b,m,t,key) {
+    const map=rows => {
+      const out=new Map();
+      for(const row of rows||[]) {
+        let k=key(row),n=0;
+        while(out.has(k+'#'+n)) n++;   // rows that share a key stay separate
+        out.set(k+'#'+n,row)
+      }
+      return out
+    };
+    const B=map(b),M=map(m),T=map(t),out=[];
+    for(const k of new Set([...M.keys(),...T.keys()])) {
+      const x=B.get(k),y=M.get(k),z=T.get(k);
+      if(y&&z) {
+        out.push(same(y,x)? z:y);
+        if(!same(y,x)&&!same(z,x)&&!same(y,z)&&y.text!==z.text&&z.text&&z.text!==x?.text) out.push(z)
+      } else if(!x||!same(y||z,x)) out.push(y||z)
+    }
+    return out
+  }
+  const images=v => String(v||'').split(',').filter(Boolean);
+  const both={
+    updated: (b,m,t) => Math.max(+m||0,+t||0),
+    reviews: (b,m,t) => mergeRows(b,m,t,r => r.id),
+    journal: (b,m,t) => mergeRows(b,m,t,n => n.t+'|'+(n.t? '':n.text)),
+    gallery: (b,m,t) => mergeRows(images(b),images(m),images(t),k => k).join(',')
+  };
+  function mergeTitle(b,m,t) {
+    if(same(m,b)) return t;
+    if(same(t,b)||same(t,m)) return m;
+    const out={};
+    for(const k of new Set([...Object.keys(m),...Object.keys(t)]))
+      out[k]=same(m[k],b[k])||same(m[k],t[k])? t[k]:same(t[k],b[k])? m[k]:both[k]? both[k](b[k],m[k],t[k]):m[k];
+    return out
+  }
+
+  const toMine=pair(base,mine,strong),toTheirs=pair(base,theirs,strong),entries=[];
+  const seenMine=new Set(toMine.values()),seenTheirs=new Set(toTheirs.values());
+  base.forEach((b,i) => {
+    const m=toMine.get(i)??-1,t=toTheirs.get(i)??-1;
+    if(m>=0&&t>=0) entries.push({ mine: m,theirs: t,value: mergeTitle(b,mine[m],theirs[t]) });
+    else if(m>=0&&!same(mine[m],b)) entries.push({ mine: m,theirs: -1,value: mine[m] });
+    else if(t>=0&&!same(theirs[t],b)) entries.push({ mine: -1,theirs: t,value: theirs[t] })
+  });
+  // Titles new on both sides are one title only if name and date agree.
+  const newMine=mine.map((_,i) => i).filter(i => !seenMine.has(i)),newTheirs=theirs.map((_,i) => i).filter(i => !seenTheirs.has(i));
+  const shared=pair(newMine.map(i => mine[i]),newTheirs.map(i => theirs[i]),[exact,identity]),taken=new Set(shared.values());
+  newMine.forEach((m,n) => {
+    const t=shared.has(n)? newTheirs[shared.get(n)]:-1;
+    entries.push({ mine: m,theirs: t,value: t<0? mine[m]:mergeTitle({},mine[m],theirs[t]) })
+  });
+  newTheirs.forEach((t,n) => { if(!taken.has(n)) entries.push({ mine: -1,theirs: t,value: theirs[t] }) });
+
+  // Use the saved order unless this tab reordered titles. Put the rest after their old neighbour.
+  const kept=base.map((_,i) => toMine.get(i)).filter(m => m>=0),moved=kept.some((m,i) => i&&m<kept[i-1]),
+    lead=moved? 'mine':'theirs',other=moved? 'theirs':'mine';
+  const at=new Map(entries.filter(e => e[other]>=0).map(e => [e[other],e]));
+  const order=entries.filter(e => e[lead]>=0).sort((a,b) => a[lead]-b[lead]);
+  entries.filter(e => e[lead]<0).sort((a,b) => a[other]-b[other]).forEach(e => {
+    let i=e[other]-1;
+    while(i>=0&&!at.has(i)) i--;
+    order.splice(i<0? 0:order.indexOf(at.get(i))+1,0,e)
+  });
+  return order.map(({ value,mine }) => ({ value,mine }))
+}

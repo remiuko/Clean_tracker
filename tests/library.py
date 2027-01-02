@@ -194,11 +194,11 @@ def exercise(page):
     ev("list[1].read=50;save()")
     saved()
     ev("async()=>FULLBACKUP.restore(backup)")
-    # A stale writer cannot overwrite the restored version.
-    ev("list[1].read=55;save()")
-    page.wait_for_function("!writing && SYNC.pe")
+    # A stale tab adds its new edit to the restored version without undoing the restore.
+    ev("list[2].read=55;save()")
+    saved()
     reload()
-    assert ev("list[1].read==42 && !!covers.sample")
+    assert ev("list[1].read==42 && list[2].read==55 && !!covers.sample")
 
 
 
