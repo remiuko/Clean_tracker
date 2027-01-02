@@ -102,8 +102,10 @@ def check(page, url):
     page.locator('#um_name').fill('Wren Ito')
     page.locator('#um_name').blur()
     assert page.locator('#um_me').inner_text() == 'WI'
+    # Changing page closes open windows, so wait for that event and not only for the new address.
+    page.evaluate("addEventListener('hashchange',()=>{window.arrived=location.hash},{once:true})")
     page.locator('#nav [data-nav="plugins"]').first.click()
-    page.wait_for_function("location.hash==='#data/genome'")
+    page.wait_for_function("window.arrived==='#data/genome'")
 
     # Both AniList dialogs open.
     page.evaluate("$('#al_b').click()")
