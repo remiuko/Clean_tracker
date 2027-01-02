@@ -62,7 +62,8 @@ def check(context, url):
     edit(b, "()=>{list[1].rel='Hiatus';save()}")
     edit(b, "()=>{list[1].rel='Ongoing';save()}")
     assert b.evaluate(DISK)['One']['read'] == 15 and b.evaluate('list[0].read') == 12
-    b.evaluate("()=>{$('#f').elements.title.value='One renamed';$('#dlg').close('save')}")
+    # The close event, which saves the form, arrives after the dialog has gone. Nothing may move before it.
+    assert b.evaluate("()=>{$('#f').elements.title.value='One renamed';$('#dlg').close('save');return !!tabBusy()}")
     b.wait_for_function("list.length===4 && list[0].title==='Zero'")
     b.wait_for_function(IDLE)
     for page in (a, b):
@@ -90,6 +91,13 @@ def check(context, url):
     b.wait_for_function("list.find(m=>m.title==='Three').read===30")
     b.locator('#ud [data-ud="1"]').click()
     a.wait_for_function("list.length===5 && list.find(m=>m.title==='Three').read===30")
+
+    # A save announced while this tab is still checking for the previous one is not missed.
+    a.evaluate("()=>{const check=ref.isBehind;ref.isBehind=async()=>{const late=await check();await new Promise(r=>setTimeout(r,400));return late}}")
+    edit(b, "()=>{list[0].read=40;save()}")
+    b.wait_for_timeout(150)
+    edit(b, "()=>{list[0].read=41;save()}")
+    a.wait_for_function('list[0].read===41')
 
     b.reload()
     b.wait_for_function('ready && list.length===5')

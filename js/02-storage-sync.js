@@ -237,12 +237,12 @@ async function start() {
 
 /* ---- several open tabs: each save tells the others, and each tab catches up when it is idle ---- */
 const tabs=window.BroadcastChannel? new BroadcastChannel('ct-library'):null;
-let catchUp=false;
+let catchUp=false,recheck=false;   // recheck: another tab saved while this one was already checking
 
 /** True while redrawing could disturb something the person is doing here. */
 function tabBusy() {
   const el=document.activeElement;
-  return !ready||pending||imp||document.querySelector('dialog[open],.sortable-chosen')||
+  return !ready||pending||imp||formOpen||document.querySelector('dialog[open],.sortable-chosen')||
     el&&el.id!=='q'&&el.matches('input:not([type=checkbox],[type=radio],[type=range],[type=button]),textarea,select,[contenteditable]:not([contenteditable=false])')
 }
 
@@ -310,16 +310,17 @@ async function push(rows) {
       }
     }
     if(SYNC.p) { SYNC.p=0; syncUI() }
+    recheck=false;
     try {
       if(catchUp=await ref.isBehind()) {
         const merged=tabBusy()? null:await ref.merged(() => !tabBusy());
         if(merged) { catchUp=false; showMerged(merged) }
       }
     } catch(e) { catchUp=true; console.warn('Could not load changes from another tab',e) }
-  } while(pending);
+  } while(pending||recheck);
   writing=false
 }
-const checkTabs=() => { if(ready&&ref) push() };
+const checkTabs=() => { if(ready&&ref) { recheck=true; push() } };
 if(tabs) tabs.onmessage=checkTabs;
 addEventListener('pageshow',checkTabs);
 document.addEventListener('visibilitychange',() => { if(!document.hidden) checkTabs() });
