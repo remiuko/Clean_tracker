@@ -111,7 +111,8 @@ function createEffectPacer(){
 const effectLoop=(()=>{
   const all=new Set(),running=new Set(),pacer=createEffectPacer();
   let raf=0,timing=null;
-  const gesture=()=>renderActivity.scrolling||typeof SC!=='undefined'&&(SC.drag||SC.goal!=null);
+  const gestures=[];
+  const gesture=()=>renderActivity.scrolling||gestures.some(busy=>busy());
   const request=()=>{if(!raf&&running.size&&!renderActivity.suspended)raf=requestAnimationFrame(tick)};
   function fail(fx,error){
     fx.stop();
@@ -207,5 +208,7 @@ const effectLoop=(()=>{
       drawn:draws.length,detail:pacer.scale
     }
   }
-  return {measure,create,get scale(){return pacer.scale},get active(){return running.size}}
+  /** While any of these returns true, effects draw less often, as during a scroll. */
+  const busyWhile=check=>{gestures.push(check)};
+  return {measure,create,busyWhile,get scale(){return pacer.scale},get active(){return running.size}}
 })();

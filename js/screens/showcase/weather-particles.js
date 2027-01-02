@@ -1,5 +1,5 @@
 // Canvas layer with a single clock. Inputs use CSS pixels, seconds and signed wind.
-import { arrive, keepAway, step } from './vendor/steerkit/steering.js?v=179';
+import { arrive, keepAway, step } from '../../vendor/steerkit/steering.js?v=179';
 
 const profiles = {
   // particles per megapixel at full density, size, fall speed, wind response

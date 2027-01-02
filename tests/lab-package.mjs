@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {encodePlugin,readPlugin,uniqueName} from '../js/lab-package.js'
-import {examples} from '../js/lab-examples.js'
+import {encodePlugin,readPlugin,uniqueName} from '../js/screens/plugin-lab/package.js'
+import {examples} from '../js/screens/plugin-lab/examples.js'
 
 const file=value=>new File([JSON.stringify(value)],'test.plugin.json')
 test('all templates and speeds round-trip with only portable fields',async()=>{

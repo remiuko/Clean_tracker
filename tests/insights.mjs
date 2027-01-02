@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { snapshot } from "../js/tracker-insights.js";
+import { snapshot } from "../js/screens/insights/tracker-insights.js";
 const input = {
   title: "Test",
   genre: "Drama",

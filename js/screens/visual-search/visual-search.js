@@ -1,4 +1,4 @@
-import {fingerprint,compare,width,height} from './visual-dna.js?v=151';
+import {fingerprint,compare,width,height} from './visual-dna.js?v=230';
 
 const cache=new WeakMap();
 const hasArt=m=>hasCover(m.cover);
@@ -70,7 +70,7 @@ export async function findSimilar(reference){
   paint();
   try{
     if(window.OffscreenCanvas&&window.createImageBitmap)
-      worker=new Worker(new URL('./visual-worker.js?v=151',import.meta.url),{type:'module'});
+      worker=new Worker(new URL('./visual-worker.js?v=230',import.meta.url),{type:'module'});
   }catch{}
   async function read(m){
     const art=artOf(m.cover),hit=cache.get(m);

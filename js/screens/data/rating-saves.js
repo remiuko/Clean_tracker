@@ -214,9 +214,9 @@
           for (const m of next)
             if (!slot || lookup.has(m.id)) restore(m, lookup?.get(m.id));
           await storeLibrary(next);
-          draft = null;
+          dropDraft();
         }
-        draw();
+        redraw();
       }
       if (!direct) show();
       report(

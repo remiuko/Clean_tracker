@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {profile} from '../js/taste-genome.js';
+import {profile} from '../js/screens/taste-genome/taste-genome.js';
 const row=(id,score,genres,reviews=[])=>({id,score,genres,reviews,status:score==null?'Backlog':'Reading'});
 const tag={good:['Beautiful art'],bad:['Slow pacing']};
 const shelf=[row('a',9,['Action','Drama'],[tag,tag]),row('b',8,['Action','Drama'],[tag]),row('c',5,['Horror','Drama']),row('d',6,['Horror']),row('e',null,['Action']),row('f',null,['Horror'])];

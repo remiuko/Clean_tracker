@@ -1,93 +1,4 @@
-// Review coverage is independent of the library's reading position.
-function parseCoverage(raw) {
-  const s=raw.trim().replace(/^ch(?:apters?)?\.?\s*(?=\d)/i,'');
-  if(!s || s.length>60)return null;
-  const match=/^(\d+(?:\.\d+)?)\s*(?:[-–—]\s*(\d+(?:\.\d+)?))?$/.exec(s);
-  if(!match)return /^[\d.\s+–—-]+$/.test(s)?null:s;
-  const a=+match[1],b=match[2]===undefined?a:+match[2];
-  if(a>b||b>Number.MAX_SAFE_INTEGER)return null;
-  return a===b?'Ch. '+a:'Ch. '+a+'–'+b;
-}
-function coverageOptions(d,m) {
-  const recent=list.flatMap(t=>t.reviews||[]).filter(r=>r.coverage).sort((a,b)=>b.t-a.t);
-  const names=new Set(['First half','Second half','Whole title',...recent.map(r=>r.coverage)]);
-  const options=[...names].slice(0,15);
-  if(d.coverage&&!options.includes(d.coverage))options.push(d.coverage);
-  const current=m.read===''?'Current chapter':'Current chapter · '+m.read;
-  return '<option value="">'+esc(current)+'</option>'+
-    (d.id&&d.ch!==''&&!d.coverage?'<option selected value="original">Recorded chapter · '+esc(String(d.ch))+'</option>':'')+
-    options.map(name=>'<option value="scope:'+esc(name)+'" '+(d.coverage===name?'selected':'')+'>'+esc(name)+'</option>').join('')+
-    '<option value="custom">＋ Chapter, range or custom…</option>';
-}
-function reviewPosition(d,m){
-  if(d.coverage){
-    const one=/^Ch\. (\d+(?:\.\d+)?)$/.exec(d.coverage);
-    return {coverage:d.coverage,ch:one?+one[1]:''}
-  }
-  return {ch:d.id&&d.ch!==''?Math.max(0,+d.ch||0):(+m.read||0)}
-}
-/* Manhwa shelf - Reviews UI, journey, archetypes, overview */
-const verdictNames={yes:'Recommended',mixed:'Mixed',no:'Not recommended'};
-function recommendation(score){
-  return score===null?'':score>=7.5?'yes':score>=6?'mixed':'no'
-}
-function reviewStats(reviews){
-  const scored=reviews.filter(r=>avg(r)!==null),total=scored.length;
-  const counts={yes:0,mixed:0,no:0},bins=Array(10).fill(0);
-  let sum=0;
-  for(const r of scored){
-    const v=avg(r);
-    counts[recommendation(v)]++;
-    bins[Math.max(0,Math.min(9,Math.round(v)-1))]++;
-    sum+=v
-  }
-  const tone=counts.yes>total/2?'yes':counts.no>total/2?'no':'mixed';
-  return {scored,total,counts,bins,mean:total?sum/total:null,tone,
-    percent:total?Math.round(counts.yes*100/total):0,
-    label:{yes:'Positive',mixed:'Mixed',no:'Negative'}[tone]}
-}
-function thumbIcon(tone){
-  if(tone==='mixed')return '<span class="mixed-symbol" aria-hidden="true">≈</span>';
-  return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path transform="rotate(${tone==='no'?180:0} 12 12)" d="M3 10h4v11H3zm4 0 5-8q4 0 2 7h5q3 0 2 4l-2 8H7"/></svg>`
-}
-function reviewTags(x){
-  return `<div class="review-tags">${['good','bad'].map(k=>x[k].map(t=>`<span class="${k==='good'?'yes':'no'}">${esc(t)}</span>`).join('')).join('')}</div>`
-}
-function ratingMark(value,suffix='/10'){
-  const empty=value==null||value==='';
-  return `<span class="rating-mark"><span aria-hidden="true">★</span> <b>${empty?'—':f1(value)}</b><span>${suffix}</span></span>`
-}
-function ratingDetails(r,label){
-  const score=avg(r);
-  const suffix=label==='Latest rating'?' latest':'/10';
-  return `<button class="rating-toggle" aria-expanded="false" aria-label="${label}, ${score===null?'unrated':f1(score)+' out of 10'}. Show category scores">
-    ${score===null?'Unrated':ratingMark(score,suffix)}
-  </button>
-  <div class="nx-menu review-popup score-panel" role="group" aria-label="Category ratings" popover="manual" hidden>
-    ${CATS.map(k=>`<div class="score-row">${ratingMark(r[k])} ${CN[k]}</div>`).join('')}
-  </div>`
-}
-function verdictUI(m,s){
-  const tags=k=>{
-    const counts=new Map();
-    for(const r of m.reviews)for(const t of new Set(r[k]))counts.set(t,(counts.get(t)||0)+1);
-    if(!counts.size)return '';
-    return `<h4>${k==='good'?'Readers praise':'Common complaints'}</h4><div class="review-tags">${[...counts].sort((a,b)=>b[1]-a[1]).slice(0,6).map(([t,n])=>`<span class="${k==='good'?'yes':'no'}">${esc(t)} <small>${n}</small></span>`).join('')}</div>`
-  };
-  const top=s.scored.filter(x=>recommendation(avg(x))==='yes'&&x.text.trim())
-    .sort((a,b)=>avg(b)-avg(a)||b.t-a.t)[0];
-  const peak=Math.max(1,...s.bins);
-  return `<aside class="reader-verdict" tabindex="-1"><h3>Reader verdict</h3>
-    ${s.total?`<div class="decision ${s.tone}"><b>${s.percent}%</b> recommend <strong>${s.label}</strong></div>
-      <div class="ratio">${Object.keys(verdictNames).map(k=>`<i class="${k}" style="flex:${s.counts[k]}"></i>`).join('')}</div>
-      <div class="legend">${Object.entries(verdictNames).map(([k,v])=>`<span class="${k}">${v} ${s.counts[k]}</span>`).join('')}</div>`:'<p>Rate a review to see your verdict.</p>'}
-    ${tags('good')}${tags('bad')}
-    ${s.total?`<h4>Reviewer scores</h4><div class="histogram">${s.bins.map((n,i)=>`<span title="${i+1}/10 · ${n} reviews" aria-label="${i+1} out of 10, ${n} reviews"><i style="height:${n*58/peak}px"></i>${i+1}</span>`).join('')}</div>`:''}
-    ${top?`<div class="top-quote"><strong class="yes">${thumbIcon('yes')} Top positive review</strong><p>“${esc(top.text.slice(0,145))}${top.text.length>145?'…':''}”</p><button data-jump="review-${esc(top.id)}">Read review ↗</button></div>`:''}
-    ${m.reviews.length?`<button class="all-reviews" data-jump="all">Read all ${m.reviews.length} review${m.reviews.length===1?'':'s'}</button>`:''}
-  </aside>`
-}
-
+/* Reviews: the list, the form fields and their buttons. */
 function closeReviewMenu(){
   const menu=$('.review-popup:not([hidden])');
   if(!menu)return;
@@ -208,89 +119,6 @@ function reviewRow(m,x,index){
     </article>`
 }
 
-const LV=v => v<6? 'L':v<7.5? 'M':'H',LW={ L: 'rough',M: 'decent',H: 'great' };
-
-const doneAt=m => m.status==='Completed'? (+m.doneAt>0? +m.doneAt:+m.read>0? +m.read:+m.total>0? +m.total:0):0;
-
-function journey(m) {
-  const hues={Reading:155,Backlog:40,Completed:265,Dropped:355,Ongoing:150,Hiatus:25,Cancelled:335};
-  const badge=(key,text,label)=>`<span data-f="${key}" title="${label}" style="--h:${(key==='rel'&&text==='Completed'?174:hues[text])??218}">${esc(text||'Unknown')}</span>`;
-  const tags=GS(m).map(g=>`<span>${esc(g)}</span>`).join('');
-  return {
-    badges:`<div class="jr jctl">${badge('rel',m.rel,'Release status')}${badge('status',m.status,'Reading status')}</div>`,
-    genres:tags?`<div class="gn"><h4>Genres</h4>${tags}</div>`:''
-  }
-
-}
-
-function revBox(m) {
-  const rc=[...new Set(m.reviews.filter(x => x.ch!==''&&x.ch!=null).map(x => +x.ch))].filter(x => !isNaN(x)).sort((a,b) => a-b);
-  if(!rc.length) return '';
-  return `<div class="rvch" aria-label="Chapters you reviewed"><b>Reviewed at</b><div class="rvl">${rc.map(c => `<span>Ch. ${c}</span>`).join('')}</div></div>`
-}
-
-function archetype(o,chs) {
-  const n=o.length,F=o[0],La=o[n-1],mx=Math.max(...o),mn=Math.min(...o),pk=o.indexOf(mx),tr=o.indexOf(mn),rg=mx-mn,av=o.reduce((a,b) => a+b,0)/n;
-
-  let fl=0,p=0;
-  o.slice(1).forEach((v,j) => {
-    const s=v-o[j];
-    if(Math.abs(s)>=.5) {
-      const q=Math.sign(s);
-      if(p&&q!==p) fl++;
-      p=q
-    }
-  });
-
-  const known=chs.every(x => x!==''&&x!=null),cL=+chs[n-1];
-
-  if(n<=2) return 'Initial Anchor';
-  if(rg<1) return av>=7? 'Steady Resonance':'Initial Anchor';
-  if(fl>=2&&rg>=1.5) return 'Volatile Rollercoaster';
-
-  if(tr>0&&tr<n-1&&La-mn>=1&&F-mn>=.75) return 'Rebound Arc';
-  if(pk===0&&mx-La>=1) return 'Front-Loaded Hook';
-
-  if(pk>0&&pk<n-1&&mx-La>=1&&mx-F>=.5) return known&&+chs[pk]/cL>=.4&&Math.max(...o.slice(0,pk+1))-Math.min(...o.slice(0,pk+1))<=1.25? 'Season 2 Slump':'Mid-Run Fade';
-
-  if(La-F>=1) return 'Slow-Burn Climb';
-  if(La-F<=-1) return 'Gradual Cooldown';
-  return 'Quiet Drift'
-}
-
-function baseline(m) {
-  const own=GS(m).map(g => g.toLowerCase()),rated=list.filter(x => x!==m&&avg(x)!==null),mean=a => a.reduce((s,x) => s+avg(x),0)/a.length;
-  let best=null;
-
-  own.forEach(g => {
-    const p=rated.filter(x => GS(x).some(y => y.toLowerCase()===g));
-    if(p.length>=3&&(!best||p.length>best.p.length)) best={ g,p }
-  });
-
-  if(best) return { v: mean(best.p),label: best.g+' average' };
-  if(rated.length>=3) return { v: mean(rated),label: 'library average' };
-  return null
-}
-
-
-// Use only categories scored in both reviews when comparing changes.
-function overview(m){
-  const logs=m.reviews.filter(r=>avg(r)!==null).sort((a,b)=>a.t-b.t||(+a.ch||0)-(+b.ch||0));
-  if(logs.length<2)return '<p>Rate another chapter to see how your opinion changes.</p>';
-  const first=logs[0],last=logs[logs.length-1],base=baseline(m);
-  const changes=CATS.filter(k=>[first,last].every(r=>r[k]!==''&&r[k]!=null))
-    .map(k=>({k,delta:last[k]-first[k]})).sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta));
-  const lines=[];
-  const top=changes[0];
-  if(top&&top.delta){
-    const k=top.k;
-    lines.push(`${CS[k]} ${top.delta>0?'rose':'fell'} from ${f1(first[k])} to ${f1(last[k])} across ${logs.length} reviews.`)
-  }else if(top)lines.push('The categories you rated at both points have the same scores.');
-  else lines.push('You rated different categories in your first and latest reviews.');
-  if(base)lines.push(`Your latest score is ${f1(avg(last))}, compared with your ${base.label} of ${f1(base.v)}.`);
-  return `<p>${esc(lines.join(' '))}</p>`
-}
-
 const flush=k => {
   const key=k[0]+'i',t=String(draft[key]||'').trim().slice(0,60);
   if(t&&draft[k].length<20&&!draft[k].some(x => x.toLowerCase()===t.toLowerCase())) draft[k].push(t);
@@ -300,7 +128,7 @@ const flush=k => {
   CATS.forEach(k => m[k]=L? L[k]:'');
   m.updated=Date.now();
   save();
-  draw()
+  redraw()
 };
 
 function saveReviewDraft(m) {
@@ -488,35 +316,3 @@ reviewStudio.on('change',async e => {
   e.target.value='';
 
 });
-
-['#warn','#note'].forEach(s => {
-  const el=$(s);
-  let a,b;
-  new MutationObserver(() => {
-    clearTimeout(a);
-    clearTimeout(b);
-    el.style.opacity='';
-    const t=el.textContent;
-    if(!t||/…$/.test(t)) return;
-    a=setTimeout(() => {
-      el.style.transition='opacity .4s';
-      el.style.opacity=0;
-      b=setTimeout(() => {
-        el.textContent='';
-        el.style.opacity=''
-      },400)
-    },Math.min(8000,Math.max(5000,3000+t.length*45)))
-  }).observe(el,{ childList: true,characterData: true,subtree: true })
-});
-
-
-// Measure only after placement so menus near an edge grow from their trigger.
-function revealMenu(menu,x,y){
-  if(!menu.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  const left=parseFloat(menu.style.left),top=parseFloat(menu.style.top);
-  const dx=Math.max(0,Math.min(x-left,menu.offsetWidth));
-  const dy=Math.max(0,Math.min(y-top,menu.offsetHeight));
-  menu.style.transformOrigin=dx+'px '+dy+'px';
-  menu.animate([{opacity:0,scale:'.9'},{opacity:1,scale:'1'}],
-    shelfMotion.timing(165))
-}

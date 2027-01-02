@@ -1,7 +1,7 @@
 const norm=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
 let pending;
 async function catalogue(){
-  const res=await fetch(new URL('../assets/title-links.json?v=7',import.meta.url));
+  const res=await fetch(new URL('../../../assets/title-links.json?v=7',import.meta.url));
   if(!res.ok)throw Error('Catalogue unavailable');
   const names=new Map(),alternate=new Map(),ani=new Map(),books=new Map();
   for(const [id,title,al,aliases,related] of await res.json()){

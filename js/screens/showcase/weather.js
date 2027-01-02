@@ -127,7 +127,7 @@ window.showcaseWeather = (() => {
       layer.update(options());
       layer.fade(state.mode === 'off' ? opacity : 1);
     } else if (!loading && !failed) {
-      loading = import('./weather-particles.js?v=223')
+      loading = import('./weather-particles.js?v=230')
         .then(({ createWeather }) => {
           if (mode() === 'off' || !config.host) return;
           layer = createWeather(fail);

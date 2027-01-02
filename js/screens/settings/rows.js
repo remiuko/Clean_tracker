@@ -1,0 +1,3 @@
+/* The rows and choices that settings screens are built from. */
+const settingsRow=(a,title,sub,val='',ic='')=>`<button type="button" class="um-row" ${a}>${ic? `<span class="um-ri">${ic}</span>`:''}<span class="um-rt"><b>${title}</b>${sub?`<small>${sub}</small>`:''}</span><em>${val}${APPEARANCE.boxed()&&a.startsWith('data-pg=')||a.startsWith('data-plugin=')||a.startsWith('data-measure')?'':' ›'}</em></button>`;
+const settingsChoice=(k,cur,list)=>`<div class="um-seg">${list.map(([v,l])=>`<button type="button" data-set="${k}:${v}" aria-pressed="${v===cur}" class="${v===cur?'on':''}">${l}</button>`).join('')}</div>`;

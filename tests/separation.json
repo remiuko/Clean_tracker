@@ -1,58 +1,14 @@
 {
-  "variables replaced by another file": {
-    "js/03-library-render.js replaces draft from js/04-import-export.js": "to fix",
-    "js/05-reviews-insights.js replaces armD from js/04-import-export.js": "to fix",
-    "js/06-showcase.js replaces insOn from js/03-library-render.js": "to fix",
-    "js/06-showcase.js replaces selOn from js/03-library-render.js": "to fix",
-    "js/06-showcase.js replaces trR from js/03-library-render.js": "to fix",
-    "js/07-settings-theme-data.js replaces insOn from js/03-library-render.js": "to fix",
-    "js/08-anilist-backup-reminder.js replaces onlyNew from js/03-library-render.js": "to fix",
-    "js/08-anilist-backup-reminder.js replaces pickNext from js/03-library-render.js": "to fix",
-    "js/08-anilist-backup-reminder.js replaces rated from js/03-library-render.js": "to fix",
-    "js/08-anilist-backup-reminder.js replaces so from js/03-library-render.js": "to fix",
-    "js/08-anilist-backup-reminder.js replaces tab from js/03-library-render.js": "to fix",
-    "js/13-visibility.js replaces so from js/03-library-render.js": "to fix",
-    "js/14-studio-trackers.js replaces askDel from js/03-library-render.js": "to fix",
-    "js/14-studio-trackers.js replaces onlySel from js/03-library-render.js": "to fix",
-    "js/14-studio-trackers.js replaces selMenu from js/03-library-render.js": "to fix",
-    "js/review-studio.js replaces armD from js/04-import-export.js": "to fix",
-    "js/review-studio.js replaces draft from js/04-import-export.js": "to fix",
-    "js/screens/data/rating-saves.js replaces draft from js/04-import-export.js": "to fix",
-    "js/screens/title-page/overview.js replaces draft from js/04-import-export.js": "to fix"
-  },
-  "objects changed by another file": {
-    "js/05-reviews-insights.js changes draft from js/04-import-export.js": "to fix"
-  },
-  "files that need each other": {
-    "js/03-library-render.js and js/04-import-export.js": "to fix",
-    "js/03-library-render.js and js/05-reviews-insights.js": "to fix",
-    "js/03-library-render.js and js/06-showcase.js": "to fix",
-    "js/03-library-render.js and js/07-settings-theme-data.js": "to fix",
-    "js/03-library-render.js and js/08-anilist-backup-reminder.js": "to fix",
-    "js/03-library-render.js and js/12-arena.js": "to fix",
-    "js/03-library-render.js and js/14-studio-trackers.js": "to fix",
-    "js/03-library-render.js and js/23-notion-editor.js": "to fix",
-    "js/06-showcase.js and js/07-settings-theme-data.js": "to fix",
-    "js/06-showcase.js and js/visuals/engine/controls.js": "to fix",
-    "js/07-settings-theme-data.js and js/13-visibility.js": "to fix",
-    "js/13-visibility.js and js/14-studio-trackers.js": "to fix",
-    "js/core/effects-loop.js and js/06-showcase.js": "to fix",
-    "js/core/helpers.js and js/14-studio-trackers.js": "to fix",
-    "js/review-studio.js and js/05-reviews-insights.js": "to fix",
-    "js/screens/library/sorting.js and js/03-library-render.js": "to fix",
-    "js/screens/title-page/lightbox.js and js/03-library-render.js": "to fix",
-    "js/screens/title-page/overview.js and js/03-library-render.js": "to fix"
-  },
-  "saved settings used by several files": {
-    "shelf.cloud.session in js/26-cloud-sync.js, js/screens/data/full-backup.js": "Restoring a backup waits until cloud sync is signed out",
-    "shelf.sc.last in js/17-match-showcase.js, js/visuals/engine/controls.js, js/visuals/sky/still.js": "to fix",
-    "shelf.ui.vis in js/13-visibility.js, js/14-studio-trackers.js": "to fix"
-  },
+  "variables replaced by another file": {},
+  "objects changed by another file": {},
+  "files that need each other": {},
+  "saved settings used by several files": {},
   "styles written inside scripts": {
-    "js/06-showcase.js adds a style sheet": "to fix",
-    "js/13-visibility.js adds a style sheet": "to fix",
-    "js/17-match-showcase.js adds a style sheet": "to fix",
-    "js/visuals/engine/landscape.js adds a style sheet": "to fix"
+    "js/core/shown.js adds a style sheet": "Built from the switches someone has turned off.",
+    "js/screens/showcase/colours.js adds a style sheet": "Built from the list of effects, as the still picture for each.",
+    "js/screens/settings/theme.js adds a style sheet": "Built from the chosen theme and its colours.",
+    "js/screens/showcase/match-page.js adds a style sheet": "Built from the colours of the image on show.",
+    "js/visuals/engine/landscape.js adds a style sheet": "Arrives with the painted backgrounds, which load only when chosen."
   },
   "style files that reach into an area": {
     "css/core/base.css styles the library": "Page width and margins around the library",
@@ -87,7 +43,7 @@
     "js/screens/settings/settings.css styles the library": "Hides buttons turned off in Settings",
     "js/screens/showcase/showcase.css styles the library": "Showcase mode hides the library, and a painting behind it needs readable text",
     "js/screens/showcase/showcase.css styles the navigation": "Showcase mode hides the search box",
-    "js/screens/title-page/title-page.css styles the library": "to fix"
+    "js/screens/title-page/title-page.css styles the library": "One light mode rule covers library cards and title panels together."
   },
   "!important": {
     "css/core/base.css": 11,

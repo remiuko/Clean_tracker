@@ -3,7 +3,7 @@
    Raise VISUALS_VERSION whenever a file inside these folders changes.
      with:  more scripts to load straight after visual.js
      later: scripts the visual loads itself when it is first used. Listed so they work offline. */
-const VISUALS_VERSION=228;
+const VISUALS_VERSION=230;
 const VISUALS_LIST={
   effects:[
     { name:'flow' },

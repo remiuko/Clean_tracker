@@ -1,4 +1,4 @@
-import {fingerprint,width,height} from './visual-dna.js?v=151';
+import {fingerprint,width,height} from './visual-dna.js?v=230';
 const ctx=new OffscreenCanvas(width,height).getContext('2d',{willReadFrequently:true});
 self.onmessage=async({data})=>{
   let bitmap;

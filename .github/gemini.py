@@ -8,8 +8,10 @@ from pathlib import Path
 import re
 import sys
 
-MODULES = ['constellation', 'title-links', 'visual-search', 'focal-worker',
-           'visuals/engine/light', 'panel-lights', 'visual-worker']
+MODULES = ['screens/title-graph/title-graph', 'screens/title-page/title-links',
+           'screens/visual-search/visual-search', 'screens/showcase/focal-worker',
+           'visuals/engine/light', 'screens/showcase/panel-lights',
+           'screens/visual-search/visual-worker']
 REQUEST_TIMEOUT = 90  # Leave headroom in the three-minute Actions job.
 DEFAULT_MODEL = 'gemini-3.1-flash-lite'
 

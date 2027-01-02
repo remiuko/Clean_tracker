@@ -99,8 +99,7 @@ void main(){
     const off=() => els.forEach(e => { e.removeAttribute('data-gl') });
     try {
       if(typeof SCP==='undefined'||SCP.tpl!==5) return off();
-      let T=SCP.tok;
-      if(!T) { try { const q=JSON.parse(localStorage.getItem('shelf.sc.last')); if(q&&q.primary) T=scTokens(q) } catch(_) { } }
+      const T=showcaseColours();
       if(!T) return off();
       /* the live sky already covers these, so don't re-render and encode a 2000px image on every swipe */
       await new Promise(r => setTimeout(r,60));

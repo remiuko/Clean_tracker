@@ -1,39 +1,4 @@
-/* Manhwa shelf - CSV/Comix import, merge, export, review draft modes */
-let dl_=null;
-claude.use('downloads').then(d => {
-  dl_=d;
-  $('#xj').hidden=$('#xc').hidden=!d
-});
-
-/**
- * Downloads a backup file.
- *
- * Args:
- *   name (string): File name.
- *   text (string): File contents.
- *
- * Returns:
- *   boolean: True once the browser has accepted the download.
- */
-async function dl(name,text) {
-  if(!dl_) return;
-  try {
-    await dl_.save({ filename: name,data: text });
-    return true
-  } catch(e) {
-    warn('The download didn’t go through.')
-  }
-}
-
-$('#xj').onclick=async () => {
-  let art;
-  try { art=await allCovers() } catch(e) { warn('Couldn’t read your covers, so nothing was exported. Reload and try again.'); return }
-  dl('manhwa-backup.json',JSON.stringify(list.map(m => ({ ...m,coverData: art[m.cover]||'',galleryData: extra(m).map(k => [k,art[k]||'']),reviewImageData: [...new Set([...(m.reviews||[]).flatMap(r => r.attachments||[]),...(m.reviewDraft?.attachments||[])])].map(k => [k,art[k]||'']) })),null,2),'application/json');
-};
-
-$('#xc').onclick=() => dl('manhwa-backup.csv','\ufeff'+[FIELDS,...list.map(m => FIELDS.map(k => ['reviews','reviewDraft','journal'].includes(k)? JSON.stringify(m[k]??(k==='reviews'? []:null)):m[k]))].map(r => r.map(v => '"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n'),'text/csv');
-
-
+/* Importing spreadsheets and backups, and the demo titles. */
 /**
  * Parses a CSV backup.
  *
@@ -391,41 +356,3 @@ $('#jf').onchange=async e => {
   if(imp) $('#note').textContent='Tap “Replace list” to finish importing.';
   if(imp) $('#im').scrollIntoView({ block: 'center' })
 };
-
-let draft=null,armD=false,prOn=false;
-
-const defaultTags={ good: [],bad: [] };
-
-function tagBank(k) {
-  try {
-    const saved=JSON.parse(localStorage.getItem(KEY+'.tags')||'{}');
-    return [...new Set([...(defaultTags[k]||[]),...(Array.isArray(saved[k])? saved[k]:[])])]
-  } catch(e) {
-    return defaultTags[k]||[]
-  }
-}
-
-function saveTag(k,t) {
-  try {
-    const saved=JSON.parse(localStorage.getItem(KEY+'.tags')||'{}');
-    saved[k]=[...new Set([...(saved[k]||[]),t])];
-    localStorage.setItem(KEY+'.tags',JSON.stringify(saved))
-  } catch(e) { saveFailed('that tag',e) }
-}
-
-const blank=i => ({ i,id: '',t: 0,ch: '',mode: 'Reading',context: '',characters: '',art: '',story: '',world: '',text: '',good: [],bad: [],attachments: [] });
-
-function reviewDraft(m) {
-  return normalDraft(m.reviewDraft)||blank(cur())
-}
-
-const barCss=v => {
-  v=+v;
-  return v>0? `width:${Math.min(10,v)*10}%;background:${v<6? '#EF4444':v<7.5? '#F59E0B':'#22C55E'}`:'width:0'
-};
-
-function paintOv() {
-  const v=avg(draft),o=$('#dov'),u=$('#dob');
-  if(o) o.textContent=v===null? '–':f1(v);
-  if(u) u.style.cssText=barT(v)
-}

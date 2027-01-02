@@ -77,3 +77,15 @@ const shelfMotion = (() => {
   }
   return {step, timing, reduced, press, sample, run, gesture, resist, snap};
 })();
+
+
+// Measure only after placement so menus near an edge grow from their trigger.
+function revealMenu(menu,x,y){
+  if(!menu.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const left=parseFloat(menu.style.left),top=parseFloat(menu.style.top);
+  const dx=Math.max(0,Math.min(x-left,menu.offsetWidth));
+  const dy=Math.max(0,Math.min(y-top,menu.offsetHeight));
+  menu.style.transformOrigin=dx+'px '+dy+'px';
+  menu.animate([{opacity:0,scale:'.9'},{opacity:1,scale:'1'}],
+    shelfMotion.timing(165))
+}

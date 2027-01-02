@@ -106,15 +106,6 @@ function aniMediaType(x){
   if(!['MANGA','ONE_SHOT'].includes(x.format))return '';
   return ({JP:'Manga',KR:'Manhwa',CN:'Manhua',TW:'Manhua',HK:'Manhua'})[x.countryOfOrigin]||''
 }
-function autoType(m){
-  // The default Manhwa tracker also holds imported manga. It isn't proof of origin.
-  const shelf=TRK.label(m).toLowerCase().replace(/\s/g,'');
-  if(!m.mediaType||m.mediaType==='Novel'){
-    if(shelf==='webnovel')return 'Webnovel';
-    if(shelf==='lightnovel')return 'Light novel'
-  }
-  return m.mediaType||(m.mal?'Novel':'Unknown')
-}
 
 const avg=m => {
   const a=CATS.map(k => m[k]).filter(v => v!==''&&v!=null).map(Number).filter(Number.isFinite);
@@ -130,4 +121,32 @@ const ago=t => {
 const CN={ characters: 'Characters',art: 'Art',story: 'Story',world: 'Worldbuilding' },f1=v => v===null||v===''? '–':String(+(+v).toFixed(2)).replace(/\.0$/,''),when=t => +t? new Date(+t).toLocaleDateString('en-GB'):'';
 
 /** Asks the library screen to draw itself again. */
+/** The text of an HTML description. */
+const plain=h => (new DOMParser().parseFromString(String(h||'').replace(/<br\s*\/?>/gi,'\n'),'text/html').body.textContent||'').replace(/\n{3,}/g,'\n\n').trim();
+const HUE={ Reading: '#22C55E',Backlog: '#64748B',Completed: '#94A3B8',Dropped: '#EF4444' };
 const redraw=() => dispatchEvent(new Event('shelf-redraw'));
+
+
+/**
+ * Redraws the library view using the current filters and sort.
+ */
+const behind=m => +m.latest>(+m.read||0)&&m.status!=='Completed';
+const lastTouch=m => Math.max(+m.readAt||0,+m.updated||0,+m.added||0);
+const isStale=m => {
+  const lastRead=+m.readAt||+m.added||+m.updated;
+  return m.status==='Reading'&&lastRead>0&&Date.now()-lastRead>=30*864e5;
+};
+
+const prog=m => {
+  const x=m.read===''? '–':m.read;
+  return +m.total>0? `${x} / ${m.total}`:`${x}`
+},chap=m => +m.total>0? `${m.read===''? '–':m.read} / ${m.total}`:`${m.read===''? '–':m.read}`;
+
+const CS={ characters: 'Chars',art: 'Art',story: 'Story',world: 'World' };
+
+const barCss=v => {
+  v=+v;
+  return v>0? `width:${Math.min(10,v)*10}%;background:${v<6? '#EF4444':v<7.5? '#F59E0B':'#22C55E'}`:'width:0'
+};
+
+const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],gsg=v => Math.abs(v)<.05? '±0':(v>=0? '+':'−')+f1(Math.abs(v)),gcl=v => Math.abs(v)<.05? 'eq':v>0? 'up':'dn',mean=a => a.length? a.reduce((s,v) => s+v,0)/a.length:null,wl=(n,w) => n+' '+w+(n===1? '':'s');

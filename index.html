@@ -309,31 +309,54 @@ if('serviceWorker' in navigator) addEventListener('DOMContentLoaded',() => {
 </script>
 <script src="js/vendor/fuse.js@7.0.0/fuse.min.js?v=217" async></script>
 <script id="dragLibrary" src="js/vendor/sortablejs@1.15.2/Sortable.min.js?v=217" async></script>
-<script defer src="js/core/helpers.js?v=229"></script>
+<script defer src="js/core/helpers.js?v=230"></script>
 <script defer src="js/core/address.js?v=229"></script>
-<script defer src="js/core/motion.js?v=229"></script>
-<script defer src="js/core/effects-loop.js?v=229"></script>
+<script defer src="js/core/motion.js?v=230"></script>
+<script defer src="js/core/icons.js?v=230"></script>
+<script defer src="js/core/preferences.js?v=230"></script>
+<script defer src="js/core/effects-loop.js?v=230"></script>
 <script defer src="js/core/library-merge.js?v=229"></script>
 <script defer src="js/core/library-record.js?v=229"></script>
-<script defer src="js/core/status.js?v=229"></script>
-<script defer src="js/core/pictures.js?v=229"></script>
+<script defer src="js/core/status.js?v=230"></script>
+<script defer src="js/core/shown.js?v=230"></script>
+<script defer src="js/core/pictures.js?v=230"></script>
 <script defer src="js/core/library-data.js?v=229"></script>
 <script defer src="js/screens/title-page/lightbox.js?v=229"></script>
-<script defer src="js/screens/title-page/overview.js?v=229"></script>
+<script defer src="js/screens/title-page/overview.js?v=230"></script>
 <script defer src="js/screens/library/sorting.js?v=229"></script>
-<script defer src="js/03-library-render.js?v=229"></script>
+<script defer src="js/screens/library/shelves.js?v=230"></script>
+<script defer src="js/screens/library/return-to-place.js?v=230"></script>
+<script defer src="js/screens/library/selection.js?v=230"></script>
+<script defer src="js/screens/insights/insights.js?v=230"></script>
+<script defer src="js/screens/title-page/title-page.js?v=230"></script>
+<script defer src="js/screens/edit-form/edit-form.js?v=230"></script>
+<script defer src="js/screens/library/library.js?v=230"></script>
 <script defer src="js/screens/library/catalogue-sync.js?v=225"></script>
-<script defer src="js/04-import-export.js?v=229"></script>
-<script defer src="js/review-studio.js?v=219"></script>
-<script defer src="js/05-reviews-insights.js?v=219"></script><script defer src="js/06-showcase-color-engine.js?v=147"></script>
+<script defer src="js/screens/data/export.js?v=230"></script>
+<script defer src="js/screens/data/import.js?v=230"></script>
+<script defer src="js/screens/reviews/draft.js?v=230"></script>
+<script defer src="js/screens/reviews/ratings.js?v=230"></script>
+<script defer src="js/screens/reviews/studio.js?v=230"></script>
+<script defer src="js/screens/reviews/reviews.js?v=230"></script><script defer src="js/screens/showcase/colour-math.js?v=230"></script>
 <!-- Effects and backgrounds. list.js adds one script for each. -->
-<script defer src="js/visuals/engine/registry.js?v=228"></script>
-<script src="js/visuals/list.js?v=228"></script>
-<script defer src="js/06-showcase.js?v=229"></script>
+<script defer src="js/visuals/engine/registry.js?v=230"></script>
+<script src="js/visuals/list.js?v=230"></script>
+<script defer src="js/screens/navigation/navigation.js?v=230"></script>
+<script defer src="js/screens/trends/trends.js?v=230"></script>
+<script defer src="js/screens/profile/profile.js?v=230"></script>
+<script defer src="js/screens/showcase/images.js?v=230"></script>
+<script defer src="js/screens/showcase/slider.js?v=230"></script>
+<script defer src="js/screens/showcase/colours.js?v=230"></script>
+<script defer src="js/screens/showcase/panel.js?v=230"></script>
 
-<script defer src="js/plugin-registry.js?v=195"></script>
-<script defer src="js/07-settings-theme-data.js?v=228"></script>
-<script defer src="js/26-cloud-sync.js?v=159"></script>
+<script defer src="js/core/plugins.js?v=230"></script>
+<script defer src="js/screens/library/home-order.js?v=230"></script>
+<script defer src="js/screens/settings/theme.js?v=230"></script>
+<script defer src="js/screens/settings/rows.js?v=230"></script>
+<script defer src="js/screens/profile/collections.js?v=230"></script>
+<script defer src="js/screens/plugins/plugins.js?v=230"></script>
+<script defer src="js/screens/settings/settings.js?v=230"></script>
+<script defer src="js/screens/data/cloud-sync.js?v=230"></script>
 
 <dialog
     id="dp_dlg" aria-label="Find duplicates"><header><h3>Find duplicates</h3><button
@@ -353,38 +376,45 @@ if('serviceWorker' in navigator) addEventListener('DOMContentLoaded',() => {
     type="button" data-aux aria-label="Close">×</button></header><div
     id="au_body"></div><div
     id="au_foot"></div></dialog>
-<script defer src="js/08-anilist-backup-reminder.js?v=229"></script>
-<script defer src="js/09-edit-form.js?v=166"></script>
+<script defer src="js/screens/edit-form/find-title.js?v=230"></script>
+<script defer src="js/screens/data/backup-reminder.js?v=230"></script>
+<script defer src="js/screens/library/saved-views.js?v=230"></script>
+<script defer src="js/screens/data/reading-log.js?v=230"></script>
+<script defer src="js/screens/data/duplicates.js?v=230"></script>
+<script defer src="js/screens/data/anilist-update.js?v=230"></script>
+<script defer src="js/screens/library/chapter-check.js?v=230"></script>
+<script defer src="js/screens/edit-form/anilist.js?v=230"></script>
 
-<script defer src="js/10-popup-behaviour.js?v=91"></script>
+<script defer src="js/core/popups.js?v=230"></script>
 
-<script defer src="js/11-announce-undo-titlepage.js?v=221"></script>
-<script defer src="js/12-arena.js?v=219"></script><script defer src="js/screens/data/rating-saves.js?v=229"></script><script defer src="js/13-visibility.js?v=216"></script>
-<script defer src="js/14-studio-trackers.js?v=226"></script>
+<script defer src="js/core/announce.js?v=230"></script>
+<script defer src="js/screens/rankings/rankings.js?v=230"></script><script defer src="js/screens/data/rating-saves.js?v=230"></script><script defer src="js/screens/settings/visibility.js?v=230"></script>
+<script defer src="js/screens/library/trackers.js?v=230"></script>
+<script defer src="js/screens/title-page/layout-editor.js?v=230"></script>
 
-<script defer src="js/15-covers-find-dialog.js?v=229"></script>
-<script defer src="js/16-number-boxes.js?v=86"></script>
-<script defer src="js/17-match-showcase.js?v=226"></script>
+<script defer src="js/screens/edit-form/find-covers.js?v=230"></script>
+<script defer src="js/core/number-boxes.js?v=230"></script>
+<script defer src="js/screens/showcase/match-page.js?v=230"></script>
 
 
-<script defer src="js/19-glass-header.js?v=86"></script>
+<script defer src="js/screens/navigation/header.js?v=230"></script>
 
 <script defer src="js/screens/data/full-backup.js?v=229"></script>
-<script defer src="js/visuals/engine/light.js?v=228"></script>
-<script defer src="js/visuals/engine/canvas.js?v=228"></script>
-<script defer src="js/visuals/engine/shader.js?v=228"></script>
-<script defer src="js/visuals/engine/landscape.js?v=228"></script>
-<script defer src="js/showcase-weather.js?v=223"></script>
-<script defer src="js/visuals/engine/controls.js?v=228"></script>
+<script defer src="js/visuals/engine/light.js?v=230"></script>
+<script defer src="js/visuals/engine/canvas.js?v=230"></script>
+<script defer src="js/visuals/engine/shader.js?v=230"></script>
+<script defer src="js/visuals/engine/landscape.js?v=230"></script>
+<script defer src="js/screens/showcase/weather.js?v=230"></script>
+<script defer src="js/visuals/engine/controls.js?v=230"></script>
 
-<script defer src="js/21-ui-pass.js?v=91"></script>
+<script defer src="js/screens/navigation/sync-button.js?v=230"></script>
 
-<script defer src="js/22-window-manager.js?v=187"></script>
+<script defer src="js/core/windows.js?v=230"></script>
 
-<script defer src="js/23-notion-editor.js?v=229"></script>
+<script defer src="js/screens/edit-form/title-hub.js?v=230"></script>
 
 
-<script defer src="js/25-showcase-add-tap.js?v=86"></script>
-<script defer src="js/27-customizer.js?v=216"></script>
+<script defer src="js/screens/showcase/add-images.js?v=230"></script>
+<script defer src="js/screens/customizer/customizer.js?v=230"></script>
 <button id="painting-view" type="button" popover="auto" popovertarget="painting-view" popovertargetaction="hide" aria-label="Close theme artwork"></button>
 </body></html>

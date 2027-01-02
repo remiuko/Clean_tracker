@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 
 const window = {};
-runInNewContext(readFileSync(new URL('../js/plugin-registry.js',import.meta.url),'utf8'),
+runInNewContext(readFileSync(new URL('../js/core/plugins.js',import.meta.url),'utf8'),
   {window, AbortController});
 const plugins = window.CleanTrackerPlugins;
 
