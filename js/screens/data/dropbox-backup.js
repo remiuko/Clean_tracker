@@ -1,8 +1,8 @@
 /* Dropbox backup: dated copies of the library, and each picture once, in this app's own Dropbox folder.
-   Only runs while the tracker is open. Off until APP_KEY holds the key of a Dropbox app (it isn't a secret).
+   Only runs while the tracker is open. APP_KEY names the person's Dropbox app. It isn't a secret. Without it the backup is hidden.
    The key's app needs "App folder" access and the files.metadata.read, files.content.read and files.content.write scopes. */
 (() => {
-const APP_KEY='';
+const APP_KEY='ak5qxoj4m2tumce';
 if(!APP_KEY) return;
 // Names starting with shelf.cloud. are left out of every backup, so the sign-in never leaves this device.
 const STATE='shelf.cloud.dropbox',COPIES=30,DAY=864e5;

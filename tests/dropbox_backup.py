@@ -8,6 +8,7 @@ from shutil import which
 from threading import Thread
 from urllib.parse import parse_qs, urlparse
 import json
+import re
 
 from playwright.sync_api import sync_playwright
 from library import Handler
@@ -90,10 +91,9 @@ def device(browser, url, dropbox, key='testkey'):
     page.set_default_timeout(8000)
     page.on('pageerror', lambda e: page.errors.append(str(e)))
     page.route('**/*', lambda r: r.continue_() if r.request.url.startswith(url) else r.abort())
-    source = SOURCE.read_text()
-    assert "const APP_KEY='';" in source, 'the app key goes live only when the person supplies it'
-    page.route('**/dropbox-backup.js*', lambda r: r.fulfill(
-        body=source.replace("const APP_KEY='';", f"const APP_KEY='{key}';"), content_type='text/javascript'))
+    source, found = re.subn(r"const APP_KEY='\w*';", f"const APP_KEY='{key}';", SOURCE.read_text())
+    assert found == 1
+    page.route('**/dropbox-backup.js*', lambda r: r.fulfill(body=source, content_type='text/javascript'))
     page.route('https://*.dropboxapi.com/**', dropbox.handle)
     page.route('https://api.dropbox.com/**', dropbox.handle)
     page.goto(url)
@@ -131,7 +131,7 @@ def fill(page, count):
 def check(browser, url):
     dropbox = Dropbox()
 
-    # Nothing shows until there is an app key.
+    # Nothing shows without an app key.
     page = device(browser, url, dropbox, key='')
     assert page.evaluate("!window.DROPBOX")
     page.locator('#um_set').click()
