@@ -43,7 +43,7 @@ if(/[?&]debug/.test(location.search)) (() => {
   addEventListener('DOMContentLoaded',() => { document.body.append(box); say('recording, screen '+innerWidth+'x'+innerHeight) });
 })();
 </script>
-<script src="js/00-isolate.js?v=189"></script>
+<script src="js/core/isolate.js?v=229"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Manhwa shelf</title>
 <link rel="preconnect" href="https://graphql.anilist.co">
@@ -266,7 +266,7 @@ addEventListener('error',e => {
 });
 addEventListener('unhandledrejection',e => showErr(String((e.reason&&e.reason.message)||e.reason||'unknown')));
 
-const idb=CT_DB;   // Clean Tracker's own database, see js/00-isolate.js
+const idb=CT_DB;   // Clean Tracker's own database, see js/core/isolate.js
 
 const run=async (mode,f) => {
   const db=await idb;
@@ -309,20 +309,27 @@ if('serviceWorker' in navigator) addEventListener('DOMContentLoaded',() => {
 </script>
 <script src="js/vendor/fuse.js@7.0.0/fuse.min.js?v=217" async></script>
 <script id="dragLibrary" src="js/vendor/sortablejs@1.15.2/Sortable.min.js?v=217" async></script>
-<script defer src="js/01-core.js?v=222"></script>
-<script defer src="js/01-motion.js?v=134"></script>
-<script defer src="js/24-scroll-flag.js?v=228"></script>
-<script defer src="js/library-merge.js?v=216"></script>
-<script defer src="js/02-storage-sync.js?v=225"></script>
-<script defer src="js/03-library-render.js?v=225"></script>
+<script defer src="js/core/helpers.js?v=229"></script>
+<script defer src="js/core/address.js?v=229"></script>
+<script defer src="js/core/motion.js?v=229"></script>
+<script defer src="js/core/effects-loop.js?v=229"></script>
+<script defer src="js/core/library-merge.js?v=229"></script>
+<script defer src="js/core/library-record.js?v=229"></script>
+<script defer src="js/core/status.js?v=229"></script>
+<script defer src="js/core/pictures.js?v=229"></script>
+<script defer src="js/core/library-data.js?v=229"></script>
+<script defer src="js/screens/title-page/lightbox.js?v=229"></script>
+<script defer src="js/screens/title-page/overview.js?v=229"></script>
+<script defer src="js/screens/library/sorting.js?v=229"></script>
+<script defer src="js/03-library-render.js?v=229"></script>
 <script defer src="js/screens/library/catalogue-sync.js?v=225"></script>
-<script defer src="js/04-import-export.js?v=219"></script>
+<script defer src="js/04-import-export.js?v=229"></script>
 <script defer src="js/review-studio.js?v=219"></script>
 <script defer src="js/05-reviews-insights.js?v=219"></script><script defer src="js/06-showcase-color-engine.js?v=147"></script>
 <!-- Effects and backgrounds. list.js adds one script for each. -->
 <script defer src="js/visuals/engine/registry.js?v=228"></script>
 <script src="js/visuals/list.js?v=228"></script>
-<script defer src="js/06-showcase.js?v=223"></script>
+<script defer src="js/06-showcase.js?v=229"></script>
 
 <script defer src="js/plugin-registry.js?v=195"></script>
 <script defer src="js/07-settings-theme-data.js?v=228"></script>
@@ -346,23 +353,23 @@ if('serviceWorker' in navigator) addEventListener('DOMContentLoaded',() => {
     type="button" data-aux aria-label="Close">×</button></header><div
     id="au_body"></div><div
     id="au_foot"></div></dialog>
-<script defer src="js/08-anilist-backup-reminder.js?v=223"></script>
+<script defer src="js/08-anilist-backup-reminder.js?v=229"></script>
 <script defer src="js/09-edit-form.js?v=166"></script>
 
 <script defer src="js/10-popup-behaviour.js?v=91"></script>
 
 <script defer src="js/11-announce-undo-titlepage.js?v=221"></script>
-<script defer src="js/12-arena.js?v=219"></script><script defer src="js/rating-saves.js?v=216"></script><script defer src="js/13-visibility.js?v=216"></script>
+<script defer src="js/12-arena.js?v=219"></script><script defer src="js/screens/data/rating-saves.js?v=229"></script><script defer src="js/13-visibility.js?v=216"></script>
 <script defer src="js/14-studio-trackers.js?v=226"></script>
 
-<script defer src="js/15-covers-find-dialog.js?v=221"></script>
+<script defer src="js/15-covers-find-dialog.js?v=229"></script>
 <script defer src="js/16-number-boxes.js?v=86"></script>
 <script defer src="js/17-match-showcase.js?v=226"></script>
 
 
 <script defer src="js/19-glass-header.js?v=86"></script>
 
-<script defer src="js/30-full-backup.js?v=216"></script>
+<script defer src="js/screens/data/full-backup.js?v=229"></script>
 <script defer src="js/visuals/engine/light.js?v=228"></script>
 <script defer src="js/visuals/engine/canvas.js?v=228"></script>
 <script defer src="js/visuals/engine/shader.js?v=228"></script>
@@ -374,7 +381,7 @@ if('serviceWorker' in navigator) addEventListener('DOMContentLoaded',() => {
 
 <script defer src="js/22-window-manager.js?v=187"></script>
 
-<script defer src="js/23-notion-editor.js?v=219"></script>
+<script defer src="js/23-notion-editor.js?v=229"></script>
 
 
 <script defer src="js/25-showcase-add-tap.js?v=86"></script>

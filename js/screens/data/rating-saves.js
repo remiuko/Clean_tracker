@@ -213,14 +213,8 @@
           const next = structuredClone(list);
           for (const m of next)
             if (!slot || lookup.has(m.id)) restore(m, lookup?.get(m.id));
-          const rows = next.map((m) => JSON.stringify(m));
-          if (ref) await ref.write(rows);
-          else if (canSave)
-            localStorage.setItem("manhwaShelf.v1", "[" + rows.join(",") + "]");
-          else throw Error("Storage unavailable.");
-          list = next;
+          await storeLibrary(next);
           draft = null;
-          statsCache = null;
         }
         draw();
       }

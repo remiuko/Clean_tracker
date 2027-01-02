@@ -1,17 +1,6 @@
 {
   "variables replaced by another file": {
-    "js/01-core.js replaces draft from js/04-import-export.js": "to fix",
-    "js/01-core.js replaces sel from js/03-library-render.js": "to fix",
-    "js/02-storage-sync.js replaces canSave from js/01-core.js": "to fix",
-    "js/02-storage-sync.js replaces covRef from js/01-core.js": "to fix",
-    "js/02-storage-sync.js replaces covers from js/01-core.js": "to fix",
-    "js/02-storage-sync.js replaces list from js/01-core.js": "to fix",
-    "js/02-storage-sync.js replaces sel from js/03-library-render.js": "to fix",
-    "js/02-storage-sync.js replaces statsCache from js/03-library-render.js": "to fix",
     "js/03-library-render.js replaces draft from js/04-import-export.js": "to fix",
-    "js/03-library-render.js replaces editing from js/01-core.js": "to fix",
-    "js/03-library-render.js replaces pic from js/01-core.js": "to fix",
-    "js/04-import-export.js replaces list from js/01-core.js": "to fix",
     "js/05-reviews-insights.js replaces armD from js/04-import-export.js": "to fix",
     "js/06-showcase.js replaces insOn from js/03-library-render.js": "to fix",
     "js/06-showcase.js replaces selOn from js/03-library-render.js": "to fix",
@@ -26,29 +15,15 @@
     "js/14-studio-trackers.js replaces askDel from js/03-library-render.js": "to fix",
     "js/14-studio-trackers.js replaces onlySel from js/03-library-render.js": "to fix",
     "js/14-studio-trackers.js replaces selMenu from js/03-library-render.js": "to fix",
-    "js/rating-saves.js replaces draft from js/04-import-export.js": "to fix",
-    "js/rating-saves.js replaces list from js/01-core.js": "to fix",
-    "js/rating-saves.js replaces statsCache from js/03-library-render.js": "to fix",
     "js/review-studio.js replaces armD from js/04-import-export.js": "to fix",
-    "js/review-studio.js replaces draft from js/04-import-export.js": "to fix"
+    "js/review-studio.js replaces draft from js/04-import-export.js": "to fix",
+    "js/screens/data/rating-saves.js replaces draft from js/04-import-export.js": "to fix",
+    "js/screens/title-page/overview.js replaces draft from js/04-import-export.js": "to fix"
   },
   "objects changed by another file": {
-    "js/02-storage-sync.js changes covers from js/01-core.js": "to fix",
-    "js/03-library-render.js changes list from js/01-core.js": "to fix",
-    "js/05-reviews-insights.js changes draft from js/04-import-export.js": "to fix",
-    "js/06-showcase.js changes covers from js/01-core.js": "to fix",
-    "js/08-anilist-backup-reminder.js changes list from js/01-core.js": "to fix",
-    "js/15-covers-find-dialog.js changes SYNC from js/02-storage-sync.js": "to fix"
+    "js/05-reviews-insights.js changes draft from js/04-import-export.js": "to fix"
   },
   "files that need each other": {
-    "js/01-core.js and js/02-storage-sync.js": "to fix",
-    "js/01-core.js and js/03-library-render.js": "to fix",
-    "js/01-core.js and js/04-import-export.js": "to fix",
-    "js/01-core.js and js/05-reviews-insights.js": "to fix",
-    "js/01-core.js and js/14-studio-trackers.js": "to fix",
-    "js/02-storage-sync.js and js/03-library-render.js": "to fix",
-    "js/02-storage-sync.js and js/04-import-export.js": "to fix",
-    "js/02-storage-sync.js and js/30-full-backup.js": "to fix",
     "js/03-library-render.js and js/04-import-export.js": "to fix",
     "js/03-library-render.js and js/05-reviews-insights.js": "to fix",
     "js/03-library-render.js and js/06-showcase.js": "to fix",
@@ -61,11 +36,15 @@
     "js/06-showcase.js and js/visuals/engine/controls.js": "to fix",
     "js/07-settings-theme-data.js and js/13-visibility.js": "to fix",
     "js/13-visibility.js and js/14-studio-trackers.js": "to fix",
-    "js/24-scroll-flag.js and js/06-showcase.js": "to fix",
-    "js/review-studio.js and js/05-reviews-insights.js": "to fix"
+    "js/core/effects-loop.js and js/06-showcase.js": "to fix",
+    "js/core/helpers.js and js/14-studio-trackers.js": "to fix",
+    "js/review-studio.js and js/05-reviews-insights.js": "to fix",
+    "js/screens/library/sorting.js and js/03-library-render.js": "to fix",
+    "js/screens/title-page/lightbox.js and js/03-library-render.js": "to fix",
+    "js/screens/title-page/overview.js and js/03-library-render.js": "to fix"
   },
   "saved settings used by several files": {
-    "shelf.cloud.session in js/26-cloud-sync.js, js/30-full-backup.js": "to fix",
+    "shelf.cloud.session in js/26-cloud-sync.js, js/screens/data/full-backup.js": "Restoring a backup waits until cloud sync is signed out",
     "shelf.sc.last in js/17-match-showcase.js, js/visuals/engine/controls.js, js/visuals/sky/still.js": "to fix",
     "shelf.ui.vis in js/13-visibility.js, js/14-studio-trackers.js": "to fix"
   },

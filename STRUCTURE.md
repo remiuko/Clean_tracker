@@ -43,10 +43,28 @@ Each screen's styles are in its own folder, next to its code: `js/screens/<name>
 - Change a rule where it is. Don't add a second rule elsewhere to override it.
 - `node --test tests/separation.mjs` fails when a file starts styling another screen, or gains `!important`.
 
+## Library data
+
+`list` holds every title. Read it anywhere. Edit a title's fields, then call `save()`. To change which titles are in it, use `addTitle(title, position)`, `removeTitles(positions)`, `replaceTitle(position, title)` or `replaceLibrary(titles)`, then `save()`. `storeLibrary(titles)` writes first and changes the screen only if that worked.
+
+- `shelf-library-replaced` fires when the list is a new array. Use it to update anything that holds positions.
+- `holdUpdates(check)` makes changes from other tabs wait while `check()` is true, for example during an import.
+- `onUpgrade(keep)` registers what keeps a copy before the saved format changes.
+- Check with `python3 tests/change_event.py`, `two_tabs.py`, `protection.py`, `backup_roundtrip.py` and `title_ids.py`.
+
 ## js/
-- 01-core.js
-- library-merge.js (permanent title IDs, and the three-way merge used when several tabs are open; loads before 02)
-- 02-storage-sync.js (library and pictures. Title covers load on demand: add `<img data-cover="key">` for the full picture, or call `loadCover(key)`, `loadThumb(key)` and `hasCover(key)`. Don't read `covers[key]` for a title, it may not be in memory. Check with `python3 tests/covers.py`)
+- core/ (loads first, in this order; nothing here belongs to one screen)
+  - isolate.js (keeps saved names apart from Manhwa Shelf; must run before anything touches storage)
+  - helpers.js (constants, scores, dates, search, small charts; keeps no state)
+  - address.js (title page addresses)
+  - motion.js, effects-loop.js (shared movement, and the one loop that draws every effect)
+  - library-merge.js (permanent title IDs, and the three-way merge used when several tabs are open)
+  - library-record.js (`clean`: reads any saved or imported title into the current shape)
+  - status.js (`warn`, and the sync button's state through `syncState`)
+  - pictures.js (title covers load on demand: add `<img data-cover="key">` for the full picture, or call `loadCover(key)`, `loadThumb(key)` and `hasCover(key)`. Don't read `covers[key]` for a title, it may not be in memory. Check with `python3 tests/covers.py`)
+  - library-data.js (the only file that loads, replaces and saves the list of titles, see below)
+- screens/library/sorting.js, screens/title-page/lightbox.js, screens/title-page/overview.js
+- screens/data/full-backup.js, screens/data/rating-saves.js
 - 03-library-render.js
 - screens/library/catalogue-sync.js (the sync button: AniList details and covers, English chapters through `_api`. Check with `python3 tests/catalogue_sync.py`)
 - 04-import-export.js (loads js/vendor/read-excel-file the first time an .xlsx file is chosen; check with `python3 tests/imports.py`)
@@ -72,7 +90,6 @@ Each screen's styles are in its own folder, next to its code: `js/screens/<name>
 - 22-window-manager.js
 - 23-notion-editor.js
 - visuals/ (effects and backgrounds, see below)
-- 24-scroll-flag.js (scroll state, the quality setting and `effectLoop`, the one animation loop for every effect)
   - A new engine calls `effectLoop.create({draw, resize, interval})`, then `watch(host)`, `start()` and `stop()`. Do not call `requestAnimationFrame` yourself. Size its canvas with `effectScale(type,w,h)*effectLoop.scale`.
   - High performance means better looking. It reaches effects through `effectScale`, `effectRate` and `effectDetail`, and CSS through `html.high-quality`. Check with `python3 tests/effects.py`.
 - 25-showcase-add-tap.js
@@ -137,15 +154,13 @@ The Ukiyo-e pictures are resized from Katsushika Hokusai’s [Under the Wave off
 - Scripts are plain (non-module) scripts: top-level const/let/function are shared across files.
 
 ## Module contracts
-- Library changes: every edit calls `save()`, which redraws once. React with `addEventListener('shelf-change' | 'shelf-draw' | 'shelf-page' | 'shelf-sync')`, described above `save` in js/02-storage-sync.js. Do not reassign `save`, `draw`, `page`, `insights` or `syncUI`. Check with `python3 tests/change_event.py`.
+- Library changes: every edit calls `save()`, which redraws once. React with `addEventListener('shelf-change' | 'shelf-draw' | 'shelf-page' | 'shelf-sync')`, described above `save` in js/core/library-data.js. Do not reassign `save`, `draw`, `page`, `insights` or `syncUI`. Check with `python3 tests/change_event.py`.
 - Showcase changes: subscribe with `scOnChange(fn)` (js/06-showcase.js). Do not reassign `scApply` or `scSetTpl`.
 - Run the relevant checks in `tests/` after a change, and `npm test` before release.
-- Titles have a permanent `id` (`assignIds` in js/library-merge.js). Name a title by `id` in anything saved, and link to it with `titleLink(m)`. `routeIndex()` gives the position of the title in the address. Ranking history uses the same IDs.
+- Titles have a permanent `id` (`assignIds` in js/core/library-merge.js). Name a title by `id` in anything saved, and link to it with `titleLink(m)`. `routeIndex()` gives the position of the title in the address. Ranking history uses the same IDs.
 - The library and settings from before IDs are kept once under `data/users/me/shelf/before-title-ids` (`FULLBACKUP.oldCopy()`).
 - Changes from other tabs: listen for the `shelf-library-merged` window event (`detail.before`, `detail.after`). It may replace `list`, so don't keep title positions; title objects stay the same.
 - A completed full backup fires `shelf-full-backup` on `window`.
-- 30-full-backup.js (full device backup and restore)
-- 00-isolate.js (runs first; keeps this app's storage separate from Manhwa Shelf)
 
 ## Local reliability checks
 

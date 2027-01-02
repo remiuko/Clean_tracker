@@ -94,7 +94,7 @@ def snapshot_database(page, name):
 
 
 def migrate(page, origin):
-    page.add_script_tag(url=f'{origin}/js/00-isolate.js')
+    page.add_script_tag(url=f'{origin}/js/core/isolate.js')
     return page.evaluate("window.CT_DB.then(db=>db.name)")
 
 
@@ -142,7 +142,7 @@ def run_scenario(browser, origin, scenario):
                   return request
                 }
             }""")
-            page.add_script_tag(url=f'{origin}/js/00-isolate.js')
+            page.add_script_tag(url=f'{origin}/js/core/isolate.js')
             error = page.evaluate("window.CT_DB.then(()=>null,e=>String(e))")
             assert error, 'Aborted target transaction unexpectedly succeeded'
             assert page.evaluate("localStorage.getItem('ct.migrated')") is None, (

@@ -320,7 +320,7 @@
       if (a === 'visual') { import('./visual-search.js?v=219').then(v=>v.findSimilar(m)).catch(()=>toast('Visual search unavailable')); return }
       if (a === 'edit') { open_(i); return }
       if (a === 'link') { const url=readingUrl(m.link); if(url)window.open(url.href, '_blank', 'noopener,noreferrer'); return }
-      if (a === 'dup') { const c = clean({ ...JSON.parse(JSON.stringify(m)), id: '', title: m.title + ' (copy)', added: Date.now(), updated: Date.now() }); list.splice(i + 1, 0, c); save(); toast('Duplicated'); return }
+      if (a === 'dup') { const c = clean({ ...JSON.parse(JSON.stringify(m)), id: '', title: m.title + ' (copy)', added: Date.now(), updated: Date.now() }); addTitle(c, i + 1); save(); toast('Duplicated'); return }
       const prev = snap(m);
       let label = 'Updated';
       if (a === 'p1') { act.plus(m, 1); label = 'Ch. ' + m.read }

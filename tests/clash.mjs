@@ -18,7 +18,7 @@ const ctx = {
   avg: () => 7,
 };
 vm.runInNewContext(
-  readFileSync(new URL("../js/library-merge.js", import.meta.url), "utf8") + src,
+  readFileSync(new URL("../js/core/library-merge.js", import.meta.url), "utf8") + src,
   ctx,
 );
 const arena = ctx.window.ARENA;

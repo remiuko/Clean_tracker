@@ -121,7 +121,7 @@
         const d=await shrink(await fetchCover([x.coverImage.large,x.coverImage.medium])),k='c'+now.toString(36)+Math.random().toString(36).slice(2,6);
         await putCover(k,d); m.cover=k; cv=true
       } catch(_) { }
-      list.push(m); save();
+      addTitle(m); save();
       $2('#note').textContent='Added '+t+(cv? '.':' without a cover (it couldn’t be downloaded).');
       dlg.close()
     },true)
@@ -136,7 +136,7 @@
     const items=list.filter(m => m.mal&&TRK.ok(m)),note=$2('#note');
     const linked=list.filter(m=>m.al&&!m.mal&&TRK.ok(m));
     if(!items.length&&!linked.length) { note.textContent='No linked novels yet. Use the search button to add novels first.'; return }
-    busy=SYNC.al=1; SYNC.ae=false; syncUI();
+    busy=1; syncState({ al: 1,ae: false });
     let ch=0,done=0,cv=0,miss=0;
     try {
       for(const m of items) {
@@ -161,10 +161,10 @@
       if(linked.length)await syncRun(linked);
       else note.textContent=(ch? 'Updated '+ch+' novel'+(ch>1? 's':'')+(cv? ' ('+cv+' cover'+(cv>1? 's':'')+' added)':'')+'.':'Checked '+items.length+' novel'+(items.length>1? 's':'')+'. Nothing new.')+(miss? ' '+miss+' cover'+(miss>1? 's':'')+' couldn’t be downloaded.':'')
     } catch(x) {
-      SYNC.ae=true;
+      syncState({ ae: true });
       note.textContent='Couldn’t finish checking for updates ('+((x&&x.message)||'network error')+'). '+(ch? 'Earlier updates were kept.':'');
       if(ch) save()
-    } finally { busy=false; SYNC.al=0; syncUI() }
+    } finally { busy=false; syncState({ al: 0 }) }
   },true);
 
   /* ---- wording follows the page you are on ---- */
