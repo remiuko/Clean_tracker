@@ -72,20 +72,13 @@ def check(page, url):
     assert page.reload().from_service_worker
     page.wait_for_function("ready && list.length===80 && document.querySelectorAll('#list article').length===42")
     assert page.evaluate("SCP.tpl===5 && scLs('sc.tpl')==='16'")
-    # A future background should get the same fallback without another ID list.
+    # Every visual that needs artwork falls back, and keeps the saved choice.
     assert page.evaluate("""()=>{
-        const menu=document.querySelector('#sc_backgrounds');
-        const buttons=[...menu.querySelectorAll('[data-tp]'),document.querySelector('#sc_tabs [data-tp="26"]')];
-        if(!buttons.length || !buttons.every(b=>b.disabled))return false;
-        const future=document.createElement('button');
-        future.dataset.tp='999';
-        menu.append(future);
-        try {
-            return [...buttons,future].every(b=>{
-                scSetTpl(+b.dataset.tp,false);
-                return SCP.tpl===5 && scLs('sc.tpl')==='16';
-            });
-        } finally { future.remove() }
+        const artwork=VISUALS.all().filter(v=>v.artwork);
+        return artwork.length>0 && artwork.every(v=>{
+            scSetTpl(v.id,false);
+            return document.querySelector('[data-tp="'+v.id+'"]').disabled && SCP.tpl===5 && scLs('sc.tpl')==='16';
+        });
     }""")
     paths = page.evaluate("async()=> (await (await caches.open((await caches.keys()).find(k=>k.startsWith('clean-shelf-')))).keys()).map(r=>r.url)")
     assert not any(any(ext in url for ext in ('.webp','.jpg','.jpeg','/codrops-rain/')) for url in paths)

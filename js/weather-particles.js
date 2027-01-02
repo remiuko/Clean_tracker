@@ -133,7 +133,7 @@ export function createWeather(onError) {
     const w = config.host.clientWidth,
       h = config.host.clientHeight;
     if (!w || !h) return;
-    const ratio = effectScale(13, w, h) * effectLoop.scale;
+    const ratio = effectScale('lines', w, h) * effectLoop.scale;
     if (w === width && h === height && ratio === scale) return;
     for (const p of particles) {
       for (const v of [p.position, p.home]) {

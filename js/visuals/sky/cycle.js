@@ -102,7 +102,7 @@ window.skyCycle = (() => {
       note.textContent = 'Loading sky…';
       if (!loading) {
         loading = true;
-        import('./weather-sky.js?v=180')
+        import('./weather.js?v='+VISUALS_VERSION)
           .then(({ createSky }) => {
             model = createSky(display);
           })

@@ -164,7 +164,7 @@ function toggleView(id){
 const samples=[];
 let measuring=false;
 function displayContext(){
-  const effect=document.querySelector('[data-tp="'+SCP.tpl+'"]')?.textContent.trim()||'Effect '+SCP.tpl;
+  const effect=VISUALS.get(SCP.tpl).label;
   return [activeThemeName(),mode_(),effect,window.FX?.animOn()?'Animated':'Still',get('effectQuality','standard')].join(' · ');
 }
 function measureFrames(){

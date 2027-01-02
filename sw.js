@@ -2,7 +2,10 @@
    Bump VER on every release, including HTML-only changes. Update the ?v=
    suffix for every changed script or stylesheet in both index.html and SHELL. */
 
-const VER='clean-shelf-v222';
+const VER='clean-shelf-v223';
+
+// Names every effect and background, so they are only listed once.
+importScripts('js/visuals/list.js?v=223');
 
 const SHELL=[
   './js/atmosphere.js?v=166',
@@ -12,16 +15,16 @@ const SHELL=[
   // styles (load order)
   './css/desktop.css?v=193',
   './css/01-base.css?v=222',
-  './css/02-design-system.css?v=166',
+  './css/02-design-system.css?v=223',
   './css/03-arena-visibility-titlepage.css?v=218',
   './css/04-settings-nav.css?v=218',
   './css/05-dialogs-anilist-auth.css?v=166',
   './css/06-studio-trackers.css?v=166',
-  './css/07-glass.css?v=86',
-  './css/08-fx-layout-polish.css?v=218',
-  './css/09-windows.css?v=104',
+  './css/07-glass.css?v=223',
+  './css/08-fx-layout-polish.css?v=223',
+  './css/09-windows.css?v=223',
   './css/10-notion-editor.css?v=218',
-  './css/11-ui-fixes.css?v=218',
+  './css/11-ui-fixes.css?v=223',
   './css/12-customizer.css?v=218',
   './css/13-reading.css?v=222',
   './css/14-shelves.css?v=166',
@@ -41,11 +44,11 @@ const SHELL=[
   './js/review-studio.js?v=219',
   './js/05-reviews-insights.js?v=219',
   './js/06-showcase-color-engine.js?v=147',
-  './js/06-showcase.js?v=219',
+  './js/06-showcase.js?v=223',
   './js/shelf-editions.js?v=211',
   './js/plugin-registry.js?v=195',
   './js/plugin-lab.js?v=220','./js/lab-history.js?v=205','./js/lab-covers.js?v=204','./js/lab-package.js?v=203','./js/lab-examples.js?v=206','./js/lab-library.js?v=219','./js/lab-chart.js?v=206',
-  './js/07-settings-theme-data.js?v=221',
+  './js/07-settings-theme-data.js?v=223',
   './js/08-anilist-backup-reminder.js?v=221',
   './js/09-edit-form.js?v=166',
   './js/10-popup-behaviour.js?v=91',
@@ -55,33 +58,36 @@ const SHELL=[
   './js/14-studio-trackers.js?v=216',
   './js/15-covers-find-dialog.js?v=221',
   './js/16-number-boxes.js?v=86',
-  './js/17-match-showcase.js?v=174',
-  './js/18-webgl-sky.js?v=86',
+  './js/17-match-showcase.js?v=223',
   './js/19-glass-header.js?v=86',
-  './js/wallpaper-light.js?v=143',
-  './js/island-light.js?v=222',
   './assets/desktop-icons.svg',
-  './js/31-landscapes.js?v=222',
-  './js/showcase-weather.js?v=220',
-  './js/sky-cycle.js?v=180',
-  './js/20-fx-controls.js?v=220',
+  './js/showcase-weather.js?v=223',
+  './js/visuals/list.js?v=223',
+  './js/visuals/engine/registry.js?v=223',
+  './js/visuals/engine/light.js?v=223',
+  './js/visuals/engine/canvas.js?v=223',
+  './js/visuals/engine/shader.js?v=223',
+  './js/visuals/engine/landscape.js?v=223',
+  './js/visuals/engine/controls.js?v=223',
+  './js/visuals/engine/colour.js?v=223',
+  './js/visuals/engine/grade-worker.js?v=223',
   './js/21-ui-pass.js?v=91',
   './js/22-window-manager.js?v=187',
   './js/visual-search.js?v=219','./js/visual-worker.js?v=151','./js/visual-dna.js?v=151','./css/visual-search.css?v=166',
   './js/23-notion-editor.js?v=219',
   './js/01-motion.js?v=134',
-  './js/24-scroll-flag.js?v=220',
+  './js/24-scroll-flag.js?v=223',
   './js/25-showcase-add-tap.js?v=86',
   './js/26-cloud-sync.js?v=159',
   './js/27-customizer.js?v=216',
   './js/desktop.js?v=191',
-  './js/28-codrops-rain.js?v=220',
-  './js/29-canvas-fx.js?v=220',
   './js/30-full-backup.js?v=216',
   './js/vendor/raindrop-fx@1.0.8/bundle/index.js',
   './js/vendor/fuse.js@7.0.0/fuse.min.js?v=217',
   './js/vendor/sortablejs@1.15.2/Sortable.min.js?v=217',
-  './js/vendor/read-excel-file@9.3.35/read-excel-file.min.js?v=217'
+  './js/vendor/read-excel-file@9.3.35/read-excel-file.min.js?v=217',
+  // effects and backgrounds
+  ...visualScripts(true)
 ];
 
 const HOSTS=['cdnjs.cloudflare.com','cdn.jsdelivr.net','fonts.googleapis.com','fonts.gstatic.com'];

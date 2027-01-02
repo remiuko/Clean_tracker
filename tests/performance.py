@@ -168,7 +168,7 @@ def check_effects(page):
         document.querySelector('#sc').style.display='block';
         document.querySelector('#sc_bg').style.cssText='display:block;width:440px;height:240px';
         window.framesDrawn=window.loads=window.uploads=0;
-        window.rain=color=>CODROPS_RAIN.sync({s:50,i:40,d:0},true,{'--color-primary':color});
+        window.rain=color=>VISUALS.get(6).engine.sync({s:50,i:40,d:0},true,{'--color-primary':color});
         rain('#832377')
     }""")
     page.wait_for_function("framesDrawn>2")
@@ -185,21 +185,21 @@ def check_effects(page):
     assert ev("uploads===0 && loads===1")
     ev("rain('#24ac74')")
     page.wait_for_function("uploads>1")
-    ev("CODROPS_RAIN.sync({s:0,i:40,d:0},false,{'--color-primary':'#24ac74'})")
+    ev("VISUALS.get(6).engine.sync({s:0,i:40,d:0},false,{'--color-primary':'#24ac74'})")
     page.wait_for_timeout(1750)
     idle = ev("framesDrawn")
     ev("document.dispatchEvent(new Event('scroll'))")
     page.wait_for_timeout(390)
     assert ev("framesDrawn") == idle
     ev("""() => {
-        CODROPS_RAIN.stop();
+        VISUALS.get(6).engine.stop();
         const ctx=CanvasRenderingContext2D.prototype, clear=ctx.clearRect;
         ctx.clearRect=function(...args){
             if(this.canvas.matches('.cfx'))window.framesDrawn++;
             return clear.apply(this,args)
         };
         window.framesDrawn=0;
-        CANVASFX.sync(14,{s:50},true,{})
+        CANVASFX.sync(VISUALS.get(14),{s:50},true,{})
     }""")
     page.wait_for_function("framesDrawn>2")
     assert ev("""()=>{
@@ -230,7 +230,6 @@ def check_wallpapers(page):
         scApply({primary:'#346dee',secondary:'#8e43cb',accent:'#3ae2ee',highlight:'#ffeedd'})
     }""")
     assert page.locator('#sc_backgrounds button').all_text_contents() == ['Island','Astral Blade','Sand Dunes']
-    assert page.evaluate('SC_VALID_TPL') == [5,6,7,8,11,13,14,16,20,26,29,33,34]
     assert not page.locator('[data-tp="27"],[data-tp="28"]').count()
     for i,name in [(20,'Fluid'),(26,'Starwater'),(29,'Eclipse')]:
         page.evaluate("id=>document.querySelector('[data-tp=\"'+id+'\"]').click()",i)
@@ -247,7 +246,7 @@ def check_wallpapers(page):
             return gl.getError()===gl.NO_ERROR && fx_panel.getAttribute('aria-label')===name &&
                 fx_s.closest('label').style.display!=='none' &&
                 sc_backgrounds.querySelector('[aria-pressed=true]')===null &&
-                CSS.supports('background',SCT[SCP.tpl].css) && scExport().includes(SCT[SCP.tpl].css)
+                CSS.supports('background',VISUALS.get(SCP.tpl).fallback) && scExport().includes(VISUALS.get(SCP.tpl).fallback)
         }""",name), name
     page.evaluate("sc_studio.hidden=false;sc_studio.open=true")
     page.wait_for_selector('.scsb.wmx-portal[data-front-window]')
@@ -482,7 +481,7 @@ def check_landscapes(page):
         assert ev("document.body.dataset.theme==='palette' && !pgbg.querySelector('.flight-layer')")
         ev("preset('original')")
         src = settled(src)
-        assert '/assets/' in src, src
+        assert '/js/visuals/' in src, src
         ev("preset('palette')")
         src = settled(src)
         assert src.startswith('blob:')

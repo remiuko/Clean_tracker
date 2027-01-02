@@ -39,8 +39,7 @@
     "js/05-reviews-insights.js changes draft from js/04-import-export.js": "to fix",
     "js/06-showcase.js changes covers from js/01-core.js": "to fix",
     "js/08-anilist-backup-reminder.js changes list from js/01-core.js": "to fix",
-    "js/15-covers-find-dialog.js changes SYNC from js/02-storage-sync.js": "to fix",
-    "js/20-fx-controls.js changes GLSKY from js/18-webgl-sky.js": "to fix"
+    "js/15-covers-find-dialog.js changes SYNC from js/02-storage-sync.js": "to fix"
   },
   "files that need each other": {
     "js/01-core.js and js/02-storage-sync.js": "to fix",
@@ -60,16 +59,15 @@
     "js/03-library-render.js and js/14-studio-trackers.js": "to fix",
     "js/03-library-render.js and js/23-notion-editor.js": "to fix",
     "js/06-showcase.js and js/07-settings-theme-data.js": "to fix",
-    "js/06-showcase.js and js/20-fx-controls.js": "to fix",
+    "js/06-showcase.js and js/visuals/engine/controls.js": "to fix",
     "js/07-settings-theme-data.js and js/13-visibility.js": "to fix",
     "js/13-visibility.js and js/14-studio-trackers.js": "to fix",
-    "js/20-fx-controls.js and js/28-codrops-rain.js": "to fix",
     "js/24-scroll-flag.js and js/06-showcase.js": "to fix",
     "js/review-studio.js and js/05-reviews-insights.js": "to fix"
   },
   "saved settings used by several files": {
     "shelf.cloud.session in js/26-cloud-sync.js, js/30-full-backup.js": "to fix",
-    "shelf.sc.last in js/17-match-showcase.js, js/18-webgl-sky.js, js/20-fx-controls.js": "to fix",
+    "shelf.sc.last in js/17-match-showcase.js, js/visuals/engine/controls.js, js/visuals/sky/still.js": "to fix",
     "shelf.ui.vis in js/13-visibility.js, js/14-studio-trackers.js": "to fix"
   },
   "styles written inside scripts": {
@@ -77,7 +75,7 @@
     "js/13-visibility.js adds a style sheet": "to fix",
     "js/14-studio-trackers.js adds a style sheet": "to fix",
     "js/17-match-showcase.js adds a style sheet": "to fix",
-    "js/31-landscapes.js adds a style sheet": "to fix"
+    "js/visuals/engine/landscape.js adds a style sheet": "to fix"
   },
   "style files that reach into an area": {
     "css/01-base.css styles the library": "to fix",
@@ -110,7 +108,6 @@
     "css/07-glass.css styles the Showcase": "to fix",
     "css/07-glass.css styles the library": "to fix",
     "css/07-glass.css styles the navigation": "to fix",
-    "css/07-glass.css styles the page backdrop": "to fix",
     "css/08-fx-layout-polish.css styles the Showcase": "to fix",
     "css/08-fx-layout-polish.css styles the library": "to fix",
     "css/08-fx-layout-polish.css styles the navigation": "to fix",
@@ -173,16 +170,16 @@
   "!important": {
     "css/desktop.css": 277,
     "css/01-base.css": 4,
-    "css/02-design-system.css": 6,
+    "css/02-design-system.css": 5,
     "css/03-arena-visibility-titlepage.css": 48,
     "css/04-settings-nav.css": 7,
     "css/05-dialogs-anilist-auth.css": 3,
     "css/06-studio-trackers.css": 8,
-    "css/07-glass.css": 120,
+    "css/07-glass.css": 114,
     "css/08-fx-layout-polish.css": 58,
     "css/09-windows.css": 17,
     "css/10-notion-editor.css": 6,
-    "css/11-ui-fixes.css": 108,
+    "css/11-ui-fixes.css": 106,
     "css/12-customizer.css": 365,
     "css/13-reading.css": 17,
     "css/14-shelves.css": 21,

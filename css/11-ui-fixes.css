@@ -30,11 +30,6 @@ html.pgm #pgbg {
   contain:layout style!important;
   background-color:var(--bg-base,#0b0d11)!important;
 }
-/* The page's baked Sky image should not pan as the viewport scrolls. */
-html.pgm #pgbg[data-gl][data-t="5"] {
-  animation:none!important;
-  background-position:50% 50%!important;
-}
 #pgbg .fxcv{-webkit-transform:translateZ(0);transform:translateZ(0)}
 /* 3. Top bar: folder tabs, search, then the buttons, all on one row; dropdowns sit above everything */
 @media(min-width:701px){
@@ -395,11 +390,11 @@ html.wx-interacting .wx-ready{
 }
 
 /* Let the landscape dim control set exposure. Add contrast at labels only. */
-html.pgm #pgbg:is([data-t="16"],[data-t="33"],[data-t="34"])::after,
-html #sc_bg:is([data-t="16"],[data-t="33"],[data-t="34"])::after{
+html.pgm #pgbg[data-kind="landscape"]::after,
+html #sc_bg[data-kind="landscape"]::after{
   background:none!important;
 }
-html.pgm:has(#pgbg:is([data-t="16"],[data-t="33"],[data-t="34"])) :is(.shelf-heading h2,.shelf-heading small,.shelf-item h3,.shelf-meta, #list h2 a, #list .ch, #sc .sct .ml, #scc){
+html.pgm:has(#pgbg[data-kind="landscape"]) :is(.shelf-heading h2,.shelf-heading small,.shelf-item h3,.shelf-meta, #list h2 a, #list .ch, #sc .sct .ml, #scc){
   color:#fff;
   text-shadow:0 1px 2px #000,0 0 4px #000,0 0 8px #0009;
 }

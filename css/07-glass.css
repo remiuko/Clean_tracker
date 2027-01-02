@@ -21,10 +21,6 @@ html #nav #trk{background:rgba(18,15,18,.56)!important;-webkit-backdrop-filter:b
 html #nav #trk button{border-radius:999px!important;background:transparent!important;border-color:transparent!important;box-shadow:none!important;color:#d4d0d2!important;transition:background .2s ease,color .2s ease}
 html #nav #trk button:hover{color:#fff!important;background:rgba(255,255,255,.08)!important}
 html #nav #trk button[aria-pressed=true],html #nav #trk button.on,html #nav #trk button[aria-selected=true]{background:rgba(255,255,255,.15)!important;color:#fff!important}
-/* baked WebGL sky for the Sky template */
-@keyframes glpan{from{background-position:28% 50%}to{background-position:72% 50%}}
-html:not(.pgm) #sc[data-gl] .sctb[data-t="5"],#pgbg[data-gl][data-t="5"]{background-image:var(--sk-gl)!important;background-size:cover!important;background-repeat:no-repeat!important;background-blend-mode:normal!important;animation:glpan 140s ease-in-out infinite alternate!important}
-@media (prefers-reduced-motion:reduce){#sc[data-gl] .sctb[data-t="5"],#pgbg[data-gl][data-t="5"]{animation:none!important}}
 
 /* ---- glass_all ---- */
 /* Reference layout + glass controls, default and themed */
