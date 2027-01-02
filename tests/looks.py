@@ -41,6 +41,21 @@ def check(page):
     page.evaluate("location.hash=titleLink(list[0])")
     page.wait_for_function("document.querySelector('#page .cover-glow')?.style.getPropertyValue('--glow')")
     readable(page, '#page .title-hero h2', '#page .title-metrics')
+    for fields, expected in (
+        ("latest:135,total:'',read:120,rel:'Ongoing'", 'Latest chapter 135 You’re on 120 15 new'),
+        ("latest:12.3,total:'',read:12.1,rel:'Ongoing'", 'Latest chapter 12.3 You’re on 12.1 0.2 new'),
+        ("latest:135,total:'',read:135,rel:'Ongoing'", 'Latest chapter 135 All caught up'),
+        ("latest:135,total:'',read:'',rel:'Ongoing'", 'Latest chapter 135 Not started'),
+        ("latest:179,total:179,read:100,rel:'Completed'", 'Final chapter 179 You’re on 100 79 new'),
+        ("latest:'',total:40,read:10,rel:'Ongoing'", 'Total chapters 40 You’re on 10 30 left'),
+        ("latest:'',total:'',read:10,rel:'Ongoing'", 'You’re on chapter 10'),
+        ("latest:'',total:'',read:'',rel:'Ongoing'", '')):
+        got = page.evaluate("f=>{Object.assign(list[0],f);window.page();"
+                            "return [...document.querySelectorAll('#page .title-chapters span')].map(e=>e.textContent).join(' ')}",
+                            page.evaluate('()=>({' + fields + '})'))
+        assert got == expected, (fields, got)
+    page.evaluate("()=>{Object.assign(list[0],{latest:135,total:'',read:120});window.page()}")
+    readable(page, '#page .title-chapters .newest', '#page .title-chapters .left')
     for width in (820, 1180, 1440):
         page.set_viewport_size({'width': width, 'height': 820})
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), width

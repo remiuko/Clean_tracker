@@ -11,6 +11,18 @@ const descBox=m => {
   return `<details class="dsc" data-blk="desc" data-uio="desc"${UIO.desc===location.hash? ' open':''}><summary aria-label="Show or hide full description"><span class="synopsis">${esc(t)}</span></summary></details>`
 };
 
+/** The newest chapter and how far the reader is from it. Empty when no chapter number is known. */
+function chapterLine(m) {
+  const latest=+m.latest||0,total=+m.total||0,read=+m.read||0,newest=latest||total;
+  if(!newest) return read>0? `<div class="title-chapters"><p><span>You’re on chapter ${read}</span></p></div>`:'';
+  const name=!latest? 'Total chapters':m.rel==='Completed'&&latest>=total? 'Final chapter':'Latest chapter';
+  const left=+(newest-read).toFixed(2);
+  const place=left<=0? '<span class="ok">All caught up</span>':read<=0? '<span>Not started</span>':
+    `<span>You’re on ${read}</span>${m.status==='Completed'? '':`<span class="left">${left} ${latest? 'new':'left'}</span>`}`;
+  return `<div class="title-chapters"><p><span class="newest">${name} <b>${newest}</b></span>${place}</p>
+    <i aria-hidden="true"><u style="width:${Math.min(100,Math.max(0,read*100/newest))}%"></u></i></div>`
+}
+
 function titleInsights(m) {
 
   const P=m.reviews.filter(x => avg(x)!==null).sort((a,b) => a.t-b.t||(+a.ch||0)-(+b.ch||0));
@@ -142,6 +154,7 @@ function renderPage() {
         <div class="book-kicker">Library &nbsp; / &nbsp; ${esc(TRK.label(m))} shelf</div>
         <h2${m.title.length>42?' data-long':''}>${esc(m.title)}</h2>
         ${badges}
+        ${chapterLine(m)}
         <div class="title-metrics">
           <span class="trophy" title="Tracker ranking">${trophy}${rank?'#'+rank:'Unranked'}</span>
           ${a!==null?ratingDetails(m,'Latest rating'):'<span>Not rated</span>'}
