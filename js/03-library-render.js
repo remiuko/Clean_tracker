@@ -485,6 +485,7 @@ function draw() {
   selbar();
   titleNavigation.finish();
   window.ARENA?.topPanel(so==='elo'?v.map(x=>x.m):[]);
+  dispatchEvent(new Event('shelf-draw'))
 }
 
 function selbar() {
@@ -664,6 +665,11 @@ function loadReadingIcon(){
  * Shows the page that matches the address: a title, trends, profile or library.
  */
 function page() {
+  renderPage();
+  dispatchEvent(new Event('shelf-page'))
+}
+
+function renderPage() {
   window.renderShowcase&&renderShowcase();
   const rt=/^#(profile)$/.exec(location.hash);
   $('#trends').hidden=true;

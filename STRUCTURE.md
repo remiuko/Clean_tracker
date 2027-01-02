@@ -69,6 +69,7 @@ js/    loaded in numeric order - they share globals, so keep the order
 - Scripts are plain (non-module) scripts: top-level const/let/function are shared across files.
 
 ## Module contracts
+- Library changes: every edit calls `save()`, which redraws once. React with `addEventListener('shelf-change' | 'shelf-draw' | 'shelf-page' | 'shelf-sync')`, described above `save` in js/02-storage-sync.js. Do not reassign `save`, `draw`, `page`, `insights` or `syncUI`. Check with `python3 tests/change_event.py`.
 - Showcase changes: subscribe with `scOnChange(fn)` (js/06-showcase.js). Do not reassign `scApply` or `scSetTpl`.
 - Run the relevant checks in `tests/` after a change, and `npm test` before release.
 - Titles have a permanent `id` (`assignIds` in js/library-merge.js). Name a title by `id` in anything saved, and link to it with `titleLink(m)`. `routeIndex()` gives the position of the title in the address. Ranking history uses the same IDs.

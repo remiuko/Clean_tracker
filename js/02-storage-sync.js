@@ -159,6 +159,7 @@ function syncUI() {
     clearTimeout(b._dt);
     b._dt=setTimeout(() => b.classList.remove('is-done'),1800)
   } else if(st==='syncing'||st==='error') { clearTimeout(b._dt); b.classList.remove('is-done') }
+  dispatchEvent(new Event('shelf-sync'))
 }
 addEventListener('online',() => { SYNC.ae=false; syncUI() });
 addEventListener('offline',syncUI);
@@ -341,15 +342,23 @@ for(const event of ['close','focusout']) document.addEventListener(event,() => {
 
 
 /**
- * Saves the library once it has loaded.
+ * Saves the library once it has loaded, then redraws. Call it after every edit.
+ *
+ * Features that react to edits listen for these events. None of them replaces save, draw or page.
+ *   shelf-change: the library is about to be written. detail.rows holds each title as JSON.
+ *   shelf-draw:   the screen was redrawn, after an edit or not.
+ *   shelf-page:   the page that matches the address was shown.
+ *   shelf-sync:   the sync button changed.
  */
-function save(rows=list.map(m=>JSON.stringify(m))) {
+function save() {
   if(!ready) {
     warn('Still loading, so that change wasn’t saved.');
     return
   }
   statsCache=null;
-  if(assignIds(list)) rows=list.map(m => JSON.stringify(m));
+  assignIds(list);
+  const rows=list.map(m => JSON.stringify(m));
+  dispatchEvent(new CustomEvent('shelf-change',{ detail: { rows } }));
   if(ref) push(rows); else if(canSave) try {
     localStorage.setItem(KEY,'['+rows.join(',')+']')
   } catch(e) {

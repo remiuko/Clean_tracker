@@ -477,7 +477,7 @@ dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 dlg.addEventListener('close',()=>{ov.classList.remove('on');if(dlg.contains(box))hold.append(box);show()});
 me.addEventListener('change',e=>{if(e.target.id==='um_name'){put('name',e.target.value);look_()}if(e.target.dataset.add){const c=cols();c[e.target.dataset.add].t.push(e.target.value);saveCols(c);show()}});
 addEventListener('hashchange',()=>{closePop();dlg.close();insOn=/^#data\/(insights|analytics)$/.test(location.hash);dpOn=/^#data\//.test(location.hash);draw();show();if(/^#(data\/|profile|me\/|t-)/.test(location.hash))scrollTo(0,0)});
-const orig=page;page=function(){orig();syncNavCurrent();const key=location.hash.slice(6);if(panels.has(key)){refreshPanel(key);$('#ins').hidden=true}if(/^#me\//.test(location.hash))['#lib','#page','#trends'].forEach(s=>$(s).hidden=true);if(/^#data\//.test(location.hash)){$('#lib').hidden=$('#page').hidden=true;$('#trends').hidden=key!=='trends'}};
+addEventListener('shelf-page',()=>{syncNavCurrent();const key=location.hash.slice(6);if(panels.has(key)){refreshPanel(key);$('#ins').hidden=true}if(/^#me\//.test(location.hash))['#lib','#page','#trends'].forEach(s=>$(s).hidden=true);if(/^#data\//.test(location.hash)){$('#lib').hidden=$('#page').hidden=true;$('#trends').hidden=key!=='trends'}});
 look_();insOn=/^#data\/(insights|analytics)$/.test(location.hash);dpOn=/^#data\//.test(location.hash);const initialView=setTimeout(show,800);
 addEventListener('hashchange',()=>clearTimeout(initialView),{once:true});
 })();
