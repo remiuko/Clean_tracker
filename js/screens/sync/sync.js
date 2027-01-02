@@ -217,7 +217,8 @@ async function stop() {
 }
 
 /* ---- The look: kept apart on each device, and copied only when asked ---- */
-const PRIVATE=[KEY+'.ai',KEY+'.chapter-ids',KEY+'.tags'];
+// Saved by this device for itself, and no part of its look.
+const PRIVATE=[KEY+'.ai',KEY+'.chapter-ids',KEY+'.tags',KEY+'.releases'];
 function look() {
   const shared=new Set([...sharedData.values()].flatMap(part => part.keys));
   return Object.fromEntries(Object.entries(FULLBACKUP.settings()).filter(([k]) => !shared.has(k)&&!PRIVATE.includes(k)&&!k.startsWith('shelf.bk.')).sort())
