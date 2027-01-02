@@ -1,0 +1,198 @@
+/* Release calendar. */
+#calendar {
+  container-type: inline-size;
+  color: var(--guard-text);
+}
+#calendar .rc {
+  background: var(--guard-surface);
+  border: 1px solid var(--guard-border);
+  border-radius: 14px;
+  padding: clamp(10px, 1.8cqw, 18px);
+  margin-bottom: 10px;
+}
+#calendar .rc-head,
+#calendar .rc-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#calendar .rc-head {
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+#calendar h2,
+#calendar h3 {
+  margin: 0;
+  color: inherit;
+}
+#calendar h2 {
+  font-size: 20px;
+}
+#calendar h3 {
+  font-size: 15px;
+}
+#calendar :is(small, p, .rc-week, .rc-more) {
+  color: var(--guard-text-muted);
+}
+#calendar .rc-tools button {
+  min-height: 40px;
+  min-width: 40px;
+}
+#calendar button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#calendar .rc-week,
+#calendar .rc-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+#calendar .rc-week {
+  margin-bottom: 5px;
+  font-size: 12px;
+  text-align: center;
+}
+#calendar .rc-day {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 3px;
+  position: relative;
+  min-width: 0;
+  min-height: 104px;
+  padding: 6px;
+  border: 1px solid var(--guard-border);
+  border-radius: 9px;
+  background: none;
+  color: inherit;
+  text-align: left;
+  font-size: 12px;
+}
+#calendar .rc-day[aria-pressed="true"] {
+  border-color: var(--acc);
+  box-shadow: inset 0 0 0 1px var(--acc);
+}
+#calendar .rc-num {
+  line-height: 20px;
+}
+#calendar .today .rc-num {
+  align-self: flex-start;
+  min-width: 22px;
+  padding: 0 5px;
+  border-radius: 11px;
+  background: var(--guard-text);
+  color: var(--guard-surface-strong);
+  text-align: center;
+  font-weight: 700;
+}
+#calendar .rc-count {
+  display: none;
+}
+#calendar .rc-chip {
+  display: flex;
+  gap: 5px;
+  padding: 2px 5px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--acc) 24%, transparent);
+  line-height: 17px;
+}
+#calendar .rc-chip b {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+#calendar .rc-chip i {
+  font-style: normal;
+}
+#calendar .rc-chip.done {
+  background: color-mix(in srgb, var(--guard-text) 8%, transparent);
+  color: var(--guard-text-muted);
+}
+#calendar .rc-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+#calendar .rc-list a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 100%;
+  padding: 8px;
+  border: 1px solid var(--guard-border);
+  border-radius: 10px;
+  color: inherit;
+  text-decoration: none;
+}
+#calendar .rc-list a:hover {
+  border-color: var(--acc);
+}
+#calendar .rc-list a > span:last-child {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#calendar .rc-cover {
+  flex: none;
+  width: 48px;
+  aspect-ratio: 2 / 3;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--guard-text) 10%, transparent);
+  overflow: hidden;
+}
+#calendar .rc-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#calendar .done .rc-cover {
+  opacity: 0.6;
+}
+#calendar .rc-foot {
+  margin: 14px 0 0;
+  font-size: 12px;
+}
+#calendar .rc-foot a {
+  color: inherit;
+}
+/* Narrow: each day shows how many, and the list below names them. */
+@container (max-width: 620px) {
+  #calendar .rc-week,
+  #calendar .rc-grid {
+    gap: 3px;
+  }
+  #calendar .rc-day {
+    align-items: center;
+    min-height: 54px;
+    padding: 4px 0;
+  }
+  #calendar .today .rc-num {
+    align-self: center;
+  }
+  #calendar .rc-chip,
+  #calendar .rc-more {
+    display: none;
+  }
+  #calendar .rc-count {
+    display: block;
+    min-width: 20px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--acc) 34%, transparent);
+    text-align: center;
+    line-height: 20px;
+  }
+  #calendar .rc-count.done {
+    background: color-mix(in srgb, var(--guard-text) 10%, transparent);
+  }
+}

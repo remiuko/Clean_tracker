@@ -70,6 +70,10 @@ In the Showcase palette window, turn on **Living panels** independently of Atmos
 
 This is a contrast heuristic, so bright reflections may light up and small or hard-edged lights may be missed. Original image files are unchanged. Run `node tests/lights.mjs` for detector checks and `python tests/lights.py` for browser checks with the sibling Focal checkout.
 
+## Release calendar
+
+Open **Plug-ins → Calendar** to see which days new English chapters came out for the titles you’re reading. The sync button and **Check for chapters** fill it, going back up to four months. Coloured chapters are ones you haven’t read. Dates stay on your device and nothing is added to your titles.
+
 ## Taste Genome
 
 Open **Plug-ins → Taste Genome** to explore the selected shelf. Expand a genre or review tag to see its titles. All calculations run on your device and leave ratings and rankings unchanged.
