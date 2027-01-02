@@ -70,7 +70,7 @@ def check(browser, url):
     press(pad, 'prepare')
     status(pad, 'Up to date')
     shared = json.loads(dropbox.files[FILE])
-    assert len(shared['titles']) == 30 and len(shared['pictures']) == 32 and shared['format'] == 1
+    assert len(shared['titles']) == 30 and len(shared['pictures']) == 32 and shared['format'] == 2
     assert 'padlook' not in json.dumps(shared), 'the look is not part of the shared library'
     everything = b''.join(dropbox.files.values())
     assert b'"keep"' not in everything and b'"first"' not in everything, 'sign-in details were uploaded'
@@ -202,6 +202,10 @@ def check(browser, url):
         assert sorted(page.evaluate("COLLECTIONS.all().map(c=>c.n)")) == ['List 1', 'List 2']
 
     # The look is copied only when asked, and can be undone.
+    # What was read on one device is in the other's activity, once.
+    history = [p.evaluate("sharedData.get('activity').read().filter(e=>e.m==='a1001'&&e.k==='read').map(e=>[e.a,e.b])") for p in (pad, desk)]
+    assert history == [[[1, 12]], [[1, 12]]], history
+
     # Safari and the Home Screen app on one iPad are told apart.
     for standalone, name in ((False, 'iPad Safari'), (True, 'iPad app')):
         pad.evaluate("s=>{Object.defineProperty(navigator,'userAgent',{value:'iPad',configurable:true});Object.defineProperty(navigator,'standalone',{value:s,configurable:true})}", standalone)
@@ -238,7 +242,7 @@ def check(browser, url):
 
     # A newer version's library is left alone, and so is a damaged one.
     good = dropbox.files[FILE]
-    for body, words in ((json.dumps({**json.loads(good), 'format': 2}).encode(), 'newer version'), (b'{"type":"sy', 'couldn’t be read')):
+    for body, words in ((json.dumps({**json.loads(good), 'format': 3}).encode(), 'newer version'), (b'{"type":"sy', 'couldn’t be read')):
         dropbox.save(FILE, body)
         edit(pad, "()=>{list[0].read=+list[0].read+1;save()}")
         sync(pad)

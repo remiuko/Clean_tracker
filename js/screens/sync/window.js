@@ -8,7 +8,7 @@ dialog.setAttribute('aria-labelledby','sync_title');
 document.body.append(dialog);
 
 const DETAILS={ status: 'Status',read: 'Chapters read',latest: 'Latest chapter',total: 'Total chapters',desc: 'Description',genre: 'Genres',rel: 'Release status',mediaType: 'Type',kind: 'Tracker',
-  reviewDraft: 'Unfinished review',title: 'Name',bm: 'Followed',goalChapter: 'Goal chapter',goalDate: 'Goal date',startedOn: 'Started',finishedOn: 'Finished',link: 'Reading link',pos: 'Cover position',fit: 'Cover fit',zoom: 'Cover zoom',coverShape: 'Cover shape' };
+  reviewDraft: 'Unfinished review',title: 'Name',bm: 'Followed',goalChapter: 'Goal chapter',goalDate: 'Goal date',startedOn: 'Started',finishedOn: 'Finished',link: 'Reading link',links: 'More reading links',pos: 'Cover position',fit: 'Cover fit',zoom: 'Cover zoom',coverShape: 'Cover shape' };
 const KINDS={ title: 'Deleted title',trackers: 'Deleted tracker',collections: 'Deleted collection',views: 'Deleted view',showcase: 'Showcase image',saves: 'Deleted rating save' };
 const many=(n,word) => `${n} ${word}${n===1? '':'s'}`;
 let preview=null,entries=[],others=[],busy=false,message='';

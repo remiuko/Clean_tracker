@@ -147,21 +147,22 @@
     $('.ed-title',body).append($('.tsw',form));
     title.closest('.tsw').querySelector('.tsi')?.remove();
     for(const name of ['status','rel','read','total'])meta.append(field(name).closest('label'));
-    const genre=field('genre'),genreLabel=document.createElement('label'),linkLabel=field('link').closest('label');
+    const genre=field('genre'),genreLabel=document.createElement('label'),linkLabel=field('link').closest('label'),linksLabel=field('links').closest('label');
     genre.type='text';genre.placeholder='Action, Fantasy, Drama';genreLabel.className='ed-wide';genreLabel.append('Genres',genre);
-    linkLabel.className='ed-wide';
+    linkLabel.className=linksLabel.className='ed-wide';
     details.insertBefore(genreLabel,meta.nextSibling);
     if(fresh){
       const more=document.createElement('details');
       more.className='ed-more';
       more.innerHTML='<summary>More options <span>Link &amp; dates</span></summary><div class="ed-more-body"></div>';
       const moreBody=$('.ed-more-body',more);
-      moreBody.append(linkLabel,$('.ed-dates',details));
+      moreBody.append(linkLabel,linksLabel,$('.ed-dates',details));
       $('.ed-history',details)?.remove();
       details.append(more);
     }else{
       details.insertBefore(linkLabel,genreLabel.nextSibling);
     }
+    linkLabel.after(linksLabel);
     meta.after($('#f_rn'));
     if(!fresh){
       meta.nextElementSibling.hidden=true;
@@ -295,7 +296,7 @@
       it('+', 'Add a chapter', 'p1', 'Ch. ' + (num(m.read) + 1)) + it('-', 'Remove a chapter', 'm1') +
       it('⏭️', 'Mark caught up', 'up') + '<hr><h6>Status</h6>' +
       TABS.map(s => it(s === m.status ? '●' : '○', esc_(s), 's:' + s)).join('') + '<hr>' +
-      it('⧉', 'Duplicate', 'dup') + (readingUrl(m.link) ? it('🔗', 'Open reading link', 'link') : '');
+      it('⧉', 'Duplicate', 'dup') + (readingLinks(m).length ? it('🔗', 'Open reading link', 'link') : '');
     if(preview){
       const header=document.createElement('div');
       header.className='cover-preview';
@@ -319,7 +320,7 @@
       if (a === 'open') { location.hash = titleLink(m); return }
       if (a === 'visual') { import('../visual-search/visual-search.js?v=230').then(v=>v.findSimilar(m)).catch(()=>toast('Visual search unavailable')); return }
       if (a === 'edit') { open_(i); return }
-      if (a === 'link') { const url=readingUrl(m.link); if(url)window.open(url.href, '_blank', 'noopener,noreferrer'); return }
+      if (a === 'link') { const [url]=readingLinks(m); if(url)window.open(url.href, '_blank', 'noopener,noreferrer'); return }
       if (a === 'dup') { const c = clean({ ...JSON.parse(JSON.stringify(m)), id: '', title: m.title + ' (copy)', added: Date.now(), updated: Date.now() }); addTitle(c, i + 1); save(); toast('Duplicated'); return }
       const prev = snap(m);
       let label = 'Updated';

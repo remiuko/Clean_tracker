@@ -32,7 +32,7 @@ function lookAtTitles(next) {
   ids=list.map(m => m.id)
 }
 /** The shared lists as text, per item, so an edit to one is told apart from the others. */
-const listItems=() => new Map([...sharedData].flatMap(([kind,part]) => {
+const listItems=() => new Map([...sharedData].filter(([kind]) => !SYNC_LOGS.has(kind)).flatMap(([kind,part]) => {
   const value=part.read(),key=SYNCED_LISTS[kind];
   return key? value.map(item => [kind+'/'+key(item),JSON.stringify(item)]):[[kind,JSON.stringify(value)]]
 }));
