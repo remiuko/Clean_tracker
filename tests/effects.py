@@ -103,7 +103,8 @@ if __name__ == '__main__':
     handler = partial(Handler, directory=str(Path(__file__).resolve().parents[1]))
     with ThreadingHTTPServer(('127.0.0.1', 0), handler) as server, sync_playwright() as pw:
         Thread(target=server.serve_forever, daemon=True).start()
-        browser = pw.chromium.launch(executable_path=which('chromium'))
+        # Recent Chrome has no WebGL on machines without a graphics card unless this is set.
+        browser = pw.chromium.launch(executable_path=which('chromium'), args=['--enable-unsafe-swiftshader'])
         url = f'http://127.0.0.1:{server.server_port}/'
         context = browser.new_context(service_workers='block', viewport=dict(width=1180, height=820), device_scale_factor=2)
         context.set_default_timeout(8000)
