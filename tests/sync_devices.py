@@ -202,8 +202,12 @@ def check(browser, url):
         assert sorted(page.evaluate("COLLECTIONS.all().map(c=>c.n)")) == ['List 1', 'List 2']
 
     # The look is copied only when asked, and can be undone.
+    # Safari and the Home Screen app on one iPad are told apart.
+    for standalone, name in ((False, 'iPad Safari'), (True, 'iPad app')):
+        pad.evaluate("s=>{Object.defineProperty(navigator,'userAgent',{value:'iPad',configurable:true});Object.defineProperty(navigator,'standalone',{value:s,configurable:true})}", standalone)
+        sync(pad)
+        assert [o['name'] for o in desk.evaluate("SHELFSYNC.looks()")] == [name]
     desk.evaluate("SHELFSYNC.sync()")
-    assert [o['name'] for o in desk.evaluate("SHELFSYNC.looks()")] == ['computer']
     with desk.expect_navigation():
         desk.evaluate("async()=>{SHELFSYNC.copyLook((await SHELFSYNC.looks())[0].look)}")
     desk.wait_for_function('ready&&list.length===7')

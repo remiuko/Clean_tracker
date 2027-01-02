@@ -21,7 +21,21 @@ test('keeps official and newest English chapters apart', () => {
 test('ignores a group that stopped long ago with different numbering', () => {
   const result = summarise([release('235', '2025-02-24', 1), release('632', '2024-07-21', 2)], new Set([1]));
   assert.equal(result.any.chapter, 235);
-  assert.deepEqual(summarise([], new Set()), { official: null, any: null });
+  assert.deepEqual(summarise([], new Set()), { official: null, any: null, recent: [] });
+});
+
+test('lists the days new chapters first came out', () => {
+  const now = Date.parse('2027-01-02');
+  const { recent } = summarise([
+    release('52', '2026-12-30', 1), release('51', '2026-12-29', 2), release('50-51', '2026-12-23', 1),
+    release('44', '2026-12-16', 2), release('49', '2026-12-16', 1), release('48', '2026-12-16', 1),
+    release('20', '2026-06-01', 1), release('900', '2025-01-01', 3)
+  ], new Set(), now);
+  assert.deepEqual(recent, [
+    { date: '2026-12-16', from: 44, chapter: 49 },
+    { date: '2026-12-23', from: 50, chapter: 51 },
+    { date: '2026-12-30', from: 52, chapter: 52 }
+  ]);
 });
 
 test('asks once, identifies itself and answers only the tracker site', async () => {

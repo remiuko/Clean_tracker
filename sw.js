@@ -34,6 +34,8 @@ const SHELL=[
   './js/screens/taste-genome/taste-genome.css?v=226',
   './js/screens/title-graph/title-graph.css?v=226',
   './js/screens/visual-search/visual-search.css?v=226',
+  './js/screens/calendar/calendar.css?v=235',
+  './js/screens/calendar/calendar.js?v=235',
   './js/screens/taste-genome/taste-genome.js?v=230',
   './js/screens/title-graph/title-graph.js?v=230',
   // scripts (load order)
@@ -91,7 +93,7 @@ const SHELL=[
   './js/screens/settings/theme.js?v=230',
   './js/screens/settings/rows.js?v=230',
   './js/screens/profile/collections.js?v=235',
-  './js/screens/plugins/plugins.js?v=230',
+  './js/screens/plugins/plugins.js?v=235',
   './js/screens/settings/settings.js?v=235',
   './js/core/shown.js?v=230',
   './js/screens/edit-form/find-title.js?v=230',

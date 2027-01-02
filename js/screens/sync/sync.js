@@ -223,7 +223,8 @@ function look() {
   const shared=new Set([...sharedData.values()].flatMap(part => part.keys));
   return Object.fromEntries(Object.entries(FULLBACKUP.settings()).filter(([k]) => !shared.has(k)&&!PRIVATE.includes(k)&&!k.startsWith('shelf.bk.')).sort())
 }
-const deviceName=() => /iPad|iPhone/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1? 'iPad':'computer';
+// Safari and the Home Screen app keep separate libraries on one iPad, so each needs its own name.
+const deviceName=() => /iPad|iPhone/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1? navigator.standalone? 'iPad app':'iPad Safari':'computer';
 async function sendLook() {
   const text=JSON.stringify({ name: deviceName(),look: look() }),state=read(),mark=await DROPBOX.fingerprint(text);
   if(mark===state.look) return;
