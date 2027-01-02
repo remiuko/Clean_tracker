@@ -81,12 +81,6 @@ html[data-skin] #lib #sorts button {
     --pane-line: rgb(0 0 0 / 0.11);
     --pane-fill: rgb(252 252 253 / 0.94);
     --bar-fill: rgb(247 248 250 / 0.9);
-    --guard-text: #181a1f;
-    --guard-text-muted: #4b5563;
-    --guard-text-subtle: #64748b;
-    --guard-surface: rgb(255 255 255 / 0.84);
-    --guard-surface-strong: rgb(255 255 255 / 0.96);
-    --guard-border: rgb(0 0 0 / 0.12);
   }
   html[data-mode='light'] #nav .nl button {
     color: var(--t2);
@@ -174,7 +168,7 @@ html[data-skin] #lib #sorts button {
       #nav a,
       #nav button,
       #dp_nav button,
-      #me aside button,
+      #me .snav button,
       .crumb a,
       .seg button
     ):focus-visible {
@@ -1054,16 +1048,18 @@ html[data-skin] #lib .shelf-heading > button:not(.fold-shelf) {
     & #strip-resume:not(:has([data-shape='landscape'])) {
       grid-template-columns: repeat(
         auto-fill,
-        minmax(min(100%, max(154px, var(--nx-card-min, 160px) * 1.17)), 1fr)
+        minmax(min(100%, max(300px, var(--nx-card-min, 160px) * 2)), 1fr)
       ) !important;
       & .shelf-item {
         display: grid !important;
-        grid-template-columns: 50px minmax(0, 1fr);
+        grid-template-columns: clamp(92px, 30%, 124px) minmax(0, 1fr);
         grid-template-rows: 1fr auto auto;
-        padding: 6px !important;
+        isolation: isolate;
+        overflow: hidden;
+        padding: 12px !important;
         background: var(--bar-fill, var(--surf));
         border-radius: var(--skin-card-radius, 8px);
-        gap: 3px 9px;
+        gap: 5px 18px;
         position: relative;
         align-items: center;
       }
@@ -1075,10 +1071,12 @@ html[data-skin] #lib .shelf-heading > button:not(.fold-shelf) {
       & .shelf-art span {
         font-size: 22px;
       }
-      & .shelf-art i {
-        inset: auto 3px 3px auto;
-        width: 26px;
-        font-size: 9px;
+      /* The bar below the chapter already shows progress. Keep the art clear. */
+      & .shelf-item[style*='--gauge'] .shelf-art i {
+        display: none !important;
+      }
+      & .cover-glow {
+        --scrim: linear-gradient(color-mix(in srgb, var(--surf) 64%, transparent) 0 0);
       }
       & .shelf-item h3,
       & .shelf-meta {
@@ -1093,18 +1091,26 @@ html[data-skin] #lib .shelf-heading > button:not(.fold-shelf) {
       }
       & .shelf-item h3 {
         grid-row: 1;
-        font-size: 13px;
+        align-self: end;
+        text-align: left !important;
+        font-size: clamp(17px, 2cqw, 24px) !important;
+        font-weight: 700 !important;
+        line-height: 1.15 !important;
+        -webkit-line-clamp: 3 !important;
       }
       & .shelf-meta {
         grid-row: 2;
         justify-content: space-between;
-        font-size: 11px;
+        margin: 0 !important;
+        font-size: 13px !important;
+        color: color-mix(in srgb, var(--t1) 82%, var(--t2)) !important;
       }
       & .shelf-item[style*='--gauge']::after {
         grid-column: 2;
         grid-row: 3;
         display: block;
-        margin: 2px 0;
+        height: 4px;
+        margin: 4px 0;
       }
     }
   }
@@ -1122,6 +1128,21 @@ html[data-skin] #lib .shelf-heading > button:not(.fold-shelf) {
   html[data-mode='light'] #nav #trk {
     background: var(--surf) !important;
   }
+  html[data-mode='light']:not(.pgm) :is(.nums > div, #lib .shelf-heading > button:not(.fold-shelf), #selbar) {
+    background: var(--surf) !important;
+    color: var(--t1) !important;
+    text-shadow: none !important;
+  }
+  html[data-mode='light']:not(.pgm) .nums > div {
+    box-shadow: 0 2px 8px rgb(20 24 31 / 0.08) !important;
+  }
+  html[data-mode='light']:not(.pgm) .nums b {
+    color: var(--t1) !important;
+  }
+  html[data-mode='light']:not(.pgm) :is(#lib #fb, .nums span) {
+    color: color-mix(in srgb, var(--t1) 80%, var(--t2)) !important;
+    text-shadow: none !important;
+  }
   html[data-mode='light'] #nav #trk button.on,
   html[data-mode='light'] #nav #trk button[aria-pressed='true'] {
     background: var(--line) !important;
@@ -1136,6 +1157,9 @@ html[data-skin] #lib .shelf-heading > button:not(.fold-shelf) {
   }
   html[data-mode='light']:not(.pgm) #sc .sct button svg {
     color: inherit !important;
+  }
+  html[data-mode='light']:is([data-skin='apex'], [data-skin='transit']) #nav#nav .nl button:is(.on, [aria-current='page']) {
+    color: white !important;
   }
   html[data-mode='light'] #nav .um #um_me {
     color: white !important;

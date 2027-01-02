@@ -2,7 +2,7 @@
    Bump VER on every release, including HTML-only changes. Update the ?v=
    suffix for every changed script or stylesheet in both index.html and SHELL. */
 
-const VER='clean-shelf-v217';
+const VER='clean-shelf-v218';
 
 const SHELL=[
   './js/atmosphere.js?v=166',
@@ -13,21 +13,21 @@ const SHELL=[
   './css/desktop.css?v=193',
   './css/01-base.css?v=166',
   './css/02-design-system.css?v=166',
-  './css/03-arena-visibility-titlepage.css?v=166',
-  './css/04-settings-nav.css?v=195',
+  './css/03-arena-visibility-titlepage.css?v=218',
+  './css/04-settings-nav.css?v=218',
   './css/05-dialogs-anilist-auth.css?v=166',
   './css/06-studio-trackers.css?v=166',
   './css/07-glass.css?v=86',
-  './css/08-fx-layout-polish.css?v=212',
+  './css/08-fx-layout-polish.css?v=218',
   './css/09-windows.css?v=104',
-  './css/10-notion-editor.css?v=166',
-  './css/11-ui-fixes.css?v=212',
-  './css/12-customizer.css?v=187',
-  './css/13-reading.css?v=166',
+  './css/10-notion-editor.css?v=218',
+  './css/11-ui-fixes.css?v=218',
+  './css/12-customizer.css?v=218',
+  './css/13-reading.css?v=218',
   './css/14-shelves.css?v=166',
-  './css/15-verdict.css?v=166',
-  './css/16-materials.css?v=174',
-  './css/themes.css?v=191',
+  './css/15-verdict.css?v=218',
+  './css/16-materials.css?v=218',
+  './css/themes.css?v=218',
   './css/editions.css?v=211',
   './css/taste-genome.css?v=166','./js/taste-genome.js?v=216',
   './css/constellation.css?v=158','./js/constellation.js?v=216',
@@ -35,8 +35,8 @@ const SHELL=[
   './js/00-isolate.js?v=189',
   './js/01-core.js?v=216',
   './js/library-merge.js?v=216',
-  './js/02-storage-sync.js?v=216',
-  './js/03-library-render.js?v=216',
+  './js/02-storage-sync.js?v=218',
+  './js/03-library-render.js?v=218',
   './js/04-import-export.js?v=217',
   './js/review-studio.js?v=174',
   './js/05-reviews-insights.js?v=165',

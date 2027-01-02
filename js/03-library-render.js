@@ -166,6 +166,9 @@ function renderLibraryCards(rows){
       if(stepVal)stepVal.textContent=m.read!==''&&m.read!=null?m.read:0;
       cv.querySelector('.bd').innerHTML=(m.rel?`<span class="rl" style="--d:${RC[m.rel]}">${esc(m.rel)}</span>`:'')+
         (latest>0?(left<=0?'<span class="ok">Up to date</span>':`<span>${left} new</span>`):'');
+      const known=+m.total||latest;
+      if(known>0)cv.style.setProperty('--read',Math.min(100,(+m.read||0)*100/known)+'%');
+      else cv.style.removeProperty('--read');
       entry.read=m.read;entry.total=m.total;entry.latest=m.latest;entry.rel=m.rel
     }
     const art=covers[m.cover];
@@ -675,14 +678,14 @@ function page() {
   const trophy='<svg viewBox="0 0 24 24" width="17" height="17" stroke="currentColor" fill="none" stroke-width="1.8" aria-hidden="true"><path d="M6 3h12v6a6 6 0 0 1-12 0zM6 5H2v2q0 5 5 5m11-7h4v2q0 5-5 5m-5 3v5m-5 1h10"/></svg>';
   const fa=document.activeElement,fk=fa&&fa.dataset&&fa.dataset.d,fp=fa&&fa.selectionStart;
   $('#page').innerHTML=`<button class="back" data-p="back">← Back</button>
-    <div class="hd title-hero">
+    <div class="hd title-hero">${src(m)?'<div class="cover-glow" aria-hidden="true"></div>':''}
       <div class="cover-column">
         <button class="cv" data-p="cover" aria-label="Cover images">${src(m)?`<img src="${src(m)}" alt="" style="${look(m)}">`:'<span class="ph">Add cover</span>'}</button>
         <button class="all-covers" data-p="cover"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5-11 11"/></svg>${count?'View all covers ('+count+')':'Add images'}</button>
       </div>
       <div class="book-info">
         <div class="book-kicker">Library &nbsp; / &nbsp; ${esc(TRK.label(m))} shelf</div>
-        <h2>${esc(m.title)}</h2>
+        <h2${m.title.length>42?' data-long':''}>${esc(m.title)}</h2>
         ${badges}
         <div class="title-metrics">
           <span class="trophy" title="Tracker ranking">${trophy}${rank?'#'+rank:'Unranked'}</span>
@@ -701,6 +704,8 @@ function page() {
     </div>
     <details class="title-connections"><summary>Related titles</summary><div>Loading connections…</div></details>
     <div class="cols"><div class="mc">${reviewsUI(m,stats)}</div></div>`;
+  const glow=$('#page .cover-glow');
+  if(glow)coverGlow(m.cover,$('#page .title-hero .cv img'),glow);
   const related=$('#page .title-connections');
   related.ontoggle=()=>{
     if(!related.open||related.dataset.retry==='0')return;
@@ -1366,7 +1371,7 @@ function renderShelves(tracker,filtered,query){
         // Visual scales have a known denominator. Never convert Elo into a percentage.
         const gauge=id==='ranking'&&!elo?a*10:id==='resume'&&total?percent:null;
         const scale=gauge!==null&&Number.isFinite(gauge)?`style="--gauge:${Math.max(0,Math.min(100,gauge))}%"`:'';
-        return `<a href="${titleLink(m)}" class="shelf-item" ${scale} data-shape="${esc(m.coverShape||'')}">
+        return `<a href="${titleLink(m)}" class="shelf-item" ${scale} data-shape="${esc(m.coverShape||'')}">${id==='resume'&&covers[m.cover]?'<div class="cover-glow" aria-hidden="true"></div>':''}
           <div class="shelf-art">${covers[m.cover]?`<img alt="" draggable="false" loading="lazy" decoding="async" data-th="${esc(m.cover)}" style="${look(m)}">`:`<span>${esc(m.title.slice(0,1))}</span>`}
             ${id==='ranking'?`<b>#${j+1}</b>`:''}
             ${id==='resume'&&total?`<i style="--progress:${percent}%">${percent}%</i>`:''}
@@ -1392,6 +1397,8 @@ function renderShelves(tracker,filtered,query){
     cards.forEach((card,j)=>{
       const img=card.querySelector('img');
       if(img)img.src=thumb(items[j].m);
+      const glow=card.querySelector('.cover-glow');
+      if(img&&glow)coverGlow(items[j].m.cover,img,glow);
     });
     const sync=()=>{
       const max=strip.scrollWidth-strip.clientWidth;
