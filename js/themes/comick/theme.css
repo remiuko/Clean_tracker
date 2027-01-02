@@ -1,0 +1,168 @@
+/* Comick. Its colours are in theme.js. Every rule here starts with this theme, so nothing else changes. */
+html[data-skin='comick'] {
+  --skin-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  --skin-body: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  --skin-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --skin-radius: 10px;
+  --skin-btn-radius: 7px;
+  --skin-card-radius: 8px;
+  --cmk-line: color-mix(in srgb, var(--t1) 14%, var(--surf));
+  --cmk-grad: linear-gradient(90deg, var(--acc) 0%, var(--acc2) 100%);
+}
+html[data-skin='comick'][data-mode='light'] {
+  --cmk-line: rgb(15 23 42 / 0.13);
+}
+html[data-skin='comick'] #nav {
+  border-bottom: 1px solid var(--cmk-line) !important;
+  position: sticky;
+}
+html[data-skin='comick'] #nav .wm {
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+@layer window-material {
+  /* Crisp comic-panel floating sheet windows */
+  html[data-skin='comick']
+    :where(dialog[open]:not(#lb), dialog.wmx-on[open], .scsb.wmx-portal, #more:not([hidden]), #nx_customizer[open]) {
+    background: var(--surf) !important;
+    border: 1.5px solid color-mix(in srgb, var(--t1) 18%, var(--surf)) !important;
+    border-radius: 12px !important;
+    box-shadow:
+      0 20px 50px rgb(2 6 23 / 0.42),
+      0 0 0 1px color-mix(in srgb, var(--acc) 18%, transparent) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  html[data-skin='comick'][data-mode='light']
+    :where(dialog[open]:not(#lb), dialog.wmx-on[open], .scsb.wmx-portal, #more:not([hidden]), #nx_customizer[open]) {
+    box-shadow:
+      4px 4px 0 rgb(15 23 42 / 0.09),
+      0 18px 40px rgb(15 23 42 / 0.12) !important;
+  }
+  html[data-skin='comick'] :where(dialog[open]:not(#lb), #um_dlg) > header {
+    background:
+      var(--cmk-grad) top / 100% 3px no-repeat,
+      color-mix(in srgb, var(--acc) 6%, var(--surf)) !important;
+    border-bottom: 1px solid var(--cmk-line) !important;
+  }
+  html[data-skin='comick'] :where(dialog[open]:not(#lb), #um_dlg) > footer {
+    border-top: 1px solid var(--cmk-line) !important;
+  }
+  html[data-skin='comick'] #nav .nl button.on,
+  html[data-skin='comick'] #nav .nl button[aria-current='page'] {
+    color: var(--acc) !important;
+    font-weight: 700;
+    box-shadow: inset 0 -2.5px 0 var(--acc) !important;
+  }
+  html[data-skin='comick'] #lib #tabs {
+    background: color-mix(in srgb, var(--surf) 85%, var(--bg)) !important;
+    border: 1.5px solid var(--cmk-line) !important;
+    border-radius: 10px !important;
+    padding: 4px !important;
+    gap: 4px !important;
+    box-shadow: 2px 2px 0 color-mix(in srgb, var(--t1) 8%, transparent) !important;
+  }
+  html[data-skin='comick'] #lib #tabs button[data-t] {
+    padding: 6px 12px !important;
+    border-radius: 7px !important;
+    background: transparent !important;
+    color: var(--t2) !important;
+    font-weight: 700 !important;
+    font-size: 12.5px !important;
+    letter-spacing: -0.01em;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease,
+      transform 0.15s ease !important;
+  }
+  html[data-skin='comick'] #lib #tabs button[data-t]:hover {
+    color: var(--t1) !important;
+    background: color-mix(in srgb, var(--acc) 10%, transparent) !important;
+  }
+  html[data-skin='comick'] #lib #tabs button[data-t][aria-pressed='true'] {
+    background: var(--cmk-grad) !important;
+    color: #fff !important;
+    box-shadow: 0 2px 10px color-mix(in srgb, var(--acc) 36%, transparent) !important;
+  }
+  html[data-skin='comick'] #lib #tabs button.rt {
+    margin-left: 4px;
+    border: 1.5px solid var(--cmk-line) !important;
+    background: var(--surf) !important;
+    color: var(--t2) !important;
+    font-weight: 600;
+    font-size: 12px !important;
+  }
+  html[data-skin='comick'] #lib #tabs button.rt[aria-pressed='true'] {
+    border-color: var(--acc) !important;
+    background: color-mix(in srgb, var(--acc) 14%, var(--surf)) !important;
+    color: var(--acc) !important;
+  }
+  html[data-skin='comick'] #lib #tabs .segment-indicator {
+    background: var(--cmk-grad) !important;
+    border-radius: 7px !important;
+  }
+  html[data-skin='comick'] #lib #sorts {
+    border: 1.5px solid var(--cmk-line) !important;
+    background: var(--surf) !important;
+  }
+  html[data-skin='comick'] #lib #sorts button[aria-pressed='true'] {
+    background: color-mix(in srgb, var(--acc) 16%, var(--surf)) !important;
+    color: var(--acc) !important;
+    font-weight: 700;
+  }
+}
+/* Diagonal halftone placeholder & chapter velocity bar */
+html[data-skin='comick'] #lib .shelf-item,
+html[data-skin='comick'] #lib #list:not(.rows) article:not(.pick) {
+  border-radius: 9px;
+  background: var(--surf);
+  padding: 5px 5px 8px;
+  transition:
+    transform 0.16s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html[data-skin='comick'] #lib .shelf-item:hover,
+  html[data-skin='comick'] #lib #list:not(.rows) article:not(.pick):hover {
+    transform: translateY(-2px);
+    border-color: var(--acc);
+  }
+}
+html[data-skin='comick'] #lib .shelf-art b {
+  background: var(--cmk-grad);
+  color: #fff;
+  border-radius: 5px;
+  font-family: var(--skin-mono);
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgb(2 6 23 / 0.35);
+}
+html[data-skin='comick'] #lib .shelf-art > span {
+  background:
+    radial-gradient(color-mix(in srgb, var(--acc) 18%, transparent) 1px, transparent 1px) 0 0 / 8px 8px,
+    var(--surf);
+  color: var(--acc);
+  font-weight: 800;
+}
+html[data-skin='comick'] #lib #strip-resume .shelf-item[style*='--gauge']::after {
+  content: '';
+  display: block;
+  height: 3.5px;
+  margin: 6px 2px 0;
+  border-radius: 99px;
+  background: linear-gradient(
+    90deg,
+    var(--acc) 0%,
+    var(--acc2) var(--gauge),
+    color-mix(in srgb, var(--t1) 12%, transparent) var(--gauge)
+  );
+}
+html[data-skin='comick'] #lib .shelf-heading {
+  border-bottom: 1.5px solid var(--cmk-line);
+  padding-bottom: 6px;
+}
+@layer window-material {
+  html:where([data-skin='comick'])[data-mode='light']:not(.pgm) :is(#lib #sorts, #lib #tabs) button {
+    color: var(--t1) !important;
+  }
+}

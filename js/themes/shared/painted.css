@@ -1,0 +1,198 @@
+/* Themes with a painting behind the page: Ukiyo-e and Vespers. */
+html[data-painted] #theme_bg::before {
+  inset: var(--art-inset, 54px) 0 0;
+  background: var(--edition-art) var(--focus-x, 50%) 0 / cover no-repeat;
+}
+html[data-painted] #theme_bg::after {
+  background: linear-gradient(
+    180deg,
+    transparent 18%,
+    color-mix(in srgb, var(--bg) 21%, transparent) 45%,
+    color-mix(in srgb, var(--bg) 59%, transparent) 100%
+  );
+}
+html[data-painted][data-mode='dark'] #theme_bg::before {
+  filter: brightness(0.86);
+}
+html[data-painted]:not(.pgm, .scmode) #sc:has(#sc_stage[hidden]) {
+  padding-top: clamp(40px, 11svh, 112px);
+}
+html[data-painted]:not(.pgm) #lib :is(.sct, .head > div:first-child) {
+  background: var(--bar-fill);
+  border-radius: var(--skin-radius);
+  box-shadow: 0 2px 10px #0001;
+  padding: 6px 12px;
+}
+html[data-painted]:not(.pgm)
+  #lib
+  :is(.sct .ml, #sc_hint, #scc, .head h2, #shown, .shelf-heading small, .shelf-heading h2) {
+  text-shadow: none;
+}
+html[data-painted]:not(.pgm) #lib .sct {
+  padding: 5px 7px 5px 14px;
+}
+html[data-painted]:not(.pgm) #lib .shelf-heading > button {
+  background: var(--surf);
+  color: var(--acc);
+  border: 1px solid var(--pane-line);
+}
+@layer window-material {
+  html[data-painted]:not(.pgm) #lib :is(#sorts, .head > div:last-child button) {
+    background: var(--bar-fill) !important;
+    padding: 4px !important;
+    border-radius: var(--skin-btn-radius) !important;
+  }
+  html[data-painted]:not(.pgm) #lib #list:not(.rows) article:not(.pick) {
+    background: var(--bar-fill) !important;
+    box-shadow: var(--trim) !important;
+  }
+  html[data-painted]:not(.pgm) #lib :is(.sct .ml, #sc_hint, #scc, .head h2, #shown) {
+    color: var(--t1) !important;
+  }
+  html[data-painted]:not(.pgm) #lib .head > div:first-child {
+    width: fit-content;
+  }
+  /* Fullscreen painting viewer popover */
+  #sc #view-painting {
+    display: none !important;
+  }
+  @supports selector(:popover-open) {
+    html[data-painted]:not(.pgm) #sc #view-painting {
+      display: inline-flex !important;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      padding-inline: 8px;
+    }
+  }
+}
+#painting-view {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: #0d0e11 var(--edition-art) center / contain no-repeat;
+  cursor: zoom-out;
+  color: white;
+}
+#painting-view::after {
+  content: '×';
+  position: absolute;
+  right: max(16px, env(safe-area-inset-right));
+  top: max(16px, env(safe-area-inset-top));
+  font: 300 28px/42px system-ui;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #fff7;
+  border-radius: 50%;
+  background: #101318bb;
+}
+/* Plain mode per theme hides background artwork cleanly */
+html[data-plain-theme] #theme_bg {
+  display: none !important;
+}
+html[data-plain-theme] #theme_bg::before,
+html[data-plain-theme] #theme_bg::after {
+  content: none !important;
+  background: none !important;
+}
+@media (max-width: 700px) {
+  html[data-painted]:not(.pgm, .scmode) #sc:has(#sc_stage[hidden]) {
+    padding-top: clamp(32px, 8svh, 72px);
+  }
+  html[data-painted]:not(.pgm) #sc .sct #sc_hint {
+    order: 5;
+    flex-basis: 100%;
+    padding: 0 0 4px;
+  }
+}
+@media (max-height: 470px) {
+  html[data-painted]:not(.pgm, .scmode) #sc:has(#sc_stage[hidden]) {
+    padding-top: 36px;
+  }
+}
+html[data-painted][data-fit-art] #theme_bg::before {
+  background-size: contain;
+  background-position: 50% 0;
+  filter: saturate(1.08) contrast(1.04);
+  mask-image:
+    linear-gradient(to right, transparent, #000 7% 93%, transparent), linear-gradient(to top, transparent, #000 8%);
+  mask-composite: intersect;
+  width: min(100%, calc((100svh - var(--art-inset, 54px)) * var(--art-ratio)));
+  height: min(100svh - var(--art-inset, 54px), calc(100vw / var(--art-ratio)));
+  margin-inline: auto;
+}
+html[data-painted]:not(.pgm) #lib .shelf-heading {
+  border: 0;
+  padding: 3px 7px 3px 11px;
+  box-shadow: none;
+}
+html[data-painted] #lib .shelf-item {
+  padding: 0 0 6px;
+}
+@layer window-material {
+  html[data-painted]:not(.pgm) #lib #tabs {
+    background: var(--bar-fill) !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    border-radius: var(--skin-btn-radius) !important;
+    padding: 4px !important;
+  }
+  html[data-painted]:not(.pgm) #lib .head > div:first-child {
+    padding: 4px 10px;
+  }
+}
+html[data-painted]:not(.pgm) #lib .book-shelf .shelf-heading {
+  border: 0;
+  padding: 0;
+  gap: 0;
+  background: none;
+}
+html[data-painted]:not(.pgm) #lib .shelf-heading :is(h2, small) {
+  background: var(--bar-fill);
+  padding-inline: 9px;
+  display: flex;
+  align-items: center;
+  height: 34px;
+}
+html[data-painted]:not(.pgm) #lib .shelf-heading h2 {
+  border-radius: var(--skin-btn-radius) 0 0 var(--skin-btn-radius);
+}
+html[data-painted]:not(.pgm) #lib .shelf-heading small {
+  border-radius: 0 var(--skin-btn-radius) var(--skin-btn-radius) 0;
+  padding-left: 0;
+}
+html[data-painted] #lib .shelf-heading > button + button {
+  margin-left: 5px;
+}
+@container (max-width:475px) {
+  html[data-painted]:not(.pgm) #lib .shelf-heading small {
+    display: none;
+  }
+}
+html[data-painted]:not(.pgm, .scmode) #lib #sc:has(#sc_stage[hidden]) .sct {
+  width: fit-content;
+  max-width: 100%;
+  margin-left: auto;
+  padding: 4px 6px 4px 12px;
+}
+html[data-painted]:not(.pgm) #lib #sc_hint {
+  display: none;
+}
+/* The illustrations are part of the scrollable track. No extra tab stops,
+   duplicated controls or assumptions about the number of folders. */
+#tabs .filter-icon {
+  width: 14px;
+  height: 14px;
+  vertical-align: -2px;
+  margin-right: 4px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-width: 1.8;
+  pointer-events: none;
+}

@@ -133,15 +133,42 @@ export function styleLinks(sheets) {
   const found = [], important = [];
   for (const [file, css] of Object.entries(sheets)) {
     const code = css.replace(/\/\*[\s\S]*?\*\//g, ''), areas = new Map();
+    const theme = file.match(/^js\/themes\/([^/]+)\//)?.[1];
     for (const [, selector] of code.matchAll(/([^{};]+)\{/g))
       if (!/^\s*@/.test(selector))
         for (const [area, [pattern, folder]] of Object.entries(AREAS))
-          if (pattern.test(selector) && !file.startsWith(`js/screens/${folder}/`)) areas.set(area, (areas.get(area) ?? 0) + 1);
+          if (!theme && pattern.test(selector) && !file.startsWith(`js/screens/${folder}/`)) areas.set(area, (areas.get(area) ?? 0) + 1);
     found.push(...[...areas.keys()].map((area) => `${file} styles the ${area}`));
     const count = code.match(/!\s*important/g)?.length;
     if (count) important.push([file, count]);
   }
   return { found: found.sort(), important: Object.fromEntries(important) };
+}
+
+const splitSelectors = (text) => {
+  const parts = [''];
+  let depth = 0;
+  for (const c of text) {
+    depth += c === '(' ? 1 : c === ')' ? -1 : 0;
+    if (c === ',' && !depth) parts.push('');
+    else parts[parts.length - 1] += c;
+  }
+  return parts.map((part) => part.trim());
+};
+
+/** Selectors in a theme's file that would also apply in other themes. */
+export function outsideTheme(css, name) {
+  const found = [], stack = [];
+  const own = new RegExp(`data-skin=['"]?${name}\\b|data-plate=['"]?${name}\\b|data-set=`);
+  for (const [, text, end] of css.matchAll(/([^{};]*)([{};])/g)) {
+    if (end === '}') { stack.pop(); continue; }
+    if (end === ';') continue;
+    const selector = text.trim(), rule = !selector.startsWith('@');
+    if (rule && !stack.includes('rule') && !stack.some((s) => /^@(keyframes|font-face)/.test(s)))
+      for (const part of splitSelectors(selector)) if (!own.test(part)) found.push(part);
+    stack.push(rule ? 'rule' : selector);
+  }
+  return found;
 }
 
 test('reaching into another file is found, and local names are not', () => {
@@ -162,10 +189,20 @@ test('reaching into another file is found, and local names are not', () => {
     { found: ['x.css styles the library'], important: { 'x.css': 1 } });
   assert.deepEqual(styleLinks({ 'js/screens/library/a.css': '#list a,#page b{color:red}' }).found,
     ['js/screens/library/a.css styles the title page']);
+  assert.deepEqual(outsideTheme("@media (x){html[data-skin='a'] b{color:red;& i{top:0}}html .c{top:1px}}", 'a'), ['html .c']);
+});
+
+test('a theme only changes the page while it is on', () => {
+  const { THEMES_LIST } = runInNewContext(read('js/themes/list.js') + ';({THEMES_LIST})', { self: {} });
+  for (const { name } of THEMES_LIST) {
+    const css = read(`js/themes/${name}/theme.css`).replace(/\/\*[\s\S]*?\*\/|"[^"]*"|'data:[^']*'/g, '');
+    assert.deepEqual(outsideTheme(css, name), [], `js/themes/${name}/theme.css: start these with html[data-skin='${name}']`);
+  }
 });
 
 test('every link between parts is on the list', () => {
   const html = read('index.html'), sources = {}, sheets = {};
+  const themeFiles = runInNewContext(read('js/themes/list.js') + ';themeFiles', { self: {} });
   for (const [tag, file] of html.matchAll(/<script\b[^>]*\bsrc="(js\/[^"?]+)[^>]*>/g)) {
     if (file.includes('/vendor/')) continue;
     sources[file] = { code: read(file), module: tag.includes('type="module"') };
@@ -173,8 +210,12 @@ test('every link between parts is on the list', () => {
     if (file === 'js/visuals/list.js')
       for (const path of runInNewContext(read(file) + ';visualScripts()', { self: {} }))
         sources[path.split('?')[0]] = { code: read(path.split('?')[0]), module: false };
+    // And this one a script and a style sheet for each theme.
+    if (file === 'js/themes/list.js')
+      for (const path of themeFiles('js')) sources[path.split('?')[0]] = { code: read(path.split('?')[0]), module: false };
   }
   for (const [, file] of html.matchAll(/<link\b[^>]*\bhref="((?:css|js)\/[^"?]+\.css)/g)) sheets[file] = read(file);
+  for (const path of themeFiles('css')) sheets[path.split('?')[0]] = read(path.split('?')[0]);
   assert.ok(Object.keys(sources).length > 30 && Object.keys(sheets).length > 15);
   const styles = styleLinks(sheets);
   const found = { ...scriptLinks(sources), 'style files that reach into an area': styles.found };

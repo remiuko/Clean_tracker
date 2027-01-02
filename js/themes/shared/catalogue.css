@@ -1,0 +1,373 @@
+/* Apex 07, Vespers and Transit: the parts these three share. */
+/* Manhwa Shelf — Bespoke Edition Themes (3 editions)
+   Apex 07 (Motorsport), Vespers (Medieval manuscript),
+   and Transit (Rail network).
+   Every edition reshapes windows, status filter bars (#tabs), progress tracks,
+   shelf headings, and card craft — cleanly in both dark and light modes. */
+html[data-edition] :is(#lib .head h2, #me_hd h2, #reviews h2) {
+  font-size: calc(26px * var(--nx-font-scale, 1));
+  letter-spacing: var(--tracking, normal);
+}
+html[data-edition] :is(#lib .head h2, #shown, #sc_hint, #scc, .sct .ml) {
+  text-shadow:
+    0 1px 3px var(--bg),
+    0 0 10px var(--bg);
+}
+html[data-edition] #lib #list .lib-empty {
+  color: var(--t1);
+  background: var(--bar-fill);
+  border: 1px solid var(--pane-line);
+  border-radius: var(--skin-radius);
+  box-shadow: var(--trim);
+  max-width: 100%;
+}
+html[data-edition] #list .lib-empty p {
+  color: var(--t1);
+}
+html[data-edition] :is(#nav, #lib, dialog) input {
+  accent-color: var(--acc);
+}
+html[data-edition] #lib #list article:not(.row) :is(.meta, h2) {
+  text-shadow:
+    0 0 4px var(--bg),
+    0 1px 2px var(--bg);
+}
+@layer window-material {
+  /* Base layer surface & control tokens for editions */
+  html[data-edition] {
+    --wash: color-mix(in srgb, var(--acc) 12%, var(--surf));
+    --hair: color-mix(in srgb, var(--acc) 19%, transparent);
+    --trim: inset 0 0 0 1px var(--hair);
+    --pane-line: color-mix(in srgb, var(--acc) 28%, var(--surf));
+    --pane-ink: var(--t1);
+    --pane-fill: color-mix(in srgb, var(--surf) 95%, transparent);
+    --bar-fill: color-mix(in srgb, var(--surf) 90%, transparent);
+    --pane-glow: var(--acc);
+    --active: var(--acc);
+    --active-ink: var(--bg);
+  }
+  html[data-edition] #nav {
+    border-bottom: 1.5px solid var(--pane-line) !important;
+  }
+  html[data-edition] #nav .nl {
+    gap: 4px;
+  }
+  html[data-edition] #nav .nl button {
+    padding-inline: 7px !important;
+    color: var(--t2) !important;
+    font-family: var(--skin-body) !important;
+    white-space: nowrap;
+  }
+  html[data-edition] #nav .nl button:is(.on, :hover, [aria-current='page']) {
+    color: var(--acc) !important;
+    box-shadow: inset 0 -2px 0 currentColor !important;
+  }
+  html[data-edition] #nav :is(#trk, .sch, .um button:not(#um_me)),
+  html[data-edition] #lib :is(#sorts, #views, #fb),
+  html[data-edition] #sc .sct button {
+    color: var(--t1) !important;
+    border-radius: var(--skin-btn-radius) !important;
+    box-shadow: var(--trim) !important;
+  }
+  html[data-edition] #nav :is(#trk, .sch, .um button:not(#um_me)) {
+    background: var(--bg) !important;
+  }
+  html[data-edition] #lib :is(#tabs, #sorts, #views) button,
+  html[data-edition] #nav #trk button {
+    color: var(--t1) !important;
+    border-radius: var(--skin-btn-radius) !important;
+    font-family: var(--skin-body) !important;
+    white-space: nowrap;
+  }
+  html[data-edition] #lib :is(#sorts, #views) button:hover,
+  html[data-edition] #nav :is(.um button:not(#um_me), #trk button):hover,
+  html[data-edition] #lib #fb:hover {
+    background: var(--wash) !important;
+  }
+  html[data-edition] #lib :is(#sorts, #views) button:is(.on, [aria-pressed='true']),
+  html[data-edition] #nav #trk button:is(.on, [aria-pressed='true']),
+  html[data-edition] #lib #list .lib-empty button.main,
+  html[data-edition] :is(#um_dlg, #me_body) .um-seg button.on {
+    background: var(--active) !important;
+    color: var(--active-ink) !important;
+    border-radius: var(--skin-btn-radius) !important;
+    box-shadow: var(--pressed, none) !important;
+  }
+  html[data-edition] #lib #list .cv,
+  html[data-edition] .shelf-art {
+    border-radius: var(--skin-card-radius) !important;
+  }
+  html[data-edition] :is(#um_dlg, dialog.wmx-on[open]) > header {
+    background: var(--wash) !important;
+    border-bottom: 1px solid var(--pane-line) !important;
+  }
+  html[data-edition] #lib #shown,
+  html[data-edition] :is(#sc_hint, #scc, .sct .ml) {
+    color: var(--t2) !important;
+  }
+  html[data-edition] #lib #list article:not(.row) h2 a {
+    color: var(--t1) !important;
+  }
+}
+/* Shared shelf & title-page readability protection */
+html[data-edition] {
+  --guard-text: var(--t1);
+  --guard-text-muted: var(--t2);
+  --guard-text-subtle: var(--t2);
+  --guard-surface: var(--bar-fill);
+  --guard-surface-strong: var(--surf);
+  --guard-border: var(--line);
+  --jacket: linear-gradient(150deg, var(--wash), var(--surf));
+}
+html[data-edition] #lib .shelf-heading .fold-shelf,
+html[data-edition] #lib .shelf-item h3 {
+  font-family: var(--skin-display);
+}
+html[data-edition] #lib .shelf-heading :is(h2, small) {
+  text-shadow:
+    0 1px 2px var(--bg),
+    0 0 4px var(--bg),
+    0 0 10px var(--bg);
+}
+html[data-edition] #lib .shelf-heading > button {
+  background: var(--surf);
+  color: var(--t1);
+  border-radius: var(--skin-btn-radius);
+  box-shadow: var(--trim);
+}
+html[data-edition] #lib :is(.shelf-item, #list article:not(.row, .pick)) {
+  background: var(--bar-fill);
+  border-radius: var(--skin-card-radius);
+}
+html[data-edition] #lib :is(.shelf-meta, .shelf-item h3) {
+  padding-inline: 6px;
+}
+html[data-edition] #lib .shelf-item {
+  position: relative;
+  padding-bottom: 6px;
+}
+html[data-edition] #lib .shelf-art b {
+  font-family: var(--skin-mono);
+  background: var(--acc);
+  color: var(--bg);
+  border: 1px solid var(--bg);
+  border-radius: var(--skin-btn-radius);
+  box-shadow: 0 2px 4px #0004;
+}
+html[data-edition] #lib .shelf-art > span {
+  font: 700 42px var(--skin-display);
+  color: var(--acc);
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: var(--jacket);
+  text-shadow: 0 1px 6px var(--surf);
+  line-height: 1;
+}
+html[data-edition] #lib #list .cv .ph:empty {
+  background: var(--jacket);
+}
+html[data-edition] #lib :is(#list article, .shelf-item) :is(.tile, .shelf-meta strong) {
+  color: var(--acc) !important;
+  font-weight: 650;
+}
+html[data-edition] #page :is(.hd, .props, .jd, .dbox) {
+  border-radius: var(--skin-radius);
+  box-shadow: var(--trim);
+}
+html[data-edition] #page :is(.hd h1, .hd h2, .props h3) {
+  font-family: var(--skin-display);
+}
+html[data-edition] #lib #io {
+  border-radius: var(--skin-btn-radius);
+}
+html[data-edition] #lib .shelf-item:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: -2px;
+}
+html[data-edition] #lib .shelf-item:hover h3 {
+  color: var(--acc);
+}
+html[data-edition] :is(.shelf-item h3, .shelf-meta strong) {
+  text-shadow: none;
+}
+html[data-edition] #lib .shelf-meta {
+  font-variant-numeric: tabular-nums;
+}
+html[data-edition] #lib .shelf-heading .fold-shelf,
+html[data-edition] #lib .shelf-heading h2 {
+  min-width: 0;
+}
+html[data-edition] #nav .nl button {
+  letter-spacing: normal;
+}
+@layer window-material {
+  html[data-edition] #lib .head h2 {
+    color: var(--t1) !important;
+    font-size: calc(clamp(18px, 2.2vw, 26px) * var(--nx-font-scale, 1)) !important;
+  }
+  html[data-edition] #lib :is(#io, #selbar) {
+    background: var(--bar-fill) !important;
+    box-shadow: var(--trim) !important;
+  }
+  html[data-edition] #lib #io button {
+    color: var(--t1) !important;
+  }
+  html[data-edition] #lib #list:not(.rows) article:not(.pick) {
+    box-shadow: 0 3px 10px #0001 !important;
+  }
+  html[data-edition] #lib #list article:not(.row) .meta .tile {
+    color: var(--acc) !important;
+    text-shadow: none !important;
+  }
+  html[data-edition]
+    #lib
+    #list
+    article:is(
+      [data-shape='landscape'],
+      html[data-nx-cover-ratio='landscape'] article:not([data-shape='portrait'])
+    ):not(.row)
+    :is(h2 a, .meta .tile, .meta .ch) {
+    color: white !important;
+    text-shadow: 0 1px 3px #000 !important;
+  }
+  html[data-edition]
+    #lib
+    #list
+    article:is(
+      [data-shape='landscape'],
+      html[data-nx-cover-ratio='landscape'] article:not([data-shape='portrait'])
+    ):not(.row)
+    .cv {
+    border-radius: inherit !important;
+  }
+  html[data-edition] #lib #list article:not(.row) h2 a {
+    text-shadow: none;
+  }
+  html[data-edition] #lib :is(.head #al_b, .head #add, .head #sync_b) {
+    color: var(--t1) !important;
+    background: var(--bar-fill) !important;
+    box-shadow: var(--trim) !important;
+  }
+  html[data-edition] #lib #list .nx-q button {
+    color: var(--t1) !important;
+    background: var(--bar-fill) !important;
+    border-color: var(--pane-line) !important;
+    border-radius: var(--skin-btn-radius) !important;
+  }
+  html[data-edition][data-nx-clear-menu='true'] #lib #list .nx-q button[data-k='more'] {
+    color: white !important;
+    background: transparent !important;
+    border-color: transparent !important;
+  }
+}
+/* Protect title-page & review text over brighter parts of a painting */
+html[data-edition] :is(#page, #reviews) {
+  --primary-bg: var(--acc);
+  --primary-fg: var(--bg);
+  --chip: var(--wash);
+  --tile: var(--surf);
+}
+html[data-edition] #page .title-hero .title-hub,
+html[data-edition] #page .title-hero > [data-share] {
+  background: var(--control-bg);
+  border: 1px solid var(--control-edge);
+  border-radius: var(--skin-btn-radius);
+}
+html[data-edition] #page .title-hero .title-hub:hover {
+  background: var(--control-edge);
+}
+html[data-edition] #page .hd .cover-column .cv {
+  border-radius: var(--skin-card-radius);
+}
+html[data-edition]
+  :is(#page, #reviews)
+  :is(.rating-toggle, .rating-toggle .rating-mark, .rating-toggle .rating-mark b, .review-title, .review-more) {
+  color: var(--guard-text);
+  text-shadow: none;
+}
+html[data-edition] :is(#page, #reviews) .rating-toggle .rating-mark span:first-child {
+  color: var(--primary-bg);
+}
+html[data-edition] :is(#page [data-studio='write'], #reviews [data-new-review]) {
+  background: var(--primary-bg);
+  color: var(--primary-fg);
+  border-radius: var(--skin-btn-radius);
+}
+html[data-edition] #page > .back {
+  background: var(--bar-fill) !important;
+  color: var(--guard-text) !important;
+}
+html[data-edition] #reviews .review-title {
+  font-family: var(--skin-display);
+}
+html[data-edition] #reviews:not([hidden]) {
+  padding: clamp(10px, 2vw, 24px);
+  background: var(--pane-fill);
+  border-radius: var(--skin-radius);
+}
+html[data-edition] #reviews .studio-item {
+  border-radius: var(--skin-radius);
+  box-shadow: var(--trim);
+}
+html[data-edition] #reviews .studio-tabs button {
+  color: var(--guard-text-muted);
+}
+html[data-edition] #reviews .studio-tabs button[aria-pressed='true'] {
+  color: var(--primary-bg);
+}
+@layer window-material {
+  html[data-edition]:not(.pgm) #page .hd.title-hero:not(.lay-col) {
+    background: var(--bar-fill) !important;
+    padding: clamp(8px, 1.4vw, 20px) !important;
+    box-shadow: var(--trim) !important;
+    border-radius: var(--skin-radius) !important;
+  }
+  html[data-edition] #page .hd .cover-column .cv:has(.ph) {
+    background: var(--jacket) !important;
+  }
+  html[data-edition] #page .hd .cover-column .cv .ph {
+    color: var(--guard-text) !important;
+  }
+}
+@media (min-width: 900px) {
+  html[data-edition]:not([data-plain-theme]) #lib #list .lib-empty {
+    grid-column: 1 / -1;
+    width: min(51%, 620px);
+  }
+}
+@media (min-width: 701px) and (max-width: 960px) {
+  @layer window-material {
+    html[data-edition]:not(.g1, .g2, .g3) #nav {
+      flex-wrap: wrap !important;
+      row-gap: 7px !important;
+    }
+    html[data-edition]:not(.g1, .g2, .g3) #nav .nl {
+      order: 10 !important;
+      flex: 1 0 100% !important;
+      justify-content: center;
+    }
+  }
+}
+@media (max-width: 850px) {
+  html[data-edition] #nav .nl button {
+    padding-inline: 4px !important;
+  }
+}
+@media (max-width: 540px) {
+  html[data-edition] #lib .head h2 {
+    font-size: calc(19px * var(--nx-font-scale, 1));
+  }
+  html[data-edition] #lib .shelf-heading .fold-shelf {
+    max-width: 100%;
+    white-space: normal;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-edition] #lib :is(.shelf-item, article, .cv, .shelf-art, #tabs button),
+  html[data-edition] #lib #tabs button::after,
+  html[data-edition] #lib #tabs button::before {
+    transition: none !important;
+  }
+}

@@ -1,4 +1,6 @@
 /* Colours, text and page layout that every screen uses. */
+/* Layers, lowest first. Rules outside a layer beat both. With !important the order turns round. */
+@layer desktop, window-material;
 /* ===== Design system: dark editorial utility ===== */
 /* Full-width layout: use the whole screen like manga/manhwa sites (MangaDex, Webtoon, Comix) */
 /* Background-agnostic readability across every page, card, rail, panel, and dialog */

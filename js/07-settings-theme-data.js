@@ -8,27 +8,12 @@ const cols=()=>{try{return JSON.parse(get('cols','[]'))}catch(e){return[]}},save
 /** A collection holds title IDs. Entries saved before IDs, or not in the library, are names. */
 const colTitle=t=>list.find(m=>m.id===t)||list.find(m=>m.title===t);
 addEventListener('shelf-ids-added',()=>saveCols(cols().map(c=>({...c,t:c.t.map(t=>colTitle(t)?.id||t)}))));
-const THEMES={
- "Main":{"dark":["#191A1C","#202225","#151618","#34363A","#AB98EF","#F2F2F3","#B0B2B8","#AB98EF"],"light":["#F4F7FA","#FFFFFF","#14181F","#475263","#0B7285","#6366F1"]},
- "GitHub":{"light":["#FFFFFF","#F6F8FA","#1F2328","#59636E","#0969DA","#1F883D"],"dark":["#0D1117","#161B22","#E6EDF3","#8D96A0","#2F81F7","#3FB950"]},
- "Ukiyo-e":{"dark":["#111824","#172133","#0C111B","#31445E","#D9553F","#ECE3D2","#B7C0CE","#4B76A8"],"light":["#EFE7D8","#F6EFE2","#1F1B18","#5C544B","#C83E2B","#26466D"]},
- "PS1 CRT":{"dark":["#292c31","#383b40","#202225","#65696e","#99c9fb","#fafafa","#d0d5dc","#8bdad2"],"light":["#c8c8c8","#d4d4d4","#eeeeee","#838383","#113679","#121212","#333333","#07585b"]},
-};
-Object.assign(THEMES, {"Comick": {"light": ["#F8FAFC", "#FFFFFF", "#0F172A", "#64748B", "#0284C7", "#6366F1"], "dark": ["#0F172A", "#1E293B", "#E2E8F0", "#94A3B8", "#38BDF8", "#818CF8"]}}, window.ShelfEditions?.palettes);
-const THEME_SKIN={
- "Main":["main","Default"],
- "GitHub":["github","Code host"],
- "Ukiyo-e":["ukiyoe","Woodblock"],
- "PS1 CRT":["ps1","90s desktop"],
- "Comick":["comick","Manga reader"],
- ...window.ShelfEditions?.skins
-};
 const DEF='Main',mode_=()=>get('mode','dark')==='light'?'light':'dark';
-const activeThemeName=()=>{const n=get('theme',DEF);return n==='Custom'||THEMES[n]?n:DEF};
+const activeThemeName=()=>{const n=get('theme',DEF);return n==='Custom'||THEMES.get(n)?n:DEF};
 const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mix=(a,b,p)=>{const x=hx(a),y=hx(b);return'#'+x.map((v,i)=>Math.round(v+(y[i]-v)*p).toString(16).padStart(2,'0')).join('')};
 /** Returns [bg, surface, well, line, accent, text, text2, accent2] for the saved theme and mode. */
 const build=(p,lt)=>[p[0],p[1],lt?mix(p[0],p[2],.05):mix(p[0],'#000000',.3),mix(p[1],p[2],lt?.16:.14),p[4],p[2],p[3],p[5]];
-const pal=(n,m)=>{const p=(THEMES[n]||THEMES[DEF])[m];return p.length>6?p:build(p,m==='light')};
+const pal=(n,m)=>{const p=(THEMES.get(n)||THEMES.get(DEF))[m];return p.length>6?p:build(p,m==='light')};
 const customPalette=()=>{
   const values=get('custom','').split(',');
   return ['#0F131A','#161B24','#66e3f5'].map((d,i)=>/^#[0-9a-f]{6}$/i.test(values[i])?values[i]:d);
@@ -316,29 +301,26 @@ const nh=($('#nav')||{}).offsetHeight||64,ah=Math.max(300,innerHeight-nh-44-56);
 if(scm0!==on){scm0=on;setTimeout(()=>window.renderShowcase&&renderShowcase(),60)}}
 addEventListener('resize',()=>{if(scm0){setScm();clearTimeout(setScm.t);setScm.t=setTimeout(()=>window.renderShowcase&&renderShowcase(),120)}});
 const initials=()=>get('name','Me').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
-function artwork(slug){
-  const def=window.ShelfEditions?.backdrop(slug);
-  if(!def)return null;
-  const key='art.'+slug;
-  const saved=get(key,def);
-  const photo=slug!=='ps1';
-  const choice=photo&&saved==='on'?(slug==='ukiyoe'?'fit':'fill'):saved;
+const boxedSettings=()=>!!THEMES.get(activeThemeName())?.groupedSettings;
+/** How a theme's artwork is shown, or null if it has none. */
+function artwork(theme){
+  if(!theme?.art)return null;
+  const key='art.'+theme.key,photo=THEMES.painting(theme);
+  const saved=get(key,'on'),choice=photo&&saved==='on'?theme.art:saved;
   return {key,choice,photo,visible:choice!=='off'};
 }
 /** Applies the saved theme, then the home section order and visibility. */
-function look_(){const n0=activeThemeName(),slug=n0==='Custom'?'custom':(THEME_SKIN[n0]?.[0]||'main'),t=theme(),n=parseInt(t[0].slice(1),16),light=((n>>16)*.3+((n>>8)&255)*.6+(n&255)*.1)>150;
-document.documentElement.dataset.skin=slug;document.documentElement.dataset.mode=light?'light':'dark';
-const art=artwork(slug),illustrated=!!art?.visible;
+function look_(){const n0=activeThemeName(),look=THEMES.get(n0),t=theme(),n=parseInt(t[0].slice(1),16),light=((n>>16)*.3+((n>>8)&255)*.6+(n&255)*.1)>150;
+document.documentElement.dataset.mode=light?'light':'dark';
+const art=artwork(look);
 document.documentElement.toggleAttribute('data-fit-art',art?.choice==='fit');
-document.documentElement.toggleAttribute('data-plain-theme',!!window.ShelfEditions&&!illustrated);
-window.ShelfEditions?.apply(document.documentElement,slug,illustrated);
+THEMES.apply(document.documentElement,look?.key||'custom',!!art?.visible);
 const v={'--bg':t[0],'--surf':t[1],'--well':t[2],'--line':t[3],'--ln':t[3],'--acc':t[4],'--t1':t[5]||(light?'#14181f':'#F1F5F9'),'--tx':t[5]||(light?'#14181f':'#e6e9ec'),'--t2':t[6]||(light?'#475263':'#94A3B8'),'--t3':t[6]?mix(t[6],t[0],.25):(light?'#66707f':'#6b7681'),'--acc2':t[7]||t[4]};
-const hasArt=slug!=='main'&&slug!=='github'&&slug!=='comick'&&slug!=='custom';
 let css=document.getElementById('um_theme');if(!css){css=el('style','um_theme');document.head.append(css)}
-css.textContent=`:root,body,.sx,.th,.cm{${Object.entries(v).map(([k,x])=>k+':'+x+'!important').join(';')};color-scheme:${light?'light':'dark'}}body{background:${t[0]}!important;color:var(--t1)}${hasArt?`#nav{color:var(--t1)}.main{background:transparent!important;color:${light?'var(--t1)':'#fff'}!important}`:`#nav{background:${t[0]}!important;color:var(--t1)}.main{background:var(--bg)!important;color:${light?'var(--t1)':'#fff'}!important}`}`;
+css.textContent=`:root,body,.sx,.th,.cm{${Object.entries(v).map(([k,x])=>k+':'+x+'!important').join(';')};color-scheme:${light?'light':'dark'}}body{background:${t[0]}!important;color:var(--t1)}${look?.clearBar?`#nav{color:var(--t1)}.main{background:transparent!important;color:${light?'var(--t1)':'#fff'}!important}`:`#nav{background:${t[0]}!important;color:var(--t1)}.main{background:var(--bg)!important;color:${light?'var(--t1)':'#fff'}!important}`}`;
 arrangeHome();$('#um_me').textContent=initials();setScm();events.dispatchEvent(new Event('themechange'))}
 const MOON='<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/></svg>',SUN='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
-const row=(a,title,sub,val='',ic='')=>`<button type="button" class="um-row" ${a}>${ic? `<span class="um-ri">${ic}</span>`:''}<span class="um-rt"><b>${title}</b>${sub?`<small>${sub}</small>`:''}</span><em>${val}${document.documentElement.dataset.skin==='ps1'&&a.startsWith('data-pg=')||a.startsWith('data-plugin=')||a.startsWith('data-measure')?'':' ›'}</em></button>`;
+const row=(a,title,sub,val='',ic='')=>`<button type="button" class="um-row" ${a}>${ic? `<span class="um-ri">${ic}</span>`:''}<span class="um-rt"><b>${title}</b>${sub?`<small>${sub}</small>`:''}</span><em>${val}${boxedSettings()&&a.startsWith('data-pg=')||a.startsWith('data-plugin=')||a.startsWith('data-measure')?'':' ›'}</em></button>`;
 const seg=(k,cur,list)=>`<div class="um-seg">${list.map(([v,l])=>`<button type="button" data-set="${k}:${v}" aria-pressed="${v===cur}" class="${v===cur?'on':''}">${l}</button>`).join('')}</div>`;
 const ratingSaves=`<button type="button" data-rating-saves class="um-row"><span class="um-ri">${ICN.chart}</span><span class="um-rt"><b>Rating saves</b></span></button>`;
 const diagnostics=`<details class="um-diagnostics">
@@ -357,14 +339,14 @@ function options(p='main',compact=false){
 if(p==='plugins')return pluginSettings();
 if(p==='theme'){
   const cur=activeThemeName(),mode=mode_(),match=get('match','off');
-  const art=artwork(THEME_SKIN[cur]?.[0]);
+  const art=artwork(THEMES.get(cur));
   const colours=customPalette();
   const themeForCustom=[colours[0],colours[1],null,null,colours[2]];
   const card=n=>{
-    const [key,caption]=THEME_SKIN[n]||['custom','Pick colours'];
+    const look=THEMES.get(n),caption=look?.caption||'Pick colours';
     const selected=n===cur;
     const [bg,surface,,,accent]=n==='Custom'?themeForCustom:pal(n,mode);
-    const preview=window.ShelfEditions?.preview(n,artwork(key)?.visible)||'';
+    const preview=THEMES.preview(n,artwork(look)?.visible);
     return `<button type="button" class="um-card ${selected?'on':''}" title="${n} · ${caption}" data-set="theme:${n}" ${preview} aria-pressed="${selected}">
       <i aria-hidden="true" class="sw" style="--base:${bg};--panel:${surface};--highlight:${accent}"></i>
       <span class="um-cn">${n}<small>${caption}</small></span></button>`;
@@ -377,13 +359,13 @@ if(p==='theme'){
   return `<div class="theme-picker">
     ${seg('mode',mode,[['dark',MOON+' Dark'],['light',SUN+' Light']])}
     ${seg('match',match,[['off','Theme colours'],['on','Match showcase']])}
-    <div class="um-grid">${[...Object.keys(THEMES),'Custom'].map(card).join('')}</div>
+    <div class="um-grid">${[...THEMES.names(),'Custom'].map(card).join('')}</div>
     ${controls}
   </div>`;
 }
 if(p==='vis')return window.VIS?VIS.panel():'';
 // Keep the original controls and event delegation inside desktop group boxes.
-const group=(name,contents)=>compact && document.documentElement.dataset.skin==='ps1'
+const group=(name,contents)=>compact && boxedSettings()
   ? '<fieldset class="desk-group"><legend>'+name+'</legend>'+contents+'</fieldset>'
   : '<h4>'+name+'</h4>'+contents;
 return [

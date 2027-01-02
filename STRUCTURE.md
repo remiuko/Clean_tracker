@@ -14,7 +14,7 @@ The repository is moving to one folder per part, a piece at a time. New code goe
 | Core | `js/core/` | library data and saving, pictures, shared events, the shared effects loop |
 | Screens | `js/screens/<name>/` | one screen: its state, drawing and styles. Library, title page, Showcase, reviews, rankings, trends, profile, settings |
 | Visuals | `js/visuals/<name>/` | one effect or background: drawing, still fallback, menu button, slider names, sharpness |
-| Themes | `css/themes/<name>/` | one theme: colours, artwork and styles |
+| Themes | `js/themes/<name>/` | one theme: colours, artwork, styles and button layout |
 | Plugins | their own repository | opened from the Plug-ins page |
 
 Rules between parts:
@@ -38,7 +38,6 @@ Each screen's styles are in its own folder, next to its code: `js/screens/<name>
 | `css/core/shared.css` | the few rules that cover several screens on purpose |
 | `js/screens/<name>/<name>.css` | one screen: `library`, `title-page`, `navigation`, `showcase`, `edit-form`, `reviews`, `settings`, `rankings`, `insights`, `data`, `customizer`, `taste-genome`, `title-graph`, `visual-search` |
 | `js/screens/reviews/shared.css` | review cards, which also show on the title page |
-| `css/themes.css`, `css/editions.css`, `css/desktop.css` | themes. `desktop.css` is PS1 CRT |
 
 - A button used on one screen belongs to that screen. Move it to `buttons.css` only when a second screen needs it.
 - Change a rule where it is. Don't add a second rule elsewhere to override it.
@@ -97,11 +96,36 @@ Each one is a folder, and everything about it is in that folder: drawing, artwor
 
 Check with `node --test tests/visuals.mjs`, then `python3 tests/performance.py`.
 
-## Themes
-- js/shelf-editions.js supplies the illustrated catalogue, artwork paths and navigation inset. js/07-settings-theme-data.js handles the picker and remembers each painting’s Fit, Fill or Plain choice in local storage.
-- css/themes.css styles the shared controls and previews. css/editions.css styles individual layouts. The illustrations on the filter bars use the existing folder buttons and their pressed state.
-- assets/themes/ukiyoe.webp and ukiyoe-small.webp are resized from Katsushika Hokusai’s [Under the Wave off Kanagawa](https://www.metmuseum.org/art/collection/search/45434), The Metropolitan Museum of Art, public domain.
-- Run `python tests/editions.py` to check the picker, responsive layout and offline artwork.
+## Themes (js/themes/)
+
+Each one is a folder, and everything about it is in that folder: colours, artwork, fonts, window style and button layout.
+
+- To change one, edit its folder. To add one, copy the closest folder and add its name to `list.js`. To remove one, delete the folder and its line. The picker, offline files and light and dark modes follow on their own. Anyone using a removed theme gets Main.
+- Raise `THEMES_VERSION` in `list.js`, and the matching `?v=` numbers in `index.html` and `sw.js`, when a script or style file in `js/themes/` changes.
+- `registry.js` explains what goes in a `theme.js`. The name and the folder name are in people's settings, so never change them.
+
+| shared/ file | Does |
+|---|---|
+| `all.css` | the backdrop, light mode, and the shapes every theme starts from |
+| `catalogue.css` | the parts Apex 07, Vespers and Transit share |
+| `painted.css` | paintings behind the page, for Ukiyo-e and Vespers |
+| `picker.css` | the theme picker |
+
+These themes change button layout as well as colour, in their own `theme.css`:
+
+| Theme | Layout it changes |
+|---|---|
+| Apex 07 | folder tabs follow a race circuit, and rankings look like a timing board |
+| Ukiyo-e | folder tabs hang from a fishing rod |
+| Transit | folder tabs are stops on a rail line |
+| Vespers | diamonds between folder tabs, and the heading buttons change order |
+| PS1 CRT | desktop menu with the Workspace button in it, and boxed groups in Settings |
+| GitHub | underlined tabs |
+| Comick, Main | tab shape and spacing |
+
+PS1 CRT sits in the `desktop` layer and window styles in `window-material`. `css/core/base.css` sets their order.
+
+The Ukiyo-e pictures are resized from Katsushika Hokusai’s [Under the Wave off Kanagawa](https://www.metmuseum.org/art/collection/search/45434), The Metropolitan Museum of Art, public domain. Check with `python3 tests/editions.py`.
 
 ## Rules of thumb
 - New feature: put its code and styles in `js/screens/<name>/`, add the <link>/<script> to index.html, add both to SHELL in sw.js, bump VER.
