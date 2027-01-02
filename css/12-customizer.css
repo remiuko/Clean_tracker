@@ -166,6 +166,9 @@ main>#sc,main>#stats,main>.head,main>#ins,main>#lib {
 #list article,#list .cv,.vw .jd {
   box-shadow:0 5px 22px color-mix(in srgb,#000 var(--nx-shadow-strength),transparent);
 }
+html[data-mode=light]:not(.pgm) :is(#list article,#list .cv,.vw .jd) {
+  box-shadow:0 4px 14px color-mix(in srgb,#14181f calc(var(--nx-shadow-strength) * .25),transparent);
+}
 #list article,#list .cv,.vw .jd,#stats .nums>div {
   border-color:color-mix(in srgb,var(--line) var(--nx-border-opacity),transparent);
 }

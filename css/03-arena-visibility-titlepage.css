@@ -110,13 +110,15 @@ html.scmode #sc_stage.scs{--ah:var(--scm-ah,560px);--sh:var(--scm-sh,444px)}
 html.scmode #sc{margin-top:6px}
 /* shared left sidebar: compact icon + label rail */
 .snav{display:flex;flex-direction:column;gap:2px;position:sticky;top:72px;align-self:start}
-#me aside.snav button.mi,#dp_nav button.mi{border:0;display:flex;align-items:center;gap:11px;width:100%;min-height:36px;padding:6px 10px;border-radius:8px;font-size:13.5px;font-weight:500;color:var(--t2);background:none;transition:background .12s,color .12s}
-#me aside.snav button.mi .um-ri,#dp_nav button.mi .um-ri{width:22px;height:22px;background:none;color:var(--t3)}
-#me aside.snav button.mi .ic,#dp_nav button.mi .ic{width:17px;height:17px}
-#me aside.snav button.mi:hover,#dp_nav button.mi:hover{background:#ffffff0d;color:var(--t1)}
-#me aside.snav button.mi.on,#dp_nav button.mi.on{background:#ffffff14;color:var(--t1);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pane-line,var(--line)) 80%,transparent)}
-#me aside.snav button.mi.on .um-ri,#dp_nav button.mi.on .um-ri{color:var(--acc)}
+#me .snav button.mi,#dp_nav button.mi{border:0;display:flex;align-items:center;gap:11px;width:100%;min-height:36px;padding:6px 10px;border-radius:8px;font-size:13.5px;font-weight:500;color:var(--t2);background:none;transition:background .12s,color .12s}
+#me .snav button.mi .um-ri,#dp_nav button.mi .um-ri{width:22px;height:22px;background:none;color:var(--t3)}
+#me .snav button.mi .ic,#dp_nav button.mi .ic{width:17px;height:17px}
+#me .snav button.mi:hover,#dp_nav button.mi:hover{background:#ffffff0d;color:var(--t1)}
+#me .snav button.mi.on,#dp_nav button.mi.on{background:#ffffff14;color:var(--t1);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pane-line,var(--line)) 80%,transparent)}
+#me .snav button.mi.on .um-ri,#dp_nav button.mi.on .um-ri{color:var(--acc)}
 #me{grid-template-columns:minmax(168px,15.5%) minmax(0,1fr);gap:10px 22px;padding:8px 0 24px}
+/* The profile tab draws into #profile, so its empty panel must not take the wide column. */
+#me_body:empty{display:none}
 #me_hd{grid-column:1/-1;display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin:0 0 10px;padding:48px 18px 14px;border:1px solid var(--guard-border,var(--pane-line,var(--line)));border-radius:14px;background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 26%,transparent) 0 64px,transparent 64px),var(--guard-surface,rgba(15,19,26,.76));-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 12px 32px rgba(0,0,0,.22)}
 #me_hd .mav{width:64px;height:64px;margin-top:-22px;border-radius:50%;display:grid;place-items:center;font-size:26px;font-weight:700;color:#fff;background:#4a7a55;border:3px solid rgba(15,19,26,.85);box-shadow:0 6px 18px rgba(0,0,0,.35);flex:none}
 #me_hd h2{margin:0 0 4px;font-size:20px;line-height:1.15;letter-spacing:-.01em}
@@ -129,6 +131,6 @@ html.scmode #sc{margin-top:6px}
 .dp-grid{display:grid;grid-template-columns:minmax(168px,15.5%) minmax(0,1fr);gap:10px 22px;align-items:start}
 #dp_body>#ins,#dp_body>#trends{margin:0}
 #ins[data-show="i"]>[data-g="a"],#ins[data-show="a"]>[data-g="i"]{display:none}
-@media(max-width:700px){#me,.dp-grid{grid-template-columns:1fr}.snav{position:static;flex-direction:row;overflow-x:auto}#me aside.snav button.mi,#dp_nav button.mi{width:auto;white-space:nowrap}}
+@media(max-width:700px){#me,.dp-grid{grid-template-columns:1fr}.snav{position:static;flex-direction:row;overflow-x:auto}#me .snav button.mi,#dp_nav button.mi{width:auto;white-space:nowrap}}
 #um_dlg:has(#vis) header .um-lib-back{display:none}
 #lib>.um-hide{display:none!important}

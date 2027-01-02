@@ -31,6 +31,7 @@
  text-decoration:none;text-align:center;white-space:nowrap
 }
 #dlg #f .cover-actions :is(label.addpic,button[aria-expanded=true]){background:#ffffff18;border-color:#ffffff30}
+html[data-mode=light]:not(.pgm) #dlg #f .cover-actions :is(label.addpic,button){color:#181a1f!important;background:#eef1f5;border-color:#d5dae2}
 #dlg #f .cover-actions .ic{width:14px;height:14px}
 #dlg #f label.addpic{position:relative}
 #dlg #f label.addpic input{display:block;position:absolute;inset:0;width:100%;height:100%;padding:0;opacity:0;cursor:pointer}

@@ -6,8 +6,8 @@
 .um button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--surf);color:var(--t1);font-size:16px;padding:0;cursor:pointer}
 #um_me{background:#4a7a55;font-weight:700}
 .pop{position:fixed;z-index:60;right:12px;top:calc(62px + env(safe-area-inset-top,0px));width:min(300px,92vw);max-height:75vh;overflow:auto;background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:8px;box-shadow:0 12px 30px #0008}
-.pop button,#me aside button,.opt button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:8px;color:var(--t1);padding:11px 12px;font:inherit;cursor:pointer}
-.pop button:hover,#me aside button.on{background:#ffffff14}
+.pop button,#me .snav button,.opt button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:8px;color:var(--t1);padding:11px 12px;font:inherit;cursor:pointer}
+.pop button:hover,#me .snav button.on{background:#ffffff14}
 .pop .who{font-weight:700;padding:12px;border-bottom:1px solid var(--line)}
 #me{display:grid;grid-template-columns:190px minmax(0,1fr);gap:20px;padding:16px 0}
 #me[hidden]{display:none}
@@ -207,7 +207,7 @@
 .ck{width:17px;height:17px;right:7px;bottom:7px;border:2px solid #fff;background:rgba(0,0,0,0);box-shadow:0 0 3px rgba(0,0,0,.5);font-size:10px;font-weight:700;color:#fff}
 .row .ck{width:15px;height:15px;right:4px;bottom:4px;font-size:9px}
 .pick.on .ck{background:#2f8cff;border-color:#fff;color:#fff}
-@media(max-width:700px){#me{grid-template-columns:1fr}#me aside{display:flex;overflow-x:auto}#me aside button{white-space:nowrap;width:auto}}
+@media(max-width:700px){#me{grid-template-columns:1fr}#me .snav{display:flex;overflow-x:auto}#me .snav button{white-space:nowrap;width:auto}}
 
 /* ---- settings gear: outline cog in a round button ---- */
 #um_set{display:grid;place-items:center;color:var(--t2);transition:color .15s,border-color .15s}
@@ -215,9 +215,9 @@
 #um_set svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 
 /* ---- profile menu and sidebar: icon + label rows ---- */
-.pop button.mi,#me aside button.mi{display:flex;align-items:center;gap:12px}
-#me aside button.mi{width:100%}
-@media(max-width:700px){#me aside button.mi{width:auto}}
+.pop button.mi,#me .snav button.mi{display:flex;align-items:center;gap:12px}
+#me .snav button.mi{width:100%}
+@media(max-width:700px){#me .snav button.mi{width:auto}}
 .mi .um-ri{width:30px;height:30px}
 .mi .um-ri .ic{width:17px;height:17px}
 

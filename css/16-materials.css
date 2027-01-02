@@ -40,6 +40,14 @@
     border-radius:10px!important;
     box-shadow:0 14px 40px #03060f66!important;
   }
+  html[data-mode=light]:not(.pgm) :is(#me_body[data-tab=settings],dialog.wmx-on[open],.scsb.wmx-portal,#more:not([hidden]),[data-window-panel]:not([hidden])) {
+    --well:#eef1f5;
+    --t2:#4b5563;
+    --t3:#5b6676;
+  }
+  html[data-mode=light]:not(.pgm) :is(dialog.wmx-on>:is(header,footer),.scsb.wmx-portal .sctabs,#more>:is(header,footer),#dlg #f>.bar) {
+    background:rgb(20 24 31 / .05)!important;
+  }
   [data-front-window] {
     --light:transparent;
     border-color:rgb(255 255 255 / .14)!important;
@@ -160,6 +168,9 @@
   --acc:color-mix(in srgb,var(--pane-glow) 35%,white);
   color:var(--pane-ink);overflow-wrap:anywhere;
 }
+html[data-mode=light]:not(.pgm) :is(#me_body:is([data-tab=settings],[data-tab=reviews]),#um_dlg) {
+  --t2:#4b5563;--t3:#5b6676;--acc:#0b7285;
+}
 #me_body[data-tab=settings]{padding:clamp(14px,2vw,26px);--pane-fill:var(--guard-surface-strong)}
 #me_body[data-tab=settings]>h2{margin:0 0 14px;font-size:var(--fs-lg);font-weight:600}
 #me_body .um-hint{margin:0 0 12px;font-size:var(--fs-sm);line-height:1.5;color:var(--t2)}
@@ -209,10 +220,10 @@
 /* ---- Unified role-based type scale across site & windows ---- */
 body{font-size:var(--fs-base)!important}
 #nav .wm{font-size:var(--fs-md)!important;font-weight:650;letter-spacing:-.015em}
-#nav .nl button,#nav #q,#tabs button,#sorts button,#fb,.pop button,#me aside.snav button.mi,#dp_nav button.mi{font-size:var(--fs-sm)!important}
+#nav .nl button,#nav #q,#tabs button,#sorts button,#fb,.pop button,#me .snav button.mi,#dp_nav button.mi{font-size:var(--fs-sm)!important}
 #list h2{font-size:calc(var(--fs-sm) * var(--nx-title-scale,1))!important;line-height:1.3}
 #list .meta,.cap,.shelf-meta,#warn,#shown{font-size:var(--fs-xs)!important}
-#lib .head h2,#me_hd h2,#reviews h2,.hd h2{font-size:var(--fs-lg)!important;font-weight:600;letter-spacing:-.015em}
+#lib .head h2,#me_hd h2,#reviews h2,.hd:not(.title-hero) h2{font-size:var(--fs-lg)!important;font-weight:600;letter-spacing:-.015em}
 .nums b{font-size:var(--fs-xl)!important}
 
 /* Dialog base typography by semantic role (excluding icon-only buttons & cover lightbox) */
@@ -407,6 +418,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   gap:8px 10px;
 }
 .find #more label:not(.more-chk){
+  height:auto;padding:0;background:none;
   display:flex!important;flex-direction:column;align-items:stretch!important;
   gap:4px!important;min-width:0!important;flex:none!important;
   color:var(--t3);font-weight:500;white-space:nowrap;
@@ -657,7 +669,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 }
 
 /* Subtle keyboard-only focus indicators */
-:is(#nav a,#nav button,#dp_nav button,#me aside button,.crumb a,.seg button):focus-visible{
+:is(#nav a,#nav button,#dp_nav button,#me .snav button,.crumb a,.seg button):focus-visible{
   outline:1.5px solid color-mix(in srgb,var(--t1,#f8fafc) 38%,transparent)!important;
   outline-offset:1px!important;
 }

@@ -336,6 +336,41 @@ function thumb(m) {
 }
 
 /**
+ * Fills an element with a soft, still blur of a cover. Shrinking to a few
+ * pixels does the blurring, so the page needs no live filter.
+ *
+ * Args:
+ *   key (string): Cover key.
+ *   img (HTMLImageElement): The copy already on the page, so nothing decodes twice.
+ *   host (HTMLElement): Receives the picture in --glow.
+ */
+const coverGlows=new Map();
+function coverGlow(key,img,host) {
+  const art=covers[key],saved=coverGlows.get(key);
+  const show=url => host.style.setProperty('--glow',`url("${url}")`);
+  if(saved?.art===art){show(saved.url);return}
+  const make=() => {
+    if(!img.naturalWidth||covers[key]!==art) return;
+    const small=document.createElement('canvas'),soft=document.createElement('canvas');
+    try {
+      small.width=8;small.height=12;soft.width=48;soft.height=72;
+      const a=small.getContext('2d'),b=soft.getContext('2d');
+      a.imageSmoothingQuality=b.imageSmoothingQuality='high';
+      a.drawImage(img,0,0,8,12);
+      b.drawImage(small,0,0,48,72);
+      const url=soft.toDataURL('image/jpeg',.85);
+      coverGlows.delete(key);
+      coverGlows.set(key,{art,url});
+      if(coverGlows.size>24) coverGlows.delete(coverGlows.keys().next().value);
+      show(url)
+    } catch(_) { /* The plain surface still reads well. */ }
+    finally { small.width=soft.width=0 }
+  };
+  if(img.complete&&img.naturalWidth) make();
+  else img.addEventListener('load',make,{once:true})
+}
+
+/**
  * Builds one queued thumbnail at a time so scrolling stays responsive.
  */
 function nextThumb() {
