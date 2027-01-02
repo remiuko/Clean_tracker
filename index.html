@@ -65,6 +65,7 @@ if(/[?&]debug/.test(location.search)) (() => {
 <link rel="stylesheet" href="js/screens/insights/insights.css?v=226">
 <link rel="stylesheet" href="js/screens/rankings/rankings.css?v=226">
 <link rel="stylesheet" href="js/screens/data/data.css?v=231">
+<link rel="stylesheet" href="js/screens/sync/sync.css?v=235">
 <link rel="stylesheet" href="js/screens/plugin-lab/plugin-lab.css?v=228">
 <link rel="stylesheet" href="js/screens/customizer/customizer.css?v=226">
 <link rel="stylesheet" href="js/screens/edit-form/edit-form.css?v=226">
@@ -317,12 +318,13 @@ if('serviceWorker' in navigator) addEventListener('DOMContentLoaded',() => {
 <script defer src="js/core/icons.js?v=230"></script>
 <script defer src="js/core/preferences.js?v=230"></script>
 <script defer src="js/core/effects-loop.js?v=230"></script>
-<script defer src="js/core/library-merge.js?v=229"></script>
+<script defer src="js/core/library-merge.js?v=235"></script>
 <script defer src="js/core/library-record.js?v=229"></script>
-<script defer src="js/core/status.js?v=230"></script>
+<script defer src="js/core/shared-data.js?v=235"></script>
+<script defer src="js/core/status.js?v=235"></script>
 <script defer src="js/core/shown.js?v=230"></script>
 <script defer src="js/core/pictures.js?v=230"></script>
-<script defer src="js/core/library-data.js?v=229"></script>
+<script defer src="js/core/library-data.js?v=235"></script>
 <script defer src="js/screens/title-page/lightbox.js?v=229"></script>
 <script defer src="js/screens/title-page/overview.js?v=230"></script>
 <script defer src="js/screens/library/sorting.js?v=229"></script>
@@ -333,7 +335,7 @@ if('serviceWorker' in navigator) addEventListener('DOMContentLoaded',() => {
 <script defer src="js/screens/title-page/title-page.js?v=234"></script>
 <script defer src="js/screens/edit-form/edit-form.js?v=230"></script>
 <script defer src="js/screens/library/library.js?v=230"></script>
-<script defer src="js/screens/library/catalogue-sync.js?v=225"></script>
+<script defer src="js/screens/library/catalogue-sync.js?v=235"></script>
 <script defer src="js/screens/data/export.js?v=230"></script>
 <script defer src="js/screens/data/import.js?v=232"></script>
 <script defer src="js/screens/data/list-import.js?v=232"></script>
@@ -347,7 +349,7 @@ if('serviceWorker' in navigator) addEventListener('DOMContentLoaded',() => {
 <script defer src="js/screens/navigation/navigation.js?v=230"></script>
 <script defer src="js/screens/trends/trends.js?v=230"></script>
 <script defer src="js/screens/profile/profile.js?v=230"></script>
-<script defer src="js/screens/showcase/images.js?v=230"></script>
+<script defer src="js/screens/showcase/images.js?v=235"></script>
 <script defer src="js/screens/showcase/slider.js?v=230"></script>
 <script defer src="js/screens/showcase/colours.js?v=230"></script>
 <script defer src="js/screens/showcase/panel.js?v=230"></script>
@@ -356,10 +358,9 @@ if('serviceWorker' in navigator) addEventListener('DOMContentLoaded',() => {
 <script defer src="js/screens/library/home-order.js?v=230"></script>
 <script defer src="js/screens/settings/theme.js?v=230"></script>
 <script defer src="js/screens/settings/rows.js?v=230"></script>
-<script defer src="js/screens/profile/collections.js?v=230"></script>
+<script defer src="js/screens/profile/collections.js?v=235"></script>
 <script defer src="js/screens/plugins/plugins.js?v=230"></script>
-<script defer src="js/screens/settings/settings.js?v=232"></script>
-<script defer src="js/screens/data/cloud-sync.js?v=230"></script>
+<script defer src="js/screens/settings/settings.js?v=235"></script>
 
 <dialog
     id="dp_dlg" aria-label="Find duplicates"><header><h3>Find duplicates</h3><button
@@ -381,18 +382,18 @@ if('serviceWorker' in navigator) addEventListener('DOMContentLoaded',() => {
     id="au_foot"></div></dialog>
 <script defer src="js/screens/edit-form/find-title.js?v=230"></script>
 <script defer src="js/screens/data/backup-reminder.js?v=230"></script>
-<script defer src="js/screens/library/saved-views.js?v=230"></script>
-<script defer src="js/screens/data/reading-log.js?v=230"></script>
+<script defer src="js/screens/library/saved-views.js?v=235"></script>
+<script defer src="js/screens/data/reading-log.js?v=235"></script>
 <script defer src="js/screens/data/duplicates.js?v=230"></script>
-<script defer src="js/screens/data/anilist-update.js?v=230"></script>
+<script defer src="js/screens/data/anilist-update.js?v=235"></script>
 <script defer src="js/screens/library/chapter-check.js?v=230"></script>
 <script defer src="js/screens/edit-form/anilist.js?v=230"></script>
 
 <script defer src="js/core/popups.js?v=230"></script>
 
 <script defer src="js/core/announce.js?v=230"></script>
-<script defer src="js/screens/rankings/rankings.js?v=230"></script><script defer src="js/screens/data/rating-saves.js?v=230"></script><script defer src="js/screens/settings/visibility.js?v=230"></script>
-<script defer src="js/screens/library/trackers.js?v=230"></script>
+<script defer src="js/screens/rankings/rankings.js?v=235"></script><script defer src="js/screens/data/rating-saves.js?v=235"></script><script defer src="js/screens/settings/visibility.js?v=230"></script>
+<script defer src="js/screens/library/trackers.js?v=235"></script>
 <script defer src="js/screens/title-page/layout-editor.js?v=230"></script>
 
 <script defer src="js/screens/edit-form/find-covers.js?v=230"></script>
@@ -402,8 +403,13 @@ if('serviceWorker' in navigator) addEventListener('DOMContentLoaded',() => {
 
 <script defer src="js/screens/navigation/header.js?v=230"></script>
 
-<script defer src="js/screens/data/full-backup.js?v=229"></script>
-<script defer src="js/screens/data/dropbox-backup.js?v=233"></script>
+<script defer src="js/screens/data/full-backup.js?v=235"></script>
+<script defer src="js/screens/data/dropbox.js?v=235"></script>
+<script defer src="js/screens/data/dropbox-backup.js?v=235"></script>
+<script defer src="js/screens/sync/combine.js?v=235"></script>
+<script defer src="js/screens/sync/changes.js?v=235"></script>
+<script defer src="js/screens/sync/sync.js?v=235"></script>
+<script defer src="js/screens/sync/window.js?v=235"></script>
 <script defer src="js/visuals/engine/light.js?v=230"></script>
 <script defer src="js/visuals/engine/canvas.js?v=230"></script>
 <script defer src="js/visuals/engine/shader.js?v=230"></script>

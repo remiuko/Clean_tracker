@@ -106,7 +106,7 @@ async function syncCovers(items,progress) {
       if(!m.cover) { m.cover=k; out.added++; unsaved++ }
     } catch(_) { out.bad++ }
     progress(out.added+out.bad,items.length);
-    if(unsaved>=12) { unsaved=0; save() }
+    if(unsaved>=12) { unsaved=0; save({ auto: true }) }
   });
   return out
 }
@@ -156,7 +156,7 @@ async function syncRun(scope=list) {
     if(['RELEASING','HIATUS'].includes(x.status)&&x.format!=='NOVEL') ongoing.push(m)
   }
   // Keep these now: chapters and covers take longer, and the app may be closed meanwhile.
-  if(ch||ds||gn||types) save();
+  if(ch||ds||gn||types) save({ auto: true });
 
   // Titles being read get their chapters first.
   ongoing.sort((a,b) => (b.status==='Reading')-(a.status==='Reading'));
@@ -169,7 +169,7 @@ async function syncRun(scope=list) {
   const [chapters,covers_]=await Promise.all([
     syncChapters(ongoing,progress('chapters')),syncCovers(coverless,progress('covers'))
   ]);
-  if(chapters.raised||covers_.added) save();
+  if(chapters.raised||covers_.added) save({ auto: true });
 
   const un=scope.length-linked.length,s=(count,word) => count? `${count} ${word}${count>1? 's':''}`:'';
   const added=[s(chapters.raised,'new chapter count'),s(ch,'release record'),s(covers_.added,'cover'),s(ds,'description'),s(gn,'genre list'),s(types,'title type')].filter(Boolean);

@@ -17,6 +17,7 @@ const nh=($('#nav')||{}).offsetHeight||64,ah=Math.max(300,innerHeight-nh-44-56);
 if(scm0!==on){scm0=on;setTimeout(()=>window.renderShowcase&&renderShowcase(),60)}}
 addEventListener('resize',()=>{if(scm0){setScm();clearTimeout(setScm.t);setScm.t=setTimeout(()=>window.renderShowcase&&renderShowcase(),120)}});
 addEventListener('shelf-theme',()=>{HOME.arrangeHome();$('#um_me').textContent=initials();setScm()});
+shareData('name',{keys:['shelf.ui.name'],read:()=>get('name',''),write:v=>{put('name',v);$('#um_me').textContent=initials()}});
 const initials=()=>get('name','Me').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
 const ratingSaves=`<button type="button" data-rating-saves class="um-row"><span class="um-ri">${ICN.chart}</span><span class="um-rt"><b>Rating saves</b></span></button>`;
 const diagnostics=`<details class="um-diagnostics">
@@ -44,7 +45,7 @@ return [
   group('Showcase mode',settingsChoice('showcase',get('showcase','off'),[['off','Off'],['on','On']])),
   group('Effects',settingsChoice('anim',get('anim',(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)?'off':'on'),[['on','Animated'],['off','Still']])),
   group('Visual quality',settingsChoice('effectQuality',get('effectQuality','standard'),[['standard','Standard'],['high','High performance']])+'<small>Applies to every effect, background and theme. High performance looks sharper, smoother and richer, and uses more battery.</small>'),
-  group('Data',(window.DROPBOX?settingsRow('data-dropbox','Dropbox backup','',DROPBOX.connected()?'On':'Off',ICN.refresh):'')+settingsRow('data-dt','Plug-ins','','',ICN.chart)+(window.CleanTrackerPlugins?settingsRow('data-pg="plugins"','Plug-in settings','','',ICN.sections):'')),
+  group('Data',(window.DROPBOX?settingsRow('data-dropbox','Dropbox backup','',DROPBOX.connected()?'On':'Off',ICN.refresh):'')+(window.SHELFSYNC?settingsRow('data-sync','Sync devices','',SHELFSYNC.on()?'On':'Off',ICN.refresh):'')+settingsRow('data-dt','Plug-ins','','',ICN.chart)+(window.CleanTrackerPlugins?settingsRow('data-pg="plugins"','Plug-in settings','','',ICN.sections):'')),
   group('Tools',settingsRow('data-dup','Find duplicates','','',ICN.check)+ratingSaves+(compact?'':settingsRow('data-alu','Update from AniList','','',ICN.refresh)+diagnostics)),
   group('Layout',settingsChoice('view',view,[['grid',ICN.grid+' Grid'],['rows',ICN.list+' List']])),
   group('Covers',settingsChoice('q',get('q','900'),[['900',ICN.sharp+' Sharp'],['600',ICN.feather+' Light']]))
@@ -89,7 +90,6 @@ if(p==='edit')b.innerHTML=`<h2>Edit profile</h2><label>Name <input id="um_name" 
 if(p==='followed')b.innerHTML='<h2>Followed titles</h2>'+(list.some(m=>m.bm)?links(list.filter(m=>m.bm)):'<p>No bookmarks yet.</p>');
 if(p==='io'){b.innerHTML='<h2>Upload / Import</h2>';b.append(box)}
 if(p==='settings')b.innerHTML=`<h2>Settings</h2><div class="opt">${options()}</div>`;
-if(p==='settings')window.cloudPanel?.(b);
 if(p==='collections')b.innerHTML=COLLECTIONS.page();
 }
 const openPlugins=()=>{if(!PAGES.openFirst())modal('plugins')};

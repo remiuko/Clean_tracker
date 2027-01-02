@@ -54,6 +54,7 @@
     const next=Object.fromEntries(Object.entries(data.local).filter(([k])=>ours(k)));
     if(Object.values(next).some(v=>typeof v!=='string'))throw Error('Invalid settings');
     const before=settings();
+    dispatchEvent(new CustomEvent('shelf-restore',{detail:{ok:true}}));   // sync waits until the person chooses what to do
     try {
       replaceSettings(next);
       // one transaction, so the library and pictures are written completely or not at all
@@ -63,6 +64,7 @@
       });
     } catch(e) {
       replaceSettings(before);
+      dispatchEvent(new CustomEvent('shelf-restore',{detail:{ok:false}}));
       throw e;
     }
   }
@@ -91,7 +93,6 @@
     const f=file.files[0]; file.value='';
     if(!f) return;
     if(!ready) return warn('Still loading. Try again in a moment.');
-    if(localStorage.getItem('shelf.cloud.session')) return warn('Sign out of cloud sync before restoring.');
     let data;
     try { data=JSON.parse(await f.text()) } catch(_) { return warn('That file couldn’t be read.') }
     if(data?.type!=='full-backup') return warn('That isn’t a full backup. Use “Import JSON” for it.');
@@ -100,5 +101,5 @@
     location.reload();
   };
   onUpgrade(keepCopy);
-  window.FULLBACKUP={ build,restore,keepCopy,oldCopy };
+  window.FULLBACKUP={ build,restore,keepCopy,oldCopy,settings,replaceSettings };
 })();

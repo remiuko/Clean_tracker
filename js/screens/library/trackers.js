@@ -85,4 +85,14 @@ document.addEventListener('change',e => {
 }
 trkBar();
 HOME.arrangeHome();
+/* ---------- other tabs and devices ---------- */
+function reload() {
+  const next=saved();
+  if(!Array.isArray(next)||!next.length||JSON.stringify(next)===JSON.stringify(TR)) return;
+  TR=next;
+  if(curT&&!TR.some(t => t.id===curT)) curT='';
+  trkBar(); redraw()
+}
+addEventListener('storage',e => { if(e.key?.endsWith(TKK)) reload() });
+shareData('trackers',{ keys: [TKK,TKC],read: () => saved()||TR,write: next => { jset(TKK,next); reload() } });
 })();

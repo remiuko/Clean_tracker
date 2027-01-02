@@ -32,5 +32,6 @@ svb.onclick=e => {
   }
 };
 addEventListener('shelf-draw',renderSv);
+shareData('views',{ keys: [sk],read: sl,write: next => { ss(next); renderSv() } });
 renderSv();
 })();
