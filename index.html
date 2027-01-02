@@ -46,7 +46,6 @@ if(/[?&]debug/.test(location.search)) (() => {
 <script src="js/00-isolate.js?v=189"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Manhwa shelf</title>
-<link rel="preconnect" href="https://cdnjs.cloudflare.com">
 <link rel="preconnect" href="https://graphql.anilist.co">
 <meta name="claude:search" content="A personal manhwa reading tracker. Add cover art, import a Comix export, record status, category scores and notes, search and sort titles, and export backups. A dark grid of cover art with colour-coded ratings.">
 <link rel="manifest" href="manifest.json">
@@ -334,15 +333,15 @@ if('serviceWorker' in navigator) addEventListener('DOMContentLoaded',() => {
 });
 
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/fuse.js/7.0.0/fuse.min.js" crossorigin="anonymous" async></script>
-<script id="dragLibrary" src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js" crossorigin="anonymous" async></script>
+<script src="js/vendor/fuse.js@7.0.0/fuse.min.js?v=217" async></script>
+<script id="dragLibrary" src="js/vendor/sortablejs@1.15.2/Sortable.min.js?v=217" async></script>
 <script defer src="js/01-core.js?v=216"></script>
 <script defer src="js/01-motion.js?v=134"></script>
 <script defer src="js/24-scroll-flag.js?v=166"></script>
 <script defer src="js/library-merge.js?v=216"></script>
 <script defer src="js/02-storage-sync.js?v=216"></script>
 <script defer src="js/03-library-render.js?v=216"></script>
-<script defer src="js/04-import-export.js?v=216"></script>
+<script defer src="js/04-import-export.js?v=217"></script>
 <script defer src="js/review-studio.js?v=174"></script>
 <script defer src="js/05-reviews-insights.js?v=165"></script><script defer src="js/06-showcase-color-engine.js?v=147"></script>
 <script defer src="js/06-showcase.js?v=216"></script>

@@ -49,7 +49,7 @@ def check(page, url):
     finally:
         LaunchHandler.release_optional.set()
     assert page.evaluate("readOrder") == ['titles','art']
-    assert page.evaluate("!document.querySelector('script[src*=xlsx]')")
+    assert page.evaluate("!document.querySelector('script[src*=excel]')")
     page.evaluate("""async ()=>{
         const items=Array.from({length:80},(_,i)=>clean({title:'Book '+i,kind:TRK.def()}));
         await run('readwrite',store=>libraryStore.replace(store,items));
@@ -90,6 +90,7 @@ def check(page, url):
     paths = page.evaluate("async()=> (await (await caches.open((await caches.keys()).find(k=>k.startsWith('clean-shelf-')))).keys()).map(r=>r.url)")
     assert not any(any(ext in url for ext in ('.webp','.jpg','.jpeg','/codrops-rain/')) for url in paths)
     assert any('raindrop-fx@1.0.8/bundle/index.js' in url for url in paths)
+    assert any('read-excel-file.min.js' in url for url in paths)
     page.evaluate("scApply({primary:'#346dee',secondary:'#8e43cb',accent:'#3ae2ee',highlight:'#ffeedd'})")
     page.context.set_offline(False)
     page.wait_for_function("SCP.tpl===16")

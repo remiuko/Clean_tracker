@@ -26,7 +26,8 @@ js/    loaded in numeric order - they share globals, so keep the order
 - library-merge.js (permanent title IDs, and the three-way merge used when several tabs are open; loads before 02)
 - 02-storage-sync.js
 - 03-library-render.js
-- 04-import-export.js
+- 04-import-export.js (loads js/vendor/read-excel-file the first time an .xlsx file is chosen; check with `python3 tests/imports.py`)
+- vendor/ (third-party code served from this site, one folder per version with its licence: Fuse, Sortable, read-excel-file and the effect libraries)
 - 05-reviews-insights.js
 - 06-showcase-color-engine.js (pure colour maths; must load before 06-showcase.js)
 - 06-showcase.js

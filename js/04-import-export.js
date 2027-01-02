@@ -117,14 +117,15 @@ const norm=t => String(t).toLowerCase().replace(/(\.\.\.|…)$/,'').replace(/[^\
  *   buf (ArrayBuffer): File contents.
  *
  * Returns:
- *   Array: Title records.
+ *   Promise<Array>: Title records.
  */
-function parseComix(buf) {
-  const wb=XLSX.read(buf,{ type: 'array' });
-  const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{ defval: '' });
-
-  if(!rows.length||!('title' in rows[0])||!('chapter' in rows[0])) throw 0;
-  return comixRows(rows)
+async function parseComix(buf) {
+  const [sheet]=await readXlsxFile(buf);
+  // Only the first sheet counts, and its first filled row names the columns.
+  const [head,...body]=(sheet?.data||[]).filter(row => row.some(v => v!==null));
+  if(!body.length||!head.includes('title')||!head.includes('chapter')) throw 0;
+  // Excel may have turned a chapter such as 1-2 into a date. Leave those blank.
+  return comixRows(body.map(row => Object.fromEntries(head.map((k,i) => [k,row[i]===null||row[i] instanceof Date? '':row[i]]))))
 }
 
 const comixLike=a => Array.isArray(a)&&a.length>0&&a[0]&&typeof a[0]==='object'&&'title' in a[0]&&'chapter' in a[0]&&!('reviews' in a[0])&&!('read' in a[0]);
@@ -272,11 +273,10 @@ $('#im').onclick=() => {
 // Only spreadsheet imports need the workbook parser. Offline installs cache it in sw.js.
 let workbookParser;
 function loadWorkbookParser(){
-  if(window.XLSX)return Promise.resolve();
+  if(window.readXlsxFile)return Promise.resolve();
   return workbookParser??=new Promise((resolve,reject)=>{
     const script=document.createElement('script');
-    script.crossOrigin='anonymous';
-    script.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+    script.src='js/vendor/read-excel-file@9.3.35/read-excel-file.min.js?v=217';
     script.onload=resolve;
     script.onerror=()=>{workbookParser=null;script.remove();reject(Error('Spreadsheet parser unavailable'))};
     document.head.append(script)
@@ -290,7 +290,7 @@ $('#file').onchange=async e => {
     const x=/\.xlsx$/i.test(file.name),s=x? await file.arrayBuffer():await file.text();
     if(!ready) throw 0;
     if(x)await loadWorkbookParser();
-    const rawj=x? null:(/\.csv$/i.test(file.name)? parseCSV(s):JSON.parse(s)),cm=x? parseComix(s):(comixLike(rawj)? comixRows(rawj):null);
+    const rawj=x? null:(/\.csv$/i.test(file.name)? parseCSV(s):JSON.parse(s)),cm=x? await parseComix(s):(comixLike(rawj)? comixRows(rawj):null);
 
     if(cm) {
       const r=merge(cm),low=r.kept.length? ' Kept your higher chapter for: '+r.kept.join('; ')+'.':'';
