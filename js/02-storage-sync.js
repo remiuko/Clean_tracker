@@ -161,6 +161,7 @@ function syncUI() {
   } else if(st==='syncing'||st==='error') { clearTimeout(b._dt); b.classList.remove('is-done') }
   dispatchEvent(new Event('shelf-sync'))
 }
+function syncState(change) { Object.assign(SYNC,change); syncUI() }
 addEventListener('online',() => { SYNC.ae=false; syncUI() });
 addEventListener('offline',syncUI);
 

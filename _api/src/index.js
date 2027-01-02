@@ -16,5 +16,5 @@ app.http('chapters', {
   route: 'chapters',
   methods: ['GET'],
   authLevel: 'anonymous',
-  handler: createChapters({ userAgent: 'manhwa-chapter-check/1.0' })
+  handler: createChapters({ userAgent: 'manhwa-chapter-check/1.0 (+https://remiuko.github.io/Clean_tracker/)' })
 });

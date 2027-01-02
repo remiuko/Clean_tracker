@@ -34,7 +34,6 @@
   },
   "objects changed by another file": {
     "js/02-storage-sync.js changes covers from js/01-core.js": "to fix",
-    "js/03-library-render.js changes SYNC from js/02-storage-sync.js": "to fix",
     "js/03-library-render.js changes list from js/01-core.js": "to fix",
     "js/05-reviews-insights.js changes draft from js/04-import-export.js": "to fix",
     "js/06-showcase.js changes covers from js/01-core.js": "to fix",
