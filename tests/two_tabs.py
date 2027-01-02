@@ -71,7 +71,7 @@ def check(context, url):
     disk = b.evaluate(DISK)
     assert sorted(disk) == ['One renamed', 'Three', 'Two', 'Zero'], sorted(disk)
     assert disk['One renamed']['read'] == 15 and disk['Two']['genre'] == 'Drama' and disk['Three']['read'] == 11
-    b.wait_for_function('!!covers.newpic')
+    b.wait_for_function('hasCover("newpic")')
 
     # Simultaneous saves, and a title page whose position moves.
     b.evaluate("location.hash=titleLink(list.find(m=>m.title==='Three'))")

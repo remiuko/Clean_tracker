@@ -176,13 +176,13 @@ const reviewStudio = (() => {
       items
         .slice(0, limit)
         .map(({ m, i, r, reason }) => {
-          const cover = src(m);
+          const cover = hasCover(m.cover);
           const content =
             tab === "all"
               ? reviewRow(m, r, i)
               : `<div><strong>${esc(m.title)}</strong><p>${esc(reason || r.text || r.coverage || "Saved draft")}</p>
         <button data-write="${i}">${reason ? "Reassess" : "Resume draft"}</button></div>`;
-          return `<div class="studio-item">${cover ? `<img loading="lazy" alt="" src="${esc(cover)}">` : `<span>${esc(m.title.slice(0, 1))}</span>`}${content}</div>`;
+          return `<div class="studio-item">${cover ? `<img alt="" data-cover="${esc(m.cover)}">` : `<span>${esc(m.title.slice(0, 1))}</span>`}${content}</div>`;
         })
         .join("") +
         (items.length > limit

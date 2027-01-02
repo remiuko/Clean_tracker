@@ -58,7 +58,6 @@
     }
     throw last||new Error('no cover found')
   };
-  const hasCover=m => { try { return !!src(m) } catch(_) { return !!m.cover } };
   window.NOVEL={
     async search(q,sig) {
       const e=encodeURIComponent(q);
@@ -148,7 +147,7 @@
         if(type!==m.mediaType){m.mediaType=type;c=true}
         if(rel&&rel!==m.rel) { m.rel=rel; c=true }
         if(n>(+m.latest||0)) { m.latest=n; c=true }
-        if(!hasCover(m)&&d.covers&&d.covers.length) {
+        if(!hasCover(m.cover)&&d.covers&&d.covers.length) {
           note.textContent='Getting cover… '+done+' of '+items.length;
           try {
             const cd=await shrink(await fetchCover(d.covers)),ck='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);

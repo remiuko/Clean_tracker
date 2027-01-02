@@ -75,7 +75,7 @@ export function mountRail(layer,port,name,restore){
       return {title,read}
     })
     port.postMessage({books})
-    Promise.all(items.map(item=>coverBitmap(item.src))).then(images=>{
+    Promise.all(items.map(item=>loadThumb(item.cover).then(coverBitmap))).then(images=>{
       const bitmaps=images.filter(Boolean)
       if(ticket!==revision){bitmaps.forEach(image=>image.close());return}
       if(bitmaps.length)port.postMessage({keepFocus:true,books:books.map((book,i)=>({...book,cover:images[i]}))},bitmaps)

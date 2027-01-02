@@ -57,7 +57,7 @@
     const x=c.getContext('2d'),css=getComputedStyle(document.documentElement);
     const v=(n,d) => (css.getPropertyValue(n)||'').trim()||d;
     x.fillStyle=v('--bg','#0F131A'); x.fillRect(0,0,W,H);
-    const im=await loadImg(typeof covers!=='undefined'&&/^data:image\//.test(covers[m.cover]||'')? covers[m.cover]:'');
+    const im=await loadImg(await loadCover(m.cover));
     let y=90;
     if(im) {
       const bw=560,bh=Math.min(780,Math.round(bw*im.height/im.width)),bx=(W-bw)/2;
