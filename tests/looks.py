@@ -37,15 +37,14 @@ def check(page):
     label = page.locator('#more label').first
     assert label.evaluate("e=>e.scrollHeight<=e.clientHeight+1"), 'filter labels overlap'
     page.click('#fb')
-    page.evaluate("document.documentElement.dataset.mode='light'")
-    readable(page, '#list article h3', '#fb', '#nav .nl button')
+    readable(page, '#list article h2', '#fb', '#nav .nl button')
     page.evaluate("location.hash='t-0'")
     page.wait_for_function("document.querySelector('#page .cover-glow')?.style.getPropertyValue('--glow')")
     readable(page, '#page .title-hero h2', '#page .title-metrics')
     for width in (820, 1180, 1440):
         page.set_viewport_size({'width': width, 'height': 820})
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), width
-    page.evaluate("location.hash='me'")
+    page.evaluate("document.querySelector('[data-nav=profile]').click()")
     page.wait_for_function("document.querySelector('#profile')?.offsetWidth")
     for width in (820, 1180, 1440):
         page.set_viewport_size({'width': width, 'height': 820})
@@ -59,6 +58,7 @@ if __name__ == '__main__':
         Thread(target=server.serve_forever, daemon=True).start()
         browser = pw.chromium.launch(executable_path=which('chromium'))
         page = browser.new_page(viewport={'width': 1180, 'height': 820}, service_workers='block')
+        page.add_init_script("localStorage.setItem('shelf.ui.mode','light')")
         errors = []
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.goto(f'http://127.0.0.1:{server.server_port}/')
