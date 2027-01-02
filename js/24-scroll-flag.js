@@ -47,6 +47,10 @@ const renderActivity=(()=>{
 function highEffectQuality(){
   try{return localStorage.getItem('shelf.ui.effectQuality')==='high'}catch(_){return false}
 }
+// The quality setting reaches effects through these three: sharpness (effectScale),
+// frame rate (effectRate) and amount of detail (effectDetail). High means better looking.
+const effectRate=(ms,high=15)=>highEffectQuality()?Math.min(ms,high):ms;
+const effectDetail=n=>highEffectQuality()?n*1.4:n;
 // Use hardware hints only for the initial budget. Missing hints (e.g. Safari)
 // leave the standard profile intact. The pacer then measures missed frames.
 const lightDevice=(navigator.deviceMemory||8)<=2||(navigator.hardwareConcurrency||8)<=2;
@@ -93,3 +97,104 @@ function createEffectPacer(){
   return {sample,reset,get scale(){return [1,.85,.7][level]},
     interval(ms){return Math.max(ms,lightDevice?32:0,level===2?48:level===1?32:0)}}
 }
+
+/* ---- one loop for every moving effect ----
+   Each effect supplies only its drawing. The loop runs all of them from one animation
+   frame, pauses while the page is hidden or the effect is off screen, slows down during
+   gestures, and lowers detail for all of them together when frames are missed.
+
+   const fx=effectLoop.create({
+     draw(now,gap,busy){ ...; return true },   // true while it should keep moving. gap: ms since its last frame, 0 on the first
+     resize(){ ... },                          // the host changed size, or effectLoop.scale did
+     interval:busy=>effectRate(32),            // shortest time between frames, in ms
+     moving:()=>true,                          // false for a still picture, which says nothing about speed
+     wake(){ fx.start() },                     // optional: what to do on becoming visible again
+     error(e){ ... }                           // optional: the effect has been stopped
+   });
+   fx.watch(host); fx.start(); ... fx.stop();
+*/
+const effectLoop=(()=>{
+  const all=new Set(),running=new Set(),pacer=createEffectPacer();
+  let raf=0;
+  const gesture=()=>renderActivity.scrolling||typeof SC!=='undefined'&&(SC.drag||SC.goal!=null);
+  const request=()=>{if(!raf&&running.size&&!renderActivity.suspended)raf=requestAnimationFrame(tick)};
+  function fail(fx,error){
+    fx.stop();
+    if(fx.error)fx.error(error);else console.warn('Effect stopped:',error)
+  }
+  function tick(now){
+    raf=0;
+    if(renderActivity.suspended)return;
+    const busy=!!gesture(),now_=[...running];
+    const changed=now_.some(fx=>fx.moving())&&pacer.sample(now,busy);
+    for(const fx of now_){
+      if(!running.has(fx))continue;
+      try{
+        if(changed)fx.resize();
+        if(!changed&&!fx.due&&fx.last&&now-fx.last<pacer.interval(fx.interval(busy)))continue;
+        const gap=fx.last?now-fx.last:0;
+        fx.last=now;
+        fx.due=false;
+        if(!fx.draw(now,gap,busy)&&!fx.due){running.delete(fx);fx.last=0}
+      }catch(error){fail(fx,error)}
+    }
+    if(!running.size)pacer.reset();
+    request()
+  }
+  function create({draw,resize=()=>{},interval=()=>effectRate(32),moving=()=>true,wake,error}){
+    let sizes,view,host=null;
+    const fx={draw,resize,interval,moving,error,visible:true,last:0,due:false,
+      get running(){return running.has(fx)},
+      /** Draws until draw() returns false. Does nothing while off screen or hidden. */
+      start(){
+        if(!fx.visible||renderActivity.suspended)return;
+        if(!running.has(fx)){fx.last=0;running.add(fx)}
+        request()
+      },
+      /** Draws on the next frame, whatever the interval. */
+      redraw(){fx.due=true;fx.start()},
+      /** Stops drawing for now, and keeps watching. */
+      pause(){
+        running.delete(fx);
+        fx.last=0;
+        if(!running.size){cancelAnimationFrame(raf);raf=0}
+      },
+      wake(){if(wake)wake();else fx.start()},
+      /** Follows the size and visibility of the element that holds the effect. */
+      watch(el){
+        if(host===el)return;
+        unwatch();
+        host=el;
+        fx.visible=true;
+        sizes=new ResizeObserver(()=>{try{fx.resize()}catch(error){fail(fx,error)}});
+        view=new IntersectionObserver(entries=>{
+          fx.visible=entries[entries.length-1].isIntersecting;
+          if(fx.visible)fx.wake();else fx.pause()
+        });
+        sizes.observe(el);
+        view.observe(el);
+        all.add(fx)
+      },
+      /** Ends the effect and lets go of its host. */
+      stop(){
+        fx.pause();
+        unwatch();
+        if(!running.size)pacer.reset()
+      }};
+    function unwatch(){
+      sizes?.disconnect();
+      view?.disconnect();
+      sizes=view=host=null;
+      fx.visible=true;
+      all.delete(fx)
+    }
+    return fx
+  }
+  addEventListener('shelf-motion-activity',()=>{
+    for(const fx of [...running])fx.last=0;
+    if(renderActivity.suspended){cancelAnimationFrame(raf);raf=0;return}
+    request();
+    for(const fx of [...all])if(fx.visible)fx.wake()
+  });
+  return {create,get scale(){return pacer.scale},get active(){return running.size}}
+})();

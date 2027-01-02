@@ -51,7 +51,10 @@ js/    loaded in numeric order - they share globals, so keep the order
 - 21-ui-pass.js
 - 22-window-manager.js
 - 23-notion-editor.js
-- 24-scroll-flag.js
+- 24-scroll-flag.js (scroll state, the quality setting and `effectLoop`, the one animation loop for every effect)
+  - A new canvas effect is one drawing function in `DRAW` in 29-canvas-fx.js, and a new shader is one entry in `SH` in 20-fx-controls.js. Both get pausing, pacing, quality and clean-up without more code.
+  - A new engine calls `effectLoop.create({draw, resize, interval})`, then `watch(host)`, `start()` and `stop()`. Do not call `requestAnimationFrame` yourself. Size its canvas with `effectScale(type,w,h)*effectLoop.scale`.
+  - High performance means better looking. It reaches effects through `effectScale`, `effectRate` and `effectDetail`, and CSS through `html.high-quality`. Check with `python3 tests/effects.py`.
 - 25-showcase-add-tap.js
 
 ## Themes

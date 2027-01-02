@@ -5,9 +5,9 @@
     --pane-ink:#f5f7fc;
     --pane-line:rgb(255 255 255 / .11);
     --pane-fill:rgb(21 24 31 / .90);
-    --pane-filter:blur(20px) saturate(118%);
+    --pane-filter:blur(var(--glass-blur,20px)) saturate(var(--glass-tone,118%));
     --bar-fill:rgb(16 19 25 / .84);
-    --bar-filter:blur(14px);
+    --bar-filter:blur(var(--glass-bar,14px)) saturate(var(--glass-bar-tone,100%));
     --pane-glow:var(--acc2,#8faaff);
     /* Unified role-based type scale */
     --fs-micro:calc(10.5px * var(--nx-font-scale,1));
@@ -691,3 +691,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   font-size:13px;font-weight:500;color:var(--guard-text-muted,#cbd5e1);
   margin-left:6px;font-variant-numeric:tabular-nums;
 }
+
+/* High performance: deeper, more colourful glass. Themes that use --pane-filter follow on their own. */
+html.high-quality{--glass-blur:34px;--glass-tone:155%;--glass-bar:24px;--glass-bar-tone:135%}

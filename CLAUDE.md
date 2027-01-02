@@ -32,6 +32,7 @@ Run the smallest relevant check while working, and `npm test` once before releas
 - Library: `python3 tests/library.py`
 - Storage or backup: `python3 tests/protection.py`, `python3 tests/backup_roundtrip.py`, `python3 tests/two_tabs.py`, `python3 tests/title_ids.py`, `python3 tests/covers.py`
 - Themes: `python3 tests/editions.py`
+- Effects and backgrounds: `python3 tests/effects.py`, `python3 tests/weather.py`
 - Plugin Lab: `python3 tests/plugin_lab.py`
 - Other features: the matching file in `tests/`
 
