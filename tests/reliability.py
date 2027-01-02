@@ -14,7 +14,7 @@ def check(*args):
 
 
 if __name__ == '__main__':
-    for script in ['server.js', 'sw.js', *sorted(ROOT.glob('js/*.js'))]:
+    for script in ['server.js', 'sw.js', *sorted(p for p in ROOT.glob('js/**/*.js') if 'vendor' not in p.parts)]:
         check('node', '--check', script)
     check('node', '--test', *sorted(ROOT.glob('tests/*.mjs')))
     check('npm', '--prefix', '_api', 'test')

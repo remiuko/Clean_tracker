@@ -5,6 +5,24 @@ sw.js               service worker (bump VER on every deploy; list every css/js 
 manifest.json       unchanged
 IMG_0708-0710.png   unchanged
 
+## Where things go
+
+The repository is moving to one folder per part, a piece at a time. New code goes in the folder below. Existing files move when their part is worked on, without changing how anything looks or renaming saved data.
+
+| Part | Folder | Holds |
+|---|---|---|
+| Core | `js/core/` | library data and saving, pictures, shared events, the shared effects loop |
+| Screens | `js/screens/<name>/` | one screen: its state, drawing and styles. Library, title page, Showcase, reviews, rankings, trends, profile, settings |
+| Visuals | `js/visuals/<name>/` | one effect or background: drawing, still fallback, menu button, slider names, sharpness |
+| Themes | `themes/<name>/` | one theme: colours, artwork and styles |
+| Plugins | their own repository | opened from the Plug-ins page |
+
+Rules between parts:
+
+- A file may read another part's variables, but only the file that declares a variable may replace it. Anything else calls a function there, or listens for an event.
+- `tests/separation.json` is the full list of places where one part still reaches into another: replaced variables, changed objects, files that need each other, settings saved by several files, styles written inside scripts, style files that cover an area, and `!important` counts. Each entry is `to fix`, or the reason it stays.
+- `node --test tests/separation.mjs` fails on anything new. After fixing entries, run `node tests/separation.mjs --prune` to take them off.
+
 css/   loaded in numeric order - later files override earlier ones, so keep the order
 js/    loaded in numeric order - they share globals, so keep the order
 
