@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {snapshot} from '../js/constellation.js';
+import {snapshot} from '../js/screens/title-graph/title-graph.js';
 globalThis.autoType=()=> 'Manhwa';
 globalThis.revs=m=>m.reviews;
 globalThis.GS=()=>['Drama'];

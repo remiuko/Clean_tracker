@@ -1,70 +1,11 @@
 /* Manhwa shelf - Show/hide buttons and features */
 /* Visibility settings: show or hide buttons and features. Choices persist per device. */
 window.VIS=(function(){
-const SK='shelf.ui.vis';
-/* d = hidden by default. h = CSS to hide. w = CSS to force-show (for things the app hides itself). */
-const ALL=[
- ['nav','Page navigation links',0,'#nav .nl{display:none!important}','#nav .nl{display:flex!important}'],
- ['sync','Sync status button',0,'#sync_b{display:none!important}'],
- ['add','Add title (+)',0,'#add{display:none!important}'],
- ['al','Find on AniList',0,'#al_b{display:none!important}'],
- ['face','Face-Off',0,'#ar_b{display:none!important}'],
- ['sel','Select',0,'#sel_b{display:none!important}'],
- ['filt','Filter button',0,'#fb{display:none!important}'],
- ['views','Grid / list view switch',0,'#views{display:none!important}'],
- ['rated','★ Rated',0,'#tabs [data-r]{display:none!important}'],
- ['newch','● New chapters',0,'#tabs [data-n]{display:none!important}'],
- ['s_elo','Rankings',0,'#sorts [data-s="elo"]{display:none!important}'],
- ['s_read','Most read',0,'#sorts [data-s="read"]{display:none!important}'],
- ['s_left','Nearly caught up',0,'#sorts [data-s="left"]{display:none!important}'],
- ['s_title','A to Z',0,'#sorts [data-s="title"]{display:none!important}'],
- ['s_man','My order',1,'#sorts [data-s="manual"]{display:none!important}'],
- ['tp_back','Back to library button',0,'#page>.back{display:none!important}'],
- ['tp_hd','Cover, title & status',0,'#page [data-blk="hd"]{display:none!important}'],
- ['tp_cover','Cover button (opens images)',0,'#page .hd .cover-column{display:none!important}'],
- ['tp_share','Share icon',0,'#page [data-share]{display:none!important}'],
- ['tp_rel','Release status label',0,'#page .jctl [data-f="rel"]{display:none!important}'],
- ['tp_stat','Reading status label',0,'#page .jctl [data-f="status"]{display:none!important}'],
- ['tp_genres','Genre tags',0,'#page .hd .gn{display:none!important}'],
- ['tp_reviewed','Reviewed-at box',0,'#page .rvch{display:none!important}'],
- ['tp_type','Publication type',0,'#page .type-group{display:none!important}'],
- ['tp_desc','Description',0,'#page [data-blk="desc"]{display:none!important}'],
- ['tp_reviews','Reviews section',0,'#page [data-blk="reviews"]{display:none!important}'],
- ['tp_write','Write review button',0,'#page [data-studio="write"]{display:none!important}'],
- ['tp_pin','Pin',0,'#reviews [data-rv^="pin:"]{display:none!important}'],
- ['tp_ed','Edit',0,'#reviews [data-rv^="ed:"]{display:none!important}'],
- ['tp_del','Delete',0,'#reviews [data-rv^="del:"]{display:none!important}'],
- ['tp_edit','Title hub button',0,'#page [data-p="edit"]{display:none!important}'],
- ['tp_link','Reading link',0,'#page .reading-site{display:none!important}'],
- ['saveView','Save view',0,'#sv_b{display:none!important}'],
- ['sc_arrows','Previous and next arrows',0,'#sc .scarr{display:none!important}'],
- ['sc_count','Image counter',0,'#sc_pill{display:none!important}'],
- ['sc_palette','Palette & backgrounds',0,'#sc_studio{display:none!important}'],
- ['saved','Saved views',0,'#sv{display:none!important}'],
- ['demos','Add and remove demos',0,'#dm,#dx{display:none!important}'],
- ['backup','Full backup and restore',0,'#fbx,#fbr,#fbo{display:none!important}'],
- ['stats','Stats summary',0,'#stats{display:none!important}'],
-];
-const byId=Object.fromEntries(ALL.map(it=>[it[0],it]));
+const {items:ALL,byId}=SHOWN;
 const EYE='<svg viewBox="0 0 24 24"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg>',EYEOFF='<svg viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.1A10 10 0 0112 5c6.5 0 10.5 7 10.5 7a17 17 0 01-3.2 3.9M6.6 6.6A17 17 0 001.5 12S5.5 19 12 19a10 10 0 004.2-.9"/></svg>';
-const load=()=>{try{return JSON.parse(localStorage.getItem(SK))||{}}catch(e){return{}}};
-const save_=o=>{try{localStorage.setItem(SK,JSON.stringify(o))}catch(e){saveFailed('visibility settings',e)}};
-const hiddenNow=(it,o)=>it[0] in o?!!o[it[0]]:!!it[2];
-function apply(){const o=load();let st=document.getElementById('vis_rules');if(!st){st=document.createElement('style');st.id='vis_rules';document.head.append(st)}
- st.textContent=ALL.map(it=>hiddenNow(it,o)?it[3]:(it[4]||'')).join('\n');
- /* if the active sort was just hidden, fall back so the list doesn't look stuck */
- if(ALL.some(it=>sortOptions[it[0]]===so&&hiddenNow(it,o))){
-   so='score';
-   draw()
- }
-}
 // Fold the old duplicate Showcase switch into the library section setting.
-const legacy=load();
-if('sc' in legacy){
-  if(legacy.sc&&!HOME.hidden().includes('sc')) HOME.setHidden([...HOME.hidden(),'sc']);
-  delete legacy.sc;
-  save_(legacy)
-}
+if(SHOWN.hidden('sc')&&!HOME.hidden().includes('sc')) HOME.setHidden([...HOME.hidden(),'sc']);
+SHOWN.reset(id=>id==='sc');
 const children={
  sc:['sc_arrows','sc_count','sc_palette'],head:['al','face'],folders:['add','rated','newch'],
  filters:['filt','saved'],demo:['demos','backup'],
@@ -85,19 +26,19 @@ function order(group){
 }
 function setOrder(group,keys){
   if(group==='home')HOME.setOrder(keys);
-  else if(group==='sorts'){try{localStorage.setItem(sortOrderKey,keys.join(','));draw()}catch(e){saveFailed('sort order',e)}}
+  else if(group==='sorts'){try{localStorage.setItem(sortOrderKey,keys.join(','));redraw()}catch(e){saveFailed('sort order',e)}}
   else STUDIO.setOrder(group,keys)
 }
-const count=()=>{const o=load();return HOME.hidden().length+ALL.filter(it=>hiddenNow(it,o)).length};
+const count=()=>HOME.hidden().length+ALL.filter(it=>SHOWN.hidden(it[0])).length;
 const arrow=dir=>`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${dir<0?'M6 15l6-6 6 6':'M6 9l6 6 6-6'}"/></svg>`;
 let page='library',dragList;
 const expanded=new Set();
 function content(){
-  const prefs=load(),hidden=HOME.hidden();
+  const hidden=HOME.hidden();
   function row(key,group='',index=0,total=0){
     const home=group==='home',id=home||!group||group==='sorts'?key:'tp_'+key;
     const item=byId[id],label=home?HOME.sections[key][0]:item[1];
-    const off=home?hidden.includes(key):hiddenNow(item,prefs);
+    const off=home?hidden.includes(key):SHOWN.hidden(id);
     const kids=id==='sort'?fixed(['views'])+'<div class="vl-caption">Sort options</div>'+list('sorts'):
       fixed(children[id]||[]);
     const open=expanded.has(id);
@@ -158,15 +99,10 @@ function refresh(focus){
   }
 }
 function reset(){
-  const prefs=load();
-  for(const [id] of ALL){
-    const scope=id.startsWith('tp_')?'title':general.includes(id)?'general':'library';
-    if(scope===page)delete prefs[id]
-  }
-  save_(prefs);
-  if(page==='library'){HOME.reset();try{localStorage.removeItem(sortOrderKey)}catch(e){saveFailed('sort order',e)}draw()}
+  SHOWN.reset(id=>(id.startsWith('tp_')?'title':general.includes(id)?'general':'library')===page);
+  if(page==='library'){HOME.reset();try{localStorage.removeItem(sortOrderKey)}catch(e){saveFailed('sort order',e)}redraw()}
   if(page==='title')STUDIO.setOrder('mc',defaults.mc.slice());
-  apply();refresh('[data-defaults]')
+  refresh('[data-defaults]')
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('#vis button');
@@ -187,7 +123,7 @@ document.addEventListener('click',e=>{
       const h=HOME.hidden();
       HOME.setHidden(h.includes(id)?h.filter(k=>k!==id):[...h,id])
     }else{
-      const o=load();o[id]=!hiddenNow(byId[id],o);save_(o);apply()
+      SHOWN.toggle(id)
     }
     refresh(`[data-switch="${id}"]`)
   }else if(d.step){
@@ -199,6 +135,7 @@ document.addEventListener('click',e=>{
     refresh(`[data-order="${group}"]>[data-key="${item.dataset.key}"]>.vl-row>[data-step="${d.step}"]`)
   }else if('defaults' in d)reset()
 });
-apply();
-return {panel,mount,unmount,refresh,apply,count}
+// The title-page editor changes some of the same switches.
+addEventListener('shelf-shown',()=>refresh());
+return {panel,mount,unmount,refresh,count}
 })();

@@ -317,7 +317,7 @@
       const b = ev.target.closest('[data-a]'); if (!b) return;
       const a = b.dataset.a; menu.close();
       if (a === 'open') { location.hash = titleLink(m); return }
-      if (a === 'visual') { import('./visual-search.js?v=219').then(v=>v.findSimilar(m)).catch(()=>toast('Visual search unavailable')); return }
+      if (a === 'visual') { import('../visual-search/visual-search.js?v=230').then(v=>v.findSimilar(m)).catch(()=>toast('Visual search unavailable')); return }
       if (a === 'edit') { open_(i); return }
       if (a === 'link') { const url=readingUrl(m.link); if(url)window.open(url.href, '_blank', 'noopener,noreferrer'); return }
       if (a === 'dup') { const c = clean({ ...JSON.parse(JSON.stringify(m)), id: '', title: m.title + ' (copy)', added: Date.now(), updated: Date.now() }); addTitle(c, i + 1); save(); toast('Duplicated'); return }

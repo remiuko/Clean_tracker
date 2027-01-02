@@ -83,6 +83,9 @@ function outsideUses(program) {
   return { replaced, changed, read };
 }
 
+/** Files in one screen, visual or theme folder are one part. Every other file is its own. */
+const partOf = (file) => file.match(/^js\/(?:screens|visuals|themes)\/[^/]+\//)?.[0] ?? file;
+
 /** Links between scripts. sources maps a file to { code, module }, in load order. */
 export function scriptLinks(sources) {
   const owners = new Map(), parsed = [], keys = new Map();
@@ -99,7 +102,7 @@ export function scriptLinks(sources) {
     for (const name of replaced) if (!owners.has(name)) owners.set(name, file);
   const links = (kind, verb) => parsed.flatMap(([file, uses]) => [...uses[kind]].flatMap((name) => {
     const owner = owners.get(name);
-    return owner && owner !== file ? [`${file} ${verb} ${name} from ${owner}`] : [];
+    return owner && partOf(owner) !== partOf(file) ? [`${file} ${verb} ${name} from ${owner}`] : [];
   })).sort();
   const needs = new Set(parsed.flatMap(([file, { read }]) =>
     [...read].map((name) => owners.get(name)).filter((o) => o && o !== file).map((o) => `${file} ${o}`)));
@@ -108,8 +111,8 @@ export function scriptLinks(sources) {
     'variables replaced by another file': links('replaced', 'replaces'),
     'objects changed by another file': links('changed', 'changes'),
     'files that need each other': files.flatMap((a, i) => files.slice(i + 1)
-      .filter((b) => needs.has(`${a} ${b}`) && needs.has(`${b} ${a}`)).map((b) => `${a} and ${b}`)).sort(),
-    'saved settings used by several files': [...keys].filter(([, used]) => used.size > 1)
+      .filter((b) => partOf(a) !== partOf(b) && needs.has(`${a} ${b}`) && needs.has(`${b} ${a}`)).map((b) => `${a} and ${b}`)).sort(),
+    'saved settings used by several files': [...keys].filter(([, used]) => new Set([...used].map(partOf)).size > 1)
       .map(([key, used]) => `${key} in ${[...used].sort().join(', ')}`).sort(),
     'styles written inside scripts': files.filter((f) => /createElement\(['"]style['"]\)/.test(sources[f].code))
       .map((f) => `${f} adds a style sheet`),

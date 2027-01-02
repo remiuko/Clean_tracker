@@ -51,8 +51,8 @@ function arrangeHome(){
 }
 window.HOME={
  sections:SECS,order,hidden,arrangeHome,
- setOrder(keys){put('order',keys.join(','));arrangeHome();draw()},
- setHidden(keys){put('hide',keys.join(','));arrangeHome();draw()},
+ setOrder(keys){put('order',keys.join(','));arrangeHome();redraw()},
+ setHidden(keys){put('hide',keys.join(','));arrangeHome();redraw()},
  reset(){put('order','');put('hide','');arrangeHome()}
 };
 const GEAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.7 3.2q.2-1 1.2-1h2.2q1 0 1.2 1l.4 1.8 2.1 1.2 1.8-.5q1-.3 1.5.6l1.1 1.9q.5.9-.2 1.6l-1.3 1.3v1.8l1.3 1.3q.7.7.2 1.6l-1.1 1.9q-.5.9-1.5.6l-1.8-.5-2.1 1.2-.4 1.8q-.2 1-1.2 1h-2.2q-1 0-1.2-1L9.3 19l-2.1-1.2-1.8.5q-1 .3-1.5-.6l-1.1-1.9q-.5-.9.2-1.6l1.3-1.3v-1.8L3 9.8q-.7-.7-.2-1.6l1.1-1.9q.5-.9 1.5-.6l1.8.5L9.3 5Z"/><circle cx="12" cy="12" r="3.3"/></svg>';
@@ -67,7 +67,7 @@ const me=el('section','me');me.hidden=true;me.innerHTML='<div class="crumb" id="
 /* Plug-ins and unified Reviews pages. */
 const dp=el('section','dp');dp.hidden=true;dp.innerHTML='<div class="crumb" id="dp_trail" aria-label="Breadcrumb"></div><div class="dp-grid"><nav id="dp_nav" class="snav" aria-label="Plug-ins and reviews"></nav><div id="dp_body"></div></div>';$('main').append(dp);
 const DT=[['reviews','Reviews',MI.reviews],['genome','Taste Genome',ICN.feather],['constellation','Title Graph','<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="16" r="3"/><circle cx="12" cy="5" r="3"/><circle cx="20" cy="15" r="2"/><path d="M7 14l4-6m3-1 5 6M8 16l10-1"/></svg>'],['dashboard','Tracker Insights',ICN.trend],['lab','Plugin Lab','<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6m-5 0v7L4 20q0 1 2 1h12q2 0 2-1l-6-10V3M8 14h8"/></svg>']];
-const loadLab=()=>import('./plugin-lab.js?v=228');
+const loadLab=()=>import('../plugin-lab/plugin-lab.js?v=230');
 const hasLabBackground=(target='background')=>{try{return !!localStorage.getItem('ct.lab.'+target)}catch{return false}};
 function resetLabBackground(target){
   for(const key of target?[target]:['background','showcase','covers','library','chart']){
@@ -78,9 +78,9 @@ function resetLabBackground(target){
 const views={
   lab:()=>loadLab().then(m=>m.renderLab),
   reviews:async()=>reviewStudio.render,
-  dashboard:()=>import('./tracker-insights.js?v=194').then(m=>m.openInsights),
-  genome:()=>import('./taste-genome.js?v=216').then(m=>m.renderGenome),
-  constellation:()=>import('./constellation.js?v=216').then(m=>m.renderMap)
+  dashboard:()=>import('../insights/tracker-insights.js?v=230').then(m=>m.openInsights),
+  genome:()=>import('../taste-genome/taste-genome.js?v=230').then(m=>m.renderGenome),
+  constellation:()=>import('../title-graph/title-graph.js?v=230').then(m=>m.renderMap)
 };
 const plugins=window.CleanTrackerPlugins;
 const optionalViews=DT.filter(([id])=>id!=='reviews');
@@ -135,7 +135,7 @@ function toggleView(id){
   const next=!enabled(id);
   const key='plugin.'+id;
   put(key,next?'on':'off');
-  if(get(key,'')!==(next?'on':'off'))return toast('Could not save plug-in setting');
+  if(get(key,'')!==(next?'on':'off'))return saveFailed('the plug-in setting');
   plugins.setEnabled(id,next);
   if(id==='dashboard')window.dispatchEvent(new Event('tracker-chart-update'));
   if(id==='lab'&&!next)resetLabBackground();
@@ -451,15 +451,15 @@ if('dup'in d){dlg.close();closePop();setTimeout(()=>window.shelfDup&&window.shel
 if('alu'in d){dlg.close();closePop();setTimeout(()=>window.shelfAlu&&window.shelfAlu(),50)}
 if('dt'in d){dlg.close();closePop();openPlugins()}
 if(d.gd)location.hash='data/'+d.gd;
-if(d.set){const[k,v]=d.set.split(':');if(k==='view')$(`#views [data-v="${v}"]`).click();else put(k,v);if(k==='q')draw();if(k==='showcase')setTimeout(()=>window.renderShowcase&&renderShowcase(),80);if(k==='match'&&window.PGM)PGM.sync();if((k==='match'||k==='anim'||k==='effectQuality')&&window.FX)FX.sync();refresh()}
+if(d.set){const[k,v]=d.set.split(':');if(k==='view')$(`#views [data-v="${v}"]`).click();else put(k,v);if(k==='q')redraw();if(k==='showcase')setTimeout(()=>window.renderShowcase&&renderShowcase(),80);if(k==='match'&&window.PGM)PGM.sync();if((k==='match'||k==='anim'||k==='effectQuality')&&window.FX)FX.sync();refresh()}
 if('new'in d){const n=prompt('Collection name');if(n&&n.trim()){saveCols([...cols(),{n:n.trim(),t:[]}]);show()}}
 if(d.del||d.rm){const c=cols();if(d.rm)c[d.rm].t=c[d.rm].t.filter(x=>x!==d.t);else if(confirm('Delete this collection?'))c.splice(d.del,1);saveCols(c);show()}},true);
 dlg.addEventListener('change',e=>{const i=e.target.dataset.col;if(i==null)return;const c=customPalette();c[i]=e.target.value;put('custom',c.join(','));refresh()});
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 dlg.addEventListener('close',()=>{ov.classList.remove('on');if(dlg.contains(box))hold.append(box);show()});
 me.addEventListener('change',e=>{if(e.target.id==='um_name'){put('name',e.target.value);look_()}if(e.target.dataset.add){const c=cols();c[e.target.dataset.add].t.push(e.target.value);saveCols(c);show()}});
-addEventListener('hashchange',()=>{closePop();dlg.close();insOn=/^#data\/(insights|analytics)$/.test(location.hash);dpOn=/^#data\//.test(location.hash);draw();show();if(/^#(data\/|profile|me\/|t-)/.test(location.hash))scrollTo(0,0)});
+addEventListener('hashchange',()=>{closePop();dlg.close();showInsights(/^#data\/(insights|analytics)$/.test(location.hash));dpOn=/^#data\//.test(location.hash);redraw();show();if(/^#(data\/|profile|me\/|t-)/.test(location.hash))scrollTo(0,0)});
 addEventListener('shelf-page',()=>{syncNavCurrent();const key=location.hash.slice(6);if(panels.has(key)){refreshPanel(key);$('#ins').hidden=true}if(/^#me\//.test(location.hash))['#lib','#page','#trends'].forEach(s=>$(s).hidden=true);if(/^#data\//.test(location.hash)){$('#lib').hidden=$('#page').hidden=true;$('#trends').hidden=key!=='trends'}});
-look_();insOn=/^#data\/(insights|analytics)$/.test(location.hash);dpOn=/^#data\//.test(location.hash);const initialView=setTimeout(show,800);
+look_();showInsights(/^#data\/(insights|analytics)$/.test(location.hash));dpOn=/^#data\//.test(location.hash);const initialView=setTimeout(show,800);
 addEventListener('hashchange',()=>clearTimeout(initialView),{once:true});
 })();

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import assert from "node:assert/strict";
-const src = readFileSync(new URL("../js/12-arena.js", import.meta.url), "utf8");
+const src = readFileSync(new URL("../js/screens/rankings/rankings.js", import.meta.url), "utf8");
 const list = Array.from({ length: 11 }, (_, i) => ({
   added: i + 1,
   title: String(i),

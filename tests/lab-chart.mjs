@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {chartPoint} from '../js/lab-chart.js'
+import {chartPoint} from '../js/screens/plugin-lab/chart.js'
 
 test('chart exposes only display fields and distinguishes zero from missing',()=>{
   const title={
@@ -16,7 +16,7 @@ test('chart exposes only display fields and distinguishes zero from missing',()=
   assert.equal(chartPoint(title,'rank',new Map(),null).rank,null)
 })
 
-import {livePoint} from '../js/lab-chart.js'
+import {livePoint} from '../js/screens/plugin-lab/chart.js'
 test('live views send disjoint fields and never share the tracker record',()=>{
   const item={title:'Private',notes:'secret',story:0,art:9,world:8,characters:7,status:'Reading',read:0,total:42}
   const ranking=new Map([[item,{rank:1,elo:1600}]])

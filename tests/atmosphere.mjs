@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {atmosphere} from '../js/atmosphere.js';
+import {atmosphere} from '../js/screens/showcase/atmosphere.js';
 
 function scene(rgb,cues={}){
   const data=new Uint8ClampedArray(10*10*4);

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {panelLights} from '../js/panel-lights.js';
+import {panelLights} from '../js/screens/showcase/panel-lights.js';
 
 const width=300,height=200;
 function analyse(fn,rect={left:0,top:0,width,height}){

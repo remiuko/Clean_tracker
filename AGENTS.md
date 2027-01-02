@@ -10,7 +10,7 @@ Read only the relevant section of `STRUCTURE.md` (file map, module contracts, Pl
 
 - The library lives in the browser (IndexedDB and local storage). Never clear it, rename saved keys or drop fields. Preserve covers, reviews and ratings through upgrades and backups.
 - Test with synthetic data in disposable browser profiles.
-- Keep cloud sync paused (`js/26-cloud-sync.js`). Its online library is shared with Manhwa Shelf.
+- Keep cloud sync paused (`js/screens/data/cloud-sync.js`). Its online library is shared with Manhwa Shelf.
 
 ## One folder per part
 
@@ -20,7 +20,7 @@ Find the folder first, and keep the whole change inside it.
 |---|---|
 | a theme | `js/themes/<name>/`: `theme.js` has the colours, `theme.css` the look and button layout |
 | an effect or background | `js/visuals/<name>/` |
-| how one screen looks | `js/screens/<name>/<name>.css` |
+| one screen | `js/screens/<name>/`: its code and its `<name>.css` |
 | a button several screens share | `css/core/buttons.css` |
 | dialogs and panels | `css/core/windows.css` |
 
@@ -37,7 +37,7 @@ Find the folder first, and keep the whole change inside it.
 
 - Most scripts are plain scripts sharing globals, so load order in `index.html` matters. Lazy-loaded features such as `plugin-lab.js` are ES modules.
 - CSS order matters too: later files override earlier ones.
-- Put new code in the folder for its part (see “Where things go” in `STRUCTURE.md`). Only the file that declares a variable may replace it; `node --test tests/separation.mjs` checks this.
+- Put new code in the folder for its part (see “Where things go” in `STRUCTURE.md`). Only the folder that declares a variable may replace it; `node --test tests/separation.mjs` checks this.
 - Fix code in the file that owns it, not in a new patch layer.
 - Change which titles are in the library only with `addTitle`, `removeTitles`, `replaceTitle` or `replaceLibrary`, then `save()`. Never assign `list`.
 - React to library edits with the `shelf-change`, `shelf-draw` and `shelf-page` events. Do not reassign `save`, `draw` or `page`.
@@ -58,6 +58,7 @@ Run the smallest relevant check while working, and `npm test` once before releas
 - Any JS: `node --check <file>`
 - Startup or offline: `python3 tests/launch.py`, `python3 tests/pages_upgrade.py`
 - Library: `python3 tests/library.py`
+- Anything in `js/screens/`: `python3 tests/screens.py`
 - Storage or backup: `python3 tests/protection.py`, `python3 tests/backup_roundtrip.py`, `python3 tests/two_tabs.py`, `python3 tests/title_ids.py`, `python3 tests/covers.py`
 - Themes: `python3 tests/editions.py`
 - Effects and backgrounds: `node --test tests/visuals.mjs`, `python3 tests/performance.py`, `python3 tests/visual_check.py`, `python3 tests/effects.py`, `python3 tests/weather.py`

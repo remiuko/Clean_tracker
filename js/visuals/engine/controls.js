@@ -27,9 +27,7 @@ const FX=(() => {
   }
 
   const tokens=() => {
-    let t=null; try { t=typeof SCP!=='undefined'&&SCP.tok } catch(_) { }
-    if(!t) { try { const q=JSON.parse(localStorage.getItem('shelf.sc.last')); if(q&&q.primary) t=scTokens(q) } catch(_) { } }
-    return t||(shown? scTokens({ primary:'#346dee',secondary:'#8e43cb',accent:'#3ae2ee',highlight:'#ffeedd' }):null)
+    return showcaseColours()||(shown? scTokens({ primary:'#346dee',secondary:'#8e43cb',accent:'#3ae2ee',highlight:'#ffeedd' }):null)
   };
   /* wind is never perfectly steady */
   const gust=n => { const q=n/1000; return 1+.2*Math.sin(q*.13)+.1*Math.sin(q*.31+1.7)+.05*Math.sin(q*.77+.4) };

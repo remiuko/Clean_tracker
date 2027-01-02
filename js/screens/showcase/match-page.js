@@ -12,13 +12,8 @@ const PGM=(() => {
   try { if(localStorage.getItem('shelf.ui.match')==='fs') localStorage.setItem('shelf.ui.match','off') } catch(_) { }
   const mode=() => { try { return localStorage.getItem('shelf.ui.match')||'off' } catch(_) { return 'off' } },
     on=() => mode()==='on';
-  const tokens=() => {
-    if(typeof SCP!=='undefined'&&SCP.tok) return SCP.tok;
-    try { const q=JSON.parse(localStorage.getItem('shelf.sc.last')); if(q&&q.primary) return scTokens(q) } catch(_) { }
-    return null
-  };
   function sync() {
-    const T=tokens(),act=on()&&!!T,root=document.documentElement;
+    const T=showcaseColours(),act=on()&&!!T,root=document.documentElement;
     root.classList.toggle('pgm',act);
     if(!act) { sty.textContent=''; return }
     for(const k in T) L.style.setProperty(k,T[k]);

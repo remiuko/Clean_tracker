@@ -103,12 +103,12 @@ function duel(outcome,strength='win'){
  const e={id:timestamp+'-'+Math.random().toString(36).slice(2,6),aId:sid(a),bId:sid(b),pillar:p,scoreA:+a[p],scoreB:+b[p],outcome,strength,timestamp};
  db.log.push(e);applyDuel(e);
  if(!persist()){db.log.pop();rebuild()}else if(outcome!=='SKIP')sess++;
- next();render();draw()
+ next();render();redraw()
 }
 function undo(){
  const e=db.log.pop();if(!e)return;
  if(!persist())db.log.push(e);else if(e.outcome!=='SKIP')sess=Math.max(0,sess-1);
- rebuild();next();render();draw()
+ rebuild();next();render();redraw()
 }
 rebuild();
 function next(){cur=pickPair()}
@@ -125,9 +125,10 @@ function drift(){const o={};PIL.forEach(p=>{let c=0;valid().filter(l=>l.pillar==
 function gaps(){const R=pool(),out=[];PIL.forEach(p=>{if(pdu(p)<MIN_P)return;const a=[...R].sort((x,y)=>rec(y).pillarElo[p].elo-rec(x).pillarElo[p].elo),b=[...R].sort((x,y)=>y[p]-x[p]);a.forEach((m,i)=>{const d=b.indexOf(m)-i;if(Math.abs(d)>=3)out.push(`${m.title}: ${LBL[p]} ${d>0?'outperforms':'underperforms'} its score by ${Math.abs(d)} spots`)})});return out}
 /* UI */
 const E=t=>esc(String(t));
+/** Draws the ranking above the library, or hides it when given null. */
 function topPanel(filtered){const el=$('#ar_top');if(!el)return;
- document.body.classList.toggle('ar_rk',so==='elo'&&!selOn);
- if(so!=='elo'||selOn){el.hidden=true;return}
+ document.body.classList.toggle('ar_rk',!!filtered);
+ if(!filtered){el.hidden=true;return}
  el.hidden=false;
  const reset='<button type="button" data-reset-rankings'+(db.log.length?'':' disabled')+'>Reset rankings</button>';
  if(!unlocked()){const V=valid().length;el.innerHTML=`<div class="ar_box"><h3>Rankings</h3><div class="ar_bar"><i style="width:${Math.min(100,V/MIN_G*100)}%"></i></div><div class="mut">${V} / ${MIN_G} duels to unlock. Rated titles will be placed here.</div><div class="ar_row"><button class="main" data-open="1">Start a Face-Off</button>${reset}</div></div>`;return}

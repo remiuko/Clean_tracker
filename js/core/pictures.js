@@ -416,3 +416,15 @@ function releaseCover(img){
   img._wanted=false;
   img.removeAttribute('src')
 }
+
+const xy=p => {
+  const n=({ top: '50 0',bottom: '50 100',left: '0 50',right: '100 50' }[p]||String(p||'')).split(' ').map(parseFloat);
+  return n.length===2&&n.every(v => v>=0&&v<=100)? n:[50,50]
+};
+
+const zoomOf=m => Math.max(1,Math.min(3,+m.zoom||1));
+
+const look=m => {
+  const [x,y]=xy(m.pos);
+  return `object-fit:${m.fit==='contain'? 'contain':'cover'};object-position:${x}% ${y}%;transform:scale(${zoomOf(m)});transform-origin:${x}% ${y}%`
+};

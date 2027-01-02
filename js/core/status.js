@@ -25,3 +25,23 @@ addEventListener('offline',syncUI);
 const warn=t => $('#warn').textContent=t;
 /* A failed write must never pass silently: what is on screen would vanish on reload. */
 const saveFailed=(what,e) => { console.warn('Save failed: '+what,e); warn('Couldn’t save '+what+' on this device. Export a backup now.') };
+
+['#warn','#note'].forEach(s => {
+  const el=$(s);
+  let a,b;
+  new MutationObserver(() => {
+    clearTimeout(a);
+    clearTimeout(b);
+    el.style.opacity='';
+    const t=el.textContent;
+    if(!t||/…$/.test(t)) return;
+    a=setTimeout(() => {
+      el.style.transition='opacity .4s';
+      el.style.opacity=0;
+      b=setTimeout(() => {
+        el.textContent='';
+        el.style.opacity=''
+      },400)
+    },Math.min(8000,Math.max(5000,3000+t.length*45)))
+  }).observe(el,{ childList: true,characterData: true,subtree: true })
+});

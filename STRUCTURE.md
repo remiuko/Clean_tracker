@@ -7,24 +7,24 @@ IMG_0708-0710.png   unchanged
 
 ## Where things go
 
-The repository is moving to one folder per part, a piece at a time. New code goes in the folder below. Existing files move when their part is worked on, without changing how anything looks or renaming saved data.
+One folder per part. Find the folder, and keep the whole change inside it.
 
 | Part | Folder | Holds |
 |---|---|---|
 | Core | `js/core/` | library data and saving, pictures, shared events, the shared effects loop |
-| Screens | `js/screens/<name>/` | one screen: its state, drawing and styles. Library, title page, Showcase, reviews, rankings, trends, profile, settings |
+| Screens | `js/screens/<name>/` | one screen: its state, drawing and styles |
 | Visuals | `js/visuals/<name>/` | one effect or background: drawing, still fallback, menu button, slider names, sharpness |
 | Themes | `js/themes/<name>/` | one theme: colours, artwork, styles and button layout |
 | Plugins | their own repository | opened from the Plug-ins page |
 
 Rules between parts:
 
-- A file may read another part's variables, but only the file that declares a variable may replace it. Anything else calls a function there, or listens for an event.
+- A file may read another part's variables, but only the folder that declares a variable may replace it (in `js/core/`, only the file). Anything else calls a function there, or listens for an event.
 - `tests/separation.json` is the full list of places where one part still reaches into another: replaced variables, changed objects, files that need each other, settings saved by several files, styles written inside scripts, style files that cover an area, and `!important` counts. Each entry is `to fix`, or the reason it stays.
 - `node --test tests/separation.mjs` fails on anything new. After fixing entries, run `node tests/separation.mjs --prune` to take them off.
 
 Styles load in the order listed in `index.html`, and later files override earlier ones, so keep that order.
-js/    loaded in numeric order - they share globals, so keep the order
+Scripts load in the order listed in `index.html`. They share globals, so keep that order too.
 
 ## Styles
 
@@ -63,36 +63,44 @@ Each screen's styles are in its own folder, next to its code: `js/screens/<name>
   - status.js (`warn`, and the sync button's state through `syncState`)
   - pictures.js (title covers load on demand: add `<img data-cover="key">` for the full picture, or call `loadCover(key)`, `loadThumb(key)` and `hasCover(key)`. Don't read `covers[key]` for a title, it may not be in memory. Check with `python3 tests/covers.py`)
   - library-data.js (the only file that loads, replaces and saves the list of titles, see below)
-- screens/library/sorting.js, screens/title-page/lightbox.js, screens/title-page/overview.js
-- screens/data/full-backup.js, screens/data/rating-saves.js
-- 03-library-render.js
-- screens/library/catalogue-sync.js (the sync button: AniList details and covers, English chapters through `_api`. Check with `python3 tests/catalogue_sync.py`)
-- 04-import-export.js (loads js/vendor/read-excel-file the first time an .xlsx file is chosen; check with `python3 tests/imports.py`)
+  - icons.js, number-boxes.js, shown.js (which buttons and features are hidden; fires `shelf-shown`)
+  - popups.js, windows.js (closing, moving and resizing every dialog), announce.js (screen readers, shortcuts, storage warning)
+  - plugins.js (starts and stops the optional views)
+- screens/, see the next table
 - vendor/ (third-party code served from this site, one folder per version with its licence: Fuse, Sortable, read-excel-file and the effect libraries)
-- 05-reviews-insights.js
-- 06-showcase-color-engine.js (pure colour maths; must load before 06-showcase.js)
-- 06-showcase.js
-- 07-settings-theme-data.js
-- 08-anilist-backup-reminder.js
-- 09-edit-form.js
-- 10-popup-behaviour.js
-- 11-announce-undo-titlepage.js
-- 12-arena.js
-- 13-visibility.js
-- 14-studio-trackers.js
-- 15-covers-find-dialog.js
-- 16-number-boxes.js
-- 17-match-showcase.js
-- 19-glass-header.js
-- showcase-weather.js connects Palette, Sky and the current background to the optional weather layer.
-- weather-particles.js is a lazy-loaded Canvas renderer. Its createWeather function returns update and destroy methods. The bundled Steerkit subset in js/vendor/steerkit handles firefly motion.
-- 21-ui-pass.js
-- 22-window-manager.js
-- 23-notion-editor.js
 - visuals/ (effects and backgrounds, see below)
   - A new engine calls `effectLoop.create({draw, resize, interval})`, then `watch(host)`, `start()` and `stop()`. Do not call `requestAnimationFrame` yourself. Size its canvas with `effectScale(type,w,h)*effectLoop.scale`.
   - High performance means better looking. It reaches effects through `effectScale`, `effectRate` and `effectDetail`, and CSS through `html.high-quality`. Check with `python3 tests/effects.py`.
-- 25-showcase-add-tap.js
+
+## Screens (js/screens/)
+
+| Folder | Files |
+|---|---|
+| `library/` | `library.js` (filters, sorting, pages, cards), `selection.js` (ticking titles and the bulk bar), `shelves.js` (rankings, continue reading, up next), `sorting.js` (My order), `saved-views.js`, `trackers.js`, `catalogue-sync.js` (sync button), `chapter-check.js`, `return-to-place.js` |
+| `title-page/` | `title-page.js`, `overview.js`, `lightbox.js`, `layout-editor.js`, `title-links.js` (related titles, on demand) |
+| `edit-form/` | `edit-form.js` (the form and cover frame), `title-hub.js` (its tabs), `anilist.js` (search in the title box), `find-title.js` (Find on AniList), `find-covers.js` (other cover and novel sources) |
+| `reviews/` | `reviews.js`, `studio.js` (the Reviews page and editor), `draft.js`, `ratings.js` |
+| `showcase/` | `images.js`, `slider.js`, `colours.js`, `panel.js`, `match-page.js`, `add-images.js`, `colour-math.js`, `weather.js`. On demand: `weather-particles.js`, `focal-worker.js` with `atmosphere.js` and `panel-lights.js` |
+| `data/` | `import.js`, `export.js`, `full-backup.js`, `backup-reminder.js`, `rating-saves.js`, `reading-log.js` (also the undo bar), `duplicates.js`, `anilist-update.js`, `cloud-sync.js` (paused) |
+| `settings/` | `settings.js`, `visibility.js` (Buttons & features) |
+| `navigation/` | `navigation.js` (top bar links), `header.js`, `sync-button.js` |
+| `rankings/`, `trends/`, `profile/`, `insights/`, `customizer/` | one file each, and `insights/tracker-insights.js` for the optional view |
+| `taste-genome/`, `title-graph/`, `visual-search/`, `plugin-lab/` | optional views, loaded when opened |
+
+To change a screen from another part, call one of these:
+
+| Call | Does |
+|---|---|
+| `redraw()` | draws the library and the open page again |
+| `setLibraryView({tab, rated, onlyNew, pickNext, so})` | changes filters or sort, then call `redraw()` |
+| `clearSelection()`, `stopSelecting()` | unticks titles, or leaves selecting |
+| `showInsights(on)` | turns the insight figures on |
+| `dropDraft()` | forgets the review being written |
+| `SHOWN.toggle(id)`, `SHOWN.hidden(id)` | hides or shows a button |
+| `showcaseColours()` | the palette on show |
+| `effectLoop.busyWhile(check)` | slows effects while `check()` is true |
+
+Checks: `tests/screens.py`, `library.py`, `reviews.py`, `phase1.py`, `gestures.py`, `looks.py`, `imports.py`, `covers.py`, `catalogue_sync.py`.
 
 ## Effects and backgrounds (js/visuals/)
 
@@ -150,12 +158,12 @@ The Ukiyo-e pictures are resized from Katsushika Hokusai’s [Under the Wave off
 
 ## Rules of thumb
 - New feature: put its code and styles in `js/screens/<name>/`, add the <link>/<script> to index.html, add both to SHELL in sw.js, bump VER.
-- Fixing something: edit the file that owns it. `js/21-ui-pass.js` is an older patch layer; fold its code into the owning file when you touch it.
+- Fixing something: edit the file that owns it.
 - Scripts are plain (non-module) scripts: top-level const/let/function are shared across files.
 
 ## Module contracts
 - Library changes: every edit calls `save()`, which redraws once. React with `addEventListener('shelf-change' | 'shelf-draw' | 'shelf-page' | 'shelf-sync')`, described above `save` in js/core/library-data.js. Do not reassign `save`, `draw`, `page`, `insights` or `syncUI`. Check with `python3 tests/change_event.py`.
-- Showcase changes: subscribe with `scOnChange(fn)` (js/06-showcase.js). Do not reassign `scApply` or `scSetTpl`.
+- Showcase changes: subscribe with `scOnChange(fn)` (js/screens/showcase/colours.js). Do not reassign `scApply` or `scSetTpl`.
 - Run the relevant checks in `tests/` after a change, and `npm test` before release.
 - Titles have a permanent `id` (`assignIds` in js/core/library-merge.js). Name a title by `id` in anything saved, and link to it with `titleLink(m)`. `routeIndex()` gives the position of the title in the address. Ranking history uses the same IDs.
 - The library and settings from before IDs are kept once under `data/users/me/shelf/before-title-ids` (`FULLBACKUP.oldCopy()`).
@@ -175,8 +183,8 @@ Latest focused Chromium results: `tests/pages_upgrade.py`, `tests/launch.py`, an
 ### View plugins
 
 The tracker registers Reviews, Taste Genome, Title Graph and Tracker Insights
-in `js/07-settings-theme-data.js`. Existing routes and panel hosts stay there.
-The reusable `js/plugin-registry.js` has no dependency on tracker globals or storage.
+in `js/screens/settings/settings.js`. Existing routes and panel hosts stay there.
+The reusable `js/core/plugins.js` has no dependency on tracker globals or storage.
 Register a trusted loader with `CleanTrackerPlugins.register(id, load)`.
 The first `render(id, host)` resolves the loader to a function taking
 `(host, signal)`. Repeated renders can refresh the same host. Attach cleanup
@@ -246,7 +254,7 @@ speed 0.5, 1 or 2, a six-digit hex ink colour and a 1–60 character name.
 {"format":"clean-tracker.plugin","version":1,"name":"Ink","type":"effect","ink":"#9893ff","speed":1,"code":"function draw({ctx,w,h,accent}){ctx.fillStyle=accent;ctx.fillRect(0,0,w,h)}"}
 ```
 
-Each example in `js/lab-examples.js` provides one self-contained synchronous
+Each example in `js/screens/plugin-lab/examples.js` provides one self-contained synchronous
 `draw({ctx,w,h,t,accent,pointer,titles})` function. Coordinates are CSS pixels,
 time is in seconds, pointer coordinates range from zero to one and accent
 is a six-digit hex colour. Four fictional titles provide title, read and
@@ -291,7 +299,7 @@ successful draw. Showcase displays the effect behind carousel images once
 images are present and pauses animation off-screen.
 
 The cover effect uses one sandboxed worker to draw a 192 × 288 bitmap.
-`js/lab-covers.js` copies it onto visible library cards at 24% opacity.
+`js/screens/plugin-lab/covers.js` copies it onto visible library cards at 24% opacity.
 The worker receives no library artwork or metadata. Cards keep their original
 images and controls. Animation pauses when no cards are in view.
 
