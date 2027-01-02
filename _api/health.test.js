@@ -5,9 +5,8 @@ const { app } = require('@azure/functions');
 test('registers a public read-only health check returning only service status', async t => {
   const register = t.mock.method(app, 'http', () => {});
   require('./src/index.js');
-  assert.equal(register.mock.callCount(), 1);
-  const [name, options] = register.mock.calls[0].arguments;
-  assert.equal(name, 'health');
+  assert.deepEqual(register.mock.calls.map(call => call.arguments[0]), ['health', 'chapters']);
+  const [, options] = register.mock.calls[0].arguments;
   assert.equal(options.route, 'health');
   assert.equal(options.authLevel, 'anonymous');
   assert.deepEqual(options.methods, ['GET']);

@@ -4,7 +4,7 @@
   "private": true,
   "main": "src/index.js",
   "scripts": {
-    "test": "node --test health.test.js"
+    "test": "node --test health.test.js chapters.test.js"
   },
   "dependencies": {
     "@azure/functions": "4.17.1"
