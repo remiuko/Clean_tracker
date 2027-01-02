@@ -16,7 +16,7 @@ const views={
   lab:()=>loadLab().then(m=>m.renderLab),
   reviews:async()=>reviewStudio.render,
   dashboard:()=>import('../insights/tracker-insights.js?v=230').then(m=>m.openInsights),
-  calendar:()=>import('../calendar/calendar.js?v=234').then(m=>m.renderCalendar),
+  calendar:()=>import('../calendar/calendar.js?v=235').then(m=>m.renderCalendar),
   genome:()=>import('../taste-genome/taste-genome.js?v=230').then(m=>m.renderGenome),
   constellation:()=>import('../title-graph/title-graph.js?v=230').then(m=>m.renderMap)
 };

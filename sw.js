@@ -2,7 +2,7 @@
    Bump VER on every release, including HTML-only changes. Update the ?v=
    suffix for every changed script or stylesheet in both index.html and SHELL. */
 
-const VER='clean-shelf-v234';
+const VER='clean-shelf-v235';
 
 // Names every effect, background and theme, so they are only listed once.
 importScripts('js/visuals/list.js?v=230','js/themes/list.js?v=227');
@@ -33,8 +33,8 @@ const SHELL=[
   './js/screens/taste-genome/taste-genome.css?v=226',
   './js/screens/title-graph/title-graph.css?v=226',
   './js/screens/visual-search/visual-search.css?v=226',
-  './js/screens/calendar/calendar.css?v=234',
-  './js/screens/calendar/calendar.js?v=234',
+  './js/screens/calendar/calendar.css?v=235',
+  './js/screens/calendar/calendar.js?v=235',
   './js/screens/taste-genome/taste-genome.js?v=230',
   './js/screens/title-graph/title-graph.js?v=230',
   // scripts (load order)
@@ -75,7 +75,7 @@ const SHELL=[
   './js/screens/showcase/slider.js?v=230',
   './js/screens/showcase/colours.js?v=230',
   './js/screens/showcase/panel.js?v=230',
-  './js/screens/library/catalogue-sync.js?v=234',
+  './js/screens/library/catalogue-sync.js?v=235',
   './js/screens/reviews/studio.js?v=230',
   './js/screens/showcase/colour-math.js?v=230',
   './js/core/plugins.js?v=230',
@@ -86,7 +86,7 @@ const SHELL=[
   './js/screens/settings/theme.js?v=230',
   './js/screens/settings/rows.js?v=230',
   './js/screens/profile/collections.js?v=230',
-  './js/screens/plugins/plugins.js?v=234',
+  './js/screens/plugins/plugins.js?v=235',
   './js/screens/settings/settings.js?v=232',
   './js/core/shown.js?v=230',
   './js/screens/edit-form/find-title.js?v=230',
