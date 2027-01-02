@@ -87,7 +87,7 @@ def profile_layout(page):
     dialog.locator('footer button').tap()
     page.locator('#me [data-go=io]').tap()
     assert dialog.locator('[data-window-size],.wmx-rz').count() == 0
-    assert dialog.locator('#iobox button:visible').count() == 4
+    assert dialog.locator('#iobox button:visible').count() == 6
     before = dialog.bounding_box()
     assert before['height'] < 400 and before['width'] < 450
     assert abs(dialog.locator('footer').bounding_box()['y'] + dialog.locator('footer').bounding_box()['height']
