@@ -59,7 +59,7 @@
       ['--nx-border-opacity',nxCfg.border+'%'],['--nx-shadow-strength',nxCfg.shadow+'%'],['--nx-page-width',nxCfg.pageWidth+'px'],['--nx-page-aside-width',nxCfg.pageAside+'px'],['--nx-page-column-gap',nxCfg.pageColumnGap+'px'],['--nx-page-cover-width',nxCfg.pageCoverWidth+'px'],['--nx-page-section-gap',nxCfg.pageSectionGap+'px'],['--nx-nav-font',(13*nxCfg.navScale/100)+'px'],['--nx-title-scale',nxCfg.titleScale/100],['--nx-title-lines',nxCfg.titleLines],['--nx-title-weight',nxCfg.titleWeight],['--nx-title-spacing',nxCfg.titleSpacing+'em'],['--nx-title-line-height',nxCfg.titleLineHeight/100],['--nx-hover-lift',nxCfg.hoverLift+'px']
     ];
     vars.forEach(([k,val])=>r.style.setProperty(k,val));
-    const page=$('#page'),titlePage=/^#t-\d+$/.test(location.hash);
+    const page=$('#page'),titlePage=onTitlePage();
     r.style.setProperty('--nx-content-width',(titlePage?nxCfg.pageWidth:nxCfg.width)+'px');
     r.style.setProperty('--nx-grid-template','repeat(auto-fill,minmax(var(--nx-card-min),1fr))');
     r.style.setProperty('--nx-cover-ratio',({portrait:'257/362',landscape:'5/4'})[nxCfg.coverRatio]);
@@ -67,7 +67,7 @@
     r.dataset.nxClearMenu=String(nxCfg.clearMenu);
     r.dataset.nxDensity=nxCfg.density;r.dataset.nxColumns=nxCfg.columns;r.dataset.nxCoverRatio=nxCfg.coverRatio;const body=document.body;if(body){body.dataset.nxButtonShape=nxCfg.buttonShape;body.dataset.nxButtonSize=nxCfg.buttonSize;body.dataset.nxButtonStyle=nxCfg.buttonStyle;body.dataset.nxInsightDensity=nxCfg.insightDensity;body.dataset.nxInsightColumns=nxCfg.insightColumns;body.style.setProperty('--nx-insight-columns',nxCfg.insightColumns==='auto'?'repeat(auto-fit,minmax(min(100%,300px),1fr))':'repeat('+nxCfg.insightColumns+',minmax(0,1fr))')}if(/^#[0-9a-f]{6}$/i.test(nxCfg.accent)){r.style.setProperty('--acc',nxCfg.accent,'important');r.style.setProperty('--nx-accent',nxCfg.accent)}else{r.style.removeProperty('--acc');r.style.removeProperty('--nx-accent')}r.dataset.nxCoverFit=nxCfg.coverFit;if(page)page.dataset.nxPageLayout=nxCfg.pageLayout;r.dataset.nxShowBadges=String(nxCfg.showBadges);r.dataset.nxShowChapters=String(nxCfg.showChapters);r.dataset.nxShowTitle=String(nxCfg.showTitle);
   }
-  const nxOnTitlePage=()=>/^#t-\d+$/.test(location.hash);
+  const nxOnTitlePage=onTitlePage;
   function nxDraw(){
     const host=$('#nx_c_content');if(!host)return;
     if(nxOnTitlePage()){

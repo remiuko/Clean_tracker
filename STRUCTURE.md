@@ -23,7 +23,7 @@ js/    loaded in numeric order - they share globals, so keep the order
 
 ## js/
 - 01-core.js
-- library-merge.js (three-way merge used when several tabs are open; loads before 02)
+- library-merge.js (permanent title IDs, and the three-way merge used when several tabs are open; loads before 02)
 - 02-storage-sync.js
 - 03-library-render.js
 - 04-import-export.js
@@ -67,6 +67,8 @@ js/    loaded in numeric order - they share globals, so keep the order
 ## Module contracts
 - Showcase changes: subscribe with `scOnChange(fn)` (js/06-showcase.js). Do not reassign `scApply` or `scSetTpl`.
 - Run the relevant checks in `tests/` after a change, and `npm test` before release.
+- Titles have a permanent `id` (`assignIds` in js/library-merge.js). Name a title by `id` in anything saved, and link to it with `titleLink(m)`. `routeIndex()` gives the position of the title in the address. Ranking history uses the same IDs.
+- The library and settings from before IDs are kept once under `data/users/me/shelf/before-title-ids` (`FULLBACKUP.oldCopy()`).
 - Changes from other tabs: listen for the `shelf-library-merged` window event (`detail.before`, `detail.after`). It may replace `list`, so don't keep title positions; title objects stay the same.
 - A completed full backup fires `shelf-full-backup` on `window`.
 - 30-full-backup.js (full device backup and restore)

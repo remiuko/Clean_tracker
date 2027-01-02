@@ -48,7 +48,7 @@ def check(page):
     page.wait_for_function("document.querySelector('#visualSearch').offsetWidth<=innerWidth")
     assert page.evaluate("document.querySelector('.vs-body').scrollWidth<=document.querySelector('.vs-body').clientWidth")
     page.locator('.vs-results button').filter(has_text='Same layout').click()
-    page.wait_for_function("location.hash==='#t-2' && !document.querySelector('#visualSearch')")
+    page.wait_for_function("location.hash===titleLink(list[2]) && !document.querySelector('#visualSearch')")
 
 
 if __name__ == '__main__':

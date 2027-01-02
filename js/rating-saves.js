@@ -2,12 +2,29 @@
   const KEY = "manhwa.ratingSlots.v1";
   const scores = (r) => Object.fromEntries(CATS.map((k) => [k, r?.[k] ?? ""]));
   const clear = scores();
-  const key = (m) => JSON.stringify([m.added, m.title]);
+  // Saves made before titles had IDs name them by creation time and title.
+  function lookupSlot(slot) {
+    const found = new Map();
+    const byId = new Map(list.map((m) => [m.id, m]));
+    for (const saved of slot.titles) {
+      let m = byId.get(saved.key);
+      if (!m && saved.key.startsWith("[")) {
+        const [added, title] = JSON.parse(saved.key);
+        m =
+          list.find((x) => x.added === added && x.title === title) ||
+          byId.get(added ? "a" + added : "t" + title) ||
+          byId.get("a" + added + ":" + title);
+      }
+      if (m && !found.has(m.id)) found.set(m.id, saved);
+    }
+    return found;
+  }
   const read = () => JSON.parse(localStorage.getItem(KEY) || "[]");
   function capture(name) {
+    assignIds(list);
     const slots = read();
     const titles = list.map((m) => ({
-      key: key(m),
+      key: m.id,
       scores: scores(m),
       draft: m.reviewDraft
         ? { id: m.reviewDraft.id, scores: scores(m.reviewDraft) }
@@ -98,7 +115,7 @@
   document.body.append(dialog);
   function show() {
     dialog.innerHTML =
-      '<h3>Rating saves</h3><p class="mut">Local to this browser. Each save includes all four scores, review scores and Clash history. Load either part separately. Loading matches titles by name and creation date and keeps newer reviews.</p><div class="ar_row"><button class="main" data-action="save">New save</button><button data-action="reset">Reset ratings</button><button data-action="clash">Reset rankings</button></div><p role="status"></p><div class="slots"></div><div class="ar_row"><button data-action="close">Done</button></div>';
+      '<h3>Rating saves</h3><p class="mut">Local to this browser. Each save includes all four scores, review scores and Clash history. Load either part separately. Loading still finds titles you have renamed, and keeps newer reviews.</p><div class="ar_row"><button class="main" data-action="save">New save</button><button data-action="reset">Reset ratings</button><button data-action="clash">Reset rankings</button></div><p role="status"></p><div class="slots"></div><div class="ar_row"><button data-action="close">Done</button></div>';
     dialog.querySelector('[data-action="clash"]').disabled =
       !ARENA.export().log.length;
     for (const s of read()) {
@@ -159,17 +176,9 @@
         capture(name.trim().slice(0, 80));
       } else {
         const clash = action === "clash" || action === "duels";
-        const lookup = new Map(slot?.titles.map((t) => [t.key, t]));
-        const count = list.filter((m) => !slot || lookup.has(key(m))).length;
-        if (
-          !clash &&
-          (!count ||
-            new Set(list.map(key)).size !== list.length ||
-            (slot && lookup.size !== slot.titles.length))
-        )
-          throw Error(
-            "No matching titles or duplicate identities. Check your titles first.",
-          );
+        const lookup = slot && lookupSlot(slot);
+        const count = slot ? lookup.size : list.length;
+        if (!clash && !count) throw Error("No matching titles in this save.");
         if (
           !confirm(
             (clash
@@ -203,7 +212,7 @@
         } else {
           const next = structuredClone(list);
           for (const m of next)
-            if (!slot || lookup.has(key(m))) restore(m, lookup.get(key(m)));
+            if (!slot || lookup.has(m.id)) restore(m, lookup?.get(m.id));
           const rows = next.map((m) => JSON.stringify(m));
           if (ref) await ref.write(rows);
           else if (canSave)

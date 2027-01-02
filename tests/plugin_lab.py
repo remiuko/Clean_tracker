@@ -402,7 +402,7 @@ def check_rail(page,url):
     rail.get_by_role('button',name='Next titles').click()
     expect(links).to_have_count(1)
     page.fill('#q','Arctic')
-    expect(links.first).to_have_attribute('href','#t-0')
+    expect(links.first).to_have_attribute('href',page.evaluate('titleLink(list[0])'))
     links.first.click()
     page.wait_for_selector('#page')
     page.evaluate('location.hash="lib"')

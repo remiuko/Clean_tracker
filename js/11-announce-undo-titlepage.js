@@ -83,7 +83,7 @@
   }
   if(page) page.addEventListener('click',e => {
     if(!e.target.closest('[data-share]')) return;
-    const m=list[+location.hash.slice(3)];
+    const m=list[routeIndex()];
     if(m) shareTitle(m).catch(() => { if(typeof warn==='function') warn('Couldn’t share that title.') })
   });
 
@@ -97,7 +97,7 @@
       return
     }
     if(mod||typing(e)) { if(k==='Escape'&&e.target&&e.target.id==='q') e.target.blur(); return }
-    const onTitle=/^#t-\d+/.test(location.hash);
+    const onTitle=onTitlePage();
     if(k==='/') { const q=$1('#q'); if(q) { e.preventDefault(); q.focus(); q.select&&q.select() } }
     else if(onTitle&&(k==='Escape'||k==='Backspace')) { const b=$1('#page [data-p="back"]'); if(b) { e.preventDefault(); b.click() } }
   });

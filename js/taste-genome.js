@@ -76,7 +76,7 @@ export function shelfRows(){
 
 export function renderGenome(host){
   const p=profile(shelfRows(),ARENA.export().log);
-  const link=r=>`<a href="#t-${r.i}">${esc(r.title)}</a>`;
+  const link=r=>`<a href="${titleLink(list[r.i])}">${esc(r.title)}</a>`;
   const signed=n=>(n>0?'+':'')+n.toFixed(2);
   const empty=s=>`<p class="tg-muted">${s}</p>`;
   const titles=set=>[...set].map(r=>`<div>${link(r)} <small>${r.score==null?'':r.score.toFixed(2)}</small></div>`).join('');

@@ -73,3 +73,21 @@ test('combines images added on both sides', () => {
   const [row] = merge([base], [{ ...base, gallery: 'b,c' }], [{ ...base, gallery: 'a,b,d' }]);
   assert.deepEqual(row.gallery.split(',').sort(), ['b', 'c', 'd']);
 });
+test('gives each title an ID that never depends on its position or name', () => {
+  const rows = plain([A, B, { ...B, title: 'Twin' }, { title: 'Undated' }]);
+  assert.equal(context.assignIds(rows), true);
+  assert.deepEqual(rows.map(row => row.id), ['a1', 'a2:B', 'a2:Twin', 'tUndated']);
+  assert.equal(context.assignIds(rows), false);
+  rows[0].title = 'Renamed';
+  rows.push({ ...rows[0], title: 'Copy', added: 9 }, { ...rows[3] });
+  assert.equal(context.assignIds(rows), true);
+  assert.deepEqual(rows.map(row => row.id), ['a1', 'a2:B', 'a2:Twin', 'tUndated', 'a9', 'tUndated~']);
+});
+test('matches titles by ID, and keeps IDs a tab with an older version dropped', () => {
+  const a = { ...A, id: 'a1' }, b = { ...B, id: 'a2' };
+  const [row, ...rest] = merge([a, b], [{ ...a, title: 'Z', added: 5 }, b], [{ ...a, read: 9 }, b]);
+  assert.deepEqual([row.title, row.read, row.id, rest.length], ['Z', 9, 'a1', 1]);
+  const kept = merge([a, b], [a, { ...b, read: 4 }], [{ ...A, read: 3, id: '' }, { ...B, id: '' }]);
+  assert.deepEqual(kept.map(r => [r.id, r.read]), [['a1', 3], ['a2', 4]]);
+  assert.deepEqual(names(merge([a, b], [b], [{ ...A, id: '' }, { ...B, id: '' }])), ['B']);
+});

@@ -34,7 +34,7 @@ def check(p):
     assert p.is_hidden('#genome')
     p.click('[data-gd=genome]')
     p.locator('#genome a').filter(has_text='North Star').first.click()
-    p.wait_for_function("location.hash==='#t-4' && document.querySelector('#dp').hidden")
+    p.wait_for_function("location.hash===titleLink(list[4]) && document.querySelector('#dp').hidden")
 
 
 if __name__ == '__main__':

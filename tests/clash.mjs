@@ -17,7 +17,10 @@ const ctx = {
   $: () => null,
   avg: () => 7,
 };
-vm.runInNewContext(src, ctx);
+vm.runInNewContext(
+  readFileSync(new URL("../js/library-merge.js", import.meta.url), "utf8") + src,
+  ctx,
+);
 const arena = ctx.window.ARENA;
 function replay(varied, outcome = "A") {
   const log = list
