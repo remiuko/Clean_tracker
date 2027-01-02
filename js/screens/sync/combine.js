@@ -5,7 +5,9 @@
    pictures, { key: fingerprint of the picture }; and recover, what sync replaced or deleted in the last 30 days. */
 const SYNC_KEEP=30*864e5;
 /** Lists that are shared item by item, and what tells their items apart. */
-const SYNCED_LISTS={ trackers: x => x.id,collections: x => x.n,views: x => x.n,showcase: x => x.id,saves: x => x.time+'|'+x.name };
+const SYNCED_LISTS={ trackers: x => x.id,collections: x => x.n,views: x => x.n,showcase: x => x.id,saves: x => x.time+'|'+x.name,activity: x => x.id };
+/** Lists that write themselves. Their items are not noted one by one, or offered for putting back. */
+const SYNC_LOGS=new Set(['activity']);
 // These follow from the newest review, or only say when something changed.
 const SYNC_DERIVED=new Set(['characters','art','story','world','readAt','doneAt']);
 
@@ -86,13 +88,14 @@ function combineSync(base,mine,theirs,{ now,device,side='theirs' }) {
     const out=new Map();
     for(const k of new Set([...t.keys(),...m.keys()])) {
       const x=b.get(k),y=m.get(k),z=t.get(k);
-      if(y&&z) out.set(k,same(y,x)||same(y,z)? z:same(z,x)? y:mergeItem(x||{},y,z,newer(id(k),'*')));
+      if(y&&z) out.set(k,same(y,x)||same(y,z)? z:same(z,x)? y:mergeItem(x||{},y,z,SYNC_LOGS.has(kind)? y.t>z.t? 'mine':'theirs':newer(id(k),'*')));
       else if(!x||!same(y||z,x)) out.set(k,y||z);
-      else keep({ kind,name: kind==='showcase'? 'Showcase image':x.name||x.n,value: x })
+      else if(!SYNC_LOGS.has(kind)) keep({ kind,name: kind==='showcase'? 'Showcase image':x.name||x.n,value: x })
     }
     const known=[...b.keys()],order=rows => known.filter(k => rows.has(k)).sort((p,q) => [...rows.keys()].indexOf(p)-[...rows.keys()].indexOf(q));
     const moved=order(m).join('\n')!==known.filter(k => m.has(k)).join('\n'),lead=first? (side==='mine'? m:t):moved? m:t;
-    data[kind]=[...new Set([...lead.keys(),...out.keys()])].filter(k => out.has(k)).map(k => out.get(k))
+    data[kind]=[...new Set([...lead.keys(),...out.keys()])].filter(k => out.has(k)).map(k => out.get(k));
+    if(SYNC_LOGS.has(kind)) data[kind]=tidyLog(data[kind])
   }
   function mergeItem(b,m,t,won) {
     const out={};

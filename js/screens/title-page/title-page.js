@@ -88,28 +88,30 @@ function readingUrl(link){
   } catch { return null }
 }
 
-function readingSite(link){
-  const url=readingUrl(link);
-  if(!url)return '';
-  const host=url.hostname.replace(/^www\./,'');
+/** Everywhere a title can be read, the main link first. */
+const readingLinks=m=>[...new Map([m.link,...m.links.split('\n')].map(readingUrl).filter(Boolean).map(url=>[url.href,url])).values()];
+
+function readingSites(m){
+  const urls=readingLinks(m);
+  if(!urls.length)return '';
   const labels={'anilist.co':'al','myanimelist.net':'mal','mangaupdates.com':'mu',
     'mangadex.org':'md','mangabaka.org':'mb'};
-  const label=labels[host]||host.split('.')[0];
-  return `<div class="reading-site"><h4>Read on</h4>
-    <a href="${esc(url.href)}" target="_blank" rel="noopener noreferrer" title="${esc(url.hostname)}" aria-label="Read on ${esc(url.hostname)}">
+  return `<div class="reading-site"><h4>Read on</h4>${urls.map(url=>{
+    const host=url.hostname.replace(/^www\./,''),label=labels[host]||host.split('.')[0];
+    return `<a href="${esc(url.href)}" target="_blank" rel="noopener noreferrer" title="${esc(url.hostname)}" aria-label="Read on ${esc(url.hostname)}">
       <span aria-hidden="true">${esc(label[0].toUpperCase())}</span>${esc(label)}
-    </a></div>`
+    </a>`}).join('')}</div>`
 }
 
-// Request only the site's public icon, without the chapter URL or a third-party lookup.
-function loadReadingIcon(){
-  const anchor=$('#page .reading-site a');
-  if(!anchor)return;
-  const icon=new Image(18,18);
-  icon.alt='';
-  icon.referrerPolicy='no-referrer';
-  icon.onload=()=>anchor.querySelector('span').replaceWith(icon);
-  icon.src='https://'+anchor.hostname+'/favicon.ico?size=32'
+// Request only each site's public icon, without the chapter URL or a third-party lookup.
+function loadReadingIcons(){
+  for(const anchor of document.querySelectorAll('#page .reading-site a')){
+    const icon=new Image(18,18);
+    icon.alt='';
+    icon.referrerPolicy='no-referrer';
+    icon.onload=()=>anchor.querySelector('span').replaceWith(icon);
+    icon.src='https://'+anchor.hostname+'/favicon.ico?size=32'
+  }
 }
 
 /**
@@ -168,7 +170,7 @@ function renderPage() {
           <path d="M12 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h7M16 5l3 3M9 15l1-4 8-8a2.12 2.12 0 0 1 3 3l-8 8-4 1Z"/>
         </svg>
       </button>
-      <div class="title-side">${genres}<div class="type-group"><h4>Type</h4><span>${esc(m.typeOverride||autoType(m))}</span></div>${readingSite(m.link)}</div>
+      <div class="title-side">${genres}<div class="type-group"><h4>Type</h4><span>${esc(m.typeOverride||autoType(m))}</span></div>${readingSites(m)}</div>
     </div>
     <details class="title-connections"><summary>Related titles</summary><div>Loading connections…</div></details>
     <div class="cols"><div class="mc">${reviewsUI(m,stats)}</div></div>`;
@@ -183,7 +185,7 @@ function renderPage() {
       related.querySelector('div').textContent='Connections unavailable. Reopen to retry.';
     });
   };
-  loadReadingIcon();
+  loadReadingIcons();
   if(fk) {
     const e=$('#page [data-d="'+fk+'"]');
     if(e) {

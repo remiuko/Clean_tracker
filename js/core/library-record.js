@@ -7,6 +7,13 @@ function readingNotes(value){
     text:n.text,t:Number(n.t)||0
   }))
 }
+/** More reading links, one per line: web addresses only, each once. `https://` may be left out. */
+function linkLines(value){
+  const links=String(value).split(/\s+/).filter(Boolean).map(s=>/^[a-z]+:/i.test(s)?s:'https://'+s).filter(s=>{
+    try{const url=new URL(s);return /^https?:$/.test(url.protocol)&&url.hostname.includes('.')}catch(_){return false}
+  });
+  return [...new Set(links)].slice(0,12).join('\n')
+}
 /**
  * Normalises one title record.
  *
@@ -23,6 +30,7 @@ function clean(o) {
   if(typeof r.id!=='string'||!/^[at]/.test(r.id)) r.id='';
   if(!['portrait','landscape'].includes(r.coverShape))r.coverShape='';
   r.journal=readingNotes(r.journal);
+  r.links=linkLines(r.links);
   for(const k of ['goalDate','startedOn','finishedOn']) {
     if(!/^\d{4}-\d{2}-\d{2}$/.test(r[k])||!Number.isFinite(Date.parse(r[k]))) r[k]=''
   }

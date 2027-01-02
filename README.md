@@ -74,6 +74,14 @@ This is a contrast heuristic, so bright reflections may light up and small or ha
 
 Open **Plug-ins → Calendar** to see which days new English chapters came out for the titles you’re reading. The sync button and **Check for chapters** fill it, going back up to four months. Coloured chapters are ones you haven’t read. Dates stay on your device and nothing is added to your titles.
 
+## Activity
+
+Open **Plug-ins → Activity** to see what you read, finished, added and reviewed each day, with a year of chapters at a glance. Entries start from when this was added. The newest 2,000 are kept, and sync shares them.
+
+## Reading links
+
+A title can have several reading links. Add them under **More reading links** in the title’s details, one per line. They all appear under **Read on**.
+
 ## Taste Genome
 
 Open **Plug-ins → Taste Genome** to explore the selected shelf. Expand a genre or review tag to see its titles. All calculations run on your device and leave ratings and rankings unchanged.

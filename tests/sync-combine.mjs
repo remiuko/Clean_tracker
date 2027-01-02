@@ -5,7 +5,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 
 const context = vm.createContext({});
-for (const file of ['core/library-merge.js', 'screens/sync/combine.js'])
+for (const file of ['core/library-merge.js', 'core/shared-data.js', 'screens/sync/combine.js'])
   vm.runInContext(readFileSync(new URL('../js/' + file, import.meta.url), 'utf8'), context);
 const plain = (value) => value === undefined ? undefined : JSON.parse(JSON.stringify(value));
 const DAY = 864e5, NOW = 400 * DAY;
@@ -178,4 +178,15 @@ test('recovery entries expire after 30 days', () => {
   const old = { t: NOW - 31 * DAY, kind: 'title', title: 'x', value: {} }, recent = { ...old, t: NOW - 29 * DAY, title: 'y' };
   const s = state([A], { recover: [old, recent] });
   assert.deepEqual(combine(s, state([A]), s).doc.recover.map((x) => x.title), ['y']);
+});
+
+test('activity from both devices is listed once, in time order, and is never offered for putting back', () => {
+  const e = (id, t, b) => ({ id, t, m: 'a', n: 'A', k: 'read', a: 0, b });
+  const log = (...activity) => state([A], { data: { activity } });
+  const r = combine(log(e('x', 1, 1), e('old', 0, 1)), log(e('x', 5, 3), e('mine', 2, 1)), log(e('x', 4, 2), e('old', 0, 1), e('theirs', 3, 1)));
+  assert.deepEqual(r.doc.data.activity.map((x) => x.id), ['mine', 'theirs', 'x']);
+  assert.equal(r.doc.data.activity.at(-1).b, 3);
+  assert.equal(r.doc.recover.length, 0);
+  // A shared library from before there was activity.
+  assert.equal(combine(state([A]), log(e('x', 1, 1)), state([A])).doc.data.activity.length, 1);
 });
