@@ -99,5 +99,6 @@
     try { await restore(data) } catch(e) { console.warn(e); return warn('Couldn’t restore, so nothing was changed.') }
     location.reload();
   };
+  onUpgrade(keepCopy);
   window.FULLBACKUP={ build,restore,keepCopy,oldCopy };
 })();

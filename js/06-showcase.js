@@ -1431,16 +1431,11 @@ draggable: 'figure',animation: 150,delay: 150,delayOnTouchOnly: true,forceFallba
       if(!confirm('Remove this image from the showcase?')) return;
       const [r]=man.splice(j,1);
       gone=[r.id,r.id+'t',r.id+'s',r.id+'m'];
-      for(const k of gone) delete covers[k]
     }
 
     await scSave(man);
 
-    if(covRef) for(const k of gone) {
-      try {
-        await covRef.doc(k).delete()
-      } catch(e) { }
-    }
+    await removePictures(gone)
   };
 
   const v=$('#sc_view');

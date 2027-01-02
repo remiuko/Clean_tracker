@@ -1,4 +1,10 @@
 /* Manhwa shelf - CSV/Comix import, merge, export, review draft modes */
+let dl_=null;
+claude.use('downloads').then(d => {
+  dl_=d;
+  $('#xj').hidden=$('#xc').hidden=!d
+});
+
 /**
  * Downloads a backup file.
  *
@@ -254,6 +260,7 @@ function askRemove(r) {
 }
 
 let imp=null;
+holdUpdates(() => imp);
 $('#gb').onclick=() => {
   if(imp&&imp.r) askRemove(imp.r)
 };
@@ -264,7 +271,7 @@ $('#im').onclick=() => {
   if(!ready) return;
   const before=JSON.stringify(list),has=m => avg(m)!==null||(m.reviews||[]).length>0,lost=list.filter(has).length,kept=imp.items.filter(has).length;
   if(lost>kept&&!confirm('This replaces your library, and '+(lost-kept)+' rated or reviewed title'+(lost-kept>1? 's':'')+' would lose their ratings or reviews. Replace anyway?')) return;
-  list=imp.items;
+  replaceLibrary(imp.items);
   imp.pics.forEach(([k,d]) => putCover(k,d));
   imp=null;
   $('#gb').hidden=true;
@@ -359,14 +366,14 @@ $('#dm').onclick=() => {
     return { id: 'demo'+k+'_'+i,t: now-(D.r.length-i)*864e5*7,ch,mode: 'Reading',context: '',...c,text: 'Demo review at chapter '+ch+'.',good: g,bad: b,attachments: [] }
   });
 
-  list.push(clean({ title: 'Demo · '+D.n,status: D.s,rel: D.rel,read: D.read,total: D.total??'',latest: D.latest??'',doneAt: D.done??'',added: now,updated: now,reviews: rv }));
+  addTitle(clean({ title: 'Demo · '+D.n,status: D.s,rel: D.rel,read: D.read,total: D.total??'',latest: D.latest??'',doneAt: D.done??'',added: now,updated: now,reviews: rv }));
   save();
   location.hash=titleLink(list.at(-1))
 };
 
 $('#dx').onclick=() => {
   if(!ready) return;
-  list=list.filter(m => !m.title.startsWith('Demo · '));
+  replaceLibrary(list.filter(m => !m.title.startsWith('Demo · ')));
   location.hash='';
   save()
 };
@@ -384,46 +391,6 @@ $('#jf').onchange=async e => {
   if(imp) $('#note').textContent='Tap “Replace list” to finish importing.';
   if(imp) $('#im').scrollIntoView({ block: 'center' })
 };
-
-function normalDraft(x) {
-
-  if(!x||typeof x!=='object') return null;
-
-  const n=v => v===''||v==null? '':Math.min(10,Math.max(1,+v||1));
-
-  return { id: String(x.id||''),t: +x.t||0,ch: x.ch??'',coverage:String(x.coverage||'').slice(0,70),mode: String(x.mode||'Reading'),context: String(x.context||''),characters: n(x.characters),art: n(x.art),story: n(x.story),world: n(x.world),text: String(x.text||'').slice(0,5000),good: Array.isArray(x.good)? x.good.slice(0,30):[],bad: Array.isArray(x.bad)? x.bad.slice(0,30):[],attachments: Array.isArray(x.attachments)? x.attachments.filter(k => /^[\w-]+$/.test(k)).slice(0,12):[] };
-
-}
-
-const MODES=['Reading','Finished','Re-reading'];
-
-function revs(r) {
-  let a=r.reviews;
-  if(typeof a==='string') try {
-    a=JSON.parse(a)
-  } catch(e) {
-    a=[]
-  }
-  if(!Array.isArray(a)) return [];
-  const n=v => {
-    v=v===''||v==null? NaN:+v;
-    return Number.isFinite(v)&&v>=0? v:''
-  },tg=x => (Array.isArray(x)? x:[]).map(t => String(t).trim().slice(0,60)).filter(Boolean).slice(0,20);
-
-  // Merged libraries can have multiple "old" reviews or matching legacy IDs.
-  const reserved=new Set(a.map(x=>x?.id)),used=new Set();
-  function uniqueId(id,i){
-    if(typeof id!=='string'||!/^[\w-]+$/.test(id)||used.has(id)){
-      id='r'+i;
-      while(reserved.has(id)||used.has(id))id+='_'
-    }
-    used.add(id);
-    return id
-  }
-  return a.filter(x => x&&typeof x==='object').slice(0,300).map((x,i) => ({ id: uniqueId(x.id,i),t: n(x.t)||0,ch: n(x.ch),coverage:String(x.coverage||'').slice(0,70),mode: MODES.includes(x.mode)? x.mode:MODES.includes(x.context)? x.context:'Reading',context: MODES.includes(x.context)? '':String(x.context||''),...Object.fromEntries(CATS.map(k => [k,n(x[k])===''? '':Math.min(10,n(x[k]))])),text: String(x.text||'').slice(0,5000),good: tg(x.good),bad: tg(x.bad),pinned: x.pinned===true||x.pinned==='true',attachments: (Array.isArray(x.attachments)? x.attachments:[]).filter(k => /^[\w-]+$/.test(k)).slice(0,12) })).filter(x => x.context||x.pinned||x.text.trim()||x.good.length||x.bad.length||x.attachments.length||CATS.some(k => x[k]!==''))
-}
-
-const CN={ characters: 'Characters',art: 'Art',story: 'Story',world: 'Worldbuilding' },f1=v => v===null||v===''? '–':String(+(+v).toFixed(2)).replace(/\.0$/,''),when=t => +t? new Date(+t).toLocaleDateString('en-GB'):'';
 
 let draft=null,armD=false,prOn=false;
 
@@ -462,5 +429,3 @@ function paintOv() {
   if(o) o.textContent=v===null? '–':f1(v);
   if(u) u.style.cssText=barT(v)
 }
-
-

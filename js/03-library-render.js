@@ -1,55 +1,4 @@
 /* Manhwa shelf - Library rendering, sorts, selection bar, insights, progress */
-/**
- * Compresses an image to fit size limits.
- *
- * Args:
- *   file (Blob): Source image.
- *   o (Object): Optional limits.
- *
- * Returns:
- *   Promise<string>: Image data URL.
- */
-async function shrink(file,o={}) {
-  const hi=cq()==='high',LIM=o.lim||(hi? 800000:400000),MAXD=o.maxd||(hi? 1800:1400);
-  // Decode through the same image path used by the preview and library on Safari.
-  const url=URL.createObjectURL(file),c=document.createElement('canvas');
-  try {
-    const im=await decodeCover(url),side=Math.max(im.naturalWidth,im.naturalHeight);
-    if(/^image\/(jpeg|png|webp)$/.test(file.type)&&file.size*1.37<LIM&&side<=MAXD) {
-      return await new Promise((ok,no) => {
-        const r=new FileReader();
-        r.onload=() => ok(r.result);
-        r.onerror=() => no(r.error);
-        r.readAsDataURL(file)
-      })
-    }
-
-    const x=c.getContext('2d');
-    let max=Math.min(side,MAXD),q=.92;
-    for(let n=0;n<16;n++) {
-      const k=max/side;
-      c.width=Math.max(1,Math.round(im.naturalWidth*k));
-      c.height=Math.max(1,Math.round(im.naturalHeight*k));
-      x.fillStyle='#fff';
-      x.fillRect(0,0,c.width,c.height);
-      x.imageSmoothingQuality='high';
-      x.drawImage(im,0,0,c.width,c.height);
-      const out=c.toDataURL('image/jpeg',q);
-      if(out.length<=LIM) return await checkCoverJPEG(out);
-      if(q>.81) q-=.04; else max*=.9
-    }
-    throw new Error('Cover exceeds size limit')
-  } finally {
-    c.width=c.height=0;
-    URL.revokeObjectURL(url)
-  }
-}
-
-const avg=m => {
-  const a=CATS.map(k => m[k]).filter(v => v!==''&&v!=null).map(Number).filter(Number.isFinite);
-  return a.length? a.reduce((x,y) => x+y,0)/a.length:null
-};
-
 let onlyNew=false,pickNext=false,trR=12,selMenu='',tab='',rated=false,so='score',view='grid',insOn=false,selOn=false,onlySel=false,askDel=false,sel=new Set();
 try {
   view=localStorage.getItem(KEY+'.v')||view
@@ -65,12 +14,6 @@ function orderedSortOptions(){
   try { saved=(localStorage.getItem(sortOrderKey)||'').split(',') } catch(_) {}
   return [...new Set([...saved,...Object.keys(sortOptions)])].filter(id=>Object.hasOwn(sortOptions,id))
 }
-
-const ago=t => {
-  if(!+t) return '';
-  const h=(Date.now()-t)/36e5;
-  return h<1? 'just now':h<24? Math.floor(h)+'h ago':Math.floor(h/24)+'d ago'
-};
 
 const filterIcon=path=>`<svg aria-hidden="true" class="filter-icon" viewBox="0 0 24 24"><path d="${path}"/></svg>`;
 const filterIcons={
@@ -96,37 +39,6 @@ function scopedList() { return window.TRK? list.filter(TRK.ok):list }
 // A title keeps its DOM node through filters, sorting and chapter updates.
 // Weak keys release the card when the underlying title is removed.
 const libraryCards=new WeakMap();
-// Virtualise the artwork, keeping the lightweight card in the grid so mixed
-// cover sizes, keyboard traversal and manual drag targets retain their positions.
-const coverLoader=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
-  for(const {target:img,isIntersecting} of entries){
-    if(!img.isConnected)continue;
-    if(isIntersecting){
-      showCover(img);
-      // Library cards reserve the space, so only they can let go off screen.
-      if(img.dataset.cover)coverLoader.unobserve(img)
-    }else if(img.dataset.th){img._wanted=false;img.removeAttribute('src')}
-  }
-},{rootMargin:'900px 0px'}):null;
-
-// Any view can add <img data-cover="key">. It loads when it comes near the screen,
-// or straight away with data-eager or when the picture is already in memory.
-new MutationObserver(records=>{
-  for(const {addedNodes} of records)for(const node of addedNodes){
-    if(node.nodeType!==1)continue;
-    for(const img of node.matches('img[data-cover]')?[node]:node.querySelectorAll('img[data-cover]')){
-      if('eager' in img.dataset||!coverLoader||isPicture(covers[img.dataset.cover]))showCover(img);
-      else coverLoader.observe(img)
-    }
-  }
-}).observe(document.body,{childList:true,subtree:true});
-
-function releaseCover(img){
-  if(!img||!coverLoader)return;
-  coverLoader.unobserve(img);
-  img._wanted=false;
-  img.removeAttribute('src')
-}
 
 function renderLibraryCards(rows){
   const grid=$('#list'),quality=thSize(),layout=view==='rows';
@@ -280,6 +192,13 @@ function reconcileCards(grid,cards){
 
 // Navigation and sorting do not change the monthly review history.
 let statsCache=null;
+addEventListener('shelf-change',()=>{statsCache=null});
+// Keep the same titles selected when their positions change.
+addEventListener('shelf-library-replaced',({detail:{old}})=>{
+  const picked=new Set([...sel].map(i=>old[i]));
+  sel=new Set(list.flatMap((m,i)=>picked.has(m)?[i]:[]));
+  statsCache=null
+});
 function renderLibraryStats(FL,tracker){
   const now=new Date(),month=now.getFullYear()*12+now.getMonth();
   if(statsCache?.month===month&&statsCache.items.length===FL.length&&FL.every((m,i)=>m===statsCache.items[i]))return;
@@ -487,6 +406,8 @@ function draw() {
   window.ARENA?.topPanel(so==='elo'?v.map(x=>x.m):[]);
   dispatchEvent(new Event('shelf-draw'))
 }
+
+addEventListener('shelf-redraw',()=>draw());
 
 function selbar() {
   $('#sel_b').textContent=selOn? 'Cancel':'Select';
@@ -743,27 +664,6 @@ function renderPage() {
   }
 }
 
-function split(n) {
-  const r={ good: [],bad: [],other: [] };
-  String(n).split('\n').forEach(line => {
-    let k='other';
-    line.split('•').forEach(p => {
-      let t=p.trim();
-      const c=t.charAt(0);
-      if(c&&'✔✓+'.includes(c)) {
-        k='good';
-        t=t.slice(1)
-      } else if(c&&'✘✗-'.includes(c)) {
-        k='bad';
-        t=t.slice(1)
-      }
-      t=t.replace(/^\uFE0F/,'').trim();
-      if(t) r[k].push(t)
-    })
-  });
-  return r
-}
-
 const xy=p => {
   const n=({ top: '50 0',bottom: '50 100',left: '0 50',right: '100 50' }[p]||String(p||'')).split(' ').map(parseFloat);
   return n.length===2&&n.every(v => v>=0&&v<=100)? n:[50,50]
@@ -816,7 +716,8 @@ $('#f').addEventListener('click',e => {
 
 // True until the form's close event has run, which is after the dialog itself is gone.
 // `editing` is a list position, so the list must not change before then.
-let formOpen=false;
+let formOpen=false,editing=null,pic=null;
+holdUpdates(() => formOpen);
 
 function open_(i,section='',manual=false) {
   if(!ready) return;
@@ -873,7 +774,7 @@ $('#dlg').onclose=() => {
   m.readAt=m.read!==(editing===null? '':o.read)? t:o.readAt;
 
   if(editing===null&&window.TRK&&TRK.cur()) m.kind=TRK.cur();
-  editing===null? list.push(m):list[editing]=m;
+  editing===null? addTitle(m):replaceTitle(editing,m);
   save()
 };
 
@@ -945,13 +846,13 @@ $('#f').onclick=e => {
       return
     }
     const idx=editing,removed=list[idx];
-    list.splice(idx,1);
     leave();
+    removeTitles([idx]);
     $('#dlg').close();
     save();
     if(removed&&window.nxToast){
       window.nxToast('Deleted “'+removed.title+'”',()=>{
-        list.splice(Math.min(idx,list.length),0,removed);
+        addTitle(removed,idx);
         save()
       })
     }
@@ -965,7 +866,7 @@ $('#list').onclick=e => {
     const row=step.closest('[data-open]'),i=row?+row.dataset.open:-1,d=+step.dataset.step;
     if(i>=0&&list[i]){
       if(window.nxBumpChapter)window.nxBumpChapter(i,d);
-      else{list[i].read=Math.max(0,(+list[i].read||0)+d);list[i].readAt=Date.now();save()}
+      else{const m=list[i];m.read=Math.max(0,(+m.read||0)+d);m.readAt=Date.now();save()}
     }
     return
   }
@@ -1038,7 +939,7 @@ $('#selbar').onclick=e => {
     if(!ready||!sel.size)return;
     const shape=a.slice(6);
     if(!['','portrait','landscape'].includes(shape))return;
-    sel.forEach(i=>{if(list[i])list[i].coverShape=shape});
+    for(const i of sel){const m=list[i];if(m)m.coverShape=shape}
     $('#note').textContent='Cover shape updated for '+sel.size+' selected.';
     sel.clear();onlySel=false;save();return
   } else if(a.startsWith('set:')) {
@@ -1086,7 +987,8 @@ $('#selbar').onclick=e => {
     if(!ready||!sel.size) return;
     const on=![...sel].every(i => list[i]&&list[i].bm),c=sel.size;
     sel.forEach(i => {
-      if(list[i]) list[i].bm=on? 1:''
+      const m=list[i];
+      if(m) m.bm=on? 1:''
     });
     $('#note').textContent=on? `Bookmarked ${c} title${c>1? 's':''}. Find them under Followed titles.`:`Removed ${c} bookmark${c>1? 's':''}.`;
     sel.clear();
@@ -1095,7 +997,7 @@ $('#selbar').onclick=e => {
     return
   } else if(a==='show') onlySel=!onlySel; else if(a==='trash'&&sel.size) askDel=true; else if(a==='no') askDel=false; else if(a==='yes') {
     if(!ready) return;
-    [...sel].sort((x,y) => y-x).forEach(i => list.splice(i,1));
+    removeTitles(sel);
     sel.clear();
     selOn=onlySel=askDel=false;
     save();
@@ -1207,7 +1109,6 @@ $('#fb').onclick=() => {
   addEventListener('scroll',()=>{if(!queued)queued=requestAnimationFrame(sync)},{passive:true});
   sync();
 })();
-
 
 
 function setupShelfMotion(strip,cards,prev,next){

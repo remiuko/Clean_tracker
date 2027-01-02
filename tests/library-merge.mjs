@@ -5,7 +5,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 
 const context = vm.createContext({});
-vm.runInContext(readFileSync(new URL('../js/library-merge.js', import.meta.url), 'utf8'), context);
+vm.runInContext(readFileSync(new URL('../js/core/library-merge.js', import.meta.url), 'utf8'), context);
 const plain = value => JSON.parse(JSON.stringify(value));
 const merge = (...sides) => plain(context.mergeLibrary(...sides.map(plain)).map(entry => entry.value));
 const title = (name, added, more = {}) => ({ title: name, added, read: 1, updated: added, reviews: [], ...more });

@@ -1,0 +1,27 @@
+/* Messages about saving, and the state of the sync button. */
+/* p = saving, pe = a save or load failed, al = checking AniList, ae = AniList failed,
+   loaded = the library is ready, stored = it is in the browser's database. Change these with syncState(). */
+const SYNC={ p: 0,pe: false,al: 0,ae: false,loaded: false,stored: false };
+function syncUI() {
+  const b=document.getElementById('sync_b');
+  if(!b) return;
+  const on=navigator.onLine!==false,st=(SYNC.pe||SYNC.ae)? 'error':(SYNC.p||SYNC.al||!SYNC.loaded)? 'syncing':(!on||!SYNC.stored)? 'offline':'synced',
+    msg={ synced: 'Synced. Tap to check AniList for new chapters',syncing: 'Syncing…',offline: on? 'Saved on this device only. Tap to check AniList':'Offline. Changes are saved on this device',error: SYNC.pe? 'Couldn’t save. Tap to check again':'Couldn’t reach AniList. Tap to retry' }[st],
+    was=b.dataset.state;
+  b.title=msg;
+  b.setAttribute('aria-label',msg);
+  b.dataset.state=st;
+  if(was==='syncing'&&st!=='syncing'&&st!=='error') {
+    b.classList.add('is-done');
+    clearTimeout(b._dt);
+    b._dt=setTimeout(() => b.classList.remove('is-done'),1800)
+  } else if(st==='syncing'||st==='error') { clearTimeout(b._dt); b.classList.remove('is-done') }
+  dispatchEvent(new Event('shelf-sync'))
+}
+function syncState(change) { Object.assign(SYNC,change); syncUI() }
+addEventListener('online',() => { SYNC.ae=false; syncUI() });
+addEventListener('offline',syncUI);
+
+const warn=t => $('#warn').textContent=t;
+/* A failed write must never pass silently: what is on screen would vanish on reload. */
+const saveFailed=(what,e) => { console.warn('Save failed: '+what,e); warn('Couldn’t save '+what+' on this device. Export a backup now.') };

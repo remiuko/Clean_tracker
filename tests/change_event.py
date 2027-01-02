@@ -16,7 +16,7 @@ def check(page, url):
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
     # Features listen for changes. None may replace the shared functions.
-    for script in sorted((ROOT / 'js').glob('*.js')):
+    for script in sorted(p for p in (ROOT / 'js').rglob('*.js') if 'vendor' not in p.parts):
         text = re.sub(r'/\*.*?\*/', '', script.read_text(), flags=re.S)
         found = re.search(r'(?<![\w.$-])(save|draw|page|insights|syncUI)=(function|\()', text)
         assert not found or re.search(r'(const|let|var) [^;\n]*' + re.escape(found[0]), text), (script.name, found[0])
@@ -54,6 +54,25 @@ def check(page, url):
     page.wait_for_selector('#ud [data-ud="1"]')
     page.locator('#ud [data-ud="1"]').click()
     page.wait_for_function('list.length===3')
+
+    # The list changes in one place. Selected titles stay selected, and a removed title's page closes.
+    page.evaluate("()=>{$('#sel_b').click();sel.add(2);draw()}")
+    picked = page.evaluate("list[2].title")
+    page.evaluate("()=>{addTitle(clean({title:'First',added:9,kind:TRK.def()}),0);save()}")
+    assert page.evaluate("[...sel].map(i=>list[i].title)") == [picked]
+    page.evaluate("()=>{removeTitles([1]);save()}")
+    assert page.evaluate("[...sel].map(i=>list[i].title)") == [picked]
+    page.evaluate("reorderTo([2,1,0])")
+    assert page.evaluate("[...sel].map(i=>list[i].title)") == [picked]
+    assert page.evaluate("()=>{const m=list[0];replaceTitle(0,clean({...m,read:99}));return list[0].read}") == 99
+    page.evaluate("()=>{$('#sel_b').click();location.hash=titleLink(list[0])}")
+    page.wait_for_function("!$('#page').hidden")
+    page.evaluate("()=>{removeTitles([0]);save()}")
+    page.wait_for_function("!location.hash&&$('#page').hidden")
+
+    # A failed write leaves the list as it was.
+    assert page.evaluate("""async()=>{const real=ref,before=list;ref={write:()=>Promise.reject(Error('full'))};
+        let failed;try{await storeLibrary([])}catch(e){failed=true}ref=real;return failed&&list===before}""")
 
     # Nothing is announced before the library has loaded.
     page.evaluate("seen.length=0;ready=false;save();ready=true")
