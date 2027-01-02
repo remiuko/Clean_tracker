@@ -2,7 +2,7 @@
    Bump VER on every release, including HTML-only changes. Update the ?v=
    suffix for every changed script or stylesheet in both index.html and SHELL. */
 
-const VER='clean-shelf-v230';
+const VER='clean-shelf-v231';
 
 // Names every effect, background and theme, so they are only listed once.
 importScripts('js/visuals/list.js?v=230','js/themes/list.js?v=227');
@@ -20,7 +20,7 @@ const SHELL=[
   './js/screens/title-page/title-page.css?v=226',
   './js/screens/insights/insights.css?v=226',
   './js/screens/rankings/rankings.css?v=226',
-  './js/screens/data/data.css?v=226',
+  './js/screens/data/data.css?v=231',
   './js/screens/plugin-lab/plugin-lab.css?v=228',
   './js/screens/customizer/customizer.css?v=226',
   './js/screens/edit-form/edit-form.css?v=226',
@@ -51,6 +51,7 @@ const SHELL=[
   './js/screens/library/sorting.js?v=229',
   './js/screens/data/rating-saves.js?v=230',
   './js/screens/data/full-backup.js?v=229',
+  './js/screens/data/dropbox-backup.js?v=231',
   './js/core/icons.js?v=230',
   './js/screens/library/shelves.js?v=230',
   './js/screens/library/return-to-place.js?v=230',
@@ -83,7 +84,7 @@ const SHELL=[
   './js/screens/settings/rows.js?v=230',
   './js/screens/profile/collections.js?v=230',
   './js/screens/plugins/plugins.js?v=230',
-  './js/screens/settings/settings.js?v=230',
+  './js/screens/settings/settings.js?v=231',
   './js/core/shown.js?v=230',
   './js/screens/edit-form/find-title.js?v=230',
   './js/screens/data/backup-reminder.js?v=230',
