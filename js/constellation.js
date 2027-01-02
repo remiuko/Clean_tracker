@@ -44,7 +44,7 @@ export function renderMap(host,signal){
       }
       if(Number.isInteger(data?.open)){
         const i=list.indexOf(items[data.open]);
-        if(i>=0)location.hash='t-'+i;
+        if(i>=0)location.hash=titleLink(list[i]);
       }
     };
     frame.contentWindow.postMessage({type:'tracker-graph-v1',rows},location.origin,[channel.port2]);

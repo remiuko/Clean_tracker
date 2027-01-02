@@ -5,6 +5,9 @@
 (() => {
 const get=(k,d)=>{try{return localStorage.getItem('shelf.ui.'+k)??d}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem('shelf.ui.'+k,v)}catch(e){}};
 const cols=()=>{try{return JSON.parse(get('cols','[]'))}catch(e){return[]}},saveCols=c=>put('cols',JSON.stringify(c));
+/** A collection holds title IDs. Entries saved before IDs, or not in the library, are names. */
+const colTitle=t=>list.find(m=>m.id===t)||list.find(m=>m.title===t);
+addEventListener('shelf-ids-added',()=>saveCols(cols().map(c=>({...c,t:c.t.map(t=>colTitle(t)?.id||t)}))));
 const THEMES={
  "Main":{"dark":["#191A1C","#202225","#151618","#34363A","#AB98EF","#F2F2F3","#B0B2B8","#AB98EF"],"light":["#F4F7FA","#FFFFFF","#14181F","#475263","#0B7285","#6366F1"]},
  "GitHub":{"light":["#FFFFFF","#F6F8FA","#1F2328","#59636E","#0969DA","#1F883D"],"dark":["#0D1117","#161B22","#E6EDF3","#8D96A0","#2F81F7","#3FB950"]},
@@ -79,7 +82,7 @@ const me=el('section','me');me.hidden=true;me.innerHTML='<div class="crumb" id="
 /* Plug-ins and unified Reviews pages. */
 const dp=el('section','dp');dp.hidden=true;dp.innerHTML='<div class="crumb" id="dp_trail" aria-label="Breadcrumb"></div><div class="dp-grid"><nav id="dp_nav" class="snav" aria-label="Plug-ins and reviews"></nav><div id="dp_body"></div></div>';$('main').append(dp);
 const DT=[['reviews','Reviews',MI.reviews],['genome','Taste Genome',ICN.feather],['constellation','Title Graph','<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="16" r="3"/><circle cx="12" cy="5" r="3"/><circle cx="20" cy="15" r="2"/><path d="M7 14l4-6m3-1 5 6M8 16l10-1"/></svg>'],['dashboard','Tracker Insights',ICN.trend],['lab','Plugin Lab','<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6m-5 0v7L4 20q0 1 2 1h12q2 0 2-1l-6-10V3M8 14h8"/></svg>']];
-const loadLab=()=>import('./plugin-lab.js?v=210');
+const loadLab=()=>import('./plugin-lab.js?v=216');
 const hasLabBackground=(target='background')=>{try{return !!localStorage.getItem('ct.lab.'+target)}catch{return false}};
 function resetLabBackground(target){
   for(const key of target?[target]:['background','showcase','covers','library','chart']){
@@ -91,8 +94,8 @@ const views={
   lab:()=>loadLab().then(m=>m.renderLab),
   reviews:async()=>reviewStudio.render,
   dashboard:()=>import('./tracker-insights.js?v=194').then(m=>m.openInsights),
-  genome:()=>import('./taste-genome.js?v=154').then(m=>m.renderGenome),
-  constellation:()=>import('./constellation.js?v=195').then(m=>m.renderMap)
+  genome:()=>import('./taste-genome.js?v=216').then(m=>m.renderGenome),
+  constellation:()=>import('./constellation.js?v=216').then(m=>m.renderMap)
 };
 const plugins=window.CleanTrackerPlugins;
 const optionalViews=DT.filter(([id])=>id!=='reviews');
@@ -410,7 +413,7 @@ ov.classList.add('on');dlg.querySelector('.um-body').scrollTop=y;
 if(p==='vis')VIS.mount(dlg.querySelector('.vis'))}
 const refresh=()=>{look_();if(dlg.open)modal(pg);show()};
 /** Lists titles as links to their pages. */
-const links=a=>a.map(m=>`<div class="rowc"><a href="#t-${list.indexOf(m)}">${esc(m.title)}</a> <small>${m.status} · Ch. ${esc(String(m.read||'–'))}</small></div>`).join('')||'<p>Nothing here yet.</p>';
+const links=a=>a.map(m=>`<div class="rowc"><a href="${titleLink(m)}">${esc(m.title)}</a> <small>${m.status} · Ch. ${esc(String(m.read||'–'))}</small></div>`).join('')||'<p>Nothing here yet.</p>';
 /** Draws whichever sidebar page the address asks for. */
 function show(){
 if(location.hash==='#trends'){location.replace('#data/trends');return}
@@ -434,7 +437,7 @@ if(p==='followed')b.innerHTML='<h2>Followed titles</h2>'+(list.some(m=>m.bm)?lin
 if(p==='io'){b.innerHTML='<h2>Upload / Import</h2>';b.append(box)}
 if(p==='settings')b.innerHTML=`<h2>Settings</h2><div class="opt">${options()}</div>`;
 if(p==='settings')window.cloudPanel?.(b);
-if(p==='collections')b.innerHTML='<h2>Collections</h2><button type="button" class="main" data-new>New collection</button>'+cols().map((c,i)=>`<div class="rowc"><b>${esc(c.n)}</b> <button type="button" data-del="${i}">Delete</button><br><select data-add="${i}" aria-label="Add title to ${esc(c.n)}"><option value="">Add a title…</option>${list.filter(m=>!c.t.includes(m.title)).map(m=>`<option>${esc(m.title)}</option>`).join('')}</select>${c.t.map(t=>{const m=list.find(x=>x.title===t);return m?`<p><a href="#t-${list.indexOf(m)}">${esc(t)}</a> <button type="button" data-rm="${i}" data-t="${esc(t)}" aria-label="Remove ${esc(t)}">×</button></p>`:''}).join('')}</div>`).join('');
+if(p==='collections')b.innerHTML='<h2>Collections</h2><button type="button" class="main" data-new>New collection</button>'+cols().map((c,i)=>`<div class="rowc"><b>${esc(c.n)}</b> <button type="button" data-del="${i}">Delete</button><br><select data-add="${i}" aria-label="Add title to ${esc(c.n)}"><option value="">Add a title…</option>${list.filter(m=>!c.t.includes(m.id)).map(m=>`<option value="${esc(m.id)}">${esc(m.title)}</option>`).join('')}</select>${c.t.map(t=>{const m=colTitle(t);return m?`<p><a href="${titleLink(m)}">${esc(m.title)}</a> <button type="button" data-rm="${i}" data-t="${esc(t)}" aria-label="Remove ${esc(m.title)}">×</button></p>`:''}).join('')}</div>`).join('');
 }
 const closePop=()=>{pop.hidden=true;$('#um_me').setAttribute('aria-expanded','false')};
 const menu=k=>{if(!pop.hidden&&pop.dataset.k===k){closePop();return}pop.dataset.k=k;pop.hidden=false;$('#um_me').setAttribute('aria-expanded','true');

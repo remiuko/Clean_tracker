@@ -40,7 +40,7 @@ def check(p):
         frame.locator('input[type=search]').fill('North Star')
         frame.locator('input[type=search]').press('Enter')
         frame.get_by_text('Open in Clean Tracker').click()
-        p.wait_for_function("location.hash==='#t-4' && document.querySelector('#dp').hidden")
+        p.wait_for_function("location.hash===titleLink(list[4]) && document.querySelector('#dp').hidden")
 
 
 if __name__ == '__main__':

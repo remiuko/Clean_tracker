@@ -26,7 +26,7 @@ export async function show(host,current,list){
     const link=(label,key)=>{
       const a=document.createElement('a');
       a.textContent=label;
-      if(key!==id&&shelf.has(key))a.href='#t-'+shelf.get(key);
+      if(key!==id&&shelf.has(key))a.href=titleLink(list[shelf.get(key)]);
       else{
         a.href='https://remiuko.github.io/Title-graph-/?v=7&title='+key;
         a.target='_blank';a.rel='noopener noreferrer';

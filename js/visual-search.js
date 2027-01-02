@@ -56,7 +56,7 @@ export async function findSimilar(reference){
       button.onclick=()=>{
         const i=list.indexOf(m);
         close();
-        if(i!==-1)location.hash='t-'+i;
+        if(i!==-1)location.hash=titleLink(m);
       };
       results.append(button);
     }

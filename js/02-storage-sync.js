@@ -12,6 +12,7 @@ function clean(o) {
   const r={};
   FIELDS.forEach(k => r[k]=o[k]??'');
   r.title=String(r.title).trim();
+  if(typeof r.id!=='string'||!/^[at]/.test(r.id)) r.id='';
   if(!['portrait','landscape'].includes(r.coverShape))r.coverShape='';
   r.journal=readingNotes(r.journal);
   for(const k of ['goalDate','startedOn','finishedOn']) {
@@ -117,6 +118,7 @@ const libraryStore=(()=>{
             if(!data?.items)return replace(store,mine,next);
             const theirs=(data.incremental?assemble(data,changes.result):data.items).map(clean);
             const items=mergeLibrary(parse(previous),mine,theirs).map(entry=>clean(entry.value));
+            assignIds(items);
             lags=items.length!==rows.length||items.some((m,i)=>JSON.stringify(m)!==rows[i]);
             full=true;
             replace(store,items,next)
@@ -169,6 +171,7 @@ function local() {
   try {
     const s=localStorage.getItem(KEY);
     if(s) list=JSON.parse(s).map(clean);
+    assignIds(list);
     try { covers=JSON.parse(localStorage.getItem(KEY+'.c')||'{}') } catch(_) { covers={} }
     if(!covers||typeof covers!=='object'||Array.isArray(covers)) covers={};
     ready=true;
@@ -217,11 +220,13 @@ async function start() {
       // Large image collections must not block access to the title list.
       await Promise.race([artwork,new Promise(done=>setTimeout(done,140))]);
       if(items)list=items.map(clean);
+      const upgrade=assignIds(list);
       ready=displayed=true;
       SYNC.pe=false;
       if(!coverError)warn('');
       syncUI();
-      draw()
+      draw();
+      if(upgrade)saveNewIds(items)
     }).catch(() => {
       ready=false;
       SYNC.pe=true;
@@ -234,6 +239,20 @@ async function start() {
   }
 }
 
+
+/**
+ * Saves the IDs just given to an older library, after keeping a copy of it as it was.
+ *
+ * Args:
+ *   items (Array): The library as it was stored.
+ */
+async function saveNewIds(items) {
+  try {
+    await window.FULLBACKUP.keepCopy(items);
+    dispatchEvent(new Event('shelf-ids-added'));
+    await push(list.map(m => JSON.stringify(m)))
+  } catch(e) { console.warn('Could not save title IDs. They will be added again next time.',e) }
+}
 
 /* ---- several open tabs: each save tells the others, and each tab catches up when it is idle ---- */
 const tabs=window.BroadcastChannel? new BroadcastChannel('ct-library'):null;
@@ -253,8 +272,7 @@ function tabBusy() {
  *   merged (Array): Result of mergeLibrary for the current list.
  */
 function showMerged(merged) {
-  const before=JSON.stringify(list),old=list,picked=new Set([...sel].map(i => old[i])),
-    route=/^#t-(\d+)$/.exec(location.hash),shown=route&&old[+route[1]];
+  const before=JSON.stringify(list),old=list,picked=new Set([...sel].map(i => old[i])),shown=old[routeIndex()];
   const next=merged.map(({ value,mine }) => {
     value=clean(value);
     const m=old[mine];
@@ -262,14 +280,12 @@ function showMerged(merged) {
     for(const k of Object.keys(value)) if(JSON.stringify(m[k])!==JSON.stringify(value[k])) m[k]=value[k];
     return m
   });
+  assignIds(next);
   const after=JSON.stringify(next);
   if(after===before) return;
   list=next;
   sel=new Set(list.flatMap((m,i) => picked.has(m)? [i]:[]));
-  if(shown) {
-    const i=list.indexOf(shown);
-    if(i<0) location.hash=''; else if(i!==+route[1]) history.replaceState(history.state,'','#t-'+i)
-  }
+  if(shown&&!list.includes(shown)) location.hash='';
   statsCache=null;
   dispatchEvent(new CustomEvent('shelf-library-merged',{ detail: { before,after } }));
   draw();
@@ -337,6 +353,7 @@ function save(rows=list.map(m=>JSON.stringify(m))) {
     return
   }
   statsCache=null;
+  if(assignIds(list)) rows=list.map(m => JSON.stringify(m));
   if(ref) push(rows); else if(canSave) try {
     localStorage.setItem(KEY,'['+rows.join(',')+']')
   } catch(e) {

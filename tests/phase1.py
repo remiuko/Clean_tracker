@@ -37,7 +37,7 @@ def check(page, url):
     assert cards.count() == 12
     assert cards.first.get_attribute('data-open') == '588'
     cards.first.locator('.cv').click()
-    wait("location.hash==='#t-588' && document.querySelector('#lib').hidden")
+    wait("location.hash===titleLink(list[588]) && document.querySelector('#lib').hidden")
     page.go_back()
     wait("!document.querySelector('#lib').hidden")
     assert cards.first.get_attribute('data-open') == '588'
@@ -55,7 +55,7 @@ def check(page, url):
     page.click('#library-pages [data-page="15"]')
     assert ev("!document.querySelectorAll('#list article')[0].getAnimations().length")
     cards.first.locator('.cv').click()
-    wait("location.hash==='#t-588' && document.querySelector('#lib').hidden")
+    wait("location.hash===titleLink(list[588]) && document.querySelector('#lib').hidden")
     ev("list[588].read=20;draw()")
     page.go_back()
     wait("!document.querySelector('#lib').hidden")

@@ -28,6 +28,18 @@
       library:newer?snapshot.items:current,covers:newer?{...memory,...pictures}:{...pictures,...memory},local};
   }
 
+  // The library and settings as they were before titles got IDs. Pictures did not change, so they are left out.
+  const OLD=LIB+'/before-title-ids';
+  const oldCopy=()=>run('readonly',o=>o.get(OLD));
+  function keepCopy(items){
+    const copy={app:'clean-tracker',type:'full-backup',version:1,made:new Date().toISOString(),library:items,covers:{},local:settings()};
+    return run('readwrite',o=>{
+      const q=o.get(OLD);
+      q.onsuccess=()=>{if(!q.result)o.put(copy,OLD)};
+      return q
+    }).then(()=>{old.hidden=false})
+  }
+
   function replaceSettings(next){
     for(const k of Object.keys(settings()))if(localStorage.getItem(k)!==next[k])localStorage.removeItem(k);
     for(const [k,v] of Object.entries(next))localStorage.setItem(k,v);
@@ -67,6 +79,14 @@
   };
   make('fbr','Restore full backup').onclick=() => file.click();
   row.append(file);
+  const old=make('fbo','Copy from before title IDs');
+  old.title='Your library and settings as they were before the update that added title IDs. Restore it with “Restore full backup”.';
+  old.hidden=true;
+  old.onclick=async () => {
+    try { await dl('clean-tracker-before-title-ids.json',JSON.stringify(await oldCopy())) }
+    catch(e) { console.warn(e); warn('Couldn’t read that copy.') }
+  };
+  oldCopy().then(copy=>{old.hidden=!copy}).catch(()=>{});
   file.onchange=async () => {
     const f=file.files[0]; file.value='';
     if(!f) return;
@@ -79,5 +99,5 @@
     try { await restore(data) } catch(e) { console.warn(e); return warn('Couldn’t restore, so nothing was changed.') }
     location.reload();
   };
-  window.FULLBACKUP={ build,restore };
+  window.FULLBACKUP={ build,restore,keepCopy,oldCopy };
 })();

@@ -357,7 +357,7 @@ $('#dm').onclick=() => {
 
   list.push(clean({ title: 'Demo · '+D.n,status: D.s,rel: D.rel,read: D.read,total: D.total??'',latest: D.latest??'',doneAt: D.done??'',added: now,updated: now,reviews: rv }));
   save();
-  location.hash='#t-'+(list.length-1)
+  location.hash=titleLink(list.at(-1))
 };
 
 $('#dx').onclick=() => {

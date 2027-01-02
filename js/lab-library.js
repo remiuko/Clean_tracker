@@ -67,7 +67,7 @@ export function mountRail(layer,port,name,restore){
     root.querySelector('span').textContent=(offset+1)+'–'+(offset+items.length)+' / '+total
     const books=items.map(({title,read,index},i)=>{
       const link=document.createElement('a')
-      link.href='#t-'+index
+      link.href=titleLink(list[index])
       link.setAttribute('aria-label',title+' · Chapter '+read)
       const focus=()=>port.postMessage({focus:(i+.5)/items.length})
       link.onpointerenter=link.onfocus=focus
