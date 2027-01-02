@@ -2,7 +2,7 @@
    Bump VER on every release, including HTML-only changes. Update the ?v=
    suffix for every changed script or stylesheet in both index.html and SHELL. */
 
-const VER='clean-shelf-v219';
+const VER='clean-shelf-v220';
 
 const SHELL=[
   './js/atmosphere.js?v=166',
@@ -26,8 +26,8 @@ const SHELL=[
   './css/13-reading.css?v=218',
   './css/14-shelves.css?v=166',
   './css/15-verdict.css?v=218',
-  './css/16-materials.css?v=218',
-  './css/themes.css?v=218',
+  './css/16-materials.css?v=220',
+  './css/themes.css?v=220',
   './css/editions.css?v=211',
   './css/taste-genome.css?v=166','./js/taste-genome.js?v=216',
   './css/constellation.css?v=158','./js/constellation.js?v=216',
@@ -44,8 +44,8 @@ const SHELL=[
   './js/06-showcase.js?v=219',
   './js/shelf-editions.js?v=211',
   './js/plugin-registry.js?v=195',
-  './js/plugin-lab.js?v=219','./js/lab-history.js?v=205','./js/lab-covers.js?v=204','./js/lab-package.js?v=203','./js/lab-examples.js?v=206','./js/lab-library.js?v=219','./js/lab-chart.js?v=206',
-  './js/07-settings-theme-data.js?v=219',
+  './js/plugin-lab.js?v=220','./js/lab-history.js?v=205','./js/lab-covers.js?v=204','./js/lab-package.js?v=203','./js/lab-examples.js?v=206','./js/lab-library.js?v=219','./js/lab-chart.js?v=206',
+  './js/07-settings-theme-data.js?v=220',
   './js/08-anilist-backup-reminder.js?v=219',
   './js/09-edit-form.js?v=166',
   './js/10-popup-behaviour.js?v=91',
@@ -62,21 +62,21 @@ const SHELL=[
   './js/island-light.js?v=213',
   './assets/desktop-icons.svg',
   './js/31-landscapes.js?v=214',
-  './js/showcase-weather.js?v=180',
+  './js/showcase-weather.js?v=220',
   './js/sky-cycle.js?v=180',
-  './js/20-fx-controls.js?v=212',
+  './js/20-fx-controls.js?v=220',
   './js/21-ui-pass.js?v=91',
   './js/22-window-manager.js?v=187',
   './js/visual-search.js?v=219','./js/visual-worker.js?v=151','./js/visual-dna.js?v=151','./css/visual-search.css?v=166',
   './js/23-notion-editor.js?v=219',
   './js/01-motion.js?v=134',
-  './js/24-scroll-flag.js?v=166',
+  './js/24-scroll-flag.js?v=220',
   './js/25-showcase-add-tap.js?v=86',
   './js/26-cloud-sync.js?v=159',
   './js/27-customizer.js?v=216',
   './js/desktop.js?v=191',
-  './js/28-codrops-rain.js?v=159',
-  './js/29-canvas-fx.js?v=145',
+  './js/28-codrops-rain.js?v=220',
+  './js/29-canvas-fx.js?v=220',
   './js/30-full-backup.js?v=216',
   './js/vendor/raindrop-fx@1.0.8/bundle/index.js',
   './js/vendor/fuse.js@7.0.0/fuse.min.js?v=217',

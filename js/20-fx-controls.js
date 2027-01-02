@@ -22,7 +22,8 @@ const FX=(() => {
     set('--fx-filter',Math.abs(k-1)<.01? 'none':`saturate(${(.4+.6*k).toFixed(3)}) contrast(${(.85+.15*k).toFixed(3)})`);
     set('--fx-dur',m>0? (33/m).toFixed(2)+'s':'1s');
     set('--fx-play',m>0? 'running':'paused');
-    root.classList.toggle('fx-anim',animOn())
+    root.classList.toggle('fx-anim',animOn());
+    root.classList.toggle('high-quality',highEffectQuality())
   }
 
   /* ---- live sky (WebGL), adapted from the reference: real time input, low-res render, gentle drift ---- */
@@ -313,7 +314,7 @@ void main(){
   const SH={ 20:fluid,26:starwater,29:eclipse,5: FS };
   const RATE={ 5: 1.47 };
   const UN=['uAir','uBodies','uLight','uWindOffset','uRes','uTime','uIntensity','uDim','uZenith','uMid','uCloudLit','uSun','uHorizon','uTex','uTexReady'];
-  let cv,gl,U,vsh,ok=null,curT=0,progs={},bad={},gone=false,ro,io,host=null,raf=0,last=0,T=0,vis=true,cs=null,tgt=null,origSync=null;
+  let cv,gl,U,vsh,ok=null,curT=0,progs={},bad={},gone=false,host=null,T=0,cs=null,tgt=null,origSync=null;
   let starTex=null,starTexReady=false,starTexLoading=false;
   const cc=document.createElement('canvas').getContext('2d');
   const rgb=c => { cc.fillStyle='#000'; cc.fillStyle=c; const h=cc.fillStyle; return [1,3,5].map(i => parseInt(h.substr(i,2),16)/255) };
@@ -336,9 +337,6 @@ void main(){
       gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
       gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
       cv.addEventListener('webglcontextlost',e => { e.preventDefault(); gone=true; if(cycle){cycle=null;window.skyCycle.unavailable();window.showcaseWeather?.precipitation(0,0)} starTex=null; starTexReady=false; starTexLoading=false; detach(); if(origSync&&window.GLSKY) { GLSKY.sync=origSync; origSync() } });
-      ro=new ResizeObserver(() => { fit(); schedule() });
-      io=new IntersectionObserver(es => { vis=es[es.length-1].isIntersecting; if(vis) {last=performance.now();schedule()} });
-      addEventListener('shelf-motion-activity',()=>{if(!renderActivity.suspended){last=performance.now();schedule()}});
       if(window.GLSKY&&GLSKY.sync) { origSync=GLSKY.sync; GLSKY.sync=function() { } }
       ok=true
     } catch(e) { ok=false }
@@ -364,18 +362,17 @@ void main(){
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
       starTexReady=true;
       starTexLoading=false;
-      schedule();
+      loop.redraw();
     };
     img.onerror=() => {
       if(starTex===t)starTexLoading=false;
     };
     img.src='assets/starwater.jpg?v=2';
   }
-  const pacer=createEffectPacer();
   function fit() {
     if(!host||!cv) return;
     const w=host.clientWidth,h=host.clientHeight; if(!w||!h) return;
-    const scale=effectScale(curT,w,h)*pacer.scale;
+    const scale=effectScale(curT,w,h)*effectLoop.scale;
     const cw=Math.max(2,Math.round(w*scale)),ch=Math.max(2,Math.round(h*scale));
     if(cv.width!==cw||cv.height!==ch) { cv.width=cw; cv.height=ch; gl.viewport(0,0,cw,ch) }
   }
@@ -396,16 +393,12 @@ void main(){
   }
   const gust=n => { const q=n/1000; return 1+.2*Math.sin(q*.13)+.1*Math.sin(q*.31+1.7)+.05*Math.sin(q*.77+.4) };  /* wind is never perfectly steady */
   let settings=DEF,animate=false;
-  function frame(now) {
-    raf=0;
-    if(!host||!vis||renderActivity.suspended||!cs) return;
-    const v=settings,m=v.s/50,moving=animate&&(m>0||!!cycle);
-    // Leave more frame time for card transforms during gestures and spring motion.
-    const busy=renderActivity.scrolling||SC.drag||SC.goal!=null;
-    if(moving&&pacer.sample(now,busy))fit();
-    else if(moving&&now-last<pacer.interval(busy?32:cycle?30:curT>=15&&curT<26?30:15)){schedule();return}
-    const elapsed=Math.max(0,(now-last)/1000);
-    const dt=Math.max(.001,Math.min(.1,elapsed)); last=now;
+  const moves=() => animate&&(settings.s>0||!!cycle);
+  function frame(now,gap) {
+    if(!host||!cs) return false;
+    const v=settings,m=v.s/50,moving=moves();
+    const elapsed=gap/1000;
+    const dt=Math.max(.001,Math.min(.1,elapsed));
     const air=cycle?.tick(animate?Math.min(1,elapsed):0);
     if(air){
       gl.uniform4f(U.uBodies,air.sun.x,air.sun.y,air.moon.x,air.moon.y);
@@ -422,9 +415,15 @@ void main(){
     let fading=false; const k=1-Math.exp(-dt*11);
     for(let i=0;i<5;i++) for(let j=0;j<3;j++) { const d=tgt[i][j]-cs[i][j]; if(Math.abs(d)>.002) { cs[i][j]+=d*k; fading=true } else cs[i][j]=tgt[i][j] }
     draw(v);
-    if(moving||fading) raf=requestAnimationFrame(frame)
+    return moving||fading
   }
-  const schedule=() => { if(!raf&&host) raf=requestAnimationFrame(frame) };
+  const loop=effectLoop.create({
+    draw:frame,
+    resize:() => { fit(); loop.redraw() },
+    moving:moves,
+    // Leave more frame time for card transforms during gestures and spring motion.
+    interval:busy => busy? 32:effectRate(cycle||curT>=15&&curT<26? 30:15)
+  });
   /* one compiled program per effect, built the first time its tab is used; a failure falls back to the CSS background */
   function prog(t) {
     if(progs[t]) return progs[t];
@@ -439,9 +438,8 @@ void main(){
     } catch(e) { bad[t]=String(e&&e.message||e); return null }
   }
   function detach() {
-    pacer.reset();
-    if(raf) { cancelAnimationFrame(raf); raf=0 }
-    if(host) { host.removeAttribute('data-cycle'); host.removeAttribute('data-live'); try { ro.unobserve(host); io.unobserve(host) } catch(_) { } if(cv){cv.remove();cv.width=cv.height=1} host=null }
+    loop.stop();
+    if(host) { host.removeAttribute('data-cycle'); host.removeAttribute('data-live'); if(cv){cv.remove();cv.width=cv.height=1} host=null }
   }
 
   const isLandscape=t=>t===16||t===23||t===24||t===25||t===30||t===31||t===32||t===33||t===34||t===35||t===36||t===37;
@@ -492,14 +490,12 @@ void main(){
     if(window.CANVASFX) window.CANVASFX.stop();
     const h=root.classList.contains('pgm')? document.getElementById('pgbg'):document.getElementById('sc_bg');
     if(!h) return detach();
-    if(host!==h) { detach(); host=h; h.prepend(cv); h.setAttribute('data-live','1'); ro.observe(h); io.observe(h); vis=true }
+    if(host!==h) { detach(); host=h; h.prepend(cv); h.setAttribute('data-live','1'); loop.watch(h) }
     h.toggleAttribute('data-cycle',!!cycle);
-    if(U!==progs[program].u) { pacer.reset(); gl.useProgram(progs[program].pr); U=progs[program].u; curT=tp }
+    if(U!==progs[program].u) { gl.useProgram(progs[program].pr); U=progs[program].u; curT=tp }
     tgt=palette(t); if(!cs) cs=tgt.map(a => a.slice());
     settings=cur();animate=animOn();
-    if(!animate||!settings.s)pacer.reset();
-    if(!raf) last=performance.now();
-    fit(); schedule()
+    fit(); loop.redraw()
   }
 
   /* ---- panel in the studio: three sliders for whichever effect tab is active ---- */
@@ -542,10 +538,7 @@ void main(){
     build(); applyCss(); useSky(); label();
     window.showcaseWeather?.sync({
       host:document.getElementById(root.classList.contains('pgm')?'pgbg':'sc_bg'),
-      dynamic:!!cycle,animate:animOn(),accent:tokens()?.['--color-accent'],gust,
-      scale:(w,h)=>effectScale(13,w,h),
-      suspended:()=>renderActivity.suspended,
-      busy:()=>renderActivity.scrolling||SC.drag||SC.goal!=null
+      dynamic:!!cycle,animate:animOn(),accent:tokens()?.['--color-accent'],gust
     });
   }
   mq?.addEventListener('change',event=>{reduceMotion=event.matches;sync()});

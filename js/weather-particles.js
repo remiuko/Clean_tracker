@@ -114,27 +114,26 @@ export function createWeather(onError) {
     cursor = vector();
   let config,
     images,
-    visible = false,
-    frame = 0,
-    last = 0,
     elapsed = 0,
-    wind = 0,
-    dirty = true;
+    wind = 0;
   let width = 0,
     height = 0,
     scale = 1,
     until = 0;
   const events = new AbortController();
-  const resize = new ResizeObserver(fit);
-  const intersection = new IntersectionObserver((entries) => {
-    visible = entries[entries.length - 1].isIntersecting;
-    schedule();
+  const loop = effectLoop.create({
+    draw: tick,
+    resize: fit,
+    interval: (busy) => (busy ? 63 : effectRate(31)),
+    moving: () => config.animate,
+    wake: () => loop.redraw(),
+    error: onError,
   });
   function fit() {
     const w = config.host.clientWidth,
       h = config.host.clientHeight;
     if (!w || !h) return;
-    const ratio = config.scale(w, h);
+    const ratio = effectScale(13, w, h) * effectLoop.scale;
     if (w === width && h === height && ratio === scale) return;
     for (const p of particles) {
       for (const v of [p.position, p.home]) {
@@ -148,50 +147,29 @@ export function createWeather(onError) {
     canvas.width = Math.ceil(w * ratio);
     canvas.height = Math.ceil(h * ratio);
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    dirty = true;
-    schedule();
+    loop.redraw();
   }
   function pointer(e) {
-    if (!visible || !config.animate || !config.interactive || e.target.closest?.('.scsb,dialog')) return;
+    if (!loop.visible || !config.animate || !config.interactive || e.target.closest?.('.scsb,dialog')) return;
     const box = canvas.getBoundingClientRect();
     cursor.x = e.clientX - box.left;
     cursor.y = e.clientY - box.top;
     if (cursor.x >= 0 && cursor.x <= width && cursor.y >= 0 && cursor.y <= height)
       until = performance.now() + 720;
   }
-  function schedule() {
-    if (!visible || !width || events.signal.aborted || config.suspended()) {
-      if (frame) cancelAnimationFrame(frame);
-      frame = last = 0;
-    } else if (!frame && (config.animate || dirty)) frame = requestAnimationFrame(tick);
-  }
-  function tick(now) {
-    frame = 0;
-    if (config.suspended()) {
-      last = 0;
-      return;
-    }
-    if (!dirty && now - last < (config.busy() ? 63 : 31)) return schedule();
-    const dt = last && config.animate ? Math.min(0.08, (now - last) / 1000) : 0;
+  function tick(now, gap) {
+    const dt = config.animate ? Math.min(0.08, gap / 1000) : 0;
     elapsed += dt;
-    last = config.animate ? now : 0;
     wind += (config.wind - wind) * (dt ? 1 - Math.exp(-4 * dt) : 1);
-    const active = config.interactive && config.animate && now < until;
-    try {
-      draw(dt, active ? cursor : null);
-    } catch {
-      onError();
-      return;
-    }
-    dirty = false;
-    schedule();
+    draw(dt, config.interactive && config.animate && now < until ? cursor : null);
+    return config.animate;
   }
   function draw(dt, pointer) {
     const { mode, density } = config,
       profile = profiles[mode];
     const count = Math.max(
       4,
-      Math.round((profile.count * Math.min(1.6, Math.max(0.28, (width * height) / 1e6)) * density) / 100),
+      Math.round((effectDetail(profile.count) * Math.min(1.6, Math.max(0.28, (width * height) / 1e6)) * density) / 100),
     );
     if (particles.length > count) particles.length = count;
     while (particles.length < count) particles.push(spawn(width, height));
@@ -272,29 +250,21 @@ export function createWeather(onError) {
       if (prev?.mode !== next.mode) particles.length = 0;
     }
     if (prev?.host !== next.host) {
-      resize.disconnect();
-      intersection.disconnect();
       next.host.append(canvas);
-      visible = false;
       until = 0;
-      resize.observe(next.host);
-      intersection.observe(next.host);
+      loop.watch(next.host);
     }
-    dirty = true;
     fit();
-    schedule();
+    if (width) loop.redraw();
   }
   function destroy() {
     events.abort();
-    cancelAnimationFrame(frame);
-    resize.disconnect();
-    intersection.disconnect();
+    loop.stop();
     canvas.remove();
     canvas.width = canvas.height = 0;
   }
   for (const type of ['pointerdown', 'pointermove'])
     document.addEventListener(type, pointer, { passive: true, capture: true, signal: events.signal });
-  window.addEventListener('shelf-motion-activity', schedule, { signal: events.signal });
   function fade(value) {
     const next = value.toFixed(2);
     if (canvas.style.getPropertyValue('--fall') !== next) canvas.style.setProperty('--fall', next);

@@ -2,7 +2,7 @@
  * https://github.com/SardineFish/raindrop-fx
  * Keeps the window.CODROPS_RAIN name so 20-fx-controls.js needs no changes. */
 const LIB=new URL('./vendor/raindrop-fx@1.0.8/bundle/index.js',import.meta.url).href;
-let loading=null,fx=null,canvas=null,host=null,key='',settings={s:50,i:50,d:0},motion=true,frameId=0,freeze=0,timer=0;
+let loading=null,fx=null,canvas=null,host=null,key='',settings={s:50,i:50,d:0},motion=true,freeze=0,timer=0;
 const load=()=>loading||(loading=new Promise((ok,no)=>{const s=document.createElement('script');s.src=LIB;s.crossOrigin='anonymous';s.onload=()=>ok(window.RaindropFX);s.onerror=()=>{s.remove();loading=null;no(new Error('raindrop-fx did not download'))};document.head.appendChild(s)}));
 const target=()=>document.getElementById(document.documentElement.classList.contains('pgm')?'pgbg':'sc_bg');
 let palette=null;
@@ -72,42 +72,36 @@ function tune(){
   if(!fx)return;
   const i=settings.i/100,s=Math.max(.2,settings.s/50),o=fx.options;
   o.spawnInterval=[.08/(.3+i*1.4)/s,.2/(.3+i*1.4)/s];
-  o.spawnLimit=Math.round(200+900*i);
+  o.spawnLimit=Math.round(effectDetail(200+900*i));
   // Keep the glass texture at a consistent apparent size on dense displays.
   o.spawnSize=[35*scale,85*scale];
   o.dropletSize=[14*scale,32*scale];
-  o.dropletsPerSeconds=Math.round(80+460*i);
+  o.dropletsPerSeconds=Math.round(effectDetail(80+460*i));
   o.gravity=2400*s*scale;
   canvas.style.filter='brightness('+(1-settings.d/100*.6).toFixed(2)+')';
 }
 // raindrop-fx 1.0.8 loads assets every time start() runs. Initialise
 // once, then drive its update() from elapsed time.
-let visible=false,last=0,frozen=false,scale=1;
+let visible=false,frozen=false,scale=1;
 const canPaint=()=>enabled&&visible&&!renderActivity.suspended;
-const pacer=createEffectPacer();
-function frame(now){
-  frameId=0;
-  if(!fx||!canPaint())return;
-  const busy=renderActivity.scrolling||SC.drag||SC.goal!=null;
-  pacer.sample(now,busy);
-  if(now-last>=pacer.interval(busy?32:16)){
+const loop=effectLoop.create({
+  interval:busy=>busy?32:16,
+  draw(now,gap){
+    if(!fx||!canPaint())return false;
     // Keep drop speed consistent when scrolling halves the frame rate.
-    const dt=last?Math.min(.075,(now-last)*.0018):.03;
-    last=now;
-    fx.update({dt,total:now/1000})
-  }
-  frameId=requestAnimationFrame(frame)
-}
+    fx.update({dt:gap?Math.min(.075,gap*.0018):.03,total:now/1000});
+    return true
+  },
+  error(e){console.warn('Rain stopped:',e);scrap()}
+});
 function play(){
-  if(!fx||!canPaint()||frameId||frozen)return;
-  frameId=requestAnimationFrame(frame);
+  if(!fx||!canPaint()||loop.running||frozen)return;
+  loop.start();
   if(!motion||settings.s===0)freeze=setTimeout(()=>{frozen=true;pause()},1500)
 }
 function pause(){
-  last=0;
   clearTimeout(freeze);
-  cancelAnimationFrame(frameId);
-  frameId=0
+  loop.pause()
 }
 const io=new IntersectionObserver(entries=>{
   for(const entry of entries)if(entry.target===host)visible=entry.isIntersecting;
@@ -116,8 +110,7 @@ const io=new IntersectionObserver(entries=>{
 /* The library is created once and then updated: rebuilding it on every colour change left a black screen */
 let size='',busy=false,again=false;
 function dispose(){
-  pacer.reset();
-  cancelBlend();pause();io.disconnect();visible=false;
+  cancelBlend();pause();loop.stop();io.disconnect();visible=false;
   canvas?.remove();host=null;key='';frozen=false
 }
 function scrap(){dispose();if(canvas)canvas.remove();fx=canvas=null;size=''}

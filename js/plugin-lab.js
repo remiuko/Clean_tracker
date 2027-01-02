@@ -19,7 +19,11 @@ function preview(){
   addEventListener('message',event=>{
     if(event.source!==parent || !event.ports[0])return
     const port=event.ports[0]
-    let {source,playing,accent,speed}=event.data
+    let {source,playing,accent,speed,high}=event.data
+    // Backgrounds cover the page, so they follow the quality setting and ease off when drawing is slow.
+    let detail=1, cost=0, sent=0
+    const density=()=>!event.data.background?Math.min(2,devicePixelRatio):
+      Math.min(high?2:1,devicePixelRatio,Math.sqrt(4e6/Math.max(1,innerWidth*innerHeight)))*detail
     let worker, timeout, pending=false, stopped=false, dirty=true, t=0, last=0
     function fail(reason){
       stopped=true
@@ -70,8 +74,13 @@ function preview(){
         clearTimeout(timeout)
         pending=false
         if(first){port.postMessage(null);first=false}
+        if(event.data.background&&playing&&!event.data.covers){
+          const spent=performance.now()-sent
+          cost=cost?cost*.9+spent*.1:spent
+          if(cost>40&&detail>.5){detail=detail>.8?.75:.5;cost=0}
+        }
         if(dirty||playing){
-          if(event.data.background&&playing)setTimeout(()=>requestAnimationFrame(paint),24)
+          if(event.data.background&&playing)setTimeout(()=>requestAnimationFrame(paint),high?0:24)
           else requestAnimationFrame(paint)
         }
       }
@@ -81,9 +90,10 @@ function preview(){
         last=now
         dirty=false
         pending=true
-        const message={covers:event.data.covers,w:event.data.covers?192:innerWidth||640,h:event.data.covers?288:innerHeight||280,t,pointer,accent,titles,scale:event.data.background?1:Math.min(2,devicePixelRatio)}
+        const message={covers:event.data.covers,w:event.data.covers?192:innerWidth||640,h:event.data.covers?288:innerHeight||280,t,pointer,accent,titles,scale:density()}
         if(first)message.canvas=offscreen
         timeout=setTimeout(()=>fail('Drawing timed out. Edit the code and run again.'),3000)
+        sent=performance.now()
         worker.postMessage(message,first?[offscreen]:[])
       }
       function invalidate(){
@@ -118,7 +128,9 @@ function preview(){
           port.postMessage({thumbnail})
           return
         }
-        ;({playing,accent,speed}=data)
+        ;({playing,accent,speed,high}=data)
+        detail=1
+        cost=0
         invalidate()
       }
       if(event.data.background)paint(performance.now())
@@ -253,12 +265,13 @@ function effectTarget(target,label){
     const {port1:port,port2}=new MessageChannel()
     const root=document.documentElement
     let visible=target==='background',unmount,overlay
-    const options=()=>({playing:visible&&!document.hidden&&root.classList.contains('fx-anim'),accent:row.ink,speed:Number(row.speed)})
-    let motion
+    const options=()=>({playing:visible&&!document.hidden&&root.classList.contains('fx-anim'),high:root.classList.contains('high-quality'),accent:row.ink,speed:Number(row.speed)})
+    let motion,quality
     function sync(){
       const settings=options()
-      if(settings.playing===motion)return
+      if(settings.playing===motion&&settings.high===quality)return
       motion=settings.playing
+      quality=settings.high
       port.postMessage(settings)
     }
     const observer=new MutationObserver(sync)

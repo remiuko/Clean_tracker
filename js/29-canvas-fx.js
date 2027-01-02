@@ -1,7 +1,7 @@
 /* Manhwa shelf - canvas effects: Topology, Halo Ring, Signature Flow, Warp, Lava (no libraries, works offline) */
 (() => {
   const TYPES=[7,8,11,13,14],TAU=Math.PI*2,root=document.documentElement;
-  let host=null,cv=null,x=null,type=0,raf=0,last=0,time=0,W=0,H=0,S=null,vals={s:50,i:50,d:0},moving=true,visible=true,ro=null,io=null,pal=[];
+  let host=null,cv=null,x=null,type=0,time=0,W=0,H=0,S=null,vals={s:50,i:50,d:0},moving=true,pal=[];
   // Use the target colours directly. Sampling CSS during its transition adds a second delay.
   let cur=null,goal=null,seen='',blending=false;
   const paint4=()=>{pal=cur.map(c=>'rgb('+c.map(Math.round).join(',')+')')};
@@ -179,7 +179,7 @@
 
   const DRAW={7:topology,8:halo,13:flow,14:warp,11:lava};
   const animated=()=>moving&&vals.s>0;
-  const running=()=>host&&visible&&!renderActivity.suspended;
+  const running=()=>host&&loop.visible&&!renderActivity.suspended;
   // Locations follow each effect's geometry. Keep the existing frame clock
   // and colour interpolation, including while a transition is interrupted.
   const lights={
@@ -206,11 +206,10 @@
     }
     DRAW[type](dt);
   }
-  const pacer=createEffectPacer();
   function fit(){
     if(!host)return false;
     const w=host.clientWidth,h=host.clientHeight;if(w<2||h<2)return false;
-    const k=effectScale(type,w,h)*(type===7?1:pacer.scale),cw=Math.round(w*k),ch=Math.round(h*k);
+    const k=effectScale(type,w,h)*(type===7?1:effectLoop.scale),cw=Math.round(w*k),ch=Math.round(h*k);
     if(cw===cv.width&&ch===cv.height&&K===k&&W===(type===7?cw:w))return false;
     cv.width=cw;cv.height=ch;K=k;
     if(type===7||W!==w||H!==h)S=null;
@@ -220,27 +219,25 @@
     else{W=w;H=h;x.setTransform(cw/w,0,0,ch/h,0,0)}
     return true;
   }
-  function frame(now){
-    raf=0;if(!running())return;
-    const busy=renderActivity.scrolling||SC.drag||SC.goal!=null;
-    if(animated()&&pacer.sample(now,busy)&&type!==7)fit();
-    else if(now-last<pacer.interval(busy?48:32)){raf=requestAnimationFrame(frame);return}
-    const sec=Math.min(.1,(now-(last||now-33))/1000),sp=animated()?vals.s/50:0;last=now;
-    const fading=ease(sec);
-    time+=sec*sp;
-    if(sp||fading||(S&&S.warm))paint(sec*30*sp);
-    if(sp||fading||S?.warm)raf=requestAnimationFrame(frame);
-  }
+  const loop=effectLoop.create({
+    interval:busy=>busy?48:effectRate(32),
+    moving:animated,
+    resize(){if(fit()&&running())paint(0)},
+    wake:play,
+    draw(now,gap){
+      const sec=Math.min(.1,(gap||33)/1000),sp=animated()?vals.s/50:0,fading=ease(sec);
+      time+=sec*sp;
+      if(sp||fading||S?.warm)paint(sec*30*sp);
+      return !!(sp||fading||S?.warm)
+    }
+  });
   function play(){
-    if(raf||!running())return;
-    last=0;
+    if(loop.running||!running())return;
     if(!animated()&&!blending){paint(0);if(!S?.warm)return}
-    raf=requestAnimationFrame(frame)
+    loop.start()
   }
   function stop(){
-    pacer.reset();
-    if(raf)cancelAnimationFrame(raf);raf=0;
-    if(ro)ro.disconnect();if(io)io.disconnect();
+    loop.stop();
     if(cv){cv.remove();cv.width=cv.height=1}
     litPalette=null;host=cv=x=S=null;type=W=H=0;cur=goal=null;seen='';
   }
@@ -250,17 +247,14 @@
     if(!el)return stop();
     const density=vals.i;
     vals=Object.assign({s:50,i:50,d:0},values||{});moving=!!animate;
-    if(!animated())pacer.reset();
     if(host!==el||type!==+t){
-      const keep=cur,was=goal,raw=seen;stop();cur=keep;goal=was;seen=raw;host=el;type=+t;visible=true;
+      const keep=cur,was=goal,raw=seen;stop();cur=keep;goal=was;seen=raw;host=el;type=+t;
       cv=document.createElement('canvas');cv.className='cfx';cv.setAttribute('aria-hidden','true');x=cv.getContext('2d');el.appendChild(cv);
-      ro=new ResizeObserver(()=>{if(fit()&&running()){if(raf)paint(0);else play()}});ro.observe(el);
-      io=new IntersectionObserver(e=>{visible=e[e.length-1].isIntersecting;play()});io.observe(el);
+      loop.watch(el);
     }else if(density!==vals.i)S=null;
     cv.style.opacity=(1-vals.d/100*.75).toFixed(2);
     readPal(tokens);
     fit();play();
   }
-  addEventListener('shelf-motion-activity',play);
   window.CANVASFX={sync,stop};
 })();

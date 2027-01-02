@@ -257,7 +257,7 @@ html[data-skin='main'] {
     @media (prefers-contrast: no-preference) and (forced-colors: none) {
       html[data-skin='main']:not(.wmx-busy, .light-device) {
         --pane-fill: color-mix(in srgb, var(--surf) 88%, transparent);
-        --pane-filter: blur(22px) saturate(1.25);
+        --pane-filter: blur(var(--glass-blur, 22px)) saturate(var(--glass-tone, 1.25));
       }
       html[data-skin='main'][data-mode='light']:not(.wmx-busy, .light-device) {
         --pane-fill: rgb(255 255 255 / 0.92);
