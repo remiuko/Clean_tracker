@@ -1,6 +1,6 @@
 // Run the production headless weather simulation without a WebGL context.
 import assert from 'node:assert/strict';
-import { createSky } from '../js/weather-sky.js';
+import { createSky } from '../js/visuals/sky/weather.js';
 
 let stamp, condition;
 const sky = createSky((m, c) => {

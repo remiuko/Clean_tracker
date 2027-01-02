@@ -824,8 +824,7 @@ const scJ=(k,d) => {
   }
 };
 
-const SC_VALID_TPL=[5,6,7,8,11,13,14,16,20,26,29,33,34];
-const SCP={ tpl: SC_VALID_TPL.includes(+scLs('sc.tpl'))? +scLs('sc.tpl'):13,pal: scJ('sc.pal2',{}),tok: null };
+const SCP={ tpl: VISUALS.has(+scLs('sc.tpl'))? +scLs('sc.tpl'):VISUALS.first,pal: scJ('sc.pal2',{}),tok: null };
 SCP.rg=scJ('sc.rg',{});
 SCP.ov=scJ('sc.ov',{});
 
@@ -1031,98 +1030,13 @@ async function scBatch(items,force=false,replace=false){
   }
   $('#focalProgress').textContent=(items.length-skipped-failed)+' analysed · '+skipped+' custom kept'+(failed?' · '+failed+' unavailable':'');
 }
-/* templates */
-
-const svgUri=s => 'data:image/svg+xml,'+encodeURIComponent(s);
-
-
-const WISP_D=['M-60 330C180 110 380 400 640 210S960 40 1080 120','M-60 360C220 190 420 410 700 250S980 110 1080 170'];
-
-const wispUri=c => svgUri(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 400' preserveAspectRatio='none'><defs><filter id='b' x='-20%' y='-20%' width='140%' height='140%'><feGaussianBlur stdDeviation='12'/></filter></defs><g filter='url(#b)' fill='none' stroke='${c}' stroke-linecap='round' opacity='.55'><path d='${WISP_D[0]}' stroke-width='16'/><path d='${WISP_D[1]}' stroke-width='5'/></g></svg>`);
-
-const WISP=`<svg class="wisp" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true"><path d="${WISP_D[0]}" stroke-width="16"/><path d="${WISP_D[1]}" stroke-width="5" opacity=".6"/></svg>`;
-
-/* Sky: swirling cloud look. Three self-contained SVG layers (palette-neutral white rims, black shading, stars) blended over palette-coloured gradients. */
-const skyArm=(cx,cy,R,ph,turns) => {
-  let d='';
-  for(let i=0;i<=64;i++) {
-    const t=i/64,a=ph+t*turns*6.2832,r=R*Math.pow(1-t,.85)+5;
-    d+=(i? 'L':'M')+(cx+r*Math.cos(a)).toFixed(1)+' '+(cy+r*.8*Math.sin(a)).toFixed(1)
-  }
-  return d
-};
-
-const skyArms=(cx,cy,R,n,off,sw,op,col) => Array.from({ length: n },(_,k) => `<path d='${skyArm(cx,cy,R,off+k*6.2832/n,1.15)}' stroke='${col}' stroke-width='${sw}' stroke-opacity='${op}'/>`).join('');
-
-const SKY_HEAD="<svg xmlns='http://www.w3.org/2000/svg' width='1400' height='700' viewBox='0 0 1400 700'>";
-
-const SKY_RIM=svgUri(SKY_HEAD+`<defs><filter id='w' x='0' y='0' width='100%' height='100%' color-interpolation-filters='sRGB'><feTurbulence type='fractalNoise' baseFrequency='.0024 .0075' numOctaves='3' seed='4' stitchTiles='stitch' result='wp'/><feTurbulence type='fractalNoise' baseFrequency='.0032 .011' numOctaves='3' seed='11' stitchTiles='stitch' result='nz'/><feDisplacementMap in='nz' in2='wp' scale='300' xChannelSelector='R' yChannelSelector='G' result='d'/><feColorMatrix in='d' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 2.6 0 0 0 -1.15'/><feGaussianBlur stdDeviation='9'/></filter><filter id='e' x='0' y='0' width='100%' height='100%' color-interpolation-filters='sRGB'><feTurbulence type='fractalNoise' baseFrequency='.0024 .0075' numOctaves='3' seed='4' stitchTiles='stitch' result='wp'/><feTurbulence type='fractalNoise' baseFrequency='.0032 .011' numOctaves='3' seed='11' stitchTiles='stitch' result='nz'/><feDisplacementMap in='nz' in2='wp' scale='300' xChannelSelector='R' yChannelSelector='G' result='d'/><feColorMatrix in='d' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0' result='a'/><feComponentTransfer in='a' result='b'><feFuncA type='table' tableValues='0 0 0 0 .3 1 .3 0 0 0 0'/></feComponentTransfer><feTurbulence type='fractalNoise' baseFrequency='.0035 .005' numOctaves='1' seed='2' stitchTiles='stitch' result='pt'/><feColorMatrix in='pt' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 5 0 0 0 -3.1' result='pm'/><feComposite in='b' in2='pm' operator='in'/><feGaussianBlur stdDeviation='1.6'/></filter></defs><rect width='100%' height='100%' filter='url(#w)' opacity='.14'/><rect width='100%' height='100%' filter='url(#e)' opacity='.9'/></svg>`);
-
-const SKY_SHADE=svgUri(SKY_HEAD+`<defs><filter id='s' x='0' y='0' width='100%' height='100%' color-interpolation-filters='sRGB'><feTurbulence type='fractalNoise' baseFrequency='.0016 .0048' numOctaves='3' seed='21' stitchTiles='stitch' result='w'/><feTurbulence type='fractalNoise' baseFrequency='.0026 .0072' numOctaves='2' seed='14' stitchTiles='stitch' result='n'/><feDisplacementMap in='n' in2='w' scale='320' xChannelSelector='R' yChannelSelector='G' result='d'/><feColorMatrix in='d' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2 0 0 0 -.85'/><feGaussianBlur stdDeviation='14'/></filter><filter id='u' x='-30%' y='-30%' width='160%' height='160%'><feGaussianBlur stdDeviation='26' result='b'/><feTurbulence type='fractalNoise' baseFrequency='.008' numOctaves='2' seed='6' result='t'/><feDisplacementMap in='b' in2='t' scale='70' xChannelSelector='R' yChannelSelector='G'/></filter></defs><rect width='100%' height='100%' filter='url(#s)' opacity='.12'/><g fill='none' stroke-linecap='round' filter='url(#u)'>${skyArms(1010,300,300,4,.6,70,.06,'#000')}</g></svg>`);
-
-const SKY_STARS=svgUri(SKY_HEAD+"<defs><filter id='t' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='1' seed='8' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 90 0 0 0 -72'/></filter><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='.3' stop-color='#fff'/><stop offset='.75' stop-color='#000'/></linearGradient><mask id='m'><rect width='100%' height='100%' fill='url(#g)'/></mask></defs><rect width='100%' height='100%' filter='url(#t)' mask='url(#m)'/></svg>");
-
-const SKY_KF='@keyframes scsky{from{background-position:34% 45%,38% 45%,0 0,66% 45%,0 0,0 0}to{background-position:66% 45%,62% 45%,0 0,34% 45%,0 0,0 0}}';
-
-
-const SCT={
-  5: { css: 'var(--sk-stars,url("'+SKY_STARS+'")),var(--sk-rim,url("'+SKY_RIM+'")),radial-gradient(circle min(60vmax,430px) at 27% 70%,#fff 0,color-mix(in srgb,var(--color-highlight) 90%,#fff) 2.5%,color-mix(in srgb,var(--color-highlight) 70%,transparent) 7%,color-mix(in srgb,var(--color-highlight) 35%,transparent) 22%,transparent 46%),var(--sk-shade,url("'+SKY_SHADE+'")),radial-gradient(ellipse 60% 60% at 82% 22%,color-mix(in srgb,var(--color-primary) 90%,#000) 0,transparent 70%),linear-gradient(180deg,color-mix(in srgb,var(--color-primary) 85%,#000) 0%,var(--color-primary) 30%,color-mix(in srgb,var(--color-primary) 60%,var(--color-accent)) 55%,var(--color-accent) 80%,color-mix(in srgb,var(--color-accent) 80%,#000) 100%)',x: 'background-size:cover,cover,auto,cover,auto,auto;background-repeat:no-repeat;background-position:34% 45%,38% 45%,0 0,66% 45%,0 0,0 0;background-blend-mode:screen,screen,normal,multiply,normal,normal;animation:scsky 90s ease-in-out infinite alternate;' },
-  6: { css: 'linear-gradient(180deg,color-mix(in srgb,var(--color-primary) 48%,#07111d) 0%,color-mix(in srgb,var(--color-secondary) 55%,#101b29) 52%,color-mix(in srgb,var(--bg-base) 82%,#03080f) 100%)',x: 'background-size:100% 100%;background-repeat:no-repeat;background-position:center;' },
-  7: { css: 'var(--bg-base)' },
-  8: { css: 'var(--bg-base)' },
-  13: { css: 'linear-gradient(#020204,color-mix(in srgb,var(--color-primary) 42%,#000))' },
-  14: { css: 'color-mix(in srgb,var(--bg-base) 20%,#000)' },
-  11: { css: 'var(--bg-base)' },
-  20: { css: 'radial-gradient(ellipse at 30% 70%,var(--color-highlight),var(--color-secondary) 22%,var(--color-accent) 48%,var(--bg-base))' },
-  26: { css: 'url("assets/starwater.jpg?v=2") center/cover no-repeat' },
-  16: { css: 'url("assets/kame-pastel.webp") center/cover no-repeat' },
-  29: { css: 'radial-gradient(circle at 50% 50%,#030306 16%,color-mix(in srgb,var(--color-highlight) 58%,transparent) 18%,color-mix(in srgb,var(--color-accent) 42%,transparent) 26%,color-mix(in srgb,var(--color-primary) 24%,transparent) 42%,var(--bg-base) 68%)' },
-  33: { css: 'url("assets/astral-blade.webp") center/cover no-repeat' },
-  34: { css: 'url("assets/desert-dunes.webp") center/cover no-repeat' },
-};
-
+/* Effects and backgrounds come from js/visuals: their menu buttons, and the CSS each one falls back to. */
 (() => {
-  const s=document.createElement('style');
-  s.textContent=Object.entries(SCT).map(([k,t]) => `.sctb[data-t="${k}"]:not([data-live]){background:${t.css};${t.x||''}}`).join('')+SKY_KF;
-  document.head.appendChild(s)
-})();
-
-/* Bake the sky layers to small bitmaps once (iPad Safari then scrolls cheap bitmaps instead of re-running SVG filters). Falls back to the inline SVGs if anything fails. */
-(() => {
-  const bake=(uri,w,h) => new Promise(res => {
-    const im=new Image();
-    im.onload=() => {
-      try {
-        const c=document.createElement('canvas'),x=c.getContext('2d');
-        c.width=w;c.height=h;
-        x.drawImage(im,0,0,w,h);
-        const d=x.getImageData(0,0,w,h).data;
-        let a=0;
-        for(let i=3;i<d.length;i+=64) a+=d[i];
-        if(!a) return res(null);
-        c.toBlob(b => res(b? URL.createObjectURL(b):null),'image/png')
-      } catch(e) { res(null) }
-    };
-    im.onerror=() => res(null);
-    im.src=uri
-  });
-  const go=async () => {
-    for(const [k,u] of [['--sk-rim',SKY_RIM],['--sk-shade',SKY_SHADE],['--sk-stars',SKY_STARS]]) {
-      const b=await bake(u,1600,800);
-      if(b) document.documentElement.style.setProperty(k,'url("'+b+'")')
-    }
-  };
-  /* Only bake when the Sky template is in use (it cost ~0.6s of main-thread time on every launch). */
-  let baked=false;
-  window.skyBake=() => {
-    if(baked)return;
-    (window.requestIdleCallback||(f => setTimeout(f,400)))(()=>{
-      if(baked||SCP.tpl!==5||document.querySelector('#sc_bg[data-live],#pgbg[data-live]'))return;
-      baked=true;
-      go()
-    })
-  };
-  if(SCP.tpl===5) window.skyBake()
+  const style=document.createElement('style');
+  style.textContent=VISUALS.css();
+  document.head.appendChild(style);
+  $('#sc_tabs').innerHTML=VISUALS.menu('effects');
+  $('#sc_backgrounds').innerHTML=VISUALS.menu('backgrounds')
 })();
 const scCr=(a,b)=>{const x=scRel(a),y=scRel(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
 /* apply */
@@ -1138,7 +1052,7 @@ function scApply(p) {
   if(scAtmos.enabled){
     scAtmos.scene=SCP.pal[scCurrent()?.id]?.focal?.scene||null;
     const raw=scAtmos.scene?.tpl;
-    const effect=SC_VALID_TPL.includes(raw)?raw:scAtmos.manual;
+    const effect=VISUALS.has(raw)?raw:scAtmos.manual;
     if(effect!==SCP.tpl)return scSetTpl(effect,false);
   }
   scNotify()
@@ -1188,20 +1102,17 @@ function scTheme(m){
   apply(scCustom(id)||SCP.pal[id]);
   scPalette(m).then(()=>apply(scCustom(id)||SCP.pal[id])).catch(scUpdatePanel);
 }
-// The background picker is also the registry of scenes that require artwork.
-function scNeedsArtwork(n) {
-  const id=Number(n);
-  return !!document.querySelector(`#sc_backgrounds [data-tp="${id}"],#sc_tabs [data-artwork][data-tp="${id}"]`);
-}
 function scSetTpl(n,fade) {
-  // Keep the online preference intact while temporarily showing Sky.
-  const fallback=!navigator.onLine&&scNeedsArtwork(n);
-  if(fallback)n=5;
+  // Offline, show one that needs no artwork for now and keep the saved choice.
+  const fallback=!navigator.onLine&&VISUALS.get(n).artwork;
+  if(fallback)n=VISUALS.offline;
   SCP.tpl=n;
-  if(n===5&&window.skyBake) skyBake();
+  const visual=VISUALS.get(n);
+  visual.chosen?.();
   if(!scAtmos.enabled&&!fallback){scAtmos.manual=n;scLs('sc.tpl',String(n))}
   for(const e of [$('#sc_bg'),$('#sc_mock')]) {
     e.dataset.t=n;
+    e.dataset.kind=visual.kind;
     if(fade&&e.animate) e.animate([{ opacity: .15 },{ opacity: 1 }],{ duration: 800,easing: 'ease' })
   }
 
@@ -1212,9 +1123,9 @@ function scSetTpl(n,fade) {
 function scExport() {
   const T=SCP.tok;
   if(!T) return '';
-  const t=SCT[SCP.tpl],q=s => s.replace(/\n$/,'');
+  const t=VISUALS.get(SCP.tpl),q=s => s.replace(/\n$/,'');
 
-  return q(`:root {\n${Object.entries(T).map(([k,v]) => `  ${k}: ${v};`).join('\n')}\n}\n\n/* Put your content inside .hero-bg. */\n.hero-bg {\n  position: relative;\n  isolation: isolate;\n  overflow: hidden;\n  color: var(--text-primary);\n  background-color: var(--bg-base);\n  background: ${t.css};\n${t.x? '  '+t.x.split(';').filter(Boolean).join(';\n  ')+';\n':''}}\n.hero-bg > * { position: relative; z-index: 1; }\n${false? `.hero-bg::after {\n  content: "";\n  position: absolute;\n  inset: 0;\n  z-index: 0;\n  pointer-events: none;\n  mix-blend-mode: screen;\n  background: url("${wispUri(T['--color-highlight'])}") center / 100% 100% no-repeat;\n}\n`:''}`)
+  return q(`:root {\n${Object.entries(T).map(([k,v]) => `  ${k}: ${v};`).join('\n')}\n}\n\n/* Put your content inside .hero-bg. */\n.hero-bg {\n  position: relative;\n  isolation: isolate;\n  overflow: hidden;\n  color: var(--text-primary);\n  background-color: var(--bg-base);\n  background: ${t.fallback};\n${t.fallbackSize? '  '+t.fallbackSize.split(';').filter(Boolean).join(';\n  ')+';\n':''}}\n.hero-bg > * { position: relative; z-index: 1; }\n`)
 }
 
 async function scCopy(txt,done) {
@@ -1321,7 +1232,6 @@ async function scCopy(txt,done) {
 })();
 
 (() => {
-  for(const id of ['#sc_bg','#sc_mock']) $(id).insertAdjacentHTML('afterbegin',WISP);
 
   $('#panelAuto').onclick=()=>{
     scLiving=!scLiving;
@@ -1337,12 +1247,13 @@ async function scCopy(txt,done) {
     else {scNotify();scTheme(scCurrent())}
   };
   function updateConnection(){
-    for(const b of document.querySelectorAll('#sc_backgrounds [data-tp],#sc_tabs [data-artwork]')){
+    for(const b of document.querySelectorAll('[data-tp]')){
+      if(!VISUALS.get(b.dataset.tp).artwork)continue;
       b.disabled=!navigator.onLine;
       b.title=b.disabled?'Available online':'';
     }
-    const choice=SC_VALID_TPL.includes(scAtmos.scene?.tpl)?scAtmos.scene.tpl:scAtmos.manual;
-    if(scNeedsArtwork(choice))scSetTpl(choice,false);
+    const choice=VISUALS.has(scAtmos.scene?.tpl)?scAtmos.scene.tpl:scAtmos.manual;
+    if(VISUALS.get(choice).artwork)scSetTpl(choice,false);
   }
   addEventListener('online',updateConnection);
   addEventListener('offline',updateConnection);

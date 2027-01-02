@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 
-const source=readFileSync(new URL('../js/island-light.js',import.meta.url),'utf8');
-const soften=runInNewContext(source+'\nsoftenNimbus',{self:{},importScripts(){}});
+const read=name=>readFileSync(new URL('../js/visuals/'+name,import.meta.url),'utf8');
+const source=read('engine/colour.js')+read('island/worker.js');
+const soften=runInNewContext(source+'\nsoftenNimbus',{self:{},importScripts(){},URL,location:{href:'https://example.test/worker.js?v=1'}});
 for(const [w,h] of [[1672,941],[2576,1449]]){
   const data=new Uint8ClampedArray(w*h*4).fill(100);
   const at=(x,y)=>4*(Math.round(y*h/941)*w+Math.round(x*w/1672));

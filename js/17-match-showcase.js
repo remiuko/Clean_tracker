@@ -12,7 +12,7 @@ html.pgm .main{background:transparent!important}
 /* merge: with Match showcase on, the showcase has no backdrop of its own; the page background shows straight through it */
 html.pgm .scbg,html.pgm .scbg.sctb{background:none!important;background-color:transparent!important}
 html.pgm .scbg::before{display:none!important}
-html.pgm .scbg>i,html.pgm .scbg>.wisp{display:none!important}
+html.pgm .scbg>i{display:none!important}
 html.pgm .scs{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
 html.pgm .scbg::after{background:linear-gradient(180deg,rgba(0,0,0,.26),rgba(0,0,0,0))!important}
 .um-hint{margin:6px 0 10px;font-size:12px;color:var(--t2)}
@@ -28,8 +28,7 @@ html.pgm .sctabs button[aria-pressed="true"]{border-color:var(--acc);color:var(-
 html.pgm .nums>div,html.pgm .ins>div{background:var(--sec-card)!important;border-color:var(--sec-line)!important}
 html.pgm .nums span,html.pgm .ins h3{color:var(--sec-text)!important}
 html.pgm .tile{background:color-mix(in srgb,var(--acc2) 22%,transparent)!important;color:var(--acc)!important}
-html.pgm .lnk{color:var(--acc)}
-@media (prefers-reduced-motion:reduce){#pgbg[data-t="5"]{animation:none!important}}`;
+html.pgm .lnk{color:var(--acc)}`;
   sty.id='pgm_vars';
   L.id='pgbg';
   L.className='sctb';
@@ -50,7 +49,8 @@ html.pgm .lnk{color:var(--acc)}
     root.classList.toggle('pgm',act);
     if(!act) { sty.textContent=''; return }
     for(const k in T) L.style.setProperty(k,T[k]);
-    L.dataset.t=String(typeof SCP!=='undefined'? SCP.tpl:1);
+    L.dataset.t=SCP.tpl;
+    L.dataset.kind=VISUALS.get(SCP.tpl).kind;
     const b=T['--bg-base'],pr=T['--color-primary'],se=T['--color-secondary'],ac=T['--color-accent'],hi=T['--color-highlight'],
       cr=(x,y) => typeof scCr==='function'? scCr(x,y):4.5,
       txt=c => cr(c,'#ffffff')>=cr(c,'#1a1c22')? '#ffffff':'#1a1c22',

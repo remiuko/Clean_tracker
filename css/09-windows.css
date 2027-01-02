@@ -20,7 +20,7 @@ dialog.wmx-on>header button{cursor:pointer}
 /* Only promote the window being moved. Keep scrolling native away from grips. */
 .wmx-moving{will-change:translate;transition:none!important}
 .wmx-moving>header,.wmx-moving>.wmx-bar{cursor:grabbing!important}
-html.wmx-busy :is(#pgbg,.sctb,.sctb>.wisp){animation-play-state:paused!important}
+html.wmx-busy :is(#pgbg,.sctb){animation-play-state:paused!important}
 dialog.wmx-on>header [data-window-size]{display:grid;place-items:center;width:32px;height:32px;flex:none;padding:0;margin:0;background:none;border:0;color:inherit}
 dialog.wmx-on>header [data-window-size]:focus-visible{outline:2px solid currentColor!important;outline-offset:-3px}
 dialog.wmx-on>header h3{min-width:0;overflow-wrap:anywhere}

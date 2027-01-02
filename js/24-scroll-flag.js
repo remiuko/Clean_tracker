@@ -58,13 +58,8 @@ document.documentElement.classList.toggle('light-device',lightDevice);
 function effectScale(type,w,h){
   const high=highEffectQuality();
   const dpr=window.devicePixelRatio||1;
-  // Give fine strokes more samples than full-screen gradients. Keep
-  // expensive cloud noise and drop refraction on their own smaller budgets.
-  const lines=type===13||type===14||type===11||type===26;
-  const budget=type===5?(high?2800000:1300000):
-    type===6?(high?2800000:1650000):
-    type===7?5600000:lines?(high?5000000:2450000):(high?4000000:2050000);
-  const limit=type===7||high?2:type===5?1.125:lines?1.6:1.4;
+  const detail=VISUALS.detail(type),budget=high?detail.high:detail.standard;
+  const limit=high?detail.highLimit||2:detail.limit;
   return Math.min(dpr,limit,2880/w,2880/h,Math.sqrt(budget*(lightDevice&&!high ? .72 : 1)/(w*h)));
 }
 

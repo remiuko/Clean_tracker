@@ -14,7 +14,7 @@ The repository is moving to one folder per part, a piece at a time. New code goe
 | Core | `js/core/` | library data and saving, pictures, shared events, the shared effects loop |
 | Screens | `js/screens/<name>/` | one screen: its state, drawing and styles. Library, title page, Showcase, reviews, rankings, trends, profile, settings |
 | Visuals | `js/visuals/<name>/` | one effect or background: drawing, still fallback, menu button, slider names, sharpness |
-| Themes | `themes/<name>/` | one theme: colours, artwork and styles |
+| Themes | `css/themes/<name>/` | one theme: colours, artwork and styles |
 | Plugins | their own repository | opened from the Plug-ins page |
 
 Rules between parts:
@@ -60,20 +60,36 @@ js/    loaded in numeric order - they share globals, so keep the order
 - 15-covers-find-dialog.js
 - 16-number-boxes.js
 - 17-match-showcase.js
-- 18-webgl-sky.js
 - 19-glass-header.js
-- sky-cycle.js adds opt-in Sky controls. weather-sky.js uses the headless AllWeatherJS module in js/vendor/allweatherjs and supplies a shader for the existing Sky context. The simulation and renderer load on demand.
 - showcase-weather.js connects Palette, Sky and the current background to the optional weather layer.
 - weather-particles.js is a lazy-loaded Canvas renderer. Its createWeather function returns update and destroy methods. The bundled Steerkit subset in js/vendor/steerkit handles firefly motion.
-- 20-fx-controls.js
 - 21-ui-pass.js
 - 22-window-manager.js
 - 23-notion-editor.js
+- visuals/ (effects and backgrounds, see below)
 - 24-scroll-flag.js (scroll state, the quality setting and `effectLoop`, the one animation loop for every effect)
-  - A new canvas effect is one drawing function in `DRAW` in 29-canvas-fx.js, and a new shader is one entry in `SH` in 20-fx-controls.js. Both get pausing, pacing, quality and clean-up without more code.
   - A new engine calls `effectLoop.create({draw, resize, interval})`, then `watch(host)`, `start()` and `stop()`. Do not call `requestAnimationFrame` yourself. Size its canvas with `effectScale(type,w,h)*effectLoop.scale`.
   - High performance means better looking. It reaches effects through `effectScale`, `effectRate` and `effectDetail`, and CSS through `html.high-quality`. Check with `python3 tests/effects.py`.
 - 25-showcase-add-tap.js
+
+## Effects and backgrounds (js/visuals/)
+
+Each one is a folder, and everything about it is in that folder: drawing, artwork, still fallback, menu button, slider names and sharpness.
+
+- To change one, edit its folder. To add one, make a folder with a `visual.js` and add its name to `list.js`. To remove one, delete the folder and its line. The menu, sliders, offline files and quality setting follow on their own. Anyone who had a removed one selected gets the first in the list.
+- Raise `VISUALS_VERSION` in `list.js`, and the matching `?v=` numbers in `index.html` and `sw.js`, when any file in `js/visuals/` changes.
+- `engine/registry.js` explains what goes in a `visual.js`. Ids are saved in people's settings and palettes, so never change or reuse one.
+- Copy the closest existing one: `warp` or `lava` for a 2D canvas, `fluid` or `eclipse` for a shader, `sand-dunes` for a painting that recolours, `rain` for one that brings its own engine.
+- Pausing, frame rate, quality, clean-up and palette fades are shared. Don't call `requestAnimationFrame`.
+
+| engine/ file | Does |
+|---|---|
+| `registry.js` | the register, and what each setting in a `visual.js` means |
+| `controls.js` | sliders, the Animate setting, and picking the engine to draw with |
+| `canvas.js`, `shader.js`, `landscape.js` | draw each kind. The comment at the top of each explains its options |
+| `light.js`, `colour.js`, `grade-worker.js` | lighting and recolouring for paintings |
+
+Check with `node --test tests/visuals.mjs`, then `python3 tests/performance.py`.
 
 ## Themes
 - js/shelf-editions.js supplies the illustrated catalogue, artwork paths and navigation inset. js/07-settings-theme-data.js handles the picker and remembers each painting’s Fit, Fill or Plain choice in local storage.

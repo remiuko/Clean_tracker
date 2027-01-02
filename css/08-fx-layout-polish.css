@@ -40,15 +40,8 @@ html.pgm .scbg.sctb{box-shadow:none!important;filter:none!important}
 html:root #sc #sc_bg[data-live][data-gl].sctb[data-t],html:root #pgbg[data-live][data-gl].sctb[data-t]{animation:none!important}
 html.pgm .scbg .fxcv{display:none}
 /* animation: off = completely still, on = slow drift */
-@keyframes fxd1{from{background-position:25% 35%,0 0;background-size:130% 130%,auto}to{background-position:75% 65%,0 0;background-size:150% 150%,auto}}
-@keyframes fxw{from{transform:translate(-2.5%,1.5%) rotate(-1.2deg) scale(1.03)}to{transform:translate(2.5%,-1.5%) rotate(1.2deg) scale(1.08)}}
-@keyframes fxd2{from{background-position:20% 30%,80% 20%,70% 80%,10% 70%;background-size:130% 130%}to{background-position:55% 55%,45% 45%,40% 60%,40% 40%;background-size:155% 155%}}
 html:not(.fx-anim) #sc #sc_bg.sctb,html:not(.fx-anim) #pgbg.sctb,html:not(.fx-anim) #sc #sc_mock.sctb{animation:none!important}
-html.fx-anim .sctb[data-t="1"]{background-size:130% 130%,auto;animation:fxd1 var(--fx-dur,38s) ease-in-out infinite alternate;animation-play-state:var(--fx-play,running)}
-html.fx-anim .sctb[data-t="2"]{background-size:130% 130%;animation:fxd2 var(--fx-dur,38s) ease-in-out infinite alternate;animation-play-state:var(--fx-play,running)}
-html .sctb[data-live]>.wisp{display:none}
 html .sctb[data-live]{animation:none!important}
-html.fx-anim .sctb[data-t="1"]>.wisp{animation:fxw var(--fx-dur,33s) ease-in-out infinite alternate;animation-play-state:var(--fx-play,running)}
 /* top of the page: no dark bar or dark box behind the tabs and buttons */
 html:root body #nav{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-color:transparent!important;box-shadow:none!important}
 html:root body #nav #trk{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-color:transparent!important;box-shadow:none!important}
@@ -170,7 +163,7 @@ html:not(.g1):not(.g2):not(.g3) #sc .scsb,#sc .scsb{position:absolute;left:0;top
   .scsb .scpair .ed-warn::before{content:"!";font-size:10px}
 }
 
-/* Canvas effects (js/29-canvas-fx.js) sit inside #sc_bg or #pgbg. */
+/* Canvas effects (js/visuals/engine/canvas.js) sit inside #sc_bg or #pgbg. */
 .cfx{position:absolute;inset:0;z-index:0;width:100%;height:100%;pointer-events:none}
 
 

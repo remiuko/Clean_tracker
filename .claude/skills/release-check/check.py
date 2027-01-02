@@ -12,6 +12,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[3]
 REF = re.compile(r'''["'`(]([^"'`()\s]+\.(?:js|css|json|webp|png|jpe?g|svg))\?v=(\d+)''')
 VER = re.compile(r"const VER='clean-shelf-v(\d+)'")
+VISUALS = re.compile(r'const VISUALS_VERSION=(\d+)')
 SHELL = re.compile(r'const SHELL=\[(.*?)\];', re.S)
 
 
@@ -41,6 +42,12 @@ def references(sources, files):
                 if target in files:
                     found.setdefault(target, []).append((source, int(version)))
                     break
+    # Everything in js/visuals shares the version in list.js, which adds it to its own file names.
+    visuals = VISUALS.search(sources.get('js/visuals/list.js', ''))
+    if visuals:
+        for path in files:
+            if path.startswith('js/visuals/') and path.endswith('.js'):
+                found.setdefault(path, []).append(('js/visuals/list.js', int(visuals[1])))
     return found
 
 

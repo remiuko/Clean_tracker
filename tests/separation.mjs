@@ -5,6 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 import { parse } from './vendor/acorn@8.15.0/acorn.mjs';
 
 const root = new URL('../', import.meta.url);
@@ -156,8 +157,14 @@ test('reaching into another file is found, and local names are not', () => {
 
 test('every link between parts is on the list', () => {
   const html = read('index.html'), sources = {}, sheets = {};
-  for (const [tag, file] of html.matchAll(/<script\b[^>]*\bsrc="(js\/[^"?]+)[^>]*>/g))
-    if (!file.includes('/vendor/')) sources[file] = { code: read(file), module: tag.includes('type="module"') };
+  for (const [tag, file] of html.matchAll(/<script\b[^>]*\bsrc="(js\/[^"?]+)[^>]*>/g)) {
+    if (file.includes('/vendor/')) continue;
+    sources[file] = { code: read(file), module: tag.includes('type="module"') };
+    // This one adds a script for each effect and background.
+    if (file === 'js/visuals/list.js')
+      for (const path of runInNewContext(read(file) + ';visualScripts()', { self: {} }))
+        sources[path.split('?')[0]] = { code: read(path.split('?')[0]), module: false };
+  }
   for (const [, file] of html.matchAll(/<link\b[^>]*\bhref="(css\/[^"?]+)/g)) sheets[file] = read(file);
   assert.ok(Object.keys(sources).length > 30 && Object.keys(sheets).length > 15);
   const styles = styleLinks(sheets);

@@ -1,6 +1,6 @@
 // AllWeatherJS supplies the simulation. The tracker shares its WebGL context,
 // stars, noise functions and particle renderer with the original Sky.
-import { createWeather, nextWeather } from './vendor/allweatherjs/weather.js?v=180';
+import { createWeather, nextWeather } from '../../vendor/allweatherjs/weather.js?v=180';
 function localHour() {
   const now = new Date();
   return now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;

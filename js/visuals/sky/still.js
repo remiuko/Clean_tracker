@@ -86,7 +86,15 @@ void main(){
     return new Promise(res => cv.toBlob(b => { const u=b? URL.createObjectURL(b):null; if(u) { cache.set(key,u); if(cache.size>8) { const k=cache.keys().next().value; URL.revokeObjectURL(cache.get(k)); cache.delete(k) } } res(u) },'image/jpeg',.95))
   }
   let seq=0;
+  // The live sky covers this picture, so nothing is drawn while it runs.
+  let resting=false;
+  function rest(on) {
+    if(on===resting) return;
+    resting=on;
+    if(!on) sync()
+  }
   async function sync() {
+    if(resting) return;
     const my=++seq,els=[document.getElementById('sc'),document.getElementById('pgbg')].filter(Boolean);
     const off=() => els.forEach(e => { e.removeAttribute('data-gl') });
     try {
@@ -103,10 +111,8 @@ void main(){
       els.forEach(e => { e.style.setProperty('--sk-gl','url("'+u+'")'); e.setAttribute('data-gl','1') })
     } catch(e) { els.forEach(x => x.removeAttribute('data-gl')) }
   }
-  return { sync,bake };
-})();
-window.GLSKY=GLSKY;
-(() => {
-  scOnChange(() => GLSKY.sync());
-  GLSKY.sync()
+  return {
+    sync,bake,rest,
+    start(){ scOnChange(() => GLSKY.sync()); GLSKY.sync() }
+  };
 })();

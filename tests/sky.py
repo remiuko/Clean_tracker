@@ -25,7 +25,7 @@ def check(p, url):
         sc_studio.open=true
     }""")
     wait("pgbg.querySelector('.fxcv')")
-    assert not any('weather-sky' in req or 'allweatherjs' in req for req in requests)
+    assert not any('sky/weather.js' in req or 'allweatherjs' in req for req in requests)
     p.tap('#cycleToggle')
     wait("pgbg.hasAttribute('data-cycle')")
     assert ev("sc_cycle.scrollWidth<=sc_cycle.clientWidth+1")
@@ -60,7 +60,7 @@ def check(p, url):
     wait("sc_cycle.querySelector('output').value!=='Snow · 22:00'")
     ev("cycleToggle.click()")
     assert ev("!pgbg.hasAttribute('data-cycle') && pgbg.querySelector('.fxcv') && !pgbg.querySelector('.weather-layer')")
-    p.route('**/weather-sky.js*', lambda route:route.abort())
+    p.route('**/sky/weather.js*', lambda route:route.abort())
     p.reload()
     wait("ready && pgbg.querySelector('.fxcv')")
     ev("cycleToggle.click()")

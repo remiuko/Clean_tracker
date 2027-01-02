@@ -1,24 +1,7 @@
-importScripts('wallpaper-light.js?v=143');
+const version='?v='+new URL(location.href).searchParams.get('v');
+importScripts('../engine/light.js'+version,'../engine/colour.js'+version,'light.js'+version);
 /* Keep the open sky from the painted lighting study. Use the original Island
    brushwork to identify cloud density, light and shadow across every preset. */
-const clamp=x=>Math.max(0,Math.min(1,x));
-function smooth(a,b,x) {
-  const t=clamp((x-a)/(b-a));
-  return t*t*(3-2*t);
-}
-
-const luma=c=>.299*c[0]+.587*c[1]+.114*c[2];
-const mix=(a,b,t)=>a.map((v,j)=>v+(b[j]-v)*t);
-function ramp(stops) {
-  const table=new Float32Array(256*3);
-  let k=1;
-  for(let l=0;l<256;l++) {
-    while(l>stops[k][0]) k++;
-    const [a,lo]=stops[k-1],[b,hi]=stops[k];
-    table.set(mix(lo,hi,(l-a)/(b-a)),l*3);
-  }
-  return table;
-}
 // Select the same underlying skies as the original Follow Palette mode.
 function paintedSky(palette) {
   const primary=palette[0].map(c=>c*.85);
@@ -230,7 +213,7 @@ function softenNimbus(data,w,h){
   }
 }
 async function bitmap(file) {
-  const response=await fetch('../assets/'+file+'.webp');
+  const response=await fetch(file+'.webp');
   if(!response.ok) throw Error('Missing painting');
   return createImageBitmap(await response.blob());
 }
@@ -256,103 +239,21 @@ function cleanSky(image){
     }
   }
 }
-function gradeCustom(image,palette,kind){
-  const {data,width:w,height:h}=image;
-  const [primary,secondary,accent,highlight,base]=palette.map(c=>c.map(v=>255*v));
-  const white=mix(highlight,[255,255,255],.78);
-  const darkBase=mix(base,secondary,.32);
-  const skyRamp=ramp([
-    [0,darkBase],
-    [52,secondary],
-    [118,primary],
-    [176,mix(primary,accent,.48)],
-    [224,highlight],
-    [255,white]
-  ]);
-  const glowRamp=ramp([
-    [0,primary],
-    [120,accent],
-    [205,mix(accent,highlight,.55)],
-    [255,white]
-  ]);
-  for(let y=0;y<h;y++){
-    const v=y/h;
-    for(let x=0;x<w;x++){
-      const u=x/w,i=(y*w+x)*4;
-      const r=data[i],g=data[i+1],b=data[i+2];
-      const l=.299*r+.587*g+.114*b;
-      const k=Math.min(255,Math.round(l))*3;
-      let strength=smooth(18,92,l)*.82;
-      let glow=0;
-      if(kind==='astral'){
-        // Grade luminous moon, mirror water path, and sweeping wind trail while keeping blade silhouette crisp
-        const moon=((u-.735)/.16)**2+((v-.495)/.22)**2;
-        const path=smooth(.54,.68,v)*smooth(65,195,l);
-        glow=(1-smooth(.08,1,moon))*smooth(88,225,l)*.82+path*.52;
-        strength=smooth(14,76,l)*.86;
-      }else if(kind==='dunes'){
-        // Full silky tonal curve across minimalist dunes while keeping micro-ripple texture razor crisp
-        glow=smooth(78,195,l)*.78;
-        strength=smooth(10,72,l)*.88;
-      }
-      if(strength<=.002&&glow<=.002) continue;
-      for(let j=0;j<3;j++){
-        const target=skyRamp[k+j]+glow*(glowRamp[k+j]-skyRamp[k+j]);
-        // Preserve original local luminance contrast so brushwork stays crisp
-        const value=luma(skyRamp.subarray(k,k+3));
-        const blended=target+(l-value)*.32;
-        data[i+j]+=strength*(blended-data[i+j]);
-      }
-    }
-  }
-}
-async function bitmapFile(file) {
-  const response=await fetch('../assets/'+file);
-  if(!response.ok) throw Error('Missing painting');
-  return createImageBitmap(await response.blob());
-}
 let cached;
-self.onmessage=async ({data:{id,kind,file,preset,palette,frame,mask,sky,encoding}})=>{
-  if(kind){
-    if(frame){
-      if(palette) gradeCustom(frame,palette,kind);
-      self.postMessage({id,frame},[frame.data.buffer]); return;
-    }
-    try{
-      if(typeof OffscreenCanvas==='undefined'||typeof createImageBitmap==='undefined'){
-        self.postMessage({id,needsCanvas:true,study:file}); return;
-      }
-      if(cached?.base!==file){
-        cached?.painting?.close();
-        cached=null;
-        const art=await bitmapFile(file);
-        const canvas=new OffscreenCanvas(art.width,art.height);
-        const ctx=canvas.getContext('2d',{willReadFrequently:true});
-        ctx.drawImage(art,0,0);
-        art.close();
-        const original=ctx.getImageData(0,0,canvas.width,canvas.height);
-        cached={base:file,canvas,ctx,original};
-      }
-      const {canvas,ctx,original}=cached;
-      const img=cached.frame??=new ImageData(canvas.width,canvas.height);
-      img.data.set(original.data);
-      if(palette) gradeCustom(img,palette,kind);
-      ctx.putImageData(img,0,0);
-      const blob=await canvas.convertToBlob({type:encoding,quality:.94});
-      self.postMessage({id,blob});
-    }catch(_){ self.postMessage({id,needsCanvas:true,study:file}); }
-    return;
-  }
+self.onmessage=async ({data:{id,preset,palette,frame,extra,encoding}})=>{
   const study=palette?paintedSky(palette):preset;
+  // For browsers that can't decode pictures here: the page loads these and sends the pixels back.
+  const layers=['island','island-matte','kame-'+study].map(name=>'js/visuals/island/'+name+'.webp');
   if(frame) {
     cleanSky(frame);
+    const [mask,sky]=extra;
     grade(frame.data,frame.width,frame.height,palette,alphaChannel(mask),sky);
     self.postMessage({id,frame},[frame.data.buffer]); return;
   }
   try {
     const base=palette?'island':'kame-'+preset;
     if(typeof OffscreenCanvas==='undefined'||typeof createImageBitmap==='undefined') {
-      self.postMessage({id,needsCanvas:true,study}); return;
+      self.postMessage({id,needsCanvas:true,layers}); return;
     }
     if(cached?.base!==base) {
       cached?.painting?.close();
@@ -404,5 +305,5 @@ self.onmessage=async ({data:{id,kind,file,preset,palette,frame,mask,sky,encoding
     islandLight(output.getContext('2d'));
     const blob=await output.convertToBlob({type:encoding,quality:.99});
     self.postMessage({id,blob});
-  } catch(_) { self.postMessage({id,needsCanvas:true,study}); }
+  } catch(_) { self.postMessage({id,needsCanvas:true,layers}); }
 };

@@ -9,7 +9,7 @@ import re
 import sys
 
 MODULES = ['constellation', 'title-links', 'visual-search', 'focal-worker',
-           'wallpaper-light', 'panel-lights', 'visual-worker']
+           'visuals/engine/light', 'panel-lights', 'visual-worker']
 REQUEST_TIMEOUT = 90  # Leave headroom in the three-minute Actions job.
 DEFAULT_MODEL = 'gemini-3.1-flash-lite'
 
