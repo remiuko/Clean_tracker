@@ -142,8 +142,8 @@ Each one is a folder, and everything about it is in that folder: colours, artwor
 | shared/ file | Does |
 |---|---|
 | `all.css` | the backdrop, light mode, and the shapes every theme starts from |
-| `catalogue.css` | the parts Apex 07, Vespers and Transit share |
-| `painted.css` | paintings behind the page, for Ukiyo-e and Vespers |
+| `catalogue.css` | the parts Apex 07, Vespers, Nocturne, Renaissance and Transit share |
+| `painted.css` | paintings behind the page, for Ukiyo-e, Vespers, Nocturne and Renaissance |
 | `picker.css` | the theme picker |
 
 These themes change button layout as well as colour, in their own `theme.css`:
@@ -153,6 +153,8 @@ These themes change button layout as well as colour, in their own `theme.css`:
 | Apex 07 | folder tabs follow a race circuit, and rankings look like a timing board |
 | Ukiyo-e | folder tabs hang from a fishing rod |
 | Transit | folder tabs are stops on a rail line |
+| Renaissance | a framed index above the library and a Roman-numeral rail on wide screens. Three paintings (`pictures` in its `theme.js`) |
+| Nocturne | frosted bars and cards |
 | Vespers | diamonds between folder tabs, and the heading buttons change order |
 | PS1 CRT | desktop menu with the Workspace button in it, and boxed groups in Settings |
 | GitHub | underlined tabs |

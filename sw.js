@@ -2,10 +2,10 @@
    Bump VER on every release, including HTML-only changes. Update the ?v=
    suffix for every changed script or stylesheet in both index.html and SHELL. */
 
-const VER='clean-shelf-v234';
+const VER='clean-shelf-v235';
 
 // Names every effect, background and theme, so they are only listed once.
-importScripts('js/visuals/list.js?v=230','js/themes/list.js?v=227');
+importScripts('js/visuals/list.js?v=230','js/themes/list.js?v=235');
 
 const SHELL=[
   './js/screens/showcase/atmosphere.js?v=230',
@@ -81,7 +81,7 @@ const SHELL=[
   './js/screens/plugin-lab/plugin-lab.js?v=230','./js/screens/plugin-lab/history.js?v=230','./js/screens/plugin-lab/covers.js?v=230','./js/screens/plugin-lab/package.js?v=230','./js/screens/plugin-lab/examples.js?v=230','./js/screens/plugin-lab/library.js?v=230','./js/screens/plugin-lab/chart.js?v=230',
   './js/core/preferences.js?v=230',
   './js/screens/library/home-order.js?v=230',
-  './js/screens/settings/theme.js?v=230',
+  './js/screens/settings/theme.js?v=235',
   './js/screens/settings/rows.js?v=230',
   './js/screens/profile/collections.js?v=230',
   './js/screens/plugins/plugins.js?v=230',
@@ -129,8 +129,8 @@ const SHELL=[
   // effects and backgrounds
   ...visualScripts(true),
   // themes
-  './js/themes/registry.js?v=227',
-  './js/themes/list.js?v=227',
+  './js/themes/registry.js?v=235',
+  './js/themes/list.js?v=235',
   ...themeShell()
 ];
 

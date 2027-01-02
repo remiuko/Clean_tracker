@@ -1,0 +1,1296 @@
+/* Renaissance. Its colours are in theme.js. Every rule here starts with this theme, so nothing else changes.
+   data-picture says which painting is on show: clouds, valley or study. */
+html[data-skin='renaissance'] {
+  color-scheme: dark;
+  --ren-bg: #1e2a31;
+  --ren-ink: #ffffff;
+  --ren-ink-soft: rgba(255, 255, 255, 0.86);
+  --ren-muted: rgba(255, 255, 255, 0.72);
+  --ren-line: rgba(255, 255, 255, 0.72);
+  --ren-line-mid: rgba(255, 255, 255, 0.44);
+  --ren-line-soft: rgba(255, 255, 255, 0.24);
+  --ren-line-strong: rgba(255, 255, 255, 0.94);
+  --ren-acc: #ffffff;
+  --ren-dot: rgba(255, 255, 255, 0.62);
+  --ren-tshadow: 0 1px 10px rgba(8, 12, 14, 0.42), 0 0 2px rgba(8, 12, 14, 0.28);
+  --ren-dlg-bg: rgba(14, 18, 22, 0.78);
+  --ren-nav-bg: rgba(12, 16, 18, 0.8);
+  --ren-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --ren-script: 'Pinyon Script', 'Cormorant Garamond', Georgia, serif;
+  --ren-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --ren-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-display: var(--ren-serif);
+  --font-ui: var(--ren-sans);
+  --r: 0px;
+}
+
+html[data-skin='renaissance'][data-mode='light'] {
+  color-scheme: light;
+  --ren-bg: #ebe6dc;
+  --ren-ink: #111110;
+  --ren-ink-soft: rgba(17, 17, 16, 0.86);
+  --ren-muted: rgba(17, 17, 16, 0.68);
+  --ren-line: rgba(17, 17, 16, 0.56);
+  --ren-line-mid: rgba(17, 17, 16, 0.34);
+  --ren-line-soft: rgba(17, 17, 16, 0.18);
+  --ren-line-strong: rgba(17, 17, 16, 0.88);
+  --ren-acc: #111110;
+  --ren-dot: rgba(17, 17, 16, 0.52);
+  --ren-tshadow: 0 1px 10px rgba(255, 252, 244, 0.55);
+  --ren-dlg-bg: rgba(247, 243, 235, 0.88);
+  --ren-nav-bg: rgba(247, 243, 235, 0.86);
+}
+
+/* Theme picker preview card */
+[data-set='theme:Renaissance'] .sw {
+  background:
+    linear-gradient(155deg, rgba(46, 70, 86, 0.85) 0%, rgba(164, 146, 134, 0.55) 54%, rgba(28, 34, 28, 0.94) 100%) !important;
+  border-color: rgba(255, 255, 255, 0.6) !important;
+}
+
+/* ── CONTINUOUS FULL-BLEED LANDSCAPE (no top gap, no dark gradient wash) ── */
+html[data-skin='renaissance'][data-painted] #theme_bg {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: -1 !important;
+  background: transparent !important;
+}
+
+html[data-skin='renaissance'][data-painted] #theme_bg::before {
+  inset: 0 !important;
+  background-image: var(--edition-art) !important;
+  background-position: center center !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+  filter: none !important;
+  transition: opacity 0.35s ease, filter 0.35s ease;
+}
+
+/* Far enough right to keep the shepherd in view */
+html[data-skin='renaissance'][data-picture='valley'][data-painted] #theme_bg::before {
+  background-position: 72% 45% !important;
+}
+
+@media (orientation: portrait) {
+  html[data-skin='renaissance'][data-picture='valley'][data-painted]:not([data-fit-art]) #theme_bg::before {
+    background-position: 85% 45% !important;
+  }
+}
+
+html[data-skin='renaissance'][data-picture='study'][data-painted] #theme_bg::before {
+  background-position: center 42% !important;
+}
+
+/* Fit mode: the whole painting, with a blurred copy of itself filling the rest of the screen, so there is never a
+   dark border. The copy is stretched to the screen so sky meets sky and ground meets ground. */
+html[data-skin='renaissance'][data-painted] {
+  --art-ratio: 1.807;
+}
+
+html[data-skin='renaissance'][data-painted][data-fit-art] #theme_bg {
+  overflow: hidden !important;
+}
+
+html[data-skin='renaissance'][data-painted][data-fit-art][data-mode] #theme_bg::after {
+  inset: -80px !important;
+  z-index: 1 !important;
+  background: var(--edition-art) center / 100% 100% no-repeat !important;
+  filter: blur(30px) brightness(0.94) !important;
+}
+
+html[data-skin='renaissance'][data-painted][data-fit-art][data-mode='light'] #theme_bg::after {
+  background:
+    linear-gradient(rgba(247, 243, 235, 0.5), rgba(247, 243, 235, 0.5)),
+    var(--edition-art) center / 100% 100% no-repeat !important;
+  filter: blur(30px) brightness(1.06) saturate(0.76) contrast(0.94) !important;
+}
+
+html[data-skin='renaissance'][data-painted][data-fit-art] #theme_bg::before {
+  position: absolute !important;
+  top: var(--art-inset, 54px) !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  z-index: 2 !important;
+  width: min(100%, calc((100svh - var(--art-inset, 54px)) * var(--art-ratio))) !important;
+  height: min(100svh - var(--art-inset, 54px), calc(100vw / var(--art-ratio))) !important;
+  margin: auto !important;
+  background-image: var(--edition-art) !important;
+  background-size: contain !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+  mask-image:
+    linear-gradient(to right, transparent, #000 5% 95%, transparent),
+    linear-gradient(to bottom, transparent, #000 7% 93%, transparent) !important;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, #000 5% 95%, transparent),
+    linear-gradient(to bottom, transparent, #000 7% 93%, transparent) !important;
+  mask-composite: intersect !important;
+  -webkit-mask-composite: source-in !important;
+}
+
+html[data-skin='renaissance'][data-painted][data-fit-art][data-mode='light'] #theme_bg::before {
+  background-image:
+    linear-gradient(rgba(247, 243, 235, 0.50), rgba(247, 243, 235, 0.50)),
+    var(--edition-art) !important;
+  background-size: 100% 100%, contain !important;
+  filter: brightness(1.06) saturate(0.76) contrast(0.94) !important;
+}
+
+html[data-skin='renaissance'][data-painted][data-mode='dark'] #theme_bg::before {
+  filter: brightness(0.94) saturate(1.0) !important;
+}
+
+/* Whisper-only contrast balance — keeps original oil painting completely intact */
+html[data-skin='renaissance'][data-painted]:not([data-fit-art])[data-mode='dark'] #theme_bg::after {
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.14) 0%,
+    rgba(0, 0, 0, 0.05) 35%,
+    rgba(0, 0, 0, 0.12) 72%,
+    rgba(0, 0, 0, 0.28) 100%
+  ) !important;
+}
+
+html[data-skin='renaissance'][data-painted][data-mode='light'] #theme_bg::before {
+  filter: brightness(1.12) saturate(0.72) contrast(0.9) !important;
+}
+
+html[data-skin='renaissance'][data-painted]:not([data-fit-art])[data-mode='light'] #theme_bg::after {
+  background: rgba(247, 243, 235, 0.42) !important;
+}
+
+/* Clear any dark body/main/section backdrops so the painting flows continuously */
+html[data-skin='renaissance'][data-edition][data-mode] body,
+html[data-skin='renaissance'][data-edition][data-mode] main,
+html[data-skin='renaissance'][data-edition][data-mode] :is(#lib, #page, #dp, #me, #reviews, #trends, #profile) {
+  background: transparent !important;
+  font-family: var(--ren-sans);
+  color: var(--ren-ink);
+  text-shadow: var(--ren-tshadow);
+}
+
+html[data-skin='renaissance'][data-painted][data-edition][data-mode] body {
+  background: transparent !important;
+}
+
+/* Strip dark/frosted painted-theme backdrops globally inside Renaissance */
+html[data-skin='renaissance'][data-edition][data-mode]
+  :is(
+    #nav #trk,
+    #nav .nl,
+    #nav .sch,
+    #sc,
+    #sc .sct,
+    #sc .scs,
+    #sc .scst,
+    #sc .scsb,
+    #sc .focalBox,
+    #sc details.sc-export,
+    #sc_order,
+    #sc_studio > summary,
+    #lib .head,
+    #lib .head > div:first-child,
+    #lib .book-shelf,
+    #lib .shelf-heading,
+    #lib .shelf-item,
+    #lib #tabrow,
+    #lib #tabs,
+    #lib .bar,
+    #lib .find,
+    #lib #more,
+    #lib #sv,
+    #lib #sorts,
+    #lib #views,
+    #lib #io,
+    #lib #list article,
+    #lib #list article .meta,
+    #lib #list article.row,
+    #lib .lib-empty,
+    #lib #library-pages,
+    .nums > div,
+    .seg,
+    .sctabs,
+    .um-seg,
+    .um-row,
+    .pop,
+    #nx_customizer,
+    #ins,
+    #stats,
+    #note,
+    #bk,
+    #selbar,
+    .ren-center-frame,
+    .ren-bottom-index,
+    :is(#page, #dp, #me, #reviews, #trends, #profile) :is(.card, .jd, .review-card, .rowc, .snav, section > div)
+  ) {
+  background: transparent !important;
+  background-color: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+
+/* ── TOP BAR (full-width frosted backdrop with crisp white-outlined box controls) ── */
+html[data-skin='renaissance'][data-edition][data-mode] #nav {
+  background: var(--ren-nav-bg) !important;
+  background-color: var(--ren-nav-bg) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  border-bottom: 1px solid var(--ren-line-mid) !important;
+  box-shadow: none !important;
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] #nav .wm {
+  font-family: var(--ren-sans) !important;
+  font-weight: 700 !important;
+  font-size: 1.05rem !important;
+  letter-spacing: -0.025em !important;
+  color: var(--ren-ink) !important;
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] :is(#nav .nl button, #nav #trk button) {
+  font-family: var(--ren-sans);
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: -0.01em;
+  color: var(--ren-ink-soft) !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  text-shadow: var(--ren-tshadow);
+  transition: opacity 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] :is(#nav .nl button, #nav #trk button):hover {
+  color: var(--ren-ink) !important;
+  background: transparent !important;
+}
+
+html[data-skin='renaissance'][data-edition][data-mode]
+  :is(
+    #nav .nl button:is(.on, [aria-current='page']),
+    #nav #trk button:is(.on, [aria-pressed='true'], [aria-selected='true'])
+  ) {
+  color: var(--ren-ink) !important;
+  background: transparent !important;
+  box-shadow: inset 0 -1.5px 0 var(--ren-line-strong) !important;
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] #nav .sch {
+  background: transparent !important;
+  border: 1px solid var(--ren-line-mid) !important;
+  border-radius: 0 !important;
+  color: var(--ren-ink) !important;
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] #nav .sch input {
+  color: var(--ren-ink) !important;
+  text-shadow: var(--ren-tshadow);
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] #nav .sch input::placeholder {
+  color: var(--ren-muted) !important;
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] #nav #um_me {
+  background: transparent !important;
+  border: 1px solid var(--ren-line) !important;
+  border-radius: 0 !important;
+  color: var(--ren-ink) !important;
+}
+
+/* ── UNIVERSAL WHITE-OUTLINED TRANSPARENT BUTTONS (catches EVERY button & summary) ── */
+html[data-skin='renaissance'][data-edition][data-mode]
+  :is(
+    button:not(:where([role='switch'], [data-hex], .cv, .ar_cv, .um-card, .fold-shelf, .ren-row, .ren-cf-plates button, .ren-rail-foot button, #nav .nl button, #nav #trk button, #lib #tabs button, #lib #sorts button, #lib #views button, .seg button, .sctabs button, .um-seg button)),
+    #sc_studio > summary,
+    #sc details.sc-export > summary,
+    #um_dlg .um-diagnostics > summary,
+    #lib #tabrow #add,
+    button.main,
+    #sv button,
+    #more_clr,
+    #sc_stage .scarr,
+    #sc_view button,
+    #list article .cv button,
+    #list article .nx-q button,
+    #lib .lib-empty button
+  ) {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 1px solid var(--ren-line) !important;
+  border-radius: 0 !important;
+  color: var(--ren-ink) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  text-shadow: var(--ren-tshadow);
+  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
+}
+
+/* Beat 07-glass.css high-specificity solid/hover fills on +, Save views, Palette, and grouped tabs */
+html[data-skin='renaissance'][data-edition][data-mode] #lib #tabrow #add {
+  background: transparent !important;
+  border: 1px solid var(--ren-line-strong) !important;
+  color: var(--ren-ink) !important;
+  border-radius: 0 !important;
+}
+
+html[data-skin='renaissance'][data-edition][data-mode]
+  :is(.seg button, .sctabs button, .um-seg button, #lib #tabs button, #lib #sorts button, #lib #views button) {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: var(--ren-ink-soft) !important;
+  text-shadow: var(--ren-tshadow);
+}
+
+html[data-skin='renaissance'][data-edition][data-mode]
+  :is(.seg button, .sctabs button, .um-seg button, #lib #tabs button, #lib #sorts button, #lib #views button):is([aria-pressed='true'], .on) {
+  background: transparent !important;
+  background-color: transparent !important;
+  color: var(--ren-ink) !important;
+  font-weight: 700 !important;
+  box-shadow: inset 0 -1.5px 0 var(--ren-line-strong) !important;
+}
+
+html[data-skin='renaissance'][data-edition][data-mode]
+  :is(.seg button, .sctabs button, .um-seg button, #lib #tabs button, #lib #sorts button, #lib #views button):hover {
+  background: transparent !important;
+  color: var(--ren-ink) !important;
+}
+
+/* Grouped containers keep one crisp white outline without doubled inner borders */
+html[data-skin='renaissance'][data-edition][data-mode]
+  :is(#nav #trk, #nav .nl, .seg, .sctabs, .um-seg, #sc .focalBox, #sc details.sc-export, #lib #more) {
+  border: 1px solid var(--ren-line-mid) !important;
+  border-radius: 0 !important;
+}
+
+html[data-skin='renaissance'][data-edition][data-mode]
+  :is(
+    button:not(:where([role='switch'], [data-hex], .cv, .ar_cv, .um-card, .fold-shelf, .ren-row, .ren-cf-plates button, .ren-rail-foot button, #nav .nl button, #nav #trk button, #lib #tabs button, #lib #sorts button, #lib #views button, .seg button, .sctabs button, .um-seg button)),
+    #sc_studio > summary,
+    #sc details.sc-export > summary,
+    #lib #tabrow #add,
+    button.main,
+    #sv button,
+    #more_clr,
+    #sc_stage .scarr,
+    #sc_view button,
+    #list article .cv button,
+    #list article .nx-q button,
+    #lib .lib-empty button
+  ):hover {
+  border-color: var(--ren-line-strong) !important;
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: var(--ren-ink) !important;
+}
+
+html[data-skin='renaissance'][data-mode='light'][data-edition]
+  :is(
+    button:not(:where([role='switch'], [data-hex], .cv, .ar_cv, .um-card, .fold-shelf, .ren-row, .ren-cf-plates button, .ren-rail-foot button, #nav .nl button, #nav #trk button, #lib #tabs button, #lib #sorts button, #lib #views button, .seg button, .sctabs button, .um-seg button)),
+    #sc_studio > summary,
+    #sc details.sc-export > summary,
+    #um_dlg .um-diagnostics > summary,
+    #lib #tabrow #add,
+    button.main,
+    #sv button,
+    #more_clr,
+    #sc_stage .scarr,
+    #sc_view button,
+    #list article .cv button,
+    #list article .nx-q button,
+    #lib .lib-empty button
+  ):hover {
+  background: rgba(17, 17, 16, 0.07) !important;
+}
+
+/* Keep quiet inline links/text-controls inside dialogs crisp without box clutter */
+html[data-skin='renaissance'][data-edition][data-mode] #lib .shelf-heading > button.fold-shelf {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--ren-ink) !important;
+  text-shadow: var(--ren-tshadow);
+}
+
+/* Subtle white-outlined switch tracks */
+html[data-skin='renaissance'][data-edition][data-mode] button[role='switch'] {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] button[role='switch']::before {
+  background: transparent !important;
+  border: 1px solid var(--ren-line) !important;
+  border-radius: 0 !important;
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] button[role='switch'][aria-checked='true']::before {
+  background: rgba(255, 255, 255, 0.2) !important;
+  border-color: var(--ren-line-strong) !important;
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] button[role='switch']::after {
+  background: var(--ren-ink) !important;
+  border-radius: 0 !important;
+}
+
+/* ── CENTER EDITORIAL FRAME (exact IMG_1169 white-outlined transparent box) ── */
+html[data-skin='renaissance'][data-edition][data-mode] .ren-center-frame {
+  position: relative;
+  width: min(620px, 100%);
+  margin: 22px auto 28px;
+  padding: 28px 30px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 30px;
+  align-items: center;
+  border: 1px solid var(--ren-line-strong) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  overflow: hidden;
+}
+
+html[data-skin='renaissance'][data-ren-compact] .ren-center-frame {
+  display: none !important;
+}
+
+/* Whisper-faint Vitruvian perspective diagonals */
+html[data-skin='renaissance'][data-edition][data-mode] .ren-cf-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom right, transparent calc(50% - 0.5px), var(--ren-line-soft) 50%, transparent calc(50% + 0.5px)),
+    linear-gradient(to top right, transparent calc(50% - 0.5px), var(--ren-line-soft) 50%, transparent calc(50% + 0.5px));
+  opacity: 0.48;
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] .ren-cf-brand,
+html[data-skin='renaissance'][data-edition][data-mode] .ren-cf-index {
+  position: relative;
+  z-index: 1;
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] .ren-cf-kicker {
+  display: block;
+  font-family: var(--ren-serif);
+  font-style: italic;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  color: var(--ren-ink-soft);
+  margin-bottom: 8px;
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] .ren-cf-title {
+  margin: 0;
+  font-family: var(--ren-sans);
+  font-weight: 700;
+  font-size: clamp(2.1rem, 3.6vw, 2.85rem);
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+  color: var(--ren-ink);
+  text-wrap: balance;
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] .ren-cf-title em,
+html[data-skin='renaissance'][data-edition][data-mode] .ren-em {
+  font-family: var(--ren-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.12em;
+  letter-spacing: -0.02em;
+  color: var(--ren-ink);
+  padding-inline: 1.5px;
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] .ren-word {
+  font-family: var(--ren-serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.16em;
+  letter-spacing: -0.01em;
+  color: var(--ren-ink);
+  padding-right: 0.08em;
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] .ren-cf-sub {
+  margin: 14px 0 0;
+  display: flow-root;
+  font-family: var(--ren-serif);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.28;
+  letter-spacing: 0.005em;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--ren-ink-soft);
+  max-width: 28ch;
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] .ren-cf-sub::first-letter {
+  font-family: var(--ren-script);
+  font-style: normal;
+  font-weight: 400;
+  font-size: 2.85em;
+  line-height: 0.72;
+  float: left;
+  padding: 0.04em 0.1em 0 0;
+  color: var(--ren-ink);
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] .ren-cf-sub em {
+  font-style: italic;
+  font-weight: 500;
+  color: var(--ren-ink);
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] .ren-cf-plates {
+  margin-top: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--ren-sans);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ren-muted);
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] .ren-cf-plates button {
+  appearance: none;
+  border: 0 !important;
+  border-bottom: 1px solid transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 2px 0;
+  font: inherit;
+  color: var(--ren-ink-soft);
+  cursor: pointer;
+  white-space: nowrap;
+  text-shadow: var(--ren-tshadow);
+  transition: color 160ms ease, border-color 160ms ease;
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] .ren-cf-plates button:hover,
+html[data-skin='renaissance'][data-edition][data-mode] .ren-cf-plates button.is-on {
+  color: var(--ren-ink);
+  border-bottom-color: var(--ren-line-strong) !important;
+}
+
+/* Shared dotted-leader Roman-numeral rows */
+html[data-skin='renaissance'][data-edition][data-mode] .ren-cf-index,
+html[data-skin='renaissance'][data-edition][data-mode] .ren-rail-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] .ren-row {
+  appearance: none;
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 2.5px 0;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  cursor: pointer;
+  text-align: left;
+  color: var(--ren-ink);
+  opacity: 0.84;
+  text-shadow: var(--ren-tshadow);
+  transition: opacity 160ms ease;
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] .ren-row:hover,
+html[data-skin='renaissance'][data-edition][data-mode] .ren-row.is-on {
+  opacity: 1;
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] .ren-row .ren-lbl {
+  font-family: var(--ren-sans);
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] .ren-row.is-on .ren-lbl {
+  text-decoration: underline;
+  text-decoration-color: var(--ren-line-strong);
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1.5px;
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] .ren-row .ren-dots {
+  flex: 1;
+  min-width: 14px;
+  border-bottom: 1px dotted transparent;
+  transform: translateY(-2px);
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] .ren-row:is(.is-on, :hover) .ren-dots {
+  border-bottom-color: var(--ren-dot);
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] .ren-row .ren-num {
+  font-family: var(--ren-serif);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ren-ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ── BOTTOM-LEFT FLOATING INDEX (exact IMG_1168 — NO backdrop box at all!) ── */
+html[data-skin='renaissance'][data-edition][data-mode] .ren-bottom-index {
+  position: fixed;
+  left: 22px;
+  bottom: 22px;
+  width: 162px;
+  z-index: 40;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] .ren-bottom-index .ren-row {
+  padding: 1.5px 0;
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] .ren-bottom-index .ren-row .ren-lbl {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] .ren-bottom-index .ren-row .ren-num {
+  font-size: 12px;
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] .ren-rail-foot {
+  margin-top: 9px;
+  padding-top: 7px;
+  border-top: 1px solid var(--ren-line-soft);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--ren-sans);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ren-muted);
+  text-shadow: var(--ren-tshadow);
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] .ren-rail-foot button {
+  appearance: none;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 1px 0;
+  font: inherit;
+  color: var(--ren-ink-soft);
+  cursor: pointer;
+  white-space: nowrap;
+  text-shadow: var(--ren-tshadow);
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] .ren-rail-foot button:hover,
+html[data-skin='renaissance'][data-edition][data-mode] .ren-rail-foot button.is-on {
+  color: var(--ren-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (min-width: 1100px) and (max-width: 1680px) {
+  html[data-skin='renaissance'][data-edition][data-mode] body > main#main-content {
+    padding-left: 208px !important;
+    padding-right: 28px !important;
+    max-width: none !important;
+    margin-inline: 0 !important;
+  }
+}
+
+@media (max-width: 1099px) {
+  html[data-skin='renaissance'][data-edition][data-mode] .ren-bottom-index {
+    display: none !important;
+  }
+}
+
+@media (max-width: 720px) {
+  html[data-skin='renaissance'][data-edition][data-mode] .ren-center-frame {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding: 20px 18px;
+    margin: 12px auto 18px;
+  }
+}
+
+/* ── WHITE-OUTLINED TRANSPARENT CONTAINERS ACROSS THE ENTIRE SITE ── */
+html[data-skin='renaissance'][data-edition][data-mode] :is(#sc .sct, #lib .head, #lib #tabs, #lib #sorts, #lib #views, #lib #io, #lib .lib-empty, .nums > div, #lib #list article.row, #sc_stage) {
+  border: 1px solid var(--ren-line-mid) !important;
+  border-radius: 0 !important;
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] #lib .head h2,
+html[data-skin='renaissance'][data-edition][data-mode] #sc .sct .ml {
+  font-family: var(--ren-sans) !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.03em !important;
+  color: var(--ren-ink) !important;
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] #lib .head h2 {
+  font-size: 1.55rem !important;
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] #lib .head {
+  padding: 12px 16px;
+  border-color: var(--ren-line) !important;
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] #lib #tabs {
+  padding: 3px 6px !important;
+  border-color: var(--ren-line-mid) !important;
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] #lib #tabs button {
+  font-family: var(--ren-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--ren-ink-soft) !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  text-shadow: var(--ren-tshadow);
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] #lib #tabs button:hover {
+  color: var(--ren-ink) !important;
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] #lib #tabs button:is([aria-pressed='true'], .on) {
+  color: var(--ren-ink) !important;
+  box-shadow: inset 0 -1.5px 0 var(--ren-line-strong) !important;
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] #lib #sorts button,
+html[data-skin='renaissance'][data-edition][data-mode] #lib #views button {
+  color: var(--ren-ink-soft) !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  text-shadow: var(--ren-tshadow);
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] #lib #sorts button[aria-pressed='true'],
+html[data-skin='renaissance'][data-edition][data-mode] #lib #views button[aria-pressed='true'] {
+  color: var(--ren-ink) !important;
+  font-weight: 700 !important;
+  box-shadow: inset 0 -1.5px 0 var(--ren-line-strong) !important;
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] #lib .shelf-heading {
+  border: 0 !important;
+  border-bottom: 1px solid var(--ren-line-mid) !important;
+  border-radius: 0 !important;
+  font-family: var(--ren-serif) !important;
+  font-weight: 600 !important;
+  font-size: 1.25rem !important;
+  color: var(--ren-ink) !important;
+}
+
+/* Transparent white-outlined library & shelf cards — pure artwork floating on canvas */
+html[data-skin='renaissance'][data-edition][data-mode] #lib .shelf-item,
+html[data-skin='renaissance'][data-edition][data-mode] #list article:not(.row) {
+  border: 1px solid var(--ren-line-mid) !important;
+  border-radius: 0 !important;
+  padding: 6px 6px 10px;
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), border-color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] #lib .shelf-item:hover,
+html[data-skin='renaissance'][data-edition][data-mode] #list article:not(.row):hover {
+  transform: translateY(-2px);
+  border-color: var(--ren-line-strong) !important;
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] #list article .cv,
+html[data-skin='renaissance'][data-edition][data-mode] .shelf-item .shelf-art {
+  border-radius: 0 !important;
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] #list article .meta h3,
+html[data-skin='renaissance'][data-edition][data-mode] .shelf-item h3 {
+  font-family: var(--ren-sans) !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em;
+  color: var(--ren-ink) !important;
+  text-shadow: var(--ren-tshadow);
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] :is(#list article .meta small, .shelf-meta, #shown, .nums span, #sc_hint, #scc, .book-kicker) {
+  font-family: var(--ren-serif) !important;
+  font-size: 14.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--ren-ink-soft) !important;
+  text-shadow: var(--ren-tshadow);
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] :is(.nums b, #shown, .tile, .ren-num) {
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--ren-ink) !important;
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] #shown {
+  font-style: italic;
+  font-size: 15.5px !important;
+}
+
+/* Secondary pages (Reviews, Insights, Trends, Profile, Title Page) */
+html[data-skin='renaissance'][data-edition][data-mode] :is(#page, #dp, #me, #reviews, #trends, #profile) :is(.card, .jd, .review-card, .rowc) {
+  border: 1px solid var(--ren-line-mid) !important;
+  border-radius: 0 !important;
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] :is(#page, #dp, #me, #reviews, #trends, #profile) :is(h1, h2, h3, h4, b, strong) {
+  color: var(--ren-ink) !important;
+  font-family: var(--ren-sans);
+  letter-spacing: -0.025em;
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] :is(#page, #dp, #me, #reviews, #trends, #profile) :is(h1, h2, h3) :is(em, i),
+html[data-skin='renaissance'][data-edition][data-mode] :where(dialog[open]:not(#lb), #um_dlg) > header h3 :is(em, i) {
+  font-family: var(--ren-serif) !important;
+  font-style: italic !important;
+  font-weight: 400 !important;
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] :is(#page, #dp, #me, #reviews, #trends, #profile) :is(p, small, .sub, .desc) {
+  font-family: var(--ren-serif);
+  font-size: 1.06em;
+  line-height: 1.42;
+  color: var(--ren-ink-soft);
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] :is(#page, #dp, #me, #reviews, #trends, #profile) :is(span, a, label) {
+  color: var(--ren-ink-soft);
+}
+
+/* Form inputs & selects: transparent white-outlined */
+html[data-skin='renaissance'][data-edition][data-mode] :is(input:not([type='range']):not([type='checkbox']):not([type='radio']):not([type='color']), select, textarea) {
+  background: transparent !important;
+  border: 1px solid var(--ren-line-mid) !important;
+  border-radius: 0 !important;
+  color: var(--ren-ink) !important;
+  text-shadow: var(--ren-tshadow);
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] :is(input, select, textarea):focus {
+  border-color: var(--ren-line-strong) !important;
+  outline: none !important;
+}
+
+/* Dialogs: crisp white-outlined frame with light breathable veil so form controls stay readable */
+html[data-skin='renaissance'][data-edition][data-mode] :where(dialog[open]:not(#lb), #um_dlg) {
+  background: var(--ren-dlg-bg) !important;
+  border: 1px solid var(--ren-line-strong) !important;
+  border-radius: 0 !important;
+  color: var(--ren-ink) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: none !important;
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] :where(dialog[open]:not(#lb), #um_dlg) > header,
+html[data-skin='renaissance'][data-edition][data-mode] :where(dialog[open]:not(#lb), #um_dlg) > footer {
+  background: transparent !important;
+  border-color: var(--ren-line-soft) !important;
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] :where(dialog[open]:not(#lb), #um_dlg) > header h3 {
+  font-family: var(--ren-serif) !important;
+  font-style: italic;
+  font-size: 1.5rem !important;
+  font-weight: 500 !important;
+  color: var(--ren-ink) !important;
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] :where(dialog[open]:not(#lb), #um_dlg) > header h3::first-letter {
+  font-family: var(--ren-script);
+  font-style: normal;
+  font-weight: 400;
+  font-size: 1.48em;
+  line-height: 0.85;
+  padding-right: 0.04em;
+}
+
+html[data-skin='renaissance'][data-edition][data-mode] :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 1.5px solid var(--ren-line-strong) !important;
+  outline-offset: 2px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-skin='renaissance'][data-edition][data-mode] :is(#theme_bg::before, #lib .shelf-item, #list article, .ren-row, .ren-center-frame) {
+    transition: none !important;
+  }
+}
+
+/* Layered override beats @layer window-material !important rules in 16-materials.css,
+   themes.css, and earlier editions.css so EVERY button and control bar below #nav
+   has zero backdrop, zero blur, and crisp sharp outlines only. */
+@layer window-material {
+  html[data-skin='renaissance'][data-edition][data-mode] {
+    --bar-fill: transparent;
+    --bar-filter: none;
+    --wash: transparent;
+    --active: transparent;
+    --active-ink: var(--ren-ink);
+    --skin-btn-radius: 0px;
+    --skin-card-radius: 0px;
+    --trim: none;
+    --pressed: none;
+  }
+
+  html[data-skin='renaissance'][data-edition][data-mode] #lib .head > div:first-child {
+    padding: 0 !important;
+  }
+
+  /* Every standalone button and summary trigger below #nav */
+  html[data-skin='renaissance'][data-edition][data-mode]
+    :is(
+      main button:not(:where([role='switch'], [data-hex], .cv, .ar_cv, .um-card, .fold-shelf, .ren-row, .ren-cf-plates button, .ren-rail-foot button, #lib #tabs button, #lib #sorts button, #lib #views button, .seg button, .sctabs button, .um-seg button)),
+      body > button:not([role='switch']),
+      #sc .sct button,
+      #sc #view-painting,
+      #sc #sc_man,
+      #sc #sc_add,
+      #sc #sc_studio > summary,
+      #sc details.sc-export > summary,
+      #lib .head > div:last-child button,
+      #lib #tabrow #add,
+      #lib #fb,
+      #lib #sv button,
+      #lib #more_clr,
+      #lib #io button,
+      #lib #list .lib-empty button.main,
+      #selbar button,
+      #nx_customize
+    ) {
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+    border: 1px solid var(--ren-line) !important;
+    border-radius: 0 !important;
+    color: var(--ren-ink) !important;
+    padding-inline: 10px;
+  }
+
+  html[data-skin='renaissance'][data-edition][data-mode]
+    :is(#sc #sc_add, #sc #view-painting, #lib #tabrow #add, #lib .head > div:last-child button.ic1, #nx_customize) {
+    padding: 0 !important;
+  }
+
+  /* All grouped bars & toolbars below #nav */
+  html[data-skin='renaissance'][data-edition][data-mode]
+    :is(#lib #tabs, #lib #sorts, #lib #views, #lib #io, #lib #more, #lib #sv, #sc .sct, #sc .focalBox, #sc details.sc-export, .seg, .sctabs, .um-seg, #selbar, #bk, #ud) {
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+    border: 1px solid var(--ren-line-mid) !important;
+    border-radius: 0 !important;
+  }
+
+  /* Inner buttons inside grouped bars (All–Dropped, Sort, Grid/List, etc.) */
+  html[data-skin='renaissance'][data-edition][data-mode]
+    :is(#lib #tabs, #lib #sorts, #lib #views, .seg, .sctabs, .um-seg) button {
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    color: var(--ren-ink-soft) !important;
+  }
+
+  html[data-skin='renaissance'][data-edition][data-mode]
+    :is(#lib #tabs, #lib #sorts, #lib #views, .seg, .sctabs, .um-seg) button:is(.on, [aria-pressed='true'], [aria-selected='true']) {
+    background: transparent !important;
+    background-color: transparent !important;
+    color: var(--ren-ink) !important;
+    font-weight: 700 !important;
+    box-shadow: inset 0 -1.5px 0 var(--ren-line-strong) !important;
+  }
+
+  html[data-skin='renaissance'][data-edition][data-mode]
+    :is(#lib #tabs, #lib #sorts, #lib #views, .seg, .sctabs, .um-seg) button:hover {
+    background: transparent !important;
+    color: var(--ren-ink) !important;
+  }
+
+  /* Hover state keeps zero dark backdrop — only crisp white outline highlight */
+  html[data-skin='renaissance'][data-edition][data-mode]
+    :is(
+      main button:not(:where([role='switch'], [data-hex], .cv, .ar_cv, .um-card, .fold-shelf, .ren-row, .ren-cf-plates button, .ren-rail-foot button, #lib #tabs button, #lib #sorts button, #lib #views button, .seg button, .sctabs button, .um-seg button)),
+      body > button:not([role='switch']),
+      #sc .sct button,
+      #sc #sc_studio > summary,
+      #lib .head > div:last-child button,
+      #lib #tabrow #add,
+      #lib #fb,
+      #lib #sv button,
+      #lib #io button,
+      #lib #list .lib-empty button.main,
+      #selbar button,
+      #nx_customize
+    ):hover {
+    background: transparent !important;
+    background-color: transparent !important;
+    border-color: var(--ren-line-strong) !important;
+    color: var(--ren-ink) !important;
+  }
+
+  /* Ensure #lib .shelf-heading > button stays borderless inline text */
+  html[data-skin='renaissance'][data-edition][data-mode] #lib .shelf-heading > button.fold-shelf {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  /* Remove outer box & full-width stretch around Advanced filters (#lib .find) */
+  html[data-skin='renaissance'][data-edition][data-mode] #lib .find {
+    border: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    width: fit-content !important;
+    max-width: 100%;
+  }
+
+  html[data-skin='renaissance'][data-edition][data-mode] #lib #fb {
+    width: auto !important;
+    flex: 0 0 auto !important;
+  }
+
+  /* Keep full-width header backdrop while turning header buttons into sharp white-outlined boxes */
+  html[data-skin='renaissance'][data-edition][data-mode] #nav {
+    background: var(--ren-nav-bg) !important;
+    background-color: var(--ren-nav-bg) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border-bottom: 1px solid var(--ren-line-mid) !important;
+    box-shadow: none !important;
+  }
+
+  html[data-skin='renaissance'][data-edition][data-mode] #nav :is(#trk, .nl, .sch) {
+    background: transparent !important;
+    border: 1px solid var(--ren-line) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  html[data-skin='renaissance'][data-edition][data-mode] #nav :is(#trk button, .nl button, .um button, #um_me) {
+    background: transparent !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  html[data-skin='renaissance'][data-edition][data-mode] #nav :is(.um button, #um_me) {
+    border: 1px solid var(--ren-line) !important;
+  }
+
+  html[data-skin='renaissance'][data-edition][data-mode] #nav :is(.um button, #um_me):hover {
+    border-color: var(--ren-line-strong) !important;
+  }
+
+  html[data-skin='renaissance'][data-edition][data-mode] #nav #trk button {
+    border: 1px solid transparent !important;
+    color: var(--ren-ink-soft) !important;
+  }
+
+  html[data-skin='renaissance'][data-edition][data-mode] #nav #trk button:is(.on, [aria-pressed='true'], [aria-selected='true']) {
+    background: transparent !important;
+    border: 1px solid var(--ren-line-strong) !important;
+    color: var(--ren-ink) !important;
+  }
+
+  html[data-skin='renaissance'][data-edition][data-mode] #nav #trk button:hover {
+    border-color: var(--ren-line) !important;
+    color: var(--ren-ink) !important;
+  }
+
+  html[data-skin='renaissance'][data-edition][data-mode] #nav .nl button:is(.on, [aria-current='page']) {
+    box-shadow: inset 0 -1.5px 0 var(--ren-line-strong) !important;
+  }
+
+  /* Slight window-glass door blur on secondary page boxes (Reviews, Plug-ins, Insights, Title page) */
+  html[data-skin='renaissance'][data-edition][data-mode] :is(
+    #dp_nav,
+    #reviews:not([hidden]),
+    #reviews .studio-item,
+    #dp_body section,
+    #dp_body .tg-head,
+    #dp_body .tg-card,
+    #dp_body .card,
+    #genome section,
+    #trends section,
+    #ins section,
+    #page .card,
+    #page .title-hero
+  ) {
+    background: rgba(12, 16, 18, 0.16) !important;
+    background-color: rgba(12, 16, 18, 0.16) !important;
+    backdrop-filter: blur(10px) saturate(1.06) !important;
+    -webkit-backdrop-filter: blur(10px) saturate(1.06) !important;
+    border: 1px solid var(--ren-line-mid) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  html[data-skin='renaissance'][data-edition][data-mode='light'] :is(
+    #dp_nav,
+    #reviews:not([hidden]),
+    #reviews .studio-item,
+    #dp_body section,
+    #dp_body .tg-head,
+    #dp_body .tg-card,
+    #dp_body .card,
+    #genome section,
+    #trends section,
+    #ins section,
+    #page .card,
+    #page .title-hero
+  ) {
+    background: rgba(247, 243, 235, 0.28) !important;
+    background-color: rgba(247, 243, 235, 0.28) !important;
+  }
+
+  /* Avoid double-nesting blur inside #reviews */
+  html[data-skin='renaissance'][data-edition][data-mode] #reviews .studio-item {
+    background: rgba(12, 16, 18, 0.12) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  /* Keep #dp_nav buttons sharp & outlined without inner box fill */
+  html[data-skin='renaissance'][data-edition][data-mode] #dp_nav button.mi {
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    border-radius: 0 !important;
+  }
+
+  html[data-skin='renaissance'][data-edition][data-mode] #dp_nav button.mi.on {
+    border-color: var(--ren-line-strong) !important;
+  }
+
+  /* Profile interface — match header backdrop color (--ren-nav-bg) with frosted glass */
+  html[data-skin='renaissance'][data-edition][data-mode] :is(
+    #me_hd,
+    #me aside.snav,
+    #me_body[data-tab='settings'],
+    #me_body[data-tab='reviews'] > h2,
+    #me_body[data-tab='reviews'] .review-card,
+    #me_body .rowc,
+    #profile .jd,
+    #profile .card
+  ) {
+    background: var(--ren-nav-bg) !important;
+    background-color: var(--ren-nav-bg) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border: 1px solid var(--ren-line-mid) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  html[data-skin='renaissance'][data-edition][data-mode] #me_hd .mav {
+    border: 1px solid var(--ren-line-strong) !important;
+    box-shadow: none !important;
+  }
+
+  html[data-skin='renaissance'][data-edition][data-mode] #me aside.snav {
+    padding: 8px !important;
+  }
+
+  html[data-skin='renaissance'][data-edition][data-mode] #me aside.snav button.mi {
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    border-radius: 0 !important;
+  }
+
+  html[data-skin='renaissance'][data-edition][data-mode] #me aside.snav button.mi.on {
+    border-color: var(--ren-line-strong) !important;
+  }
+
+  @media (min-width: 1100px) and (max-width: 1680px) {
+    html[data-skin='renaissance'][data-edition][data-mode] body > main#main-content {
+      padding-left: 208px !important;
+      padding-right: 28px !important;
+      max-width: none !important;
+      margin-inline: 0 !important;
+    }
+  }
+}
+
+/* How far into a title you are, under the chapter */
+html[data-skin='renaissance'] #lib #strip-resume .shelf-item[style*='--gauge']::after {
+  content: '';
+  background: linear-gradient(90deg, var(--ren-ink) var(--gauge), var(--ren-line-soft) 0);
+}
+
+/* Keep the small labels beside shelf names and the account initials readable over the paintings */
+html[data-skin='renaissance'] #lib .shelf-heading small {
+  color: var(--ren-ink-soft);
+}
+@layer window-material {
+  html[data-skin='renaissance'][data-edition][data-mode] #nav #um_me {
+    color: var(--ren-ink) !important;
+  }
+}
+
+/* Fit the long name on one line in the narrow theme picker */
+@layer window-material {
+  @container (max-width: 329px) {
+    .theme-picker [data-set='theme:Renaissance'].um-card .um-cn {
+      font-size: 9.5px !important;
+      letter-spacing: -0.04em;
+    }
+  }
+}
+
+/* Full-screen view of a painting: the same blurred surround instead of black */
+@layer window-material {
+  html[data-skin='renaissance'][data-edition][data-mode] body #painting-view#painting-view#painting-view {
+    border: 0 !important;
+    background: var(--edition-art) center / contain no-repeat !important;
+  }
+}
+html[data-skin='renaissance'] #painting-view::backdrop {
+  inset: -80px;
+  background: var(--edition-art) center / 100% 100% no-repeat;
+  filter: blur(30px);
+}

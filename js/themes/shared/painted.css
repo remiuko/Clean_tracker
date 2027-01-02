@@ -1,4 +1,4 @@
-/* Themes with a painting behind the page: Ukiyo-e and Vespers. */
+/* Themes with a painting behind the page: Ukiyo-e, Vespers, Nocturne and Renaissance. */
 html[data-painted] #theme_bg::before {
   inset: var(--art-inset, 54px) 0 0;
   background: var(--edition-art) var(--focus-x, 50%) 0 / cover no-repeat;
