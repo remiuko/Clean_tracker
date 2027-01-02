@@ -1,4 +1,3 @@
-/* Snow uses a separate foreground. Island paintings include the whole scene. */
 const SCENES=(() => {
   /* The first preset is the default. */
   const SET={
@@ -31,13 +30,13 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
 /* Back off Island by up to 10% where cover would crop the painting.
    Keep the shoreline anchored and all layers in the same frame. */
 @supports (width:1cqw) {
-    .lsc:not(.lsc-snow):not(.lsc-custom){--scene-height:max(90cqh,100cqw * 941 / 1672)}
+    .lsc:not(.lsc-custom){--scene-height:max(90cqh,100cqw * 941 / 1672)}
     @container (1/1 <= aspect-ratio < 1672/941){
-      .lsc:not(.lsc-snow):not(.lsc-custom) .lsc-stage{
+      .lsc:not(.lsc-custom) .lsc-stage{
         top:auto;height:var(--scene-height);
         mask-image:linear-gradient(transparent,#000 min(16px,100cqh - 100%))
       }
-      .lsc:not(.lsc-snow):not(.lsc-custom) .lsc-fill{
+      .lsc:not(.lsc-custom) .lsc-fill{
         display:block;inset:auto 0 calc(var(--scene-height) - 22px);
         height:calc(100% - var(--scene-height) + 44px);
         background-size:auto var(--scene-height);background-position:35% top;
@@ -45,47 +44,13 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
       }
     }
     @container (aspect-ratio > 1672/941){
-      .lsc:not(.lsc-snow):not(.lsc-custom) .lsc-stage{
+      .lsc:not(.lsc-custom) .lsc-stage{
         inset:0;margin:auto;aspect-ratio:auto;width:max(90%,100cqh * 1672 / 941);
         --fade:min(4%,50cqw - 50%);
         mask-image:linear-gradient(to right,transparent,#000 var(--fade),#000 calc(100% - var(--fade)),transparent)
       }
-      .lsc:not(.lsc-snow):not(.lsc-custom) .lsc-fill{display:block;background-position:center bottom}
+      .lsc:not(.lsc-custom) .lsc-fill{display:block;background-position:center bottom}
     }
-}
-/* Fit the whole painting inside either the page or the shorter Showcase.
-   Extend only the outer brushwork into the remaining space, never the sun. */
-.lsc-snow .lsc-stage{inset:0;aspect-ratio:auto;width:auto}
-.lsc-snow .lsc-stage img{object-fit:contain;object-position:center;mask-image:none;-webkit-mask-image:none}
-/* Register the light with the contained painting, including in portrait. */
-@supports (width:1cqw){
-  .lsc-snow .lsc-stage::after{
-    content:"";position:absolute;inset:0;margin:auto;width:min(100%,177.77778cqh);
-    height:min(100%,56.25cqw);color:var(--sun-light,transparent);mix-blend-mode:screen;opacity:var(--lb);
-    background:radial-gradient(ellipse 16% 24% at 56.7% 53.7%,#fff9e6a8,currentColor 37%,transparent 100%),
-      radial-gradient(ellipse 34% 5% at 56.7% 53.7%,#ffefd847,transparent);
-    transition:opacity .6s ease,color .46s ease;
-  }
-}
-.lsc-snow .lsc-fill{display:block;background-size:100% 100%}
-@supports (container-type:size){
-  .lsc-snow .lsc-fill{inset:0;background-size:0 0;filter:var(--f)}
-  .lsc-snow .lsc-fill::before,.lsc-snow .lsc-fill::after{
-    content:"";position:absolute;background-image:inherit;background-size:100% 700%;
-    left:-24px;right:-24px;height:calc(50% - 28.125cqw + 48px);
-    transform:scaleY(-1);filter:blur(10px)
-  }
-  .lsc-snow .lsc-fill::before{top:-24px;background-position:top}
-  .lsc-snow .lsc-fill::after{bottom:-24px;background-position:bottom}
-  @container (aspect-ratio > 16/9){
-    .lsc-snow .lsc-fill::before,.lsc-snow .lsc-fill::after{
-      top:-24px;bottom:-24px;height:auto;width:calc(50% - 800cqh / 9 + 48px);
-      transform:scaleX(-1);background-size:700% 100%
-    }
-    .lsc-snow .lsc-fill::before{right:auto;background-position:left}
-    .lsc-snow .lsc-fill::after{left:auto;background-position:right}
-  }
-  @container (aspect-ratio:16/9){.lsc-snow .lsc-fill{display:none}}
 }
 .lsc-custom .lsc-stage{inset:0;width:auto;aspect-ratio:auto}
 .lsc-custom .lsc-stage img{object-fit:cover;object-position:center;mask-image:none;-webkit-mask-image:none}
@@ -94,8 +59,7 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
 .flight-layer,.lsc-motion{position:absolute;inset:0;container-type:size;overflow:hidden;pointer-events:none}
 .flight-layer>div,.lsc-motion>div{position:absolute;inset:0}
 @supports(width:1cqw){
-  .lsc-snow .lsc-motion>div{margin:auto;width:min(100%,177.77778cqh);height:min(100%,56.25cqw)}
-  .flight-layer>div,.lsc:not(.lsc-snow):not(.lsc-custom) .lsc-motion>div{
+  .flight-layer>div,.lsc:not(.lsc-custom) .lsc-motion>div{
     inset:auto auto 0 35%;transform:translateX(-35%);
     width:max(100%,177.77778cqh);height:max(100%,56.25cqw)
   }
@@ -109,9 +73,8 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
 .lsc{--f:brightness(var(--lb,1))}
 .flight-layer,.lsc img,.lsc-fill{transition:filter .6s ease,opacity .46s cubic-bezier(.25,.1,.25,1)}
 .lsc img{filter:var(--f)}
-.lsc .foreground-layer{opacity:0}
 .lsc-fill{filter:blur(24px) var(--f)}
-@media (prefers-reduced-motion:reduce){.lsc img,.lsc-fill,.lsc-snow .lsc-stage::after{transition:none}}
+@media (prefers-reduced-motion:reduce){.lsc img,.lsc-fill{transition:none}}
 .lsc-themes{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .lsc-themes button{min-height:34px;padding:0 10px;border-radius:9px;border:1px solid #ffffff33;background:transparent;color:inherit}
 .lsc-themes button[aria-pressed=true]{background:#ffffff26;border-color:#fff}`;
@@ -215,26 +178,21 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
     img.className='sky-layer'; img.alt=''; img.style.opacity=0; img.src=src;
     try { await img.decode() } catch(_) { release(img); return }
     if(id!==job||!el) { release(img); return }
-    const stage=el.querySelector('.lsc-stage'),fg=stage.querySelector('.foreground-layer');
+    const stage=el.querySelector('.lsc-stage');
     const detail=scene===16?await flightLayer(img).catch(()=>{flightArt=null}):null;
     if(id!==job||!el){release(img);return}
-    stage.insertBefore(img,fg);
-    if(detail)stage.insertBefore(detail,fg);
+    // Stay under the moving light. Everything before this painting is removed once it has faded in.
+    const above=stage.querySelector('.lsc-motion');
+    stage.insertBefore(img,above);
+    if(detail)stage.insertBefore(detail,above);
     const fill=document.createElement('div');
     fill.className='lsc-fill'; fill.style.opacity=0;
     fill.style.backgroundImage='url("'+src+'")';
     el.insertBefore(fill,stage);
-    if(scene===15){
-      const glow=theme()==='palette'&&colours?colours[2].map(v=>Math.round(v*255)).join(','):
-        theme()==='aurora'?'107,255,237':'255,155,104';
-      stage.style.setProperty('--sun-light','rgba('+glow+',.32)');
-    }
-    const snow=scene===15,overlay=snow&&theme()!=='palette';
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
       if(!img.isConnected) return;
       img.style.opacity=fill.style.opacity=1;
       if(detail)detail.style.opacity=1;
-      fg.style.opacity=overlay?'1':'0';
       setTimeout(()=>{
         while(img.previousElementSibling) release(img.previousElementSibling);
         while(fill.previousElementSibling) fill.previousElementSibling.remove();
@@ -255,7 +213,7 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
       const encoding=highEffectQuality()?'image/png':'image/jpeg';
       const key=src+encoding+JSON.stringify(palette);
       if(active===key||recent.has(key))return;
-      pending={id:0,key,src,file,encoding,palette,snow:scene===15,kind:SET[scene].kind||''};
+      pending={id:0,key,src,file,encoding,palette,kind:SET[scene].kind||''};
       dispatch();
     },500);
   }
@@ -272,7 +230,7 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
     const task=pending; pending=null;
     try {
       if(!worker) {
-        worker=new Worker('js/island-light.js?v=213');
+        worker=new Worker('js/island-light.js?v=222');
       }
       // Older Safari can still run the same colour pass in a worker if the
       // page handles decoding and encoding with an ordinary canvas.
@@ -295,13 +253,12 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
               current.postMessage({...task,frame:art.img},[art.img.data.buffer]);
               return;
             }
-            const names=task.snow?['snow-sunrise']:['island','island-matte','kame-'+study];
-            const [art,mask,sky]=await Promise.all(names.map(name=>task.snow?canvasOf('assets/'+name+'.webp'):canvasOf('assets/'+name+'.webp',1672,941)));
+            const names=['island','island-matte','kame-'+study];
+            const [art,mask,sky]=await Promise.all(names.map(name=>canvasOf('assets/'+name+'.webp',1672,941)));
             if(current!==worker) return;
             canvas=art;
             painting=sky?.art;
-            if(task.snow)current.postMessage({...task,frame:art.img},[art.img.data.buffer]);
-            else current.postMessage({...task,frame:art.img,mask:mask.img.data,sky:sky.img.data},
+            current.postMessage({...task,frame:art.img,mask:mask.img.data,sky:sky.img.data},
               [art.img.data.buffer,mask.img.data.buffer,sky.img.data.buffer]);
             return;
           }
@@ -316,7 +273,7 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
               ctx.imageSmoothingQuality='high';
               ctx.drawImage(canvas.c,0,0,output.width,output.height);
             }
-            if(!task.snow&&!task.kind)islandLight(output.getContext('2d'));
+            if(!task.kind)islandLight(output.getContext('2d'));
             blob=await new Promise(done=>output.toBlob(done,task.encoding,.99));
           }
           if(current===worker){
@@ -347,15 +304,10 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
     const key=src+encoding+JSON.stringify(palette);
     if(key===active) return;
     active=key;
-    const id=++job,snow=scene===15;
+    const id=++job;
     pending=null;
-    if(snow&&!palette) {
-      const fg=el.querySelector('.foreground-layer');
-      if(!fg.src) fg.src='assets/'+SET[15].fg+'.webp';
-      show(id,src);return
-    }
     if(kind&&!palette) { show(id,src);return }
-    const task={id,src,file,key,snow,kind,encoding,preset:kind?'':SET[scene].presets[t][1].slice(5),palette};
+    const task={id,src,file,key,kind,encoding,preset:kind?'':SET[scene].presets[t][1].slice(5),palette};
     if(recent.has(key)){present(task,recent.get(key));return}
     pending=task;
     dispatch();
@@ -431,15 +383,7 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
         tracks.push(spot.animate([pose(0,-travel,.55),pose(alpha,0,stretch),pose(0,travel,.65)],
           {duration:seconds*1000,delay:-phase*seconds*1000,iterations:Infinity,easing:'ease-in-out'}));
       }
-      if(scene===15){
-        light(56.7,53.7,26,39,'#fff5d5',7,0,.48,0,1);
-        light(56,82,27,5,'#fff9ef',7,.97,.63,6,1);
-        light(39,88,14,2.6,'#ffffff',7,.92,.72,8,1);
-        for(const [i,[x,y]] of [[3,10],[11,6],[19,11],[26,4],[32,9],[42,6],[8,16]].entries()){
-          if(lightDevice&&i%2)continue;
-          light(x,y,.55,.98,'#ffffff',3.4+i*.49,(i*.37)%1,1,0,1);
-        }
-      }else if(scene===33){
+      if(scene===33){
         // Colossal moon halo, mirror-water path shimmer, and drifting wind-mote petals along the arc.
         light(73.5,49.5,26,34,'#e4f0ff',7.6,.1,.32,0,1.06,3);
         light(74,62,22,5.5,'#e8f3ff',5.4,.35,.32,12,1.16,3);
@@ -493,10 +437,9 @@ ${CSS.supports('container-type:size')?'@container':'@media'} (min-aspect-ratio:1
     scene=id; colours=palette;
     if(!el) {
       el=document.createElement('div'); el.className='lsc'; el.setAttribute('aria-hidden','true');
-      el.innerHTML='<div class="lsc-stage"><img class="foreground-layer" alt=""></div>';
+      el.innerHTML='<div class="lsc-stage"></div>';
       host=h; h.prepend(el);
     }
-    el.classList.toggle('lsc-snow',scene===15);
     el.classList.toggle('lsc-custom',!!SET[scene].kind);
     host.setAttribute('data-live','1');
     paint();

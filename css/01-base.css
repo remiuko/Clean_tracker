@@ -1519,16 +1519,6 @@ line-height:1.6;
 color:#aab3bc;
 margin:0 0 8px
 }
-.ai-n,.ai-e {
-font-size:12px;
-margin:0 0 8px!important
-}
-.ai-n {
-color:var(--t3)
-}
-.ai-e {
-color:#e0685f
-}
 .empty {
 font-size:13px;
 color:var(--t3)
