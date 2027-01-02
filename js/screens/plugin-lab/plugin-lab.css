@@ -1,0 +1,97 @@
+/* Plugin Lab: previews and speed tests of the real effects. The rest of the Lab styles itself in js/plugin-lab.js. */
+.vcheck {
+  margin-bottom: 28px;
+}
+.vcheck header,
+.vcheck header div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.vcheck header h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 22px;
+}
+.vcheck p {
+  margin: 4px 0 12px;
+  color: var(--t2);
+}
+.vcheck-menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.vcheck-menu [aria-pressed='true'] {
+  color: var(--t1);
+  border-color: var(--acc);
+  background: color-mix(in srgb, var(--acc) 16%, var(--surf));
+}
+.vcheck-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: clamp(220px, 42vh, 420px);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.vcheck-host {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+}
+.vcheck-stage .vcheck-note {
+  margin: 0;
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  color: #fff;
+  background: rgb(0 0 0 / 0.66);
+}
+.vcheck-stage .vcheck-note:empty {
+  display: none;
+}
+.vcheck-stage.full {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+}
+.vcheck-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.vcheck-results[hidden] {
+  display: none;
+}
+.vcheck-results li {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--t3);
+  border-radius: 10px;
+  background: var(--surf);
+}
+.vcheck-results small {
+  color: var(--t2);
+}
+.vcheck-results [data-tone='good'] {
+  border-left-color: #3fb27f;
+}
+.vcheck-results [data-tone='fair'] {
+  border-left-color: #d9a13b;
+}
+.vcheck-results [data-tone='slow'] {
+  border-left-color: #e0605e;
+}

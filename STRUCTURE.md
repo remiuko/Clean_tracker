@@ -94,7 +94,11 @@ Each one is a folder, and everything about it is in that folder: drawing, artwor
 | `canvas.js`, `shader.js`, `landscape.js` | draw each kind. The comment at the top of each explains its options |
 | `light.js`, `colour.js`, `grade-worker.js` | lighting and recolouring for paintings |
 
-Check with `node --test tests/visuals.mjs`, then `python3 tests/performance.py`.
+`node tools/new.mjs canvas|shader "Name"` starts a working effect from `tools/starters/`. `node tools/bump.mjs` sets the versions.
+
+`VISUALS.host` is where effects draw: the Showcase, or the Plugin Lab while `FX.preview(id,element)` has lent it out. `FX.preview()` gives it back. `effectLoop.measure(ms)` times what is running.
+
+Check with `node --test tests/visuals.mjs`, `python3 tests/visual_check.py` (speed limits, Lab preview, starters), then `python3 tests/performance.py`.
 
 ## Themes (js/themes/)
 
@@ -195,6 +199,9 @@ isolated browser profiles and check rejection of malformed records.
 ### Plugin Lab (v210)
 
 My Plugins jumps to the full gallery and clears the favourites filter. Lab controls inherit tracker button spacing, shape and text scale across the shadow boundary.
+
+The top of the page, `js/screens/plugin-lab/visual-check.js`, previews and times the real effects and
+backgrounds without changing the chosen one. The rest is the sandbox for imported experiments.
 
 Open Plug-ins → Plugin Lab (`#data/lab`) or Settings → Plug-in settings →
 Open Plugin Lab. The standard view switch disables it. All Lab modules

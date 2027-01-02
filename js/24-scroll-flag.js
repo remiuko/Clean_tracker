@@ -110,7 +110,7 @@ function createEffectPacer(){
 */
 const effectLoop=(()=>{
   const all=new Set(),running=new Set(),pacer=createEffectPacer();
-  let raf=0;
+  let raf=0,timing=null;
   const gesture=()=>renderActivity.scrolling||typeof SC!=='undefined'&&(SC.drag||SC.goal!=null);
   const request=()=>{if(!raf&&running.size&&!renderActivity.suspended)raf=requestAnimationFrame(tick)};
   function fail(fx,error){
@@ -121,6 +121,7 @@ const effectLoop=(()=>{
     raf=0;
     if(renderActivity.suspended)return;
     const busy=!!gesture(),now_=[...running];
+    timing?.frames.push(now);
     const changed=now_.some(fx=>fx.moving())&&pacer.sample(now,busy);
     for(const fx of now_){
       if(!running.has(fx))continue;
@@ -130,7 +131,9 @@ const effectLoop=(()=>{
         const gap=fx.last?now-fx.last:0;
         fx.last=now;
         fx.due=false;
-        if(!fx.draw(now,gap,busy)&&!fx.due){running.delete(fx);fx.last=0}
+        const start=timing&&performance.now(),more=fx.draw(now,gap,busy);
+        if(timing)timing.draws.push(performance.now()-start);
+        if(!more&&!fx.due){running.delete(fx);fx.last=0}
       }catch(error){fail(fx,error)}
     }
     if(!running.size)pacer.reset();
@@ -191,5 +194,18 @@ const effectLoop=(()=>{
     request();
     for(const fx of [...all])if(fx.visible)fx.wake()
   });
-  return {create,get scale(){return pacer.scale},get active(){return running.size}}
+  /** Times every running effect for a while. Resolves to the frame rate, the average time
+      spent drawing in ms, and how far detail was lowered (1 is full). */
+  async function measure(ms=3000){
+    const mine=timing={frames:[],draws:[]};
+    await new Promise(done=>setTimeout(done,ms));
+    if(timing===mine)timing=null;
+    const {frames,draws}=mine,span=frames.at(-1)-frames[0];
+    return {
+      fps:frames.length>1?(frames.length-1)*1000/span:0,
+      draw:draws.length?draws.reduce((a,b)=>a+b)/draws.length:0,
+      drawn:draws.length,detail:pacer.scale
+    }
+  }
+  return {measure,create,get scale(){return pacer.scale},get active(){return running.size}}
 })();

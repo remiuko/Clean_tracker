@@ -8,7 +8,6 @@
    c has: x (the 2D context), width, height, sharpness (canvas pixels per screen pixel),
    colours (primary, secondary, accent, highlight), time, amount (second slider, 0-100), density, moving, state. */
 (() => {
-  const root=document.documentElement;
   let host=null,cv=null,x=null,type=null,time=0,W=0,H=0,K=1,S=null,vals={s:50,i:50,d:0},moving=true,pal=[];
   // Use the target colours directly. Sampling CSS during its transition adds a second delay.
   let cur=null,goal=null,seen='',blending=false;
@@ -87,7 +86,7 @@
     litPalette=null;host=cv=x=S=type=null;W=H=0;cur=goal=null;seen='';
   }
   function sync(visual,values,animate,tokens){
-    const el=document.getElementById(root.classList.contains('pgm')?'pgbg':'sc_bg');
+    const el=VISUALS.host;
     if(!el)return stop();
     const density=vals.i;
     vals=Object.assign({s:50,i:50,d:0},values||{});moving=!!animate;

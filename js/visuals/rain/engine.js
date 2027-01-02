@@ -4,7 +4,7 @@
 const LIB=new URL('../../vendor/raindrop-fx@1.0.8/bundle/index.js',import.meta.url).href;
 let loading=null,fx=null,canvas=null,host=null,key='',settings={s:50,i:50,d:0},motion=true,freeze=0,timer=0;
 const load=()=>loading||(loading=new Promise((ok,no)=>{const s=document.createElement('script');s.src=LIB;s.crossOrigin='anonymous';s.onload=()=>ok(window.RaindropFX);s.onerror=()=>{s.remove();loading=null;no(new Error('raindrop-fx did not download'))};document.head.appendChild(s)}));
-const target=()=>document.getElementById(document.documentElement.classList.contains('pgm')?'pgbg':'sc_bg');
+const target=()=>VISUALS.host;
 let palette=null;
 const css=(n,f)=>palette?.[n]||getComputedStyle(host).getPropertyValue(n).trim()||f;
 
@@ -161,12 +161,12 @@ async function setup(){
   }catch(e){console.warn('Rain could not start:',e);scrap()}
   finally{busy=false;if(again){again=false;later()}}
 }
-let watching=false,enabled=false;
+const watched=new WeakSet();
+let enabled=false;
 const later=()=>{if(enabled&&!timer)timer=requestAnimationFrame(()=>{timer=0;setup()})};
 function watch(){
-  if(watching)return;watching=true;
   const r=new ResizeObserver(later);
-  for(const id of ['sc_bg','pgbg']){const e=document.getElementById(id);if(e)r.observe(e)}
+  for(const e of [document.getElementById('sc_bg'),document.getElementById('pgbg'),target()])if(e&&!watched.has(e)){watched.add(e);r.observe(e)}
 }
 function sync(v,animate=true,tokens){
   clearTimeout(releaseTimer);

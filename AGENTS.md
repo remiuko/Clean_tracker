@@ -24,7 +24,9 @@ Find the folder first, and keep the whole change inside it.
 | a button several screens share | `css/core/buttons.css` |
 | dialogs and panels | `css/core/windows.css` |
 
-- To add a theme, effect or background, copy the closest folder and add its name to `list.js` beside it. To remove one, delete the folder and its line. Nothing else needs editing.
+- To add an effect or theme, run `node tools/new.mjs canvas "Name"`, `shader "Name"` or `theme "Name"`, then edit the new folder. `canvas` draws lines and shapes, `shader` draws clouds, water and light. Without a command line, copy the files in `tools/starters/` and add the name to `list.js` yourself.
+- To remove a theme, effect or background, delete its folder and its line in `list.js`. Nothing else needs editing.
+- See and time effects in the tracker under Plug-ins → Plugin Lab. `python3 tests/visual_check.py` fails when one is too slow.
 - Every selector in a `theme.css` starts with that theme, such as `html[data-skin='comick']`.
 - Never fix a look by adding a stronger rule in another file. Change the rule that sets it.
 - No new patch, fix or override files. Don't put styles in scripts.
@@ -44,7 +46,7 @@ Find the folder first, and keep the whole change inside it.
 
 ## Versions
 
-Runtime changes need a new `VER` in `sw.js` and matching `?v=` numbers. For `js/visuals/` and `js/themes/`, raise the version in `list.js` instead, and the `?v=` of `list.js`. Run `python3 .claude/skills/release-check/check.py` before release. It lists anything missed.
+Runtime changes need a new `VER` in `sw.js` and matching `?v=` numbers. `node tools/bump.mjs` sets them all. Files in `js/visuals/` and `js/themes/` share the version in their `list.js`. Run `python3 .claude/skills/release-check/check.py` before release. It lists anything missed.
 
 Work on a branch and open a pull request. GitHub's tests must pass before it goes to `main`.
 
@@ -57,7 +59,7 @@ Run the smallest relevant check while working, and `npm test` once before releas
 - Library: `python3 tests/library.py`
 - Storage or backup: `python3 tests/protection.py`, `python3 tests/backup_roundtrip.py`, `python3 tests/two_tabs.py`, `python3 tests/title_ids.py`, `python3 tests/covers.py`
 - Themes: `python3 tests/editions.py`
-- Effects and backgrounds: `node --test tests/visuals.mjs`, `python3 tests/performance.py`, `python3 tests/effects.py`, `python3 tests/weather.py`
+- Effects and backgrounds: `node --test tests/visuals.mjs`, `python3 tests/performance.py`, `python3 tests/visual_check.py`, `python3 tests/effects.py`, `python3 tests/weather.py`
 - Plugin Lab: `python3 tests/plugin_lab.py`
 - Other features: the matching file in `tests/`
 

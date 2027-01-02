@@ -25,6 +25,7 @@ const VISUALS=(()=>{
     lines:{ standard:2450000,high:5000000,limit:1.6 }
   };
   const byId=new Map();
+  let borrowed=null;
   const all=()=>[...byId.values()];
   /** Registers one visual. Its name, group and folder come from where its script lives. */
   function add(v){
@@ -45,6 +46,12 @@ const VISUALS=(()=>{
     add,all,
     get:id=>byId.get(+id),
     has:id=>byId.has(id),
+    /** Where the chosen visual is drawn: behind the page, or in the Showcase. */
+    get host(){
+      return borrowed||document.getElementById(document.documentElement.classList.contains('pgm')?'pgbg':'sc_bg')
+    },
+    /** Lends the drawing to another element. Use FX.preview instead. */
+    lend(el){borrowed=el},
     /** The one shown before anything is chosen: the first in the list. */
     get first(){return all()[0].id},
     get offline(){return (all().find(v=>v.offline)||all().find(v=>!v.artwork)||all()[0]).id},
