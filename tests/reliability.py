@@ -22,4 +22,5 @@ if __name__ == '__main__':
     check(sys.executable, '-B', '.github/test_pages.py')
     for suite in ('protection', 'migration', 'backup_roundtrip', 'two_tabs', 'title_ids', 'covers', 'launch', 'pages_upgrade', 'library', 'catalogue_sync', 'imports', 'plugin_views', 'effects', 'change_event', 'performance'):
         check(sys.executable, f'tests/{suite}.py')
+    check(sys.executable, 'tests/visual_check.py')
     check(sys.executable, 'tests/plugin_lab.py')

@@ -4,6 +4,7 @@ import {encodePlugin,readPlugin,uniqueName} from './lab-package.js?v=203'
 import {prepareChart,mountChart} from './lab-chart.js?v=206'
 import {prepareRail,mountRail} from './lab-library.js?v=219'
 import {examples} from './lab-examples.js?v=206'
+import {mountVisualCheck} from './screens/plugin-lab/visual-check.js?v=228'
 
 // This code runs inside the opaque-origin frame. Only the worker runs draft code.
 function preview(){
@@ -601,6 +602,8 @@ export function renderLab(host,signal){
   const ui=root.attachShadow({mode:'open'})
   ui.innerHTML=layout
   host.replaceChildren(root)
+  const listeners=new AbortController()
+  mountVisualCheck(root,listeners.signal)
   const get=s=>ui.querySelector(s)
   const source=get('textarea'), status=get('output'), motion=get('#motion')
   const drafts=examples.map(e=>e.draw.toString())
@@ -646,7 +649,6 @@ export function renderLab(host,signal){
     get('dialog iframe')?.remove()
     update()
   }
-  const listeners=new AbortController()
   for(const target of targets){
     const showcase=target.target==='showcase'
     const library=target.target==='library',chart=target.target==='chart'

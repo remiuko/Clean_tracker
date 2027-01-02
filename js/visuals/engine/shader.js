@@ -202,7 +202,7 @@ void main(){
     settings=values;animate=moving;
     fit();loop.redraw()
   }
-  return {sync,stop,roles,
+  return {sync,stop,roles,glsl,
     /** The model being drawn, or null while the normal version is showing. */
     get model(){return model}}
 })();

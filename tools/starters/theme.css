@@ -1,0 +1,18 @@
+/* NAME. Its colours are in theme.js. Start every rule with html[data-skin='KEY'], so nothing else changes. */
+
+/* Fonts and corner sizes, used everywhere */
+html[data-skin='KEY'] {
+  --skin-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  --skin-body: 'Inter', system-ui, sans-serif;
+  --skin-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --skin-radius: 14px;
+  --skin-btn-radius: 9px;
+  --skin-card-radius: 11px;
+}
+
+@layer window-material {
+  /* Folder tabs: a theme can move, reshape or decorate them */
+  html[data-skin='KEY'] #lib #tabs button[data-t] {
+    border-radius: 999px !important;
+  }
+}

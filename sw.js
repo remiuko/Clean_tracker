@@ -2,10 +2,10 @@
    Bump VER on every release, including HTML-only changes. Update the ?v=
    suffix for every changed script or stylesheet in both index.html and SHELL. */
 
-const VER='clean-shelf-v227';
+const VER='clean-shelf-v228';
 
 // Names every effect, background and theme, so they are only listed once.
-importScripts('js/visuals/list.js?v=223','js/themes/list.js?v=227');
+importScripts('js/visuals/list.js?v=228','js/themes/list.js?v=227');
 
 const SHELL=[
   './js/atmosphere.js?v=166',
@@ -21,6 +21,7 @@ const SHELL=[
   './js/screens/insights/insights.css?v=226',
   './js/screens/rankings/rankings.css?v=226',
   './js/screens/data/data.css?v=226',
+  './js/screens/plugin-lab/plugin-lab.css?v=228',
   './js/screens/customizer/customizer.css?v=226',
   './js/screens/edit-form/edit-form.css?v=226',
   './js/screens/navigation/navigation.css?v=226',
@@ -47,8 +48,9 @@ const SHELL=[
   './js/06-showcase-color-engine.js?v=147',
   './js/06-showcase.js?v=223',
   './js/plugin-registry.js?v=195',
-  './js/plugin-lab.js?v=220','./js/lab-history.js?v=205','./js/lab-covers.js?v=204','./js/lab-package.js?v=203','./js/lab-examples.js?v=206','./js/lab-library.js?v=219','./js/lab-chart.js?v=206',
-  './js/07-settings-theme-data.js?v=227',
+  './js/screens/plugin-lab/visual-check.js?v=228',
+  './js/plugin-lab.js?v=228','./js/lab-history.js?v=205','./js/lab-covers.js?v=204','./js/lab-package.js?v=203','./js/lab-examples.js?v=206','./js/lab-library.js?v=219','./js/lab-chart.js?v=206',
+  './js/07-settings-theme-data.js?v=228',
   './js/08-anilist-backup-reminder.js?v=223',
   './js/09-edit-form.js?v=166',
   './js/10-popup-behaviour.js?v=91',
@@ -61,21 +63,21 @@ const SHELL=[
   './js/17-match-showcase.js?v=226',
   './js/19-glass-header.js?v=86',
   './js/showcase-weather.js?v=223',
-  './js/visuals/list.js?v=223',
-  './js/visuals/engine/registry.js?v=223',
-  './js/visuals/engine/light.js?v=223',
-  './js/visuals/engine/canvas.js?v=223',
-  './js/visuals/engine/shader.js?v=223',
-  './js/visuals/engine/landscape.js?v=223',
-  './js/visuals/engine/controls.js?v=223',
-  './js/visuals/engine/colour.js?v=223',
-  './js/visuals/engine/grade-worker.js?v=223',
+  './js/visuals/list.js?v=228',
+  './js/visuals/engine/registry.js?v=228',
+  './js/visuals/engine/light.js?v=228',
+  './js/visuals/engine/canvas.js?v=228',
+  './js/visuals/engine/shader.js?v=228',
+  './js/visuals/engine/landscape.js?v=228',
+  './js/visuals/engine/controls.js?v=228',
+  './js/visuals/engine/colour.js?v=228',
+  './js/visuals/engine/grade-worker.js?v=228',
   './js/21-ui-pass.js?v=91',
   './js/22-window-manager.js?v=187',
   './js/visual-search.js?v=219','./js/visual-worker.js?v=151','./js/visual-dna.js?v=151',
   './js/23-notion-editor.js?v=219',
   './js/01-motion.js?v=134',
-  './js/24-scroll-flag.js?v=223',
+  './js/24-scroll-flag.js?v=228',
   './js/25-showcase-add-tap.js?v=86',
   './js/26-cloud-sync.js?v=159',
   './js/27-customizer.js?v=216',

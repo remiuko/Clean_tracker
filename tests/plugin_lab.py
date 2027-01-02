@@ -9,6 +9,17 @@ from playwright.sync_api import sync_playwright, expect
 from pages_upgrade import PREFIX, PagesHandler
 
 
+def open_lab(page):
+    """The sandbox sits below the real effects, and only starts once it is on screen."""
+    page.evaluate('location.hash="data/lab"')
+    show_sandbox(page)
+
+
+def show_sandbox(page):
+    page.wait_for_function("!!document.querySelector('.lab-root')?.offsetHeight")
+    page.locator('#lab output').evaluate("el=>el.scrollIntoView({block:'center'})")
+
+
 def check(page, url):
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
@@ -19,7 +30,7 @@ def check(page, url):
         localStorage.setItem('shelf.ui.testlab','unchanged');
     }""")
     page.context.set_offline(True)
-    page.evaluate('location.hash="data/lab"')
+    open_lab(page)
     lab = page.locator('#lab')
     status = lab.locator('output')
     expect(status).to_have_text('Sample · Effect')
@@ -70,7 +81,7 @@ def check(page, url):
     expect(lab.locator('iframe')).to_have_count(0)
     assert page.evaluate("""()=>list[0].title==='Private sentinel' &&
         localStorage.getItem('shelf.ui.testlab')==='unchanged'""")
-    page.evaluate('location.hash="data/lab"')
+    open_lab(page)
     expect(status).to_have_text('Sample · Effect')
     lab.locator('#edit').click()
     original = "function draw(){throw Error('saved code ran')}"
@@ -86,6 +97,7 @@ def check(page, url):
     lab.locator('#store').click()
     expect(lab.locator('#notice')).to_have_text('Saved locally')
     page.reload()
+    show_sandbox(page)
     expect(status).to_have_text('Sample · Effect')
     lab.locator('#edit').click()
     picker = lab.locator('#saved')
@@ -141,6 +153,7 @@ def check(page, url):
     silk.locator('.star').click()
     expect(silk.locator('.star')).to_have_attribute('aria-pressed','true')
     page.reload()
+    show_sandbox(page)
     expect(status).to_have_text('Sample · Effect')
     expect(lab.locator('#gallery')).to_be_visible()
     expect(lab.locator('article')).to_have_count(2)
@@ -175,7 +188,7 @@ def check(page, url):
     expect(showcase).to_be_visible()
     expect(page.locator('#sc_bg')).to_be_hidden()
     expect(page.locator('#sc_track')).to_be_visible()
-    page.evaluate('location.hash="data/lab"')
+    open_lab(page)
     expect(status).to_have_text('Sample · Effect')
     lab.locator('#restore').click()
     expect(showcase).to_have_count(1)
@@ -235,7 +248,7 @@ def check_history(page,url):
       })
       req.onsuccess=()=>{req.result.close();resolve()}
     })""")
-    page.evaluate('location.hash="data/lab"')
+    open_lab(page)
     lab=page.locator('#lab')
     lab.locator('#edit').click()
     lab.locator('#saved').select_option('old')
@@ -317,7 +330,7 @@ def check_covers(page,url):
     page.goto(url)
     page.wait_for_function('ready && navigator.serviceWorker.controller')
     page.context.set_offline(True)
-    page.evaluate('location.hash="data/lab"')
+    open_lab(page)
     lab=page.locator('#lab')
     lab.locator('#target').select_option('covers')
     expect(lab.locator('#apply')).to_have_text('Save & apply')
@@ -358,7 +371,7 @@ def check_covers(page,url):
     expect(overlays).to_have_count(1)
     page.locator('#list .cv').click()
     page.wait_for_selector('#page')
-    page.evaluate('location.hash="data/lab"')
+    open_lab(page)
     lab.locator('#restoreCovers').click()
     expect(page.locator('#lab-covers')).to_have_count(0)
     assert not page.evaluate("localStorage.getItem('ct.lab.covers')")
@@ -374,7 +387,7 @@ def check_rail(page,url):
     page.goto(url)
     page.wait_for_function('ready && navigator.serviceWorker.controller')
     page.context.set_offline(True)
-    page.evaluate('location.hash="data/lab"')
+    open_lab(page)
     lab=page.locator('#lab')
     lab.locator('nav button').last.click()
     expect(lab.locator('output')).to_have_text('Sample · Layout')
@@ -426,7 +439,7 @@ def check_chart(page,url):
     page.goto(url)
     page.wait_for_function('ready && navigator.serviceWorker.controller')
     page.context.set_offline(True)
-    page.evaluate('location.hash="data/lab"')
+    open_lab(page)
     lab=page.locator('#lab')
     lab.locator('nav button').nth(1).click()
     expect(lab.locator('output')).to_have_text('Sample · Chart')
@@ -528,7 +541,7 @@ def check_packages(page,url):
     page.goto(url)
     page.wait_for_function('ready && navigator.serviceWorker.controller')
     page.context.set_offline(True)
-    page.evaluate('location.hash="data/lab"')
+    open_lab(page)
     lab=page.locator('#lab')
     expect(lab.locator('output')).to_have_text('Sample · Effect')
     lab.locator('#edit').click()
@@ -574,6 +587,7 @@ def check_packages(page,url):
     expect(lab.locator('article')).to_have_count(3)
     expect(lab.locator('article',has_text='Gemini')).to_contain_text('Apply to Insights')
     page.reload()
+    show_sandbox(page)
     expect(lab.locator('output')).to_have_text('Sample · Effect')
     expect(lab.locator('#gallery')).to_be_visible()
     expect(lab.locator('article')).to_have_count(3)

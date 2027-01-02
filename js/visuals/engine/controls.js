@@ -4,8 +4,11 @@ const FX=(() => {
     root=document.documentElement,mq=window.matchMedia? matchMedia('(prefers-reduced-motion:reduce)'):null;
   const rd=(k,d) => { try { const v=localStorage.getItem(k); return v==null? d:v } catch(_) { return d } };
   let vals={}; try { vals=JSON.parse(rd(KEY,'{}'))||{} } catch(_) { vals={} }
-  const visual=() => VISUALS.get(SCP.tpl);
-  const cur=() => scAtmos.scene||Object.assign({},DEF,vals[visual().id]||{});
+  const chosen=() => VISUALS.get(SCP.tpl);
+  // The Plugin Lab can show another visual for a while, without changing the choice.
+  let shown=null;
+  const visual=() => shown||chosen();
+  const cur=() => !shown&&scAtmos.scene||Object.assign({},DEF,vals[visual().id]||{});
   // Read the preference once per change. Polling matches during a viewport resize
   // can consume a pending media-query notification before the effects update.
   let reduceMotion=!!mq?.matches;
@@ -26,7 +29,7 @@ const FX=(() => {
   const tokens=() => {
     let t=null; try { t=typeof SCP!=='undefined'&&SCP.tok } catch(_) { }
     if(!t) { try { const q=JSON.parse(localStorage.getItem('shelf.sc.last')); if(q&&q.primary) t=scTokens(q) } catch(_) { } }
-    return t||null
+    return t||(shown? scTokens({ primary:'#346dee',secondary:'#8e43cb',accent:'#3ae2ee',highlight:'#ffeedd' }):null)
   };
   /* wind is never perfectly steady */
   const gust=n => { const q=n/1000; return 1+.2*Math.sin(q*.13)+.1*Math.sin(q*.31+1.7)+.05*Math.sin(q*.77+.4) };
@@ -47,7 +50,7 @@ const FX=(() => {
     if(!v.canvas)window.CANVASFX.stop();
     if(!v.landscape)window.SCENES.stop();
     if(!v.shader)SHADER.stop();
-    const h=document.getElementById(root.classList.contains('pgm')? 'pgbg':'sc_bg');
+    const h=VISUALS.host;
     if(v.engine)v.engine.sync(values,moving,t);
     else if(v.canvas)window.CANVASFX.sync(v,values,moving,t);
     else if(v.shader)SHADER.sync(v,h,values,moving,t,model);
@@ -57,7 +60,7 @@ const FX=(() => {
 
   /* ---- panel in the studio: three sliders for whichever effect tab is active ---- */
   function label() {
-    const now=visual(),landscape=now.kind==='landscape',v=cur(),$=id => document.getElementById(id);
+    const now=chosen(),landscape=now.kind==='landscape',v=cur(),$=id => document.getElementById(id);
     if(!$('fx_panel')) return;
     const {enabled,scene}=scAtmos;
     $('sceneAuto').setAttribute('aria-checked',String(enabled));
@@ -88,7 +91,7 @@ const FX=(() => {
     } else sw.after(d);
     d.addEventListener('input',e => {
       const k=e.target.dataset&&e.target.dataset.k; if(!k) return;
-      const t=visual().id; vals[t]=Object.assign({},DEF,vals[t]||{},{ [k]: +e.target.value }); save(); sync()
+      const t=chosen().id; vals[t]=Object.assign({},DEF,vals[t]||{},{ [k]: +e.target.value }); save(); sync()
     });
   }
   function sync() {
@@ -98,8 +101,15 @@ const FX=(() => {
       dynamic:!!SHADER.model,animate:animOn(),accent:tokens()?.['--color-accent'],gust
     });
   }
+  /** Draws a visual in `el` with its saved sliders. Call with nothing to go back to the chosen one. */
+  function preview(id,el) {
+    shown=el? VISUALS.get(id):null;
+    VISUALS.lend(shown? el:null);
+    if(shown) el.dataset.t=id;
+    sync()
+  }
   mq?.addEventListener('change',event=>{reduceMotion=event.matches;sync()});
-  return { sync,animOn,preload,gust }
+  return { sync,animOn,preload,gust,preview }
 })();
 window.FX=FX;
 (() => {
