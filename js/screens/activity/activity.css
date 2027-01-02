@@ -1,0 +1,111 @@
+/* Activity page. */
+#activity {
+  container-type: inline-size;
+  color: var(--guard-text);
+}
+#activity .ac {
+  background: var(--guard-surface);
+  border: 1px solid var(--guard-border);
+  border-radius: 14px;
+  padding: clamp(10px, 1.8cqw, 18px);
+  margin-bottom: 10px;
+}
+#activity :is(h2, h3, p) {
+  margin: 0;
+  color: inherit;
+}
+#activity h2 {
+  font-size: 20px;
+  outline: none;
+}
+#activity h3 {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 15px;
+}
+#activity :is(small, p) {
+  color: var(--guard-text-muted);
+  font-weight: 400;
+}
+#activity .ac-year {
+  display: grid;
+  grid-template-rows: repeat(7, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  margin-top: 14px;
+}
+/* The gap is part of each day, so a tap between two days still lands on one. */
+#activity .ac-year i {
+  aspect-ratio: 1;
+  border: 1.5px solid transparent;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--guard-text) 9%, transparent) padding-box;
+  cursor: pointer;
+}
+#activity .ac-year [data-heat="1"] {
+  background-color: color-mix(in srgb, var(--acc) 35%, transparent);
+}
+#activity .ac-year [data-heat="2"] {
+  background-color: color-mix(in srgb, var(--acc) 55%, transparent);
+}
+#activity .ac-year [data-heat="3"] {
+  background-color: color-mix(in srgb, var(--acc) 78%, transparent);
+}
+#activity .ac-year [data-heat="4"] {
+  background-color: var(--acc);
+}
+#activity .ac-year .on {
+  border-color: var(--guard-text);
+}
+#activity ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+#activity li > * {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 100%;
+  padding: 8px;
+  border: 1px solid var(--guard-border);
+  border-radius: 10px;
+  color: inherit;
+  text-decoration: none;
+}
+#activity li > a:hover {
+  border-color: var(--acc);
+}
+#activity li > * > span:last-child {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#activity .ac-cover {
+  flex: none;
+  width: 48px;
+  aspect-ratio: 2 / 3;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--guard-text) 10%, transparent);
+  overflow: hidden;
+}
+#activity .ac-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#activity > button {
+  min-height: 40px;
+}
+/* Narrow: the last half year, so each day stays large enough to tap. */
+@container (max-width: 620px) {
+  #activity .ac-year i:nth-child(-n + 189) {
+    display: none;
+  }
+}

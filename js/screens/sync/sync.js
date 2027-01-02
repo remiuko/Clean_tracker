@@ -4,7 +4,7 @@
 const SHELFSYNC=(() => {
 if(!window.DROPBOX) return;
 // Raise FORMAT when an older version could damage what a newer one saves. Older ones then stop until they are updated.
-const FORMAT=1,FILE='/sync/library.json',STATE='shelf.cloud.sync',BASE='data/users/me/sync-base',LOOK='data/users/me/sync-look';
+const FORMAT=2,FILE='/sync/library.json',STATE='shelf.cloud.sync',BASE='data/users/me/sync-base',LOOK='data/users/me/sync-look';
 const read=() => { try { return JSON.parse(localStorage.getItem(STATE))||{} } catch(_) { return {} } };
 const write=changes => localStorage.setItem(STATE,JSON.stringify({ ...read(),...changes }));
 const on=() => !!read().on&&DROPBOX.connected();
@@ -103,6 +103,8 @@ async function exchange({ side,deletions,replace }={}) {
     let base=await getBase();
     side||=state.side||'theirs';
     const got=await download(base&&state.rev),theirs=got.doc||(got.rev? base:empty());
+    // Saved by an older version, titles lack newer details. An empty one is not an edit.
+    for(const doc of [base,theirs]) if(doc) doc.titles=doc.titles.map(tidy);
     // Storage that was cleared is not a library whose titles were all deleted.
     if(!list.length) { replace=false; if(base?.titles.length) { base=null; side='theirs' } }
     if(state.restored&&!replace) base=null;   // the restored library has no shared starting point with the online one

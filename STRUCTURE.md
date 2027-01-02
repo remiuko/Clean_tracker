@@ -90,6 +90,7 @@ Each screen's styles are in its own folder, next to its code: `js/screens/<name>
 | `profile/` | `profile.js`, `collections.js` |
 | `rankings/`, `trends/`, `insights/`, `customizer/` | one file each, and `insights/tracker-insights.js` for the optional view |
 | `calendar/` | `calendar.js`, the Calendar page, loaded when opened. It reads `savedReleases()` from `library/catalogue-sync.js`: release days per AniList id, kept on this device and never in the titles |
+| `activity/` | `record.js` notes what was read, moved, added and reviewed (shared between devices as `activity`). `activity.js`, the Activity page, loaded when opened |
 | `taste-genome/`, `title-graph/`, `visual-search/`, `plugin-lab/` | optional views, loaded when opened |
 
 To change a screen from another part, call one of these:
@@ -108,7 +109,7 @@ To change a screen from another part, call one of these:
 | `dispatchEvent(new Event('shelf-open-plugins'))` | opens the Plug-ins page |
 | `effectLoop.busyWhile(check)` | slows effects while `check()` is true |
 
-Checks: `tests/screens.py`, `library.py`, `reviews.py`, `phase1.py`, `gestures.py`, `looks.py`, `imports.py`, `covers.py`, `catalogue_sync.py`, `release_calendar.py`.
+Checks: `tests/screens.py`, `library.py`, `reviews.py`, `phase1.py`, `gestures.py`, `looks.py`, `imports.py`, `covers.py`, `catalogue_sync.py`, `release_calendar.py`, `activity.py`.
 
 ## Effects and backgrounds (js/visuals/)
 

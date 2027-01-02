@@ -31,7 +31,7 @@ with sync_playwright() as pw:
         document.dispatchEvent(new Event('visibilitychange'));
     }""")
     assert page.evaluate("""()=>['javascript:alert(1)','data:text/plain,test','//example.org','ftp://example.org']
-        .every(link=>!readingUrl(link)&&!readingSite(link)) && !!readingSite('https://example.org')""")
+        .every(link=>!readingUrl(link)&&!readingSites({link,links:link})) && !!readingSites({link:'https://example.org',links:''})""")
     assert page.evaluate("""async()=>{
         localStorage.setItem('unrelated','keep');
         const snap=await FULLBACKUP.build();
