@@ -1,0 +1,254 @@
+/* Rules that cover several screens at once on purpose. Style one screen in its own file. */
+.nums span,
+.ins h3,
+.ml,
+.rs .sl {
+  font: 500 11px/1.2 var(--font);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--t3);
+}
+.br .t,
+.stack {
+  background: var(--well);
+  border-radius: 3px;
+}
+@media (max-width: 600px) {
+  .pcs,
+  .nums {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sci.showcase-item,
+  .scd {
+    transition: none;
+  }
+}
+html.pgm .nums > div,
+html.pgm .ins > div {
+  background: var(--sec-card) !important;
+  border-color: var(--sec-line) !important;
+}
+html.pgm .nums span,
+html.pgm .ins h3 {
+  color: var(--sec-text) !important;
+}
+#sc_man,
+.sct button,
+#add,
+#sync_b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+/* glass pills / rounded buttons */
+html:not(.g1):not(.g2):not(.g3) #sv button,
+html:not(.g1):not(.g2):not(.g3) #sc .sct button,
+html:not(.g1):not(.g2):not(.g3) #sc_studio > summary,
+html:not(.g1):not(.g2):not(.g3) #fb {
+  background: rgba(20, 17, 20, 0.62) !important;
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  border: 1px solid color-mix(in srgb, var(--glass-tint, #ffc38c) 20%, transparent) !important;
+  color: #f4f1f2 !important;
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+html:not(.g1):not(.g2):not(.g3) #sv button:hover,
+html:not(.g1):not(.g2):not(.g3) #sc .sct button:hover,
+html:not(.g1):not(.g2):not(.g3) #sc_studio > summary:hover,
+html:not(.g1):not(.g2):not(.g3) #fb:hover {
+  background: rgba(34, 29, 34, 0.72) !important;
+  border-color: var(--glass-tint, #ff9d42) !important;
+}
+/* segmented glass groups */
+html:not(.g1):not(.g2):not(.g3) .seg,
+html:not(.g1):not(.g2):not(.g3) #tabs,
+html:not(.g1):not(.g2):not(.g3) #sorts,
+html:not(.g1):not(.g2):not(.g3) #views,
+html:not(.g1):not(.g2):not(.g3) #io,
+html:not(.g1):not(.g2):not(.g3) .sctabs {
+  background: rgba(18, 15, 18, 0.56) !important;
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  border: 1px solid color-mix(in srgb, var(--glass-tint, #ffc38c) 18%, transparent) !important;
+  border-radius: 12px !important;
+  padding: 4px !important;
+  gap: 4px !important;
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+}
+/* showcase and stats stretch with the page */
+html #sc,
+html #sc_stage,
+html #ins {
+  max-width: none !important;
+  width: 100% !important;
+}
+/* pinch to resize: windows take two-finger gestures themselves, one-finger scrolling still works */
+dialog.wmx-on,
+#sc .scsb,
+#more {
+  touch-action: pan-x pan-y;
+}
+/* panels still scroll by touch or trackpad, without showing scrollbars */
+html body .scsb,
+html body .scsb *,
+html body .fxp,
+html body .fxp *,
+html body .pop,
+html body .pop *,
+html body #more {
+  scrollbar-width: none !important;
+}
+html body .scsb::-webkit-scrollbar,
+html body .scsb *::-webkit-scrollbar,
+html body .fxp::-webkit-scrollbar,
+html body .fxp *::-webkit-scrollbar,
+html body .pop::-webkit-scrollbar,
+html body .pop *::-webkit-scrollbar,
+html body #more::-webkit-scrollbar {
+  display: none !important;
+}
+/* Profile & Data headers, lead copy, and stat cards */
+#me_hd,
+#dp .lead,
+#dp .vh h2,
+#dp .vh small,
+#lib .head h2,
+#lib .head small {
+  color: var(--guard-text) !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.72);
+}
+#me_hd .mst small,
+#dp .vh small,
+#lib .head small {
+  color: var(--guard-text-muted) !important;
+}
+/* Library cards, rows, selection bar, and Arena rankings */
+#list article h2,
+#list .row h2,
+#ar_top .ar_gc h2,
+#ar_top .ar_box h3 {
+  color: var(--guard-text) !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.78);
+}
+#list .meta,
+#list .row .meta,
+#ar_top .ar_meta,
+#ar_top .mut {
+  color: var(--guard-text-muted) !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.72);
+}
+#list .row,
+#ar_top .ar_box,
+#selbar button,
+#selbar .q {
+  background: var(--guard-surface) !important;
+  color: var(--guard-text) !important;
+  border-color: var(--guard-border) !important;
+}
+#um_pop[hidden],
+#more[hidden] {
+  display: none !important;
+}
+dialog :is(p, small, .mut, label, .ar_c small),
+#um_dlg :is(p, small, .mut, label),
+#more label,
+.scsb :is(p, small, .mut, label),
+#bk span,
+#ud span,
+.vis :is(.mut, small, .vrow.off span) {
+  color: var(--guard-text-muted) !important;
+}
+#ins .jd,
+#ins .ins > div {
+  border-radius: var(--nx-radius);
+}
+/* Compact,non-modal customiser: keep the real page visible for direct comparison. */
+main > #sc,
+main > #stats,
+main > .head,
+main > #ins,
+main > #lib {
+  margin-bottom: var(--nx-page-gap);
+}
+#list article,
+#list .cv,
+.vw .jd {
+  box-shadow: 0 5px 22px color-mix(in srgb, #000 var(--nx-shadow-strength), transparent);
+}
+#list article,
+#list .cv,
+.vw .jd,
+#stats .nums > div {
+  border-color: color-mix(in srgb, var(--line) var(--nx-border-opacity), transparent);
+}
+@layer window-material {
+  :where(dialog.wmx-on, .scsb.wmx-portal, #more) > :is(header, footer),
+  .scsb.wmx-portal .sctabs,
+  #dlg #f > .bar {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    border-color: var(--pane-line) !important;
+    background: rgb(10 13 19 / 0.22) !important;
+    box-shadow: none !important;
+  }
+  /* One quiet hairline layer behind top chrome, no inner bevel glare. */
+  #nav,
+  #lib :is(#tabs, #sorts, #views, #fb),
+  #sc .sct button,
+  #sc_studio > summary {
+    background: var(--bar-fill) !important;
+    -webkit-backdrop-filter: var(--bar-filter) !important;
+    backdrop-filter: var(--bar-filter) !important;
+    border-color: var(--pane-line) !important;
+    box-shadow: none !important;
+  }
+  @media (hover: hover) {
+    #nav .um button:not(#um_me):hover,
+    #lib #fb:hover,
+    #sc .sct button:hover,
+    #sc_studio > summary:hover {
+      background: #ffffff14 !important;
+      border-color: #ffffff2e !important;
+    }
+  }
+}
+#me_body[data-tab="reviews"] > h2,
+#me_body[data-tab="reviews"] .review-card {
+  background: var(--guard-surface-strong);
+  border: 1px solid var(--pane-line);
+  border-radius: 10px;
+  padding: 9px clamp(10px, 1.1vw, 16px);
+  margin: 0 0 8px;
+}
+#list .meta,
+.cap,
+.shelf-meta,
+#warn,
+#shown {
+  font-size: var(--fs-xs) !important;
+}
+#lib .head h2,
+#me_hd h2,
+#reviews h2,
+.hd:not(.title-hero) h2 {
+  font-size: var(--fs-lg) !important;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+/* Readable prose line measure across detail/data pages */
+#page .synopsis,
+#page .review-card p,
+#dp .lead {
+  max-width: 68ch;
+}

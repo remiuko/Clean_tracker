@@ -116,11 +116,17 @@ export function scriptLinks(sources) {
   };
 }
 
-// Each area should end up styled by its own file, plus shared controls and the theme folders.
+// Each area and the folder in js/screens/ that styles it. Any other file that styles it is on the list.
 const AREAS = {
-  navigation: /#nav\b|\.nl\b/, library: /#lib\b|#list\b|#tabs\b|\.find\b|#stats\b/, 'title page': /#page\b/,
-  Showcase: /#sc\b|#sc_|\.sc-/, 'settings and dialogs': /#me\b|#dlg\b|\.um-|\bdialog\b/,
-  reviews: /#dp\b|\.rv|\.rs-/, rankings: /#arena|#ar_|\.ar-/, 'page backdrop': /#pgbg\b|#theme_bg\b/,
+  navigation: [/#nav\b|\.nl\b/, 'navigation'],
+  library: [/#lib\b|#list\b|#tabs\b|\.find\b|#stats\b/, 'library'],
+  'title page': [/#page\b/, 'title-page'],
+  Showcase: [/#sc\b|#sc_|\.sc-/, 'showcase'],
+  'edit form': [/#dlg\b/, 'edit-form'],
+  settings: [/#me\b|#um_dlg\b/, 'settings'],
+  reviews: [/#reviews\b|#review-editor\b|\.rv|\.rs-/, 'reviews'],
+  rankings: [/#arena|#ar_|\.ar-/, 'rankings'],
+  'page backdrop': [/#pgbg\b|#theme_bg\b/, 'showcase'],
 };
 
 export function styleLinks(sheets) {
@@ -129,7 +135,8 @@ export function styleLinks(sheets) {
     const code = css.replace(/\/\*[\s\S]*?\*\//g, ''), areas = new Map();
     for (const [, selector] of code.matchAll(/([^{};]+)\{/g))
       if (!/^\s*@/.test(selector))
-        for (const area in AREAS) if (AREAS[area].test(selector)) areas.set(area, (areas.get(area) ?? 0) + 1);
+        for (const [area, [pattern, folder]] of Object.entries(AREAS))
+          if (pattern.test(selector) && !file.startsWith(`js/screens/${folder}/`)) areas.set(area, (areas.get(area) ?? 0) + 1);
     found.push(...[...areas.keys()].map((area) => `${file} styles the ${area}`));
     const count = code.match(/!\s*important/g)?.length;
     if (count) important.push([file, count]);
@@ -153,6 +160,8 @@ test('reaching into another file is found, and local names are not', () => {
   assert.deepEqual(found['saved settings used by several files'], ['shelf.a in c.js, d.js']);
   assert.deepEqual(styleLinks({ 'x.css': '/* #nav{} */@media(x){#list a,.q{color:red!important}}' }),
     { found: ['x.css styles the library'], important: { 'x.css': 1 } });
+  assert.deepEqual(styleLinks({ 'js/screens/library/a.css': '#list a,#page b{color:red}' }).found,
+    ['js/screens/library/a.css styles the title page']);
 });
 
 test('every link between parts is on the list', () => {
@@ -165,7 +174,7 @@ test('every link between parts is on the list', () => {
       for (const path of runInNewContext(read(file) + ';visualScripts()', { self: {} }))
         sources[path.split('?')[0]] = { code: read(path.split('?')[0]), module: false };
   }
-  for (const [, file] of html.matchAll(/<link\b[^>]*\bhref="(css\/[^"?]+)/g)) sheets[file] = read(file);
+  for (const [, file] of html.matchAll(/<link\b[^>]*\bhref="((?:css|js)\/[^"?]+\.css)/g)) sheets[file] = read(file);
   assert.ok(Object.keys(sources).length > 30 && Object.keys(sheets).length > 15);
   const styles = styleLinks(sheets);
   const found = { ...scriptLinks(sources), 'style files that reach into an area': styles.found };

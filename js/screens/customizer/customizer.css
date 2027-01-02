@@ -1,0 +1,592 @@
+/* Workspace panel. */
+#nx_customize {
+  position: fixed;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  z-index: 2147483000;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  padding: 0;
+  font: 600 13px/1 var(--font);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 9px !important;
+  border: 1px solid var(--pane-line, rgb(255 255 255 / 0.12)) !important;
+  background: var(--bar-fill, rgb(16 19 25 / 0.88)) !important;
+  color: var(--t1) !important;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.28) !important;
+}
+@media (max-width: 620px) {
+  #nx_customize {
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
+  }
+}
+#nx_customizer[hidden] {
+  display: none !important;
+}
+#nx_customizer[open] {
+  display: flex !important;
+  pointer-events: auto !important;
+  flex-direction: column !important;
+  position: fixed !important;
+  inset: 8vh auto auto 24px !important;
+  transform: none !important;
+  box-sizing: border-box !important;
+  width: min(900px, calc(100vw - 28px)) !important;
+  height: min(740px, calc(100dvh - 32px)) !important;
+  min-height: 220px !important;
+  max-width: calc(100vw - 16px) !important;
+  max-height: calc(100dvh - 16px) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border: 1px solid color-mix(in srgb, var(--line) 76%, transparent) !important;
+  border-radius: 16px !important;
+  background: color-mix(in srgb, var(--surf) 54%, transparent) !important;
+  color: var(--t1) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(145%) !important;
+  backdrop-filter: blur(26px) saturate(145%) !important;
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
+  min-width: min(268px, calc(100vw - 16px)) !important;
+}
+#nx_customizer > .nx-c-head {
+  display: flex !important;
+  flex: 0 0 auto !important;
+  position: relative !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  gap: 16px !important;
+  min-width: 0 !important;
+  padding: 18px 22px 14px !important;
+  border: 0 !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 78%, transparent) !important;
+  background: color-mix(in srgb, var(--surf) 44%, transparent) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(130%) !important;
+  backdrop-filter: blur(18px) saturate(130%) !important;
+  cursor: grab !important;
+  touch-action: none !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+#nx_customizer > .nx-c-head:active {
+  cursor: grabbing !important;
+}
+#nx_customizer .nx-c-head h3 small {
+  display: block !important;
+  margin-top: 4px !important;
+  color: var(--t3) !important;
+  font-size: 12px !important;
+  line-height: 1.4 !important;
+  font-weight: 400 !important;
+  letter-spacing: 0 !important;
+}
+#nx_customizer .nx-c-head [data-nx-reset] {
+  min-height: 30px !important;
+  padding: 6px 11px !important;
+  border: 1px solid color-mix(in srgb, var(--acc) 48%, var(--line)) !important;
+  border-radius: 9px !important;
+  background: color-mix(in srgb, var(--acc) 10%, transparent) !important;
+  color: var(--t2) !important;
+  font: 550 12px/1.2 var(--font) !important;
+  cursor: pointer !important;
+}
+#nx_customizer .nx-c-head [data-nx-reset]:hover {
+  border-color: var(--acc) !important;
+  color: var(--t1) !important;
+  background: color-mix(in srgb, var(--acc) 18%, transparent) !important;
+}
+#nx_customizer .nx-c-actions button {
+  display: grid !important;
+  place-items: center !important;
+  width: 32px !important;
+  height: 32px !important;
+  padding: 0 !important;
+  border: 1px solid color-mix(in srgb, var(--line) 82%, transparent) !important;
+  border-radius: 9px !important;
+  background: color-mix(in srgb, var(--surf) 54%, transparent) !important;
+  color: var(--t2) !important;
+  font: 500 17px/1 var(--font) !important;
+  cursor: pointer !important;
+}
+#nx_customizer .nx-c-actions button:hover {
+  border-color: var(--acc) !important;
+  background: color-mix(in srgb, var(--acc) 13%, transparent) !important;
+  color: var(--t1) !important;
+}
+#nx_customizer .nx-c-density {
+  margin-top: 5px !important;
+}
+#nx_customizer .nx-c-window {
+  display: flex !important;
+  flex: 1 1 auto !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: hidden !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+#nx_customizer .nx-c-window > .nx-c-content {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow: auto !important;
+  padding: 20px 22px 24px !important;
+  border: 0 !important;
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  overscroll-behavior: contain !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+#nx_customizer .nx-c-content .nx-c-group {
+  margin: 0 0 14px !important;
+  padding: 16px !important;
+  border: 1px solid color-mix(in srgb, var(--line) 78%, transparent) !important;
+  border-radius: 12px !important;
+  background: color-mix(in srgb, var(--surf) 62%, transparent) !important;
+}
+#nx_customizer .nx-c-range-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 18px 24px !important;
+}
+#nx_customizer .nx-c-control input {
+  grid-column: 1/-1 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  accent-color: var(--acc) !important;
+}
+#nx_customizer .nx-c-options button[aria-pressed="true"] {
+  border-color: var(--acc) !important;
+  background: color-mix(in srgb, var(--acc) 16%, var(--surf)) !important;
+  color: var(--t1) !important;
+}
+#nx_customizer .nx-c-switches {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 0 !important;
+  margin-top: 6px !important;
+}
+@media (max-width: 700px) {
+  #nx_customizer[open] {
+    inset: 12px auto auto 12px !important;
+    width: calc(100vw - 24px) !important;
+    height: calc(100dvh - 24px) !important;
+    max-width: calc(100vw - 24px) !important;
+    max-height: calc(100dvh - 24px) !important;
+    border-radius: 14px !important;
+  }
+  #nx_customizer > .nx-c-head {
+    padding: 14px 15px 12px !important;
+  }
+  #nx_customizer .nx-c-window > .nx-c-content {
+    padding: 14px 15px 18px !important;
+  }
+  #nx_customizer .nx-c-range-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 14px !important;
+  }
+  #nx_customizer .nx-c-switches {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #nx_customizer *,
+  #nx_customizer *::before,
+  #nx_customizer *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+#nx_customizer .nx-c-color {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: var(--t2);
+  font-size: 12px;
+}
+#nx_customizer .nx-c-color input[type="color"] {
+  width: 42px;
+  height: 32px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--well);
+}
+#nx_customizer .nx-c-color button {
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--t2);
+  font-size: 11px;
+}
+/* Workspace window: Settings-matched glass chrome and an actual bottom action bar. */
+#nx_customizer > .nx-c-head {
+  align-items: center !important;
+  min-height: 58px !important;
+  padding: 18px 20px 12px !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--line) !important;
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+#nx_customizer > .nx-c-head .nx-c-heading {
+  gap: 0 !important;
+}
+#nx_customizer > .nx-c-head .nx-c-actions {
+  margin-left: auto !important;
+}
+#nx_customizer > .nx-c-head .nx-c-actions button {
+  border: 0 !important;
+  background: transparent !important;
+  border-radius: 50% !important;
+}
+#nx_customizer > .nx-c-head .nx-c-actions button:hover {
+  background: #ffffff14 !important;
+  border: 0 !important;
+}
+#nx_customizer > .nx-c-foot {
+  display: flex !important;
+  flex: 0 0 auto !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  min-height: 54px !important;
+  padding: 8px 20px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+  border: 0 !important;
+  border-top: 1px solid var(--line) !important;
+  background: #0000001a !important;
+  -webkit-backdrop-filter: blur(18px) saturate(130%) !important;
+  backdrop-filter: blur(18px) saturate(130%) !important;
+}
+#nx_customizer > .nx-c-foot [data-nx-reset] {
+  min-height: 38px !important;
+  padding: 10px 6px !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: var(--t2) !important;
+  font: 500 15px var(--font) !important;
+  cursor: pointer !important;
+}
+#nx_customizer > .nx-c-foot [data-nx-reset]:hover {
+  border: 0 !important;
+  background: #ffffff14 !important;
+  color: var(--t1) !important;
+}
+/* Remove the opaque cards so the Workspace glass can show through. */
+#nx_customizer .nx-c-content .nx-c-group {
+  margin: 0 0 24px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+#nx_customizer .nx-c-options button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--acc) 16%, transparent) !important;
+}
+@media (max-width: 700px) {
+  #nx_customizer > .nx-c-head {
+    padding: 16px 15px 12px !important;
+  }
+  #nx_customizer > .nx-c-foot {
+    padding-inline: 15px !important;
+  }
+}
+#nx_customizer > .nx-c-foot {
+  min-height: 0 !important;
+  padding: 4px 16px calc(4px + env(safe-area-inset-bottom, 0px)) !important;
+  background: #0000001a !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+#nx_customizer > .nx-c-foot [data-nx-reset] {
+  min-height: 0 !important;
+  padding: 5px 6px !important;
+  font-size: 13px !important;
+  line-height: 1.25 !important;
+}
+@media (max-width: 700px) {
+  #nx_customizer > .nx-c-foot {
+    padding: 4px 15px calc(4px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+/* Match the original Settings/Workspace glass window surface. */
+/* Match the Settings dialog surface and keep the footer tightly fitted to Reset. */
+/* Match the dark charcoal Settings dialog, not the user's brown workspace accent. */
+/* Workspace window: match the subtle Settings dialog border and shadow. */
+#nx_customizer#nx_customizer {
+  background: rgba(15, 19, 26, 0.78) !important;
+  border: 1px solid #242c3a !important;
+  background-color: var(--guard-surface-strong) !important;
+  color: var(--guard-text) !important;
+  border-color: transparent !important;
+  border-radius: 16px !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(135%) !important;
+  backdrop-filter: blur(22px) saturate(135%) !important;
+}
+#nx_customizer > .nx-c-head,
+#nx_customizer > .nx-c-foot {
+  background: rgba(15, 19, 26, 0.42) !important;
+  border-color: #242c3a !important;
+  -webkit-backdrop-filter: blur(18px) saturate(130%) !important;
+  backdrop-filter: blur(18px) saturate(130%) !important;
+}
+/* Remove the outer accent/focus ring and the close-button highlight in Workspace. */
+#nx_customizer#nx_customizer,
+#nx_customizer#nx_customizer:focus,
+#nx_customizer#nx_customizer:focus-visible {
+  outline: none !important;
+  border-color: transparent !important;
+}
+#nx_customizer > .nx-c-head .nx-c-actions button,
+#nx_customizer > .nx-c-head .nx-c-actions button:hover,
+#nx_customizer > .nx-c-head .nx-c-actions button:focus,
+#nx_customizer > .nx-c-head .nx-c-actions button:focus-visible,
+#nx_customizer > .nx-c-head .nx-c-actions button:active {
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+#nx_customize svg {
+  color: var(--t1) !important;
+  width: 17px;
+  height: 17px;
+}
+#nx_customize:hover {
+  background: rgba(30, 35, 45, 0.94) !important;
+  border-color: rgb(255 255 255 / 0.24) !important;
+  transform: none !important;
+}
+#nx_customizer {
+  container-type: inline-size;
+  container-name: nxwin;
+}
+#nx_customizer > .nx-c-head {
+  padding: 10px 14px !important;
+  gap: 8px !important;
+  align-items: center !important;
+  background: rgb(10 13 19 / 0.22) !important;
+  border-bottom: 1px solid var(--pane-line) !important;
+}
+#nx_customizer .nx-c-heading {
+  justify-items: start !important;
+  align-content: start !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  min-width: 0 !important;
+}
+#nx_customizer .nx-c-head h3 {
+  min-width: 0 !important;
+  color: var(--t1) !important;
+  line-height: 1.3 !important;
+  font-size: var(--fs-md) !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em !important;
+  margin: 0 !important;
+}
+#nx_customizer .nx-c-head [data-nx-reset] {
+  min-height: 24px !important;
+  padding: 2px 8px !important;
+  border-radius: 5px !important;
+  border: 1px solid rgb(255 255 255 / 0.12) !important;
+  background: transparent !important;
+  color: var(--t2) !important;
+  font-size: var(--fs-xs) !important;
+  font-weight: 500 !important;
+}
+#nx_customizer .nx-c-head [data-nx-reset]:hover {
+  background: rgb(255 255 255 / 0.08) !important;
+  border-color: rgb(255 255 255 / 0.22) !important;
+  color: #fff !important;
+}
+#nx_customizer .nx-c-actions {
+  display: flex !important;
+  align-items: center !important;
+  flex: 0 0 auto !important;
+  gap: 2px !important;
+}
+#nx_customizer > .nx-c-head .nx-c-actions button {
+  width: 26px !important;
+  height: 26px !important;
+  border: 0 !important;
+  border-radius: 6px !important;
+  background: transparent !important;
+  color: var(--t2) !important;
+  font-size: 16px !important;
+}
+#nx_customizer > .nx-c-head .nx-c-actions button:hover {
+  background: rgb(255 255 255 / 0.09) !important;
+  color: #fff !important;
+}
+#nx_customizer .nx-c-window > .nx-c-content {
+  padding: 0 !important;
+}
+#nx_customizer .nx-c-content .nx-c-group {
+  margin: 0 !important;
+  padding: 12px 14px !important;
+  border: 0 !important;
+  border-bottom: 1px solid rgb(255 255 255 / 0.08) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+#nx_customizer .nx-c-content .nx-c-group:last-child {
+  border-bottom: 0 !important;
+}
+#nx_customizer .nx-c-content .nx-c-group h3 {
+  font-size: 14px !important;
+  font-weight: 650 !important;
+  padding-bottom: 9px !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 72%, transparent) !important;
+  margin: 0 0 10px !important;
+  color: var(--t3) !important;
+}
+#nx_customizer .nx-c-range-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 10px !important;
+}
+#nx_customizer .nx-c-control {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  min-width: 0 !important;
+  gap: 4px 8px !important;
+  color: var(--t2) !important;
+  font-size: var(--fs-sm) !important;
+}
+#nx_customizer .nx-c-control output {
+  color: var(--t3) !important;
+  font-size: var(--fs-xs) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+#nx_customizer .nx-c-control input[type="range"] {
+  height: 16px;
+  margin: 0 !important;
+  accent-color: #cbd5e1 !important;
+}
+#nx_customizer .nx-c-subhead {
+  display: block !important;
+  font-size: 11px !important;
+  font-weight: 650 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.06em !important;
+  margin: 12px 0 6px !important;
+  color: var(--t3) !important;
+}
+#nx_customizer .nx-c-options {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 4px !important;
+}
+#nx_customizer .nx-c-options button {
+  box-shadow: none !important;
+  min-height: 26px !important;
+  padding: 4px 9px !important;
+  border-radius: 6px !important;
+  border: 1px solid rgb(255 255 255 / 0.1) !important;
+  background: transparent !important;
+  color: var(--t2) !important;
+  font-size: var(--fs-xs) !important;
+  font-weight: 500 !important;
+}
+#nx_customizer .nx-c-options button:hover:not([aria-pressed="true"]) {
+  background: rgb(255 255 255 / 0.06) !important;
+  color: var(--t1) !important;
+}
+#nx_customizer .nx-c-options button[aria-pressed="true"] {
+  background: rgb(255 255 255 / 0.14) !important;
+  border-color: rgb(255 255 255 / 0.24) !important;
+  color: #fff !important;
+}
+#nx_customizer .nx-c-select {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  margin: 8px 0 0 !important;
+  padding: 6px 0 !important;
+  border: 0 !important;
+  border-bottom: 1px solid rgb(255 255 255 / 0.07) !important;
+  font-size: var(--fs-sm) !important;
+  color: var(--t2) !important;
+}
+#nx_customizer .nx-c-select select {
+  width: auto !important;
+  max-width: 55% !important;
+  min-width: 72px !important;
+  padding: 3px 6px !important;
+  border-radius: 5px !important;
+  border: 1px solid rgb(255 255 255 / 0.12) !important;
+  background: rgb(0 0 0 / 0.25) !important;
+  color: var(--t1) !important;
+  font-size: var(--fs-xs) !important;
+}
+#nx_customizer .nx-c-switches label {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  padding: 6px 0 !important;
+  border: 0 !important;
+  border-bottom: 1px solid rgb(255 255 255 / 0.07) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--t2) !important;
+  font-size: var(--fs-sm) !important;
+  cursor: pointer;
+}
+#nx_customizer .nx-c-switches label:last-child {
+  border-bottom: 0 !important;
+}
+#nx_customizer .nx-c-switches label > span {
+  flex: 1;
+  min-width: 0;
+}
+#nx_customizer .nx-c-switches input {
+  width: 15px !important;
+  height: 15px !important;
+  margin: 0 !important;
+  flex: none !important;
+  accent-color: #cbd5e1 !important;
+}
+#nx_customizer > .nx-c-foot {
+  padding: 7px 14px !important;
+  font-size: var(--fs-xs) !important;
+  color: var(--t3) !important;
+}
+@container nxwin (min-width: 500px) {
+  #nx_customizer .nx-c-range-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px 18px !important;
+  }
+  #nx_customizer .nx-c-switches {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    column-gap: 20px !important;
+  }
+}
+#nx_customizer :focus-visible {
+  outline: 2px solid var(--acc) !important;
+  outline: 1.5px solid color-mix(in srgb, var(--pane-ink) 38%, transparent) !important;
+  outline-offset: 1px !important;
+}
+@media (max-width: 1199px) {
+  /* Safe-area cushion for narrow Split View / portrait tablet floating bars */
+  #nx_customize {
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(14px, env(safe-area-inset-bottom));
+  }
+}

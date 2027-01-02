@@ -1,0 +1,513 @@
+/* Colours, text and page layout that every screen uses. */
+/* ===== Design system: dark editorial utility ===== */
+/* Full-width layout: use the whole screen like manga/manhwa sites (MangaDex, Webtoon, Comix) */
+/* Background-agnostic readability across every page, card, rail, panel, and dialog */
+/* Workspace customiser styles only. Loaded after the existing app styles. */
+:root {
+  color-scheme: dark;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  --bg: #191a1c;
+  --surf: #202225;
+  --well: #151618;
+  --line: #34363a;
+  --t1: #f2f2f3;
+  --t2: #b0b2b8;
+  --t3: #64748b;
+  --g: #22c55e;
+  --gd: #16a34a;
+  --am: #f59e0b;
+  --rd: #ef4444;
+  --r: 6px;
+  --font: Inter, Geist, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fw-pad: clamp(14px, 2.6vw, 56px);
+  --guard-surface: rgba(15, 19, 26, 0.82);
+  --guard-surface-strong: rgba(15, 19, 26, 0.94);
+  --guard-border: rgba(241, 245, 249, 0.16);
+  --guard-text: #f8fafc;
+  --guard-text-muted: #cbd5e1;
+  --guard-text-subtle: #94a3b8;
+  --nx-content-width: 1180px;
+  --nx-card-min: 160px;
+  --nx-card-gap: 14px;
+  --nx-radius: 8px;
+  --nx-font-scale: 1;
+  --nx-accent: var(--acc);
+  --nx-control-radius: var(--nx-radius);
+  --nx-control-pad-y: 7px;
+  --nx-control-pad-x: 11px;
+  --nx-control-font: 13px;
+  --nx-page-gap: 18px;
+  --nx-cover-zoom: 1;
+  --nx-border-opacity: 35%;
+  --nx-shadow-strength: 55%;
+  --nx-nav-font: 13px;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+  background: var(--bg);
+  color: var(--t1);
+  font: 14px/1.45 var(--font);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-base) !important;
+}
+main {
+  margin: auto;
+  max-width: 1106px;
+  padding: 14px 22px;
+}
+h1 {
+  margin: 0;
+  font-size: 30px;
+}
+#q {
+  flex: 1;
+  min-width: 160px;
+}
+.cv img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.cv .ph {
+  display: grid;
+  place-content: center;
+  height: 100%;
+  padding: 12px;
+  color: #a8b0ba;
+  font-size: 13px;
+  text-align: center;
+}
+h2 {
+  margin: 8px 0 2px;
+  font-size: 15px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+small {
+  color: #a8b0ba;
+}
+#prev {
+  width: 120px;
+  aspect-ratio: 2/3;
+  object-fit: cover;
+  border-radius: 10px;
+  display: block;
+  margin-bottom: 8px;
+}
+p {
+  margin: 8px 0;
+  font-size: 14px;
+  color: #c5ccd4;
+}
+label > * {
+  display: block;
+  width: 100%;
+  margin-top: 3px;
+}
+.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 8px;
+}
+.good b {
+  color: #5dc269;
+}
+.bad b {
+  color: #ff7d78;
+}
+h2[data-view] {
+  cursor: pointer;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+@media (max-width: 600px) {
+  main {
+    padding: 12px;
+  }
+}
+.head > div:last-child {
+  display: flex;
+  gap: 6px;
+}
+.rt {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  align-items: end;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin: 10px 0 2px;
+}
+:focus-visible {
+  outline: 2px solid var(--t2);
+  outline-offset: 2px;
+}
+main {
+  padding: 20px 20px 96px;
+  max-width: var(--nx-content-width, 1180px) !important;
+}
+small,
+.empty {
+  color: var(--t3);
+}
+#warn {
+  color: var(--t3);
+  font-size: 12px;
+  margin: 0 0 8px;
+}
+/* toolbar */
+.head h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.head small {
+  color: var(--t3);
+}
+.cv {
+  display: block;
+  position: relative;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  aspect-ratio: 2/3;
+  background: var(--well);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.sb {
+  display: inline-block;
+  font: 500 11px/18px var(--font);
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--t2);
+}
+.s-reading {
+  color: var(--g);
+  border-color: rgba(34, 197, 94, 0.3);
+  background: rgba(34, 197, 94, 0.08);
+}
+.s-dropped {
+  color: var(--rd);
+  border-color: rgba(239, 68, 68, 0.3);
+  background: rgba(239, 68, 68, 0.08);
+}
+.s-completed {
+  color: var(--t1);
+}
+.up {
+  color: var(--g);
+}
+.dn {
+  color: var(--rd);
+}
+.eq {
+  color: var(--t3);
+}
+.tag b {
+  font-weight: 600;
+  margin-left: 4px;
+  opacity: 0.8;
+}
+.sm {
+  font:
+    12px ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  color: var(--t2);
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font);
+}
+@media (max-width: 600px) {
+  main {
+    padding: 16px 12px 96px;
+  }
+}
+/* showcase: extracted-palette backgrounds */
+@property --color-primary {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #34425f;
+}
+@property --color-secondary {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #4a3d63;
+}
+@property --color-accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #4f7cd1;
+}
+@property --color-highlight {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #9fc1ff;
+}
+@property --bg-base {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #12151c;
+}
+@property --text-primary {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffffff;
+}
+@property --text-on-accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffffff;
+}
+.sortable-ghost {
+  opacity: 0.35;
+}
+.sortable-fallback {
+  z-index: 60;
+  pointer-events: none;
+}
+html.pgm body {
+  background: transparent !important;
+}
+html.pgm {
+  accent-color: var(--acc);
+}
+html.pgm ::selection {
+  background: color-mix(in srgb, var(--acc) 40%, transparent);
+}
+html.pgm :focus-visible {
+  outline: 2px solid var(--acc) !important;
+  outline-offset: 2px;
+}
+html.pgm input,
+html.pgm textarea {
+  caret-color: var(--acc);
+}
+#manual-back {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 0 0 4px;
+  color: var(--t2);
+  font: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+#manual-back:hover,
+#manual-back:focus-visible {
+  color: var(--acc);
+}
+@keyframes sync-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes sync-check {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes scfocus {
+  0% {
+    transform: scale(0.96);
+    filter: brightness(0.78);
+  }
+  55% {
+    transform: scale(1.07);
+    filter: none;
+  }
+  100% {
+    transform: scale(1.02);
+  }
+}
+.gn span {
+  font-size: 12px;
+  line-height: 1.5;
+  padding: 2px 10px;
+  border-radius: 6px;
+  color: hsl(var(--h) 85% 78%);
+  background: hsl(var(--h) 55% 45% / 0.2);
+  border: 1px solid hsl(var(--h) 60% 55% / 0.45);
+}
+.fxcv {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  display: block;
+  pointer-events: none;
+}
+html main,
+html:not(.g1):not(.g2):not(.g3) main:has(> #lib:not([hidden])),
+html:not(.g1):not(.g2):not(.g3) main {
+  max-width: 2400px !important;
+  width: 100% !important;
+  margin-inline: auto !important;
+  padding-left: var(--fw-pad) !important;
+  padding-right: var(--fw-pad) !important;
+  box-sizing: border-box;
+}
+@media (max-width: 600px) {
+  :root {
+    --fw-pad: 12px;
+  }
+}
+@keyframes paldot {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes panel-breathe {
+  0%,
+  100% {
+    opacity: calc(var(--strength) * 0.32);
+    transform: translate(-50%, -50%) scale(0.86);
+  }
+  48% {
+    opacity: var(--strength);
+    transform: translate(-50%, -50%) scale(1.09);
+  }
+}
+@keyframes panel-rim {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  48% {
+    opacity: 0.58;
+  }
+}
+/* Light mode needs dark ink, except over a page background effect. */
+html[data-mode="light"]:where(:not(.pgm)) {
+  --guard-surface: rgb(255 255 255 / 0.84);
+  --guard-surface-strong: rgb(255 255 255 / 0.96);
+  --guard-border: rgb(0 0 0 / 0.12);
+  --guard-text: #181a1f;
+  --guard-text-muted: #4b5563;
+  --guard-text-subtle: #5b6676;
+}
+@media (prefers-contrast: more) {
+  :root {
+    --guard-surface: #0b0e14;
+    --guard-surface-strong: #090c10;
+    --guard-border: rgba(255, 255, 255, 0.42);
+    --guard-text: #ffffff;
+    --guard-text-muted: #e2e8f0;
+  }
+  html[data-mode="light"]:where(:not(.pgm)) {
+    --guard-surface: #fff;
+    --guard-surface-strong: #fff;
+    --guard-border: rgb(0 0 0 / 0.5);
+    --guard-text: #000;
+    --guard-text-muted: #1f2937;
+  }
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  font-size: 13px;
+  background: var(--well);
+  color: var(--t1);
+  border: 1px solid var(--line);
+  padding: 7px 11px;
+  border-radius: var(--nx-radius);
+}
+html:has(#review-editor[open]) {
+  overscroll-behavior-x: contain;
+}
+@layer window-material {
+  /* One material for movable windows. Layered important declarations take
+   precedence over the older, per-dialog theme rules without ID stacking. */
+  :root {
+    --pane-ink: #f5f7fc;
+    --pane-line: rgb(255 255 255 / 0.11);
+    --pane-fill: rgb(21 24 31 / 0.9);
+    --pane-filter: blur(var(--glass-blur, 20px)) saturate(var(--glass-tone, 118%));
+    --bar-fill: rgb(16 19 25 / 0.84);
+    --bar-filter: blur(var(--glass-bar, 14px)) saturate(var(--glass-bar-tone, 100%));
+    --pane-glow: var(--acc2, #8faaff);
+    /* Unified role-based type scale */
+    --fs-micro: calc(10.5px * var(--nx-font-scale, 1));
+    --fs-xs: calc(11.5px * var(--nx-font-scale, 1));
+    --fs-sm: calc(12.5px * var(--nx-font-scale, 1));
+    --fs-base: calc(13.5px * var(--nx-font-scale, 1));
+    --fs-md: calc(15px * var(--nx-font-scale, 1));
+    --fs-lg: calc(18px * var(--nx-font-scale, 1));
+    --fs-xl: calc(20px * var(--nx-font-scale, 1));
+  }
+}
+::selection {
+  background: color-mix(in srgb, var(--acc, #8faaff) 34%, transparent);
+  color: #fff;
+}
+/* Keep iPadOS / iOS rotation text scaling stable */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+@media (min-width: 720px) and (max-width: 1199px) {
+  /* iPad-first responsive architecture (720px–1199px portrait, landscape & Stage Manager)
+   DNA: scale content capacity (columns & splits), never inflate component size */
+  :root {
+    --fw-pad: clamp(18px, 2.8vw, 28px);
+  }
+  html:not(.g1):not(.g2):not(.g3) main {
+    padding-left: max(var(--fw-pad), env(safe-area-inset-left)) !important;
+    padding-right: max(var(--fw-pad), env(safe-area-inset-right)) !important;
+  }
+}
+.skip-link {
+  position: fixed;
+  left: 12px;
+  top: -64px;
+  z-index: 2147483647;
+  padding: 7px 12px;
+  border-radius: 6px;
+  background: #f8fafc;
+  color: #0b1019;
+  font: 600 var(--fs-sm)/1.2 inherit;
+  text-decoration: none;
+  transition: top 0.12s ease;
+}
+.skip-link:focus {
+  top: 12px;
+  outline: 1.5px solid #cbd5e1;
+  outline-offset: 2px;
+}
+/* High performance: deeper, more colourful glass. Themes that use --pane-filter follow on their own. */
+html.high-quality {
+  --glass-blur: 34px;
+  --glass-tone: 155%;
+  --glass-bar: 24px;
+  --glass-bar-tone: 135%;
+}

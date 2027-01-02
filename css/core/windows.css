@@ -1,0 +1,622 @@
+/* Floating windows: title bars, moving, resizing and the surface behind them. */
+dialog {
+  width: min(440px, 94vw);
+  background: var(--surf);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--t1);
+}
+dialog::backdrop {
+  background: rgba(6, 8, 12, 0.75);
+}
+/* dialogs: lift above the on-screen keyboard */
+html.kb-open dialog[open] {
+  position: fixed;
+  inset: auto;
+  left: 0;
+  right: 0;
+  top: calc(var(--vvt, 0px) + 8px);
+  bottom: auto;
+  margin: 0 auto;
+  max-height: calc(var(--vvh, 100vh) - 16px) !important;
+}
+dialog.stu {
+  width: min(380px, 94vw);
+  max-height: 84vh;
+  overflow: auto;
+  padding: 12px 14px;
+  border: 1px solid var(--line, #242c3a);
+  border-radius: 14px;
+  background: var(--bg, #0f131a);
+  color: var(--t1, #eef0f2);
+}
+dialog.stu::backdrop {
+  background: rgba(0, 0, 0, 0.55);
+}
+.scsb > .wmx-bar::after {
+  content: "Palette";
+  position: absolute;
+  left: 4px;
+  font-size: 15px;
+  font-weight: 600;
+  pointer-events: none;
+}
+body .scsb.wmx-portal {
+  max-width: calc(100vw - 16px) !important;
+}
+dialog.wmx-on::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  width: 36px;
+  height: 4px;
+  margin-left: -18px;
+  border-radius: 3px;
+  background: currentColor;
+  opacity: 0.22;
+  pointer-events: none;
+  z-index: 3;
+}
+dialog.wmx-on > header button {
+  cursor: pointer;
+}
+.wmx-bar {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: block;
+  flex: 0 0 14px;
+  grid-column: 1/-1;
+  width: 100%;
+  height: 14px;
+  margin: 0 0 -2px;
+  padding: 0;
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.scsb .wmx-bar::before,
+#more .wmx-bar::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  width: 36px;
+  height: 4px;
+  margin-left: -18px;
+  border-radius: 3px;
+  background: currentColor;
+  opacity: 0.28;
+}
+.wmx-rz {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  display: block;
+  flex: 0 0 26px;
+  grid-column: 1/-1;
+  justify-self: end;
+  align-self: flex-end;
+  margin: -26px 0 0 auto;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  cursor: nwse-resize;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.wmx-rz::before {
+  content: "";
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  width: 11px;
+  height: 11px;
+  opacity: 0.5;
+  background: linear-gradient(
+    135deg,
+    transparent 0 42%,
+    currentColor 42% 54%,
+    transparent 54% 70%,
+    currentColor 70% 82%,
+    transparent 82%
+  );
+}
+#more .wmx-bar {
+  flex: 0 0 100%;
+  margin: 0;
+}
+[data-wmx-cur="grab"] {
+  cursor: grab !important;
+}
+[data-wmx-cur="ns"] {
+  cursor: ns-resize !important;
+}
+[data-wmx-cur="ew"] {
+  cursor: ew-resize !important;
+}
+[data-wmx-cur="nwse"] {
+  cursor: nwse-resize !important;
+}
+[data-wmx-cur="nesw"] {
+  cursor: nesw-resize !important;
+}
+.wmx-moving,
+.wmx-moving * {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
+/* Only promote the window being moved. Keep scrolling native away from grips. */
+.wmx-moving {
+  will-change: translate;
+  transition: none !important;
+}
+.wmx-moving > header,
+.wmx-moving > .wmx-bar {
+  cursor: grabbing !important;
+}
+html.wmx-busy :is(#pgbg, .sctb) {
+  animation-play-state: paused !important;
+}
+dialog.wmx-on > header [data-window-size] {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  padding: 0;
+  margin: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+}
+dialog.wmx-on > header [data-window-size]:focus-visible {
+  outline: 2px solid currentColor !important;
+  outline-offset: -3px;
+}
+dialog.wmx-on > header h3 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (pointer: coarse) {
+  .wmx-bar {
+    height: 26px;
+    flex-basis: 26px;
+  }
+  .wmx-rz {
+    touch-action: none;
+  }
+  .wmx-rz::after {
+    content: "";
+    position: absolute;
+    inset: -7px 0 0 -7px;
+    touch-action: none;
+  }
+}
+.scsb.wmx-portal {
+  min-width: min(360px, calc(100vw - 16px)) !important;
+}
+dialog.wmx-on > header {
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  flex-shrink: 0;
+}
+@media (max-width: 480px) {
+  #um_dlg.wmx-on > header {
+    padding-inline: 10px;
+    gap: 5px;
+  }
+  #um_dlg.wmx-on > header small {
+    letter-spacing: normal;
+  }
+}
+dialog > .wmx-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+:is(.scsb, #more) > .wmx-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 30px;
+  margin: 0;
+  min-height: 30px;
+}
+:is(.scsb, #more) > .wmx-bar::before {
+  top: 13px;
+}
+:is(.scsb, #more) > .wmx-bar button {
+  font-size: 21px;
+  line-height: 1;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  color: var(--t2);
+  border: 0;
+}
+/* no highlight ring around the × close buttons (they were auto-focused when a window opened) */
+html:root dialog button[aria-label="Close"],
+html:root dialog header > button,
+html:root dialog [data-x],
+html:root dialog [data-alx],
+html:root dialog [data-aux],
+html:root dialog [data-dpx] {
+  -webkit-tap-highlight-color: transparent;
+}
+html:root dialog button[aria-label="Close"]:focus,
+html:root dialog button[aria-label="Close"]:focus-visible,
+html:root dialog header > button:focus,
+html:root dialog header > button:focus-visible,
+html:root dialog [data-x]:focus,
+html:root dialog [data-x]:focus-visible,
+html:root dialog [data-alx]:focus-visible,
+html:root dialog [data-aux]:focus-visible,
+html:root dialog [data-dpx]:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+/* Popups, advanced filters, Studio/Arena/Settings dialogs, banners */
+dialog[open],
+#um_dlg[open],
+dialog.stu[open],
+#lay_dlg[open],
+#trk_dlg[open],
+#ar_dlg[open],
+#al_dlg[open],
+#dp_dlg[open],
+#au_dlg[open],
+#more.on,
+#more[open],
+#um_pop:not([hidden]),
+.scsb.on,
+#bk,
+#ud {
+  background-color: var(--guard-surface-strong) !important;
+  color: var(--guard-text) !important;
+  border-color: var(--guard-border) !important;
+}
+@layer window-material {
+  :where(
+    #me_body[data-tab="settings"],
+    dialog.wmx-on[open],
+    .scsb.wmx-portal,
+    #more:not([hidden]),
+    [data-window-panel]:not([hidden])
+  ) {
+    --edge: rgb(255 255 255 / 0.08);
+    --light: transparent;
+    --aura: transparent;
+    --well: rgba(7, 12, 20, 0.4);
+    --line: var(--pane-line);
+    color: var(--pane-ink) !important;
+    background: var(--pane-fill) !important;
+    -webkit-backdrop-filter: var(--pane-filter) !important;
+    backdrop-filter: var(--pane-filter) !important;
+    border: 1px solid var(--pane-line) !important;
+    border-radius: 10px !important;
+    box-shadow: 0 14px 40px #03060f66 !important;
+  }
+  html[data-mode="light"]:not(.pgm)
+    :is(
+      #me_body[data-tab="settings"],
+      dialog.wmx-on[open],
+      .scsb.wmx-portal,
+      #more:not([hidden]),
+      [data-window-panel]:not([hidden])
+    ) {
+    --well: #eef1f5;
+    --t2: #4b5563;
+    --t3: #5b6676;
+  }
+  [data-front-window] {
+    --light: transparent;
+    border-color: rgb(255 255 255 / 0.14) !important;
+    box-shadow: 0 18px 48px #02050c75 !important;
+  }
+  /* The artwork outside the window stays sharp. Only the outer pane blurs. */
+  dialog.wmx-on::backdrop {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  dialog.wmx-on > header {
+    background: rgb(255 255 255 / 0.02) !important;
+  }
+  .scsb.wmx-portal {
+    padding: 0 12px 12px !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+  }
+  :is(.scsb.wmx-portal, #more) > .wmx-bar {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 20 !important;
+    width: auto !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    flex: 0 0 36px !important;
+    padding: 0 6px 0 12px !important;
+    margin: 0 -12px 0 !important;
+    border-radius: 0 !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--pane-line) !important;
+    background: var(--bar-fill) !important;
+    -webkit-backdrop-filter: var(--bar-filter) !important;
+    backdrop-filter: var(--bar-filter) !important;
+    box-shadow: none !important;
+  }
+  #more > .wmx-bar {
+    grid-column: 1/-1 !important;
+    margin: 0 -12px 2px !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    flex: 0 0 32px !important;
+  }
+  .scsb.wmx-portal > .wmx-bar::before {
+    display: none !important;
+  }
+  .scsb.wmx-portal > .wmx-bar::after {
+    left: 12px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    font-size: var(--fs-md) !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.01em !important;
+    line-height: 1 !important;
+    color: var(--pane-ink) !important;
+  }
+  #more > .wmx-bar::before {
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+  }
+  :is(.scsb.wmx-portal, #more) > .wmx-bar button {
+    width: 26px !important;
+    height: 26px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: grid !important;
+    place-items: center !important;
+    border: 0 !important;
+    border-radius: 6px !important;
+    background: transparent !important;
+    color: var(--t2) !important;
+    font-size: 17px !important;
+    line-height: 1 !important;
+  }
+  :is(.scsb.wmx-portal, #more) > .wmx-bar button:hover {
+    background: rgb(255 255 255 / 0.09) !important;
+    color: var(--pane-ink) !important;
+  }
+  /* Unified MacBook-style maximise button matched to the adjacent close button across all windows */
+  dialog.wmx-on > header [data-window-size] {
+    display: grid !important;
+    place-items: center !important;
+    flex: none !important;
+    width: 26px !important;
+    height: 26px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 6px !important;
+    background: transparent !important;
+    color: var(--t2) !important;
+    box-shadow: none !important;
+    cursor: pointer !important;
+  }
+  dialog.wmx-on > header [data-window-size]:hover {
+    background: rgb(255 255 255 / 0.09) !important;
+    color: var(--pane-ink) !important;
+  }
+  dialog.wmx-on > header [data-window-size] svg {
+    width: 12px !important;
+    height: 12px !important;
+    fill: currentColor !important;
+    stroke: none !important;
+    display: block !important;
+  }
+  .scsb.wmx-portal :is(.fxp, .scrg) {
+    background: var(--well) !important;
+    border-color: var(--pane-line) !important;
+  }
+  .scsb.wmx-portal .sctabs button[aria-pressed="true"] {
+    background: rgb(255 255 255 / 0.14) !important;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16) !important;
+  }
+  :is(dialog.wmx-on, .scsb.wmx-portal, #more) :is(button, summary, input, select):focus-visible {
+    outline: 1.5px solid color-mix(in srgb, var(--pane-ink) 38%, transparent) !important;
+    outline-offset: 1px !important;
+  }
+  /* Avoid repeatedly sampling the full wallpaper during window transforms. */
+  html.wmx-busy,
+  html.light-device {
+    --pane-fill: rgb(21 24 31 / 0.96);
+    --pane-filter: none;
+    --bar-filter: none;
+    --bar-fill: rgb(16 19 25 / 0.94);
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+    html:root,
+    html.wmx-busy,
+    html.light-device {
+      --pane-fill: #15181f;
+      --bar-fill: #101319;
+      --pane-line: #ffffff48;
+      --pane-filter: none;
+      --bar-filter: none;
+    }
+  }
+}
+/* Dialog base typography by semantic role (excluding icon-only buttons & cover lightbox) */
+:is(
+  #um_dlg,
+  #dlg,
+  #al_dlg,
+  #dp_dlg,
+  #au_dlg,
+  #visualSearch,
+  #ar_dlg,
+  #rmd,
+  #view,
+  #lay_dlg,
+  #trk_dlg,
+  #nx_customizer,
+  #more,
+  dialog.stu,
+  dialog:not(#lb)
+) {
+  font-size: var(--fs-sm) !important;
+  line-height: 1.4;
+}
+:is(
+    #um_dlg,
+    #dlg,
+    #al_dlg,
+    #dp_dlg,
+    #au_dlg,
+    #visualSearch,
+    #ar_dlg,
+    #rmd,
+    #view,
+    #lay_dlg,
+    #trk_dlg,
+    #nx_customizer,
+    #more,
+    dialog.stu,
+    dialog:not(#lb)
+  )
+  > header
+  :is(h2, h3, strong) {
+  font-size: var(--fs-md) !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em !important;
+  line-height: 1.3 !important;
+}
+:is(
+    #um_dlg,
+    #dlg,
+    #al_dlg,
+    #dp_dlg,
+    #au_dlg,
+    #visualSearch,
+    #ar_dlg,
+    #rmd,
+    #view,
+    #lay_dlg,
+    #trk_dlg,
+    #nx_customizer,
+    #more,
+    dialog.stu,
+    dialog:not(#lb)
+  )
+  :is(.opt h4, .nx-c-group h3, .nx-c-subhead, .stu .g, #au_body h4, .ed-history h4) {
+  font-family: inherit !important;
+  font-size: var(--fs-xs) !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: var(--t3) !important;
+}
+:is(
+    #um_dlg,
+    #dlg,
+    #al_dlg,
+    #dp_dlg,
+    #au_dlg,
+    #visualSearch,
+    #ar_dlg,
+    #rmd,
+    #view,
+    #lay_dlg,
+    #trk_dlg,
+    #nx_customizer,
+    #more,
+    dialog.stu,
+    dialog:not(#lb)
+  )
+  :is(button, input, select, textarea, label, summary, option, optgroup):not(.um-lib-back):not(.vs-close):not(
+    .plus
+  ):not([data-alx]):not([data-dpx]):not([data-aux]):not([data-window-size]):not([aria-label="Close"]):not(
+    [data-nx-close]
+  ) {
+  font-family: inherit;
+  font-size: var(--fs-sm) !important;
+}
+:is(
+    #um_dlg,
+    #dlg,
+    #al_dlg,
+    #dp_dlg,
+    #au_dlg,
+    #visualSearch,
+    #ar_dlg,
+    #rmd,
+    #view,
+    #lay_dlg,
+    #trk_dlg,
+    #nx_customizer,
+    #more,
+    dialog.stu,
+    dialog:not(#lb)
+  )
+  :is(small, output, .um-cn, .um-row small, .nx-c-control output, .nx-c-head small, .nx-c-foot) {
+  font-size: var(--fs-xs) !important;
+  letter-spacing: 0 !important;
+}
+:is(
+    #um_dlg,
+    #dlg,
+    #al_dlg,
+    #dp_dlg,
+    #au_dlg,
+    #visualSearch,
+    #ar_dlg,
+    #rmd,
+    #view,
+    #lay_dlg,
+    #trk_dlg,
+    #nx_customizer,
+    #more,
+    dialog.stu,
+    dialog:not(#lb)
+  )
+  :is(input, textarea)::placeholder {
+  font-family: inherit !important;
+  font-size: var(--fs-sm) !important;
+  opacity: 0.72;
+}
+:is(
+    #um_dlg,
+    #dlg,
+    #al_dlg,
+    #dp_dlg,
+    #au_dlg,
+    #visualSearch,
+    #ar_dlg,
+    #rmd,
+    #view,
+    #lay_dlg,
+    #trk_dlg,
+    #nx_customizer,
+    #more,
+    dialog.stu,
+    dialog:not(#lb)
+  )
+  :is(input, textarea)::-webkit-input-placeholder {
+  font-family: inherit !important;
+  font-size: var(--fs-sm) !important;
+  opacity: 0.72;
+}

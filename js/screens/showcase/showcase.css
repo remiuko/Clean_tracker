@@ -1,0 +1,1706 @@
+/* Showcase, its palette window, and the effect, weather and background controls. */
+.sct {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.sct .scc {
+  color: var(--t3);
+  font-size: 12px;
+}
+.sct button {
+  padding: 4px 10px;
+  font-size: 12px;
+}
+.sct .sp {
+  margin-left: auto;
+}
+#sc_hint {
+  margin: 0;
+  color: var(--t3);
+  font-size: 12px;
+}
+#sc_mt {
+  display: flex;
+  gap: 6px;
+}
+#sc_mt[hidden] {
+  display: none;
+}
+.scs {
+  --ah: 240px;
+  --sh: 184px;
+  position: relative;
+  overflow: hidden;
+  height: calc(var(--ah) + 52px);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--well);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  outline-offset: -2px;
+}
+.scs[hidden] {
+  display: none;
+}
+@media (max-width: 600px) {
+  .scs {
+    --ah: 200px;
+    --sh: 152px;
+  }
+}
+.scbg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--bg);
+}
+.sci {
+  flex: none;
+  position: relative;
+  margin: 0;
+  cursor: pointer;
+  filter: blur(2px) brightness(0.55);
+  transition:
+    width 0.75s cubic-bezier(0.4, 0, 0.2, 1),
+    height 0.75s cubic-bezier(0.4, 0, 0.2, 1),
+    filter 0.75s ease;
+}
+.sci.on {
+  filter: none;
+  cursor: zoom-in;
+}
+.sci.on figcaption {
+  opacity: 1;
+}
+#sc_view {
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgba(6, 8, 12, 0.96);
+  color: var(--t1);
+}
+#sc_vb {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  display: flex;
+  padding: 56px 12px 64px;
+}
+#sc_vi {
+  display: block;
+  margin: auto;
+  max-width: 100%;
+  max-height: calc(100vh - 120px);
+  object-fit: contain;
+  border-radius: 4px;
+}
+#sc_vb.tall #sc_vi {
+  max-height: none;
+  width: min(100%, 900px);
+}
+#sc_vc {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 14px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--t2);
+  z-index: 2;
+  pointer-events: none;
+}
+/* showcase: blur lives on the image, not the card */
+.sci,
+.sci.on {
+  filter: none;
+}
+.sci.on .scd {
+  opacity: 0;
+}
+.scbg i {
+  position: absolute;
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+  filter: none;
+  inset: 0;
+  transform: none;
+}
+/* showcase: larger proportions */
+.scs {
+  --ah: 430px;
+  --sh: 340px;
+  height: calc(var(--ah) + 56px);
+  border-radius: 12px;
+  isolation: isolate;
+  -webkit-mask-image: -webkit-radial-gradient(white, black);
+  contain: paint;
+}
+@media (max-width: 900px) {
+  .scs {
+    --ah: 370px;
+    --sh: 292px;
+  }
+}
+@media (max-width: 600px) {
+  .scs {
+    --ah: 300px;
+    --sh: 236px;
+  }
+}
+.sctr {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: transform;
+  height: 100%;
+  gap: 20px;
+}
+.sci {
+  filter: blur(1.2px) brightness(0.7);
+}
+.sci img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  position: absolute;
+  inset: 0;
+  filter: none;
+  border-radius: 12px;
+}
+.sci figcaption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  color: var(--t1);
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.5s;
+  top: auto;
+  bottom: 0;
+  padding: 14px 16px 16px;
+  font-size: clamp(15px, 2.1vw, 22px);
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  background: rgba(15, 19, 26, 0.7);
+  border-radius: 0 0 12px 12px;
+  text-overflow: clip;
+}
+.sci figcaption:empty {
+  display: none;
+}
+.sctb {
+  isolation: isolate;
+  overflow: hidden;
+  background-color: var(--bg-base);
+}
+.scbg.sctb {
+  position: absolute;
+}
+.scm.sctb {
+  position: relative;
+}
+.scbg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.12);
+}
+.scw.dz {
+  outline: 2px dashed var(--g);
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+.sctabs,
+.scsw,
+.scsa {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.scsw button {
+  flex: 1 1 120px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  text-align: left;
+  cursor: pointer;
+  display: grid;
+  gap: 2px;
+  font: inherit;
+}
+.scsw button b {
+  font-size: 14px;
+  font-family: ui-monospace, Menlo, monospace;
+}
+.scm > * {
+  position: relative;
+  z-index: 1;
+}
+.scm nav {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  font-size: 14px;
+}
+.scm nav b {
+  margin-right: auto;
+  font-size: 16px;
+}
+/* seam fix: no GPU filter layer on carousel cards (delete this line to undo) */
+.sci,
+.sci.on {
+  filter: none;
+}
+/* side-card blur: on the image, clipped by the card (change 3.9px to adjust) */
+.sci:not(.on) {
+  overflow: hidden;
+  border-radius: 12px;
+}
+/* ===== Showcase: native scroll-snap swiping (fixes inconsistent swipes) ===== */
+.showcase-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  /* Forces clean locking onto each item */
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+  /* swipe the cards, and still scroll the page */
+  gap: 16px;
+}
+.showcase-item {
+  flex: 0 0 80%;
+  /* Shows a peek of the next card */
+  scroll-snap-align: center;
+  /* Snaps the active card squarely to center */
+  scroll-snap-stop: always;
+  /* Prevents fast flicks from skipping multiple cards */
+}
+.sctr.showcase-track::-webkit-scrollbar {
+  display: none;
+}
+.sctr.showcase-track::before {
+  content: "";
+  flex: 0 0 var(--sl, 0px);
+}
+.sctr.showcase-track::after {
+  content: "";
+  flex: 0 0 var(--sr, 0px);
+}
+.sci.showcase-item {
+  flex: 0 0 auto;
+  filter: none;
+  transform: translate3d(0, 0, 0) scale(var(--k, 0.8));
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.sci.showcase-item.on {
+  transform: translate3d(0, 0, 0) scale(1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .sctr.showcase-track {
+    scroll-behavior: auto;
+  }
+}
+/* size, sharpness and labels follow the scroll position (--p: 0 = side, 1 = centre), no timed pop */
+.sci.showcase-item,
+.sci.showcase-item.on {
+  overflow: hidden;
+  border-radius: 12px;
+  transform: translate3d(0, 0, 0) scale(calc(var(--k, 0.8) + (1 - var(--k, 0.8)) * var(--p, 0)));
+  transition: none;
+}
+.scw.mg .sci.showcase-item.on {
+  overflow: visible;
+}
+.sci.showcase-item figcaption {
+  opacity: var(--p, 0);
+  transition: none;
+}
+.sci.showcase-item .scd {
+  opacity: calc(1 - var(--p, 0));
+  transition: none;
+}
+/* showcase mode: only the top bar and a large showcase remain */
+html.scmode #lib > :not(#sc) {
+  display: none !important;
+}
+html.scmode #sc > .sct,
+html.scmode #sc_order,
+html.scmode #sc_studio,
+html.scmode #nav .sch {
+  display: none !important;
+}
+html.scmode #sc_stage.scs {
+  --ah: var(--scm-ah, 560px);
+  --sh: var(--scm-sh, 444px);
+}
+html.scmode #sc {
+  margin-top: 6px;
+}
+#pgbg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: rgba(0, 0, 0, 0.1);
+}
+/* merge: with Match showcase on, the showcase has no backdrop of its own; the page background shows straight through it */
+html.pgm .scbg,
+html.pgm .scbg.sctb {
+  background: none !important;
+  background-color: transparent !important;
+}
+html.pgm .scbg::before {
+  display: none !important;
+}
+html.pgm .scbg > i {
+  display: none !important;
+}
+html.pgm .scs {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+html.pgm .scbg::after {
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.26), rgba(0, 0, 0, 0)) !important;
+}
+html.pgm .sctabs button[aria-pressed="true"] {
+  border-color: var(--acc);
+  color: var(--acc);
+}
+/* showcase and library buttons: one size */
+.sct button,
+.head > div:last-child button {
+  padding: 7px 12px;
+  font-size: 13px;
+  min-height: 34px;
+}
+#sc_add {
+  width: 34px;
+  padding: 0;
+  font-size: 18px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+}
+/* Cards keep their original aspect-based size. The big-active / small-neighbour look is a transform (scale + translate), never width/height. */
+.scs .sctr.showcase-track {
+  align-items: center;
+  overflow-y: hidden;
+  transition: none;
+  will-change: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 24px;
+  height: auto;
+  display: block;
+  overflow: hidden;
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+  touch-action: pan-y;
+  gap: 0;
+  transform: none;
+  cursor: grab;
+}
+.scs .sctr.showcase-track:active {
+  cursor: grabbing;
+}
+.sctr.showcase-track::before,
+.sctr.showcase-track::after {
+  display: none;
+}
+.scs .sci.showcase-item {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  flex: none;
+  margin: 0;
+  overflow: visible;
+  border-radius: 12px;
+  transform-origin: 50% 50%;
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition: none;
+}
+.scs .sci.showcase-item img {
+  border-radius: 12px;
+  pointer-events: none;
+}
+.scs .sci.showcase-item .sc-art {
+  clip-path: inset(0 round 12px);
+  transition: none;
+}
+.scs .sci.showcase-item .scd {
+  background: rgba(15, 19, 26, 0.3);
+}
+.scs .sci.showcase-item figcaption {
+  top: calc(100% + 10px);
+}
+.scst {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surf);
+}
+.scst[open] {
+  width: auto;
+}
+.scst > summary {
+  font-weight: 600;
+  font-size: 14px;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  box-sizing: border-box;
+  padding: 7px 12px;
+  font: 500 13px var(--font);
+  color: var(--t2);
+  cursor: pointer;
+}
+.scst > summary::-webkit-details-marker {
+  display: none;
+}
+.scst > summary::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-left: 4px;
+  border-right: 1.6px solid currentColor;
+  border-bottom: 1.6px solid currentColor;
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform 0.2s;
+}
+.scst[open] > summary {
+  color: var(--t1);
+  border-bottom: 1px solid var(--line);
+}
+.scst[open] > summary::after {
+  transform: rotate(-135deg) translate(-1px, -1px);
+}
+.sctabs {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+  background: var(--well);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+}
+.sctabs button {
+  border: 0;
+  background: none;
+  border-radius: 4px;
+  padding: 5px 11px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--t2);
+}
+.sctabs button[aria-pressed="true"] {
+  border-color: var(--g);
+  background: var(--surf);
+  color: var(--t1);
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.scsw {
+  gap: 8px;
+}
+.scsw button {
+  flex: 1 1 110px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  gap: 1px;
+}
+.scsw button span {
+  opacity: 0.8;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 10px;
+}
+.scsw button b {
+  font-size: 12.5px;
+}
+.scsa button:disabled {
+  opacity: 0.4;
+}
+.scm {
+  border: 1px solid var(--line);
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  min-height: 170px;
+  padding: 12px 16px 18px;
+  gap: 18px;
+  border-radius: 10px;
+}
+.scm h3 {
+  margin: 0 0 8px;
+  line-height: 1.1;
+  max-width: 14ch;
+  font-size: clamp(18px, 3vw, 26px);
+}
+.scm p {
+  max-width: 36ch;
+  opacity: 0.88;
+  font-size: 13px;
+  margin: 0 0 12px;
+}
+.scm .cta {
+  background: var(--color-accent);
+  color: var(--text-on-accent);
+  border: 0;
+  border-radius: 999px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 8px 16px;
+  font-size: 13px;
+}
+.scsa {
+  gap: 8px;
+}
+.scsa button {
+  font-size: 13px;
+  padding: 7px 12px;
+}
+.scw {
+  margin: 0 0 20px;
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+}
+.scw.mg .sci figcaption {
+  visibility: hidden;
+}
+#sc_mt .scbin {
+  width: 34px;
+  padding: 0;
+  color: var(--rd);
+}
+#sc_mt .scbin .ic {
+  width: 17px;
+  height: 17px;
+}
+.scw.mg .sci.on img {
+  transform: scale(1.02);
+  transition: transform 0.38s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.scw.mg.zm .sci.on img {
+  transform: scale(1.2);
+}
+.scw.mg.zm .sci.on {
+  z-index: 90;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scw.mg .sci.on img {
+    animation: scfocus 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+/* showcase: no highlight ring */
+.scs:focus,
+.scs:focus-visible {
+  outline: none;
+}
+.scs .sci img {
+  border: 0;
+}
+html:not(.g1):not(.g2):not(.g3) #sc_add {
+  width: 32px !important;
+  height: 32px !important;
+  padding: 0 !important;
+}
+html:not(.g1):not(.g2):not(.g3) #sc_man {
+  height: 32px !important;
+  padding: 0 12px !important;
+}
+html:not(.g1):not(.g2):not(.g3) #sc_studio > summary {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 8px;
+  border-radius: 12px !important;
+  padding: 9px 16px !important;
+  list-style: none;
+  cursor: pointer;
+  font-size: 13px !important;
+}
+html:not(.g1):not(.g2):not(.g3) #sc_studio > summary::-webkit-details-marker {
+  display: none;
+}
+html:not(.g1):not(.g2):not(.g3) .scsb {
+  background: rgba(16, 13, 16, 0.72) !important;
+  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: blur(22px);
+  border: 1px solid color-mix(in srgb, var(--glass-tint, #ffc38c) 18%, transparent) !important;
+  border-radius: 16px !important;
+}
+html:not(.g1):not(.g2):not(.g3) .seg button,
+html:not(.g1):not(.g2):not(.g3) .sctabs button {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  color: #d4d0d2 !important;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+html:not(.g1):not(.g2):not(.g3) .seg button:hover,
+html:not(.g1):not(.g2):not(.g3) .sctabs button:hover {
+  color: #fff !important;
+  background: rgba(255, 255, 255, 0.07) !important;
+}
+/* carousel arrows */
+.scarr {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 12;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(0, 0, 0, 0.5);
+  color: #fff;
+  font-size: 18px;
+  line-height: 1;
+  padding: 0 0 2px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s ease;
+}
+.scarr:hover {
+  background: rgba(0, 0, 0, 0.75);
+}
+.scarr.l {
+  left: 10px;
+}
+.scarr.r {
+  right: 10px;
+}
+/* ===== Showcase studio: compact swatches, paired tools, effect sliders, animation ===== */
+/* swatches: Base sits in the same row as the other four, with smaller boxes */
+#sc_sw {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+#sc_sw button {
+  flex: none;
+  min-width: 0;
+  padding: 6px 8px;
+  border-radius: 8px;
+  gap: 0;
+}
+#sc_sw button span {
+  font-size: 9px;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#sc_sw button b {
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 480px) {
+  #sc_sw {
+    gap: 4px;
+  }
+  #sc_sw button {
+    padding: 5px 6px;
+  }
+  #sc_sw button b {
+    font-size: 9.5px;
+  }
+  #sc_sw button span {
+    font-size: 8px;
+  }
+}
+/* effect sliders */
+.fxp {
+  display: grid;
+  gap: 8px;
+  padding: 9px 12px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--well);
+}
+.fxg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+@media (max-width: 560px) {
+  .fxg {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+.fxr {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.fxr > span {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--t2);
+}
+.fxr i {
+  font-style: normal;
+}
+.fxr em {
+  font-style: normal;
+  color: var(--t1);
+  font-variant-numeric: tabular-nums;
+}
+.fxr input {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--acc, #9fc1ff);
+}
+.fxn {
+  font-size: 11px;
+  color: var(--t3, var(--t2));
+}
+/* backdrop dim + intensity for the CSS effects (the live sky does both in its shader) */
+.sctb:not([data-live]) {
+  box-shadow: inset 0 0 0 100vmax rgba(0, 0, 0, var(--fx-dim, 0));
+}
+.scbg.sctb:not([data-live]),
+#pgbg:not([data-live]) {
+  filter: var(--fx-filter, none);
+}
+html.pgm .scbg.sctb {
+  box-shadow: none !important;
+  filter: none !important;
+}
+/* live sky canvas */
+/* Keep the CSS-rendered sky underneath the live canvas as an instant fallback. */
+.sctb[data-live] {
+  isolation: isolate;
+}
+html:root #sc #sc_bg[data-live][data-gl].sctb[data-t],
+html:root #pgbg[data-live][data-gl].sctb[data-t] {
+  animation: none !important;
+}
+html.pgm .scbg .fxcv {
+  display: none;
+}
+/* animation: off = completely still, on = slow drift */
+html:not(.fx-anim) #sc #sc_bg.sctb,
+html:not(.fx-anim) #pgbg.sctb,
+html:not(.fx-anim) #sc #sc_mock.sctb {
+  animation: none !important;
+}
+html .sctb[data-live] {
+  animation: none !important;
+}
+/* 1. Palette: icon only, no pressed highlight, paint dots arrive one by one when opened */
+#sc_studio[hidden] {
+  display: none !important;
+}
+#sc_studio {
+  position: static !important;
+  border: 0 !important;
+  background: none !important;
+  margin: 0 !important;
+  width: auto !important;
+}
+html:not(.g1):not(.g2):not(.g3) #sc #sc_studio > summary,
+html:not(.g1):not(.g2):not(.g3) #sc #sc_studio > summary:hover,
+html:not(.g1):not(.g2):not(.g3) #sc #sc_studio[open] > summary {
+  position: absolute;
+  top: 52px;
+  left: 10px;
+  z-index: 6;
+  display: grid !important;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  min-height: 0;
+  padding: 0 !important;
+  margin: 0;
+  list-style: none;
+  border-radius: 10px !important;
+  color: #f4f1f2 !important;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  background: rgba(20, 17, 20, 0.55) !important;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid color-mix(in srgb, var(--glass-tint, #ffc38c) 20%, transparent) !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25) !important;
+  transform: none !important;
+}
+#sc_studio > summary::after {
+  display: none !important;
+}
+#sc_studio > summary::-webkit-details-marker {
+  display: none;
+}
+#sc_studio > summary:focus:not(:focus-visible) {
+  outline: none;
+}
+.pal-ic {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pal-ic .pd {
+  stroke: none;
+  opacity: 0;
+  transform: scale(0);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+#sc_studio[open] .pal-ic .pd {
+  animation: paldot 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-delay: calc(var(--i) * 0.22s);
+}
+@media (prefers-reduced-motion: reduce) {
+  #sc_studio[open] .pal-ic .pd {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+/* 4. Nothing here should push the covers down: panels float over the page instead */
+#sc {
+  transition:
+    --color-primary 0.34s,
+    --color-secondary 0.34s,
+    --color-accent 0.34s,
+    --color-highlight 0.34s,
+    --bg-base 0.34s,
+    --text-primary 0.34s,
+    --text-on-accent 0.34s;
+  z-index: 30 !important;
+}
+html:not(.g1):not(.g2):not(.g3) #sc .scsb,
+#sc .scsb {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 8px);
+  z-index: 50;
+  width: min(560px, 100%);
+  max-height: min(72vh, 640px);
+  overflow: auto;
+  background: rgba(16, 13, 16, 0.95) !important;
+  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: blur(22px);
+  border: 1px solid var(--line) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5);
+}
+#sc.mg .scsb {
+  top: calc(100% + 84px);
+}
+#sc_order:not([hidden]) {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  z-index: 40;
+  margin: 8px 0 0;
+  padding: 10px;
+  background: rgba(16, 13, 16, 0.92);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+/* The window can be resized independently of the page. */
+.scsb {
+  display: grid;
+  box-sizing: border-box;
+  container-type: inline-size;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  min-width: min(360px, calc(100vw - 16px)) !important;
+  min-height: 100px !important;
+  padding: 12px;
+  gap: 10px;
+}
+.scsb > .sctabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: center;
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  background: transparent;
+  border: 0;
+}
+.scsb > #sc_backgrounds {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  padding-top: 8px;
+}
+.scsb > .sctabs button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  min-width: 0;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 1.2;
+}
+.scsb > .sctabs svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  opacity: 0.8;
+}
+.scsb > .sctabs button[aria-pressed="true"] {
+  background: var(--surf);
+  color: var(--t1);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.scsb > .sctabs button[aria-pressed="true"] svg {
+  opacity: 1;
+  color: var(--acc);
+}
+.scsb > .fxp {
+  margin: 0;
+  padding: 10px 12px;
+  gap: 6px;
+}
+.scsb > .fxp .fxg {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.scsb > .fxp.landscape .fxg {
+  grid-template-columns: 1fr;
+}
+.scsb .fxn:empty {
+  display: none;
+}
+.scsb .fxr input {
+  min-width: 0;
+}
+.scsb .lsc-themes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 0;
+  gap: 5px;
+}
+.scsb .lsc-themes button {
+  font-size: 12px;
+  white-space: normal;
+  line-height: 1.2;
+  padding: 3px 4px;
+}
+.scsb #sc_sw {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+.scsb #sc_sw button {
+  min-width: 0;
+  padding: 8px;
+}
+.scsb .sc-export {
+  background: none;
+  border: 0;
+}
+.scsb .sc-export summary {
+  cursor: pointer;
+  color: var(--t2);
+  font-size: 12px;
+  padding: 6px;
+}
+.scsb .sc-export[open] {
+  display: grid;
+  gap: 8px;
+}
+@container (max-width:420px) {
+  .scsb .lsc-themes button {
+    font-size: 11px;
+  }
+  .scsb > .sctabs button {
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    font-size: 11px;
+    padding: 6px 0;
+  }
+  .scsb > .fxp .fxg {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+  .scsb .fxr {
+    grid-template-columns: minmax(0, 1fr) 46%;
+    gap: 10px;
+    align-items: center;
+  }
+  .scsb .fxr input {
+    height: 30px;
+  }
+  .scsb #sc_sw button {
+    padding: 8px 2px;
+    align-items: center;
+  }
+  .scsb #sc_sw button span {
+    font-size: 9px;
+    letter-spacing: 0;
+  }
+  .scsb #sc_sw button b {
+    font-size: 10px;
+  }
+}
+/* Canvas effects (js/visuals/engine/canvas.js) sit inside #sc_bg or #pgbg. */
+.cfx {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.scsb .focalBox {
+  display: grid;
+  min-width: 0;
+  gap: 9px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.focalHeader,
+.focalActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.focalHeader strong {
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.3px;
+}
+.focalHeader span {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--t1);
+  background: var(--surf);
+  border: 1px solid var(--line);
+  padding: 3px 8px;
+  border-radius: 20px;
+}
+.focalBox small {
+  font-size: 12px;
+  color: var(--t2);
+  line-height: 1.35;
+}
+.focalBox small:empty {
+  display: none;
+}
+.scsb .focalBox #sc_sw button {
+  height: 62px;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 3px;
+  border: 1px solid #ffffff24;
+  border-radius: 9px;
+  padding: 7px 5px;
+}
+.scsb .focalBox #sc_sw button b {
+  font:
+    500 clamp(9px, 2.45cqw, 12px) ui-monospace,
+    monospace;
+}
+.scsb .focalBox #sc_sw button span {
+  font-size: clamp(9px, 2.5cqw, 12px);
+  letter-spacing: 0;
+  text-transform: none;
+  opacity: 1;
+}
+.focalActions {
+  flex-wrap: wrap;
+}
+.focalActions button {
+  flex: 1 1 auto;
+  font-size: 12px;
+  padding: 7px 6px;
+  min-height: 36px;
+  border-radius: 9px;
+}
+.focalActions #focalOpen {
+  background: var(--surf);
+  color: var(--t1);
+  font-weight: 600;
+}
+@container (max-width:380px) {
+  .scsb .focalBox #sc_sw button {
+    align-items: center;
+    padding-inline: 1px;
+  }
+  .focalActions #focalOpen {
+    flex-basis: 100%;
+  }
+}
+.scsb .atmosphere {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 4px;
+}
+.atmosphere strong {
+  font-size: 15px;
+  font-weight: 650;
+}
+.atmosphere small {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--t2);
+  line-height: 1.4;
+}
+.scsb :is(#sceneAuto, #panelAuto) {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 36px;
+  padding: 0;
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+:is(#sceneAuto, #panelAuto)::before,
+:is(#sceneAuto, #panelAuto)::after {
+  content: "";
+  position: absolute;
+  inset: 6px 1px;
+  border-radius: 18px;
+  background: #ffffff38;
+}
+:is(#sceneAuto, #panelAuto)::after {
+  inset: 9px auto auto 4px;
+  width: 18px;
+  height: 18px;
+  background: white;
+  box-shadow: 0 1px 4px #0004;
+}
+:is(#sceneAuto, #panelAuto)[aria-checked="true"]::before {
+  background: #34835d;
+}
+:is(#sceneAuto, #panelAuto)[aria-checked="true"]::after {
+  transform: translateX(18px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(#sceneAuto, #panelAuto)::after {
+    transition: transform 0.18s ease;
+  }
+}
+.scsb > .sctabs[hidden] {
+  display: none !important;
+}
+.scsb .atmosphere + .atmosphere {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.panel-lights {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+.panel-lights span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  opacity: var(--strength);
+  background: radial-gradient(
+    closest-side,
+    rgba(var(--lamp), 0.9),
+    rgba(var(--lamp), 0.45) 28%,
+    rgba(var(--lamp), 0.12) 60%,
+    transparent
+  );
+}
+.panel-lights span::after {
+  content: "";
+  position: absolute;
+  inset: -65%;
+  background: radial-gradient(closest-side, rgba(var(--lamp), 0.29), transparent);
+}
+.fx-anim .panel-lights span {
+  animation: panel-breathe var(--cycle) ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-anim .panel-lights span {
+    animation: none;
+  }
+}
+.panel-spill {
+  position: absolute;
+  inset: 1px;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0.42;
+  box-shadow: var(--dx) var(--dy) 30px 3px rgb(var(--lamp));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fx-anim .panel-spill {
+    animation: panel-rim var(--cycle) ease-in-out infinite;
+  }
+}
+/* Optional layer shared by Showcase and Match Showcase. */
+.weather-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+  opacity: calc((1 - var(--fx-dim, 0)) * var(--fall, 1));
+}
+#sc_weather {
+  color: var(--t1);
+  border-block: 1px solid var(--line);
+  padding: 3px 0;
+}
+#sc_weather summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 0 6px;
+}
+#sc_weather summary::-webkit-details-marker {
+  display: none;
+}
+#sc_weather summary span {
+  margin-left: auto;
+  color: var(--t2);
+  font-size: 12px;
+  font-weight: 400;
+}
+#sc_weather summary::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  margin: 0 4px 3px;
+}
+#sc_weather[open] summary::after {
+  transform: rotate(225deg);
+  margin-top: 6px;
+}
+#sc_weather svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+.weather-modes {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+  margin: 3px 0 7px;
+}
+#sc_weather button {
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--t2);
+  font: inherit;
+  font-size: 12px;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 8px 0;
+  cursor: pointer;
+}
+#sc_weather button:hover {
+  background: var(--well);
+}
+#sc_weather button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--acc) 13%, transparent);
+  border-color: color-mix(in srgb, var(--acc) 36%, transparent);
+  color: var(--t1);
+}
+#sc_weather button[aria-pressed="true"] svg {
+  color: var(--acc);
+}
+.weather-options:not([hidden]) {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 18px;
+  padding: 5px 7px;
+}
+.weather-touch {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--t2);
+  font-size: 12px;
+  min-height: 32px;
+  cursor: pointer;
+}
+.weather-touch input {
+  accent-color: var(--acc);
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+@container (max-width:440px) {
+  .weather-modes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #sc_weather button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+  }
+  .weather-options:not([hidden]) {
+    grid-template-columns: 1fr;
+  }
+}
+/* Time and weather for the procedural Sky background. */
+#sc_cycle {
+  color: var(--t1);
+  font-size: 12px;
+}
+#sc_cycle button {
+  background: transparent;
+  color: var(--t2);
+  border: 1px solid transparent;
+  border-radius: 8px;
+  min-width: 0;
+  min-height: 36px;
+  padding: 4px 2px;
+  font: inherit;
+  cursor: pointer;
+}
+#sc_cycle button[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--acc) 53%, transparent);
+  background: color-mix(in srgb, var(--acc) 12%, transparent);
+  color: var(--t1);
+}
+#sc_cycle button:hover {
+  background: var(--well);
+}
+.cycle-head,
+#sc_cycle #cycleToggle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.cycle-head {
+  justify-content: space-between;
+  padding: 0 6px;
+}
+#sc_cycle #cycleToggle {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--t1);
+}
+#cycleToggle i {
+  display: block;
+  height: 18px;
+  width: 32px;
+  border-radius: 12px;
+  background: var(--line);
+}
+#cycleToggle i::before {
+  display: block;
+  content: "";
+  margin: 3px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--t1);
+}
+#cycleToggle[aria-checked="true"] i {
+  background: var(--acc);
+}
+#cycleToggle[aria-checked="true"] i::before {
+  transform: translateX(14px);
+  background: var(--bg);
+}
+.cycle-head output {
+  font-variant-numeric: tabular-nums;
+  color: var(--t2);
+}
+.cycle-conditions,
+.cycle-clock {
+  display: grid;
+  gap: 4px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+#sc_cycle [data-condition]::before {
+  content: "";
+  display: block;
+  height: 22px;
+  margin: 0 3px 5px;
+  border-radius: 5px;
+  background: var(--sky-sample);
+}
+[data-condition="clear"] {
+  --sky-sample: radial-gradient(circle at 70% 37%, #fffad6 0 3px, transparent 4px), linear-gradient(#357bc9, #9febff);
+}
+[data-condition="fair"] {
+  --sky-sample:
+    radial-gradient(ellipse at 25% 95%, #ffc990 20%, transparent 57%),
+    linear-gradient(158deg, #514d97, #ff9793 76%, #773555);
+}
+[data-condition="fog"] {
+  --sky-sample:
+    linear-gradient(155deg, #708291, transparent 49%), linear-gradient(174deg, #7c97ad, #e7ddd2 66%, #aab8bd);
+}
+[data-condition="rain"] {
+  --sky-sample:
+    repeating-linear-gradient(115deg, transparent 0 5px, #a7bcdd50 6px, transparent 7px),
+    linear-gradient(#222c47, #5979a4);
+}
+[data-condition="snow"] {
+  --sky-sample: radial-gradient(1px 1px at 30% 30%, white, transparent) 0 0/9px 8px, linear-gradient(#7b8fc1, #edefff);
+}
+[data-condition="auto"] {
+  --sky-sample: linear-gradient(135deg, #426899, #ffb17f 47%, #87577e 60%, #1b2453);
+}
+.cycle-clock {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#sc_cycle input {
+  appearance: none;
+  -webkit-appearance: none;
+  width: calc(100% - 18px);
+  margin: 4px 9px;
+  height: 36px;
+  cursor: pointer;
+  background: linear-gradient(
+      90deg,
+      #191c4a,
+      #786398 18%,
+      #ffb275 25%,
+      #8dd9fa 34%,
+      #498cdd 50%,
+      #7cbce2 66%,
+      #ff9860 75%,
+      #683975 82%,
+      #191c4a
+    )
+    center/100% 7px no-repeat;
+  accent-color: var(--acc);
+}
+#sc_cycle input::-webkit-slider-thumb {
+  appearance: none;
+  background: white;
+  border: 2px solid #46495b;
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  box-shadow: 0 1px 4px #0005;
+}
+#sc_cycle .fxn:not(:empty) {
+  display: block;
+  padding: 6px 4px;
+}
+@container (max-width:410px) {
+  .cycle-conditions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+html.pgm #pgbg[data-cycle]::after {
+  background: linear-gradient(180deg, #090e1c38, #090e1c0d 65%, #090e1c4f) !important;
+}
+/* 2. Background layer: its own GPU layer, a little taller than the screen, never drawn black */
+#pgbg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  display: none;
+  transition:
+    --color-primary 0.34s,
+    --color-secondary 0.34s,
+    --color-accent 0.34s,
+    --color-highlight 0.34s,
+    --bg-base 0.34s;
+  top: -8vh;
+  bottom: -8vh;
+  left: 0;
+  right: 0;
+  inset-inline: 0;
+  background-color: var(--bg-base, #0b0d11);
+  -webkit-transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  contain: layout paint style;
+}
+/* Keep the matched page background pinned to the viewport. Avoid paint containment,
+   overscan sizing and forced transforms that can trigger Safari layer churn while scrolling. */
+html.pgm #pgbg {
+  display: block;
+  inset: 0 !important;
+  top: 0 !important;
+  right: 0 !important;
+  left: 0 !important;
+  /* iOS Safari's visual viewport changes as browser chrome collapses.
+     Anchor the backdrop to the largest viewport so its canvas doesn't
+     repeatedly resize/reframe during ordinary page scrolling. */
+  bottom: auto !important;
+  height: 100vh !important;
+  height: 100lvh !important;
+  min-height: 100lvh !important;
+  transform: none !important;
+  -webkit-transform: none !important;
+  will-change: auto !important;
+  -webkit-backface-visibility: visible !important;
+  backface-visibility: visible !important;
+  contain: layout style !important;
+  background-color: var(--bg-base, #0b0d11) !important;
+}
+#pgbg .fxcv {
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+}
+/* taps register on the first touch: no double-tap-zoom delay on buttons */
+button,
+summary,
+[role="button"],
+label,
+#sc_add {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+/* showcase: position pill, caption box, bin, manage focus */
+/* 6. "2 of 11" moves to the top corner, clear of the picture, and is fainter */
+.scs .scpill {
+  position: absolute;
+  top: 10px;
+  z-index: 101;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  font:
+    600 12px/1.4 system-ui,
+    sans-serif;
+  letter-spacing: 0.02em;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+  white-space: nowrap;
+  left: auto;
+  right: 12px;
+  transform: none;
+  background: rgba(10, 12, 16, 0.08);
+  color: rgba(255, 255, 255, 0.6);
+  border-color: rgba(255, 255, 255, 0.05);
+}
+/* Subtle scrim under Match Showcase so bright skies never wash out text */
+html.pgm #pgbg::after {
+  background: radial-gradient(circle at 50% 25%, rgba(10, 13, 18, 0.28), rgba(10, 13, 18, 0.65)) !important;
+}
+/* Let the landscape dim control set exposure. Add contrast at labels only. */
+html.pgm #pgbg[data-kind="landscape"]::after,
+html #sc_bg[data-kind="landscape"]::after {
+  background: none !important;
+}
+html.pgm:has(#pgbg[data-kind="landscape"])
+  :is(.shelf-heading h2, .shelf-heading small, .shelf-item h3, .shelf-meta, #list h2 a, #list .ch, #sc .sct .ml, #scc) {
+  color: #fff;
+  text-shadow:
+    0 1px 2px #000,
+    0 0 4px #000,
+    0 0 8px #0009;
+}
+@layer window-material {
+  /* Keep preset lighting independent from an unrelated Showcase palette. */
+  html.pgm body:has(> #pgbg > .lsc) {
+    &[data-theme="sunrise"],
+    &[data-theme="pastel"] {
+      --pane-glow: #ffaba5;
+    }
+    &[data-theme="aurora"],
+    &[data-theme="night"] {
+      --pane-glow: #77b6ff;
+    }
+    &[data-theme="magenta"] {
+      --pane-glow: #ef86fb;
+    }
+    &[data-theme="emerald"] {
+      --pane-glow: #48dbce;
+    }
+    &[data-theme="crimson"] {
+      --pane-glow: #ff845d;
+    }
+  }
+}
+@media (min-width: 720px) and (max-width: 1199px) {
+  /* Tame showcase height on iPad portrait/landscape aspect ratios */
+  html.scmode #sc_stage.scs {
+    --ah: min(var(--scm-ah, 560px), 44svh);
+    --sh: min(var(--scm-sh, 444px), 34svh);
+  }
+}
