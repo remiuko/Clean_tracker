@@ -9,5 +9,6 @@ function create(name){save([...all(),{n:name,t:[]}])}
 function remove(i){const c=all();c.splice(i,1);save(c)}
 function addTitle(i,id){const c=all();c[i].t.push(id);save(c)}
 function removeTitle(i,id){const c=all();c[i].t=c[i].t.filter(x=>x!==id);save(c)}
+shareData('collections',{keys:['shelf.ui.cols'],read:all,write:save});
 return {all,page,create,remove,addTitle,removeTitle}
 })();

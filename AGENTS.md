@@ -10,7 +10,8 @@ Read only the relevant section of `STRUCTURE.md` (file map, module contracts, Pl
 
 - The library lives in the browser (IndexedDB and local storage). Never clear it, rename saved keys or drop fields. Preserve covers, reviews and ratings through upgrades and backups.
 - Test with synthetic data in disposable browser profiles.
-- Keep cloud sync paused (`js/screens/data/cloud-sync.js`). Its online library is shared with Manhwa Shelf.
+- Sync (`js/screens/sync/`) keeps one library on several devices through the person's Dropbox. Its rules are agreed with them and tested in `tests/sync-combine.mjs`. Don't change a rule without asking. When an older version could damage what a newer one saves, raise `FORMAT` in `sync.js`.
+- Anything new that devices should share registers itself with `shareData` (`js/core/shared-data.js`). A new title field only needs adding to `FIELDS`.
 
 ## One folder per part
 
@@ -62,6 +63,7 @@ Run the smallest relevant check while working, and `npm test` once before releas
 - Storage or backup: `python3 tests/protection.py`, `python3 tests/backup_roundtrip.py`, `python3 tests/dropbox_backup.py`, `python3 tests/two_tabs.py`, `python3 tests/title_ids.py`, `python3 tests/covers.py`
 - Themes: `python3 tests/editions.py`
 - Effects and backgrounds: `node --test tests/visuals.mjs`, `python3 tests/performance.py`, `python3 tests/visual_check.py`, `python3 tests/effects.py`, `python3 tests/weather.py`
+- Sync: `node --test tests/sync-combine.mjs`, `python3 tests/sync_devices.py`
 - Plugin Lab: `python3 tests/plugin_lab.py`
 - Other features: the matching file in `tests/`
 

@@ -10,6 +10,9 @@ addEventListener('shelf-draw',function begin() {
   pT=tot(); pN=list.length; snap=JSON.stringify(list);
   if(!localStorage.getItem(lk+'.since')) { try { localStorage.setItem(lk+'.since',Date.now()) } catch(_) { } }
 });
+shareData('reading',{ keys: [lk,lk+'.since'],
+  read: () => ({ total: ll(),since: +localStorage.getItem(lk+'.since')||0 }),
+  write: ({ total,since }) => { localStorage.setItem(lk,JSON.stringify(total)); if(since) localStorage.setItem(lk+'.since',since) } });
 const ud=document.createElement('div');ud.id='ud';ud.hidden=true;$('#bk').after(ud);let udT=0;
 /** Offers to put the library back for 30 seconds: to before, or to how it was at the last save. */
 window.shelfUndo=showUndo;
@@ -33,11 +36,11 @@ ud.onclick=e => {
   ud.hidden=true
 };
 
-addEventListener('shelf-change',({ detail: { rows } }) => {
+addEventListener('shelf-change',({ detail: { rows,reading } }) => {
   if(pT!==null) {
     const t=tot(),d=t-pT;
     // Imports, deletes and bulk edits change the title count, so they are not logged as reading.
-    if(d>0&&list.length===pN&&d<=200) { const L=ll(),k=day(Date.now()); L[k]=(L[k]||0)+d; try { localStorage.setItem(lk,JSON.stringify(L)) } catch(_) { } }
+    if(reading&&d>0&&list.length===pN&&d<=200) { const L=ll(),k=day(Date.now()); L[k]=(L[k]||0)+d; try { localStorage.setItem(lk,JSON.stringify(L)) } catch(_) { } }
     if(list.length<pN) showUndo(pN-list.length);
     pT=t; pN=list.length; snap=rows
   }

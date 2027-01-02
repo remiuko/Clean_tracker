@@ -206,7 +206,7 @@ async function apply() {
   if(!ti.size) { intro('Nothing needed changing.'); return }
   const parts=[c.types&&plu(c.types,"title type"),c.link&&`${c.link} linked`,c.genre&&`${plu(c.genre,'genre list')} filled`,c.gr&&`${plu(c.gr,'genre list')} refreshed`,c.cover&&plu(c.cover,'cover'),c.desc&&plu(c.desc,'description'),c.rel&&`${c.rel} status${c.rel===1? '':'es'}`,c.ch&&plu(c.ch,'chapter count')].filter(Boolean);
   const msg=`Updated ${plu(ti.size,'title')} from AniList: ${parts.join(', ')}.`+(bad? ` ${plu(bad,'cover')} couldn’t be downloaded.`:'');
-  save();
+  save({ auto: true });
   au.close();
   if(/^#me\//.test(location.hash)) location.hash='';
   // Undo also drops the covers this run added, so they don't linger unused.

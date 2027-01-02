@@ -20,6 +20,14 @@ const scSave=m => {
   return putCover('showcase',JSON.stringify([...keep,...m.map(({ id,w,h,k }) => ({ id,w,h,k: k||dk }))]))
 };
 
+shareData('showcase',{ keys: [],
+  read: () => { try { const j=JSON.parse(covers.showcase||'[]'); return Array.isArray(j)? j:[] } catch(_) { return [] } },
+  async write(next) {
+    const stay=new Set(next.map(x => x.id)),gone=this.read().filter(x => !stay.has(x.id));
+    await putCover('showcase',JSON.stringify(next));
+    await removePictures(gone.flatMap(x => ['','t','s','m'].map(end => x.id+end)))
+  } });
+
 const thumbOf=im => {
   const c=document.createElement('canvas'),mx=Math.max(im.width,im.height),mn=Math.min(im.width,im.height),k=Math.min(1,Math.max(560/mx,320/mn));
   c.width=Math.max(1,Math.round(im.width*k));

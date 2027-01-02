@@ -14,7 +14,7 @@ from playwright.sync_api import sync_playwright
 from library import Handler
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / 'js/screens/data/dropbox-backup.js'
+SOURCE = ROOT / 'js/screens/data/dropbox.js'
 HEADERS = {'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*',
            'Access-Control-Expose-Headers': '*'}
 
@@ -27,10 +27,15 @@ class Dropbox:
         self.busy = 0          # answer this many uploads with "too many writes"
         self.revoked = False
         self.page = 2          # files per listing page, to exercise paging
+        self.revs, self.saves, self.before_upload = {}, 0, None
 
     def answer(self, route, body, status=200, **headers):
         text = body if isinstance(body, (str, bytes)) else json.dumps(body)
         route.fulfill(status=status, body=text, headers={**HEADERS, **headers})
+
+    def save(self, path, body):
+        self.saves += 1
+        self.files[path], self.revs[path] = body, f'{self.saves:09x}'
 
     def handle(self, route):
         request, url = route.request, urlparse(route.request.url)
@@ -55,15 +60,27 @@ class Dropbox:
             arg = json.loads(request.headers['dropbox-api-arg'])
             path = arg['path']
             if name == 'download':
+                path = next((p for p, rev in self.revs.items() if 'rev:' + rev == path), path)
                 if path not in self.files:
                     return self.answer(route, {'error_summary': 'path/not_found/'}, 409)
                 return self.answer(route, self.files[path])
             if self.busy:
                 self.busy -= 1
                 return self.answer(route, {'error_summary': 'too_many_write_operations/'}, 429, **{'Retry-After': '0'})
-            self.files[path] = request.post_data_buffer
-            return self.answer(route, {'path_display': path})
+            if self.before_upload and path.startswith('/sync/library'):
+                run, self.before_upload = self.before_upload, None
+                run()
+            # As documented: "update" with an old rev, or a strict "add" over a file, is a conflict. Nothing is written.
+            mode = arg['mode']
+            if isinstance(mode, dict) and self.revs.get(path) != mode['update'] or mode == 'add' and path in self.files:
+                return self.answer(route, {'error_summary': 'path/conflict/file/...'}, 409)
+            self.save(path, request.post_data_buffer)
+            return self.answer(route, {'path_display': path, 'rev': self.revs[path]})
         body = request.post_data_json
+        if name == 'get_metadata':
+            if body['path'] not in self.files:
+                return self.answer(route, {'error_summary': 'path/not_found/'}, 409)
+            return self.answer(route, {'.tag': 'file', 'rev': self.revs[body['path']]})
         if name == 'delete_v2':
             self.files.pop(body['path'])
             return self.answer(route, {})
@@ -93,7 +110,7 @@ def device(browser, url, dropbox, key='testkey'):
     page.route('**/*', lambda r: r.continue_() if r.request.url.startswith(url) else r.abort())
     source, found = re.subn(r"const APP_KEY='\w*';", f"const APP_KEY='{key}';", SOURCE.read_text())
     assert found == 1
-    page.route('**/dropbox-backup.js*', lambda r: r.fulfill(body=source, content_type='text/javascript'))
+    page.route('**/data/dropbox.js*', lambda r: r.fulfill(body=source, content_type='text/javascript'))
     page.route('https://*.dropboxapi.com/**', dropbox.handle)
     page.route('https://api.dropbox.com/**', dropbox.handle)
     page.goto(url)

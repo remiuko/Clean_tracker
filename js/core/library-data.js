@@ -226,10 +226,10 @@ const holds=[];
 /** Registers a check. While it returns true, changes from other tabs wait. */
 const holdUpdates=check => holds.push(check);
 
-/** True while redrawing could disturb something the person is doing here. */
+/** True while redrawing could disturb something the person is doing here. A dialog with data-quiet doesn't count. */
 function tabBusy() {
   const el=document.activeElement;
-  return !ready||pending||holds.some(check => check())||document.querySelector('dialog[open],.sortable-chosen')||
+  return !ready||pending||holds.some(check => check())||document.querySelector('dialog[open]:not([data-quiet]),.sortable-chosen')||
     el&&el.id!=='q'&&el.matches('input:not([type=checkbox],[type=radio],[type=range],[type=button]),textarea,select,[contenteditable]:not([contenteditable=false])')
 }
 
@@ -303,21 +303,25 @@ for(const event of ['close','focusout']) document.addEventListener(event,() => {
  * Saves the library once it has loaded, then redraws. Call it after every edit.
  *
  * Features that react to edits listen for these events. None of them replaces save, draw or page.
- *   shelf-change: the library is about to be written. detail.rows holds each title as JSON.
+ *   shelf-change: the library is about to be written. detail.rows holds each title as JSON, and detail.auto and detail.reading are the options below.
  *   shelf-library-replaced: the list is a new array, after an import, undo, deletion or merge. detail.old is the old one.
  *   shelf-redraw: the library screen should draw itself again.
  *   shelf-draw:   the screen was redrawn, after an edit or not.
  *   shelf-page:   the page that matches the address was shown.
  *   shelf-sync:   the sync button changed.
+ *
+ * Args:
+ *   options.auto (boolean): The changes came from AniList, not from the person.
+ *   options.reading (boolean): False if higher chapter counts are not chapters read just now.
  */
-function save() {
+function save({ auto=false,reading=true }={}) {
   if(!ready) {
     warn('Still loading, so that change wasn’t saved.');
     return
   }
   assignIds(list);
   const rows=list.map(m => JSON.stringify(m));
-  dispatchEvent(new CustomEvent('shelf-change',{ detail: { rows } }));
+  dispatchEvent(new CustomEvent('shelf-change',{ detail: { rows,auto,reading } }));
   if(ref) push(rows); else if(canSave) try {
     localStorage.setItem(KEY,'['+rows.join(',')+']')
   } catch(e) {

@@ -20,6 +20,11 @@
     return found;
   }
   const read = () => JSON.parse(localStorage.getItem(KEY) || "[]");
+  shareData("saves", {
+    keys: [KEY],
+    read,
+    write: (slots) => localStorage.setItem(KEY, JSON.stringify(slots.sort((a, b) => b.time - a.time))),
+  });
   function capture(name) {
     assignIds(list);
     const slots = read();
@@ -207,6 +212,7 @@
             eloVersion: 2,
             series: {},
             log: slot?.log || [],
+            reset: Date.now(),
             unlockedOnce: false,
           });
         } else {
