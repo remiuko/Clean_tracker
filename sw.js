@@ -2,7 +2,7 @@
    Bump VER on every release, including HTML-only changes. Update the ?v=
    suffix for every changed script or stylesheet in both index.html and SHELL. */
 
-const VER='clean-shelf-v231';
+const VER='clean-shelf-v232';
 
 // Names every effect, background and theme, so they are only listed once.
 importScripts('js/visuals/list.js?v=230','js/themes/list.js?v=227');
@@ -61,7 +61,8 @@ const SHELL=[
   './js/screens/edit-form/edit-form.js?v=230',
   './js/screens/library/library.js?v=230',
   './js/screens/data/export.js?v=230',
-  './js/screens/data/import.js?v=230',
+  './js/screens/data/import.js?v=232',
+  './js/screens/data/list-import.js?v=232',
   './js/screens/reviews/draft.js?v=230',
   './js/screens/reviews/ratings.js?v=230',
   './js/screens/reviews/reviews.js?v=230',
@@ -84,7 +85,7 @@ const SHELL=[
   './js/screens/settings/rows.js?v=230',
   './js/screens/profile/collections.js?v=230',
   './js/screens/plugins/plugins.js?v=230',
-  './js/screens/settings/settings.js?v=231',
+  './js/screens/settings/settings.js?v=232',
   './js/core/shown.js?v=230',
   './js/screens/edit-form/find-title.js?v=230',
   './js/screens/data/backup-reminder.js?v=230',

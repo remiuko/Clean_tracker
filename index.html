@@ -237,11 +237,13 @@ if(/[?&]debug/.test(location.search)) (() => {
     id="gb" hidden></button><button
     id="ij">Import JSON</button><input
     id="jf" type="file" hidden><button
+    id="ial">Import from AniList</button><button
+    id="iml">Import MyAnimeList file</button><button
     id="xj">Export JSON</button><button
     id="xc">Export CSV</button><button
     id="dm">Add demo title</button><button
     id="dx">Remove demos</button><input
-    id="file" type="file" accept=".xlsx,.json,.csv" hidden></div>
+    id="file" type="file" accept=".xlsx,.json,.csv,.xml,.gz" hidden></div>
 </div><section
     id="page" hidden></section><section
     id="trends" class="vw" hidden></section><section
@@ -333,7 +335,8 @@ if('serviceWorker' in navigator) addEventListener('DOMContentLoaded',() => {
 <script defer src="js/screens/library/library.js?v=230"></script>
 <script defer src="js/screens/library/catalogue-sync.js?v=225"></script>
 <script defer src="js/screens/data/export.js?v=230"></script>
-<script defer src="js/screens/data/import.js?v=230"></script>
+<script defer src="js/screens/data/import.js?v=232"></script>
+<script defer src="js/screens/data/list-import.js?v=232"></script>
 <script defer src="js/screens/reviews/draft.js?v=230"></script>
 <script defer src="js/screens/reviews/ratings.js?v=230"></script>
 <script defer src="js/screens/reviews/studio.js?v=230"></script>
@@ -355,7 +358,7 @@ if('serviceWorker' in navigator) addEventListener('DOMContentLoaded',() => {
 <script defer src="js/screens/settings/rows.js?v=230"></script>
 <script defer src="js/screens/profile/collections.js?v=230"></script>
 <script defer src="js/screens/plugins/plugins.js?v=230"></script>
-<script defer src="js/screens/settings/settings.js?v=231"></script>
+<script defer src="js/screens/settings/settings.js?v=232"></script>
 <script defer src="js/screens/data/cloud-sync.js?v=230"></script>
 
 <dialog

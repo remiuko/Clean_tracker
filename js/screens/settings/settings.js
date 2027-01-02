@@ -8,7 +8,7 @@ const um=el('div','','um');um.innerHTML='<button id="um_set" type="button" aria-
 const pop=el('div','um_pop','pop');pop.setAttribute('role','menu');pop.setAttribute('aria-label','Account menu');pop.hidden=true;document.body.append(pop);
 const me=el('section','me');me.hidden=true;me.innerHTML='<div class="crumb" id="me_trail" aria-label="Breadcrumb"></div><div id="me_hd"></div><nav class="snav" aria-label="Profile sections"></nav><div id="me_body"></div>';$('main').append(me);
 /* Move the real import/export buttons so their existing actions keep working. Demo buttons stay put. */
-const box=el('div','iobox','opt');['#im','#gb','#ij','#jf','#xj','#xc'].forEach(s=>box.append($(s)));
+const box=el('div','iobox','opt');['#im','#gb','#ij','#ial','#iml','#jf','#xj','#xc'].forEach(s=>box.append($(s)));
 const hold=el('div','um_hold');hold.hidden=true;document.body.append(hold);hold.append(box);
 /** Showcase mode: one class on the page, plus the room left under the top bar for the showcase. */
 let scm0=null;

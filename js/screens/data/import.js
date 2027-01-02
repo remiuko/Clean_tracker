@@ -113,15 +113,16 @@ function comixRows(rows) {
 
 
 /**
- * Merges a Comix import into the library, matching by AniList ID, then title.
+ * Merges an import into the library, matching by AniList ID, then title.
  *
  * Args:
  *   inc (Array): Imported records.
+ *   from (string): Where they came from. Only Comix may change the status of a title already here.
  *
  * Returns:
  *   Object: Merged list and change counts.
  */
-function merge(inc) {
+function merge(inc,from='Comix') {
   const out=list.map(m => ({ ...m }));
   let up=0,add=0;
   const kept=[],seen=new Set();
@@ -146,12 +147,12 @@ function merge(inc) {
     const was=JSON.stringify(m);
     if(/(\.\.\.|…)$/.test(m.title)) m.title=n.title;
 
-    if(n.status) m.status=n.status;
+    if(n.status&&from==='Comix') m.status=n.status;
     if(n.al) m.al=n.al;
     if(+n.read>(+m.read||0)) {
       m.read=+n.read;
       m.readAt=Date.now()
-    } else if(+n.read>0&&+n.read<+m.read) kept.push(`${m.title} (${m.read}, Comix ${n.read})`);
+    } else if(+n.read>0&&+n.read<+m.read) kept.push(`${m.title} (${m.read}, ${from} ${n.read})`);
     if(JSON.stringify(m)!==was) {
       m.updated=Date.now();
       up++
@@ -231,6 +232,24 @@ $('#gb').onclick=() => {
 };
 const IM='Import Comix / backup';
 
+/** Shows what a merged import would change, and waits for Apply. */
+function offer(r,from='Comix') {
+  const gone=from==='Comix'? r.gone.length:0,low=r.kept.length? ' Kept your higher chapter for: '+r.kept.join('; ')+'.':'';
+  if(!r.up&&!r.add&&!gone) {
+    $('#note').textContent='Already up to date.'+low;
+    return
+  }
+  imp={ items: r.out,pics: [] };
+  imp.label=`Apply: ${r.up} updated, ${r.add} new`;
+  imp.base=imp.label;
+  if(gone) imp.r=r;
+  $('#im').textContent=imp.label;
+  $('#gb').hidden=!gone;
+  $('#gb').textContent=`Review ${gone} not in Comix`;
+  $('#note').textContent='Scores, notes and covers are kept. Tap Apply to save.'+low;
+  if(gone) askRemove(r)
+}
+
 $('#im').onclick=() => {
   if(!imp) return $('#file').click();
   if(!ready) return;
@@ -265,25 +284,12 @@ $('#file').onchange=async e => {
   try {
     const x=/\.xlsx$/i.test(file.name),s=x? await file.arrayBuffer():await file.text();
     if(!ready) throw 0;
+    if(/\.(xml|gz)$/i.test(file.name)) return offer(merge(await readMyAnimeList(file),'MyAnimeList'),'MyAnimeList');
     if(x)await loadWorkbookParser();
     const rawj=x? null:(/\.csv$/i.test(file.name)? parseCSV(s):JSON.parse(s)),cm=x? await parseComix(s):(comixLike(rawj)? comixRows(rawj):null);
 
     if(cm) {
-      const r=merge(cm),low=r.kept.length? ' Kept your higher chapter for: '+r.kept.join('; ')+'.':'';
-      if(!r.up&&!r.add&&!r.gone.length) {
-        $('#note').textContent='Already up to date.'+low;
-        return
-      }
-
-      imp={ items: r.out,pics: [] };
-      imp.label=`Apply: ${r.up} updated, ${r.add} new`;
-      imp.base=imp.label;
-      imp.r=r;
-      $('#im').textContent=imp.label;
-      $('#gb').hidden=!r.gone.length;
-      $('#gb').textContent=`Review ${r.gone.length} not in Comix`;
-      $('#note').textContent='Scores, notes and covers are kept. Tap Apply to save.'+low;
-      if(r.gone.length) askRemove(r)
+      offer(merge(cm))
     }
     else {
       const raw=rawj,pics=[];
@@ -307,9 +313,8 @@ $('#file').onchange=async e => {
     }
   }
   catch(x) {
-    warn('That file couldn’t be read. Use a Comix Excel export or a backup from this app.')
-  }
-  e.target.value=''
+    warn('That file couldn’t be read. Use a Comix Excel export, a MyAnimeList manga export or a backup from this app.')
+  } finally { e.target.value='' }
 };
 
 

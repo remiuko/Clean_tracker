@@ -82,7 +82,7 @@ Each screen's styles are in its own folder, next to its code: `js/screens/<name>
 | `edit-form/` | `edit-form.js` (the form and cover frame), `title-hub.js` (its tabs), `anilist.js` (search in the title box), `find-title.js` (Find on AniList), `find-covers.js` (other cover and novel sources) |
 | `reviews/` | `reviews.js`, `studio.js` (the Reviews page and editor), `draft.js`, `ratings.js` |
 | `showcase/` | `images.js`, `slider.js`, `colours.js`, `panel.js`, `match-page.js`, `add-images.js`, `colour-math.js`, `weather.js`. On demand: `weather-particles.js`, `focal-worker.js` with `atmosphere.js` and `panel-lights.js` |
-| `data/` | `import.js`, `export.js`, `full-backup.js`, `dropbox-backup.js` (off until its `APP_KEY` is set), `backup-reminder.js`, `rating-saves.js`, `reading-log.js` (also the undo bar), `duplicates.js`, `anilist-update.js`, `cloud-sync.js` (paused) |
+| `data/` | `import.js`, `list-import.js` (AniList and MyAnimeList lists), `export.js`, `full-backup.js`, `dropbox-backup.js` (off until its `APP_KEY` is set), `backup-reminder.js`, `rating-saves.js`, `reading-log.js` (also the undo bar), `duplicates.js`, `anilist-update.js`, `cloud-sync.js` (paused) |
 | `settings/` | `settings.js` (account menu, settings pop-up, pages under My profile), `theme.js` (applies and picks the theme), `visibility.js` (Buttons & features), `rows.js` (shared row and choice buttons) |
 | `plugins/` | `plugins.js` (the Plug-ins and Reviews pages, and the list of views) |
 | `navigation/` | `navigation.js` (top bar links), `header.js`, `sync-button.js` |

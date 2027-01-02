@@ -1,4 +1,6 @@
-"""Import a Comix spreadsheet with no outside network, in a disposable profile."""
+"""Import a Comix spreadsheet and AniList and MyAnimeList lists, with no outside network, in a disposable profile."""
+import gzip
+import json
 from functools import partial
 from http.server import ThreadingHTTPServer
 from io import BytesIO
@@ -109,8 +111,84 @@ def check(page, url, outside):
         ['Text Chapter', '7', page.evaluate('list[5].status'), ''],
     ]
     assert page.evaluate("list[0].art==9 && list[1].reviews[0].text==='Mine'")
+    outside_lists(page)
     assert not any('cdnjs' in u for u in outside), outside
     assert not errors, errors
+
+
+def outside_lists(page):
+    """Lists from AniList and MyAnimeList add titles and raise chapters. They change nothing else the person set."""
+    start = """()=>{
+        replaceLibrary([clean({title:'Kept Higher',read:50,status:'Dropped',art:9}),
+              clean({title:'Na Honjaman',read:3,status:'Dropped',reviews:[{id:'r',t:5,ch:3,text:'Mine',art:8}]}),
+              clean({title:'Only Here',read:1})]);
+        return save()
+    }"""
+    rows = "list.map(m=>[m.title,String(m.read),m.status,String(m.al)])"
+
+    def xml(*entries):
+        return ('<?xml version="1.0" encoding="UTF-8" ?><myanimelist><myinfo><user_id>1</user_id></myinfo>' + ''.join(
+            f'<manga><manga_mangadb_id>{n}</manga_mangadb_id><manga_title><![CDATA[{title}]]></manga_title>'
+            f'<my_read_chapters>{read}</my_read_chapters><my_score>7</my_score><my_status>{status}</my_status></manga>'
+            for n, (title, read, status) in enumerate(entries, 1)) + '</myanimelist>').encode()
+
+    page.evaluate(start)
+    page.evaluate("warn('')")
+    before = page.evaluate('JSON.stringify(list)')
+    for name, data in (('a.xml', b'<myanimelist><manga>'), ('a.xml', b'<other/>'), ('a.xml.gz', b'not packed'),
+                       ('a.xml', b'<myanimelist><anime><series_title>Show</series_title></anime></myanimelist>')):
+        page.evaluate("warn('')")
+        choose(page, name, data)
+        page.wait_for_function("$('#warn').textContent!==''")
+        assert page.evaluate('imp===null') and page.evaluate('JSON.stringify(list)') == before
+    page.evaluate("warn('')")
+    choose(page, 'mangalist.xml.gz', gzip.compress(xml(
+        ('Kept Higher', 12, 'Reading'), ('Na Honjaman', 20, 'Completed'), ('A & <b>B</b>', 0, 'Plan to Read'), ('Paused One', 5, 'On-Hold'))))
+    page.wait_for_function('imp')
+    assert not page.evaluate("$('#rmd').open"), 'titles missing from an outside list must not be offered for removal'
+    assert page.inner_text('#im') == 'Apply: 1 updated, 2 new'
+    assert 'Kept Higher (50, MyAnimeList 12)' in page.inner_text('#note')
+    page.evaluate("$('#im').click()")
+    assert page.evaluate(rows) == [['Kept Higher', '50', 'Dropped', ''], ['Na Honjaman', '20', 'Dropped', ''],
+                                   ['Only Here', '1', 'Reading', ''], ['A & <b>B</b>', '0', 'Backlog', ''],
+                                   ['Paused One', '5', 'Backlog', '']]
+    assert page.evaluate("list[0].art===9 && list[1].reviews[0].text==='Mine'")
+
+    def media(n, english, romaji, **more):
+        return {'id': n, 'status': 'FINISHED', 'chapters': 90, 'format': 'MANGA', 'countryOfOrigin': 'KR', 'genres': ['Action'],
+                'title': {'english': english, 'romaji': romaji, 'native': None}, **more}
+
+    solo = {'status': 'DROPPED', 'progress': 30, 'media': media(7, 'Solo Hunter', 'Na Honjaman')}
+    asked = []
+
+    def anilist(route):
+        name = route.request.post_data_json['variables']['name']
+        asked.append(name)
+        if name != 'wren':
+            return route.fulfill(status=404, json={'errors': [{'message': 'User not found'}], 'data': None},
+                                 headers={'Access-Control-Allow-Origin': '*'})
+        route.fulfill(json={'data': {'MediaListCollection': {'lists': [
+            {'entries': [solo, {'status': 'PAUSED', 'progress': 4, 'media': media(8, None, 'Second')}]},
+            {'entries': [solo]}]}}}, headers={'Access-Control-Allow-Origin': '*'})
+
+    page.evaluate(start)
+    page.route('https://graphql.anilist.co/**', anilist)
+    answers = ['nobody', ' wren ']
+    page.on('dialog', lambda d: d.accept(answers.pop(0)) if d.type == 'prompt' else d.accept())
+    page.evaluate("$('#ial').click()")
+    page.wait_for_function("$('#warn').textContent.includes('nobody')")
+    assert page.evaluate('imp===null')
+    page.evaluate("$('#ial').click()")
+    page.wait_for_function('imp')
+    assert page.inner_text('#im') == 'Apply: 1 updated, 1 new'
+    page.evaluate("$('#im').click()")
+    assert asked == ['nobody', 'wren']
+    # The library's own name for a title is recognised, and the title gets linked.
+    assert page.evaluate(rows)[1] == ['Na Honjaman', '30', 'Dropped', '7']
+    assert page.evaluate("(m=>[m.title,m.status,m.rel,m.genre,m.mediaType,String(m.total)])(list[3])") == [
+        'Second', 'Backlog', 'Completed', 'Action', 'Manhwa', '90']
+    assert page.evaluate('list.length') == 4
+    assert page.evaluate("new Set(list.map(m=>m.id)).size") == 4
 
 
 if __name__ == '__main__':
