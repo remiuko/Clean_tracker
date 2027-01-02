@@ -122,7 +122,13 @@ renderSv();
 const lk='shelf.log',ll=() => { try { return JSON.parse(localStorage.getItem(lk)||'{}') } catch(_) { return {} } },day=t => { const d=new Date(t); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0') };
 const tot=() => list.reduce((t,m) => t+(+m.read||0),0);
 let pT=null,pN=0,snap='',undoSnap='',undoCb=null;
-const iv=setInterval(() => { if(ready) { pT=tot(); pN=list.length; snap=JSON.stringify(list); if(!localStorage.getItem(lk+'.since')) { try { localStorage.setItem(lk+'.since',Date.now()) } catch(_) { } } clearInterval(iv) } },300);
+// Start counting from the library as first drawn, so an edit made straight away is counted too.
+addEventListener('shelf-draw',function begin() {
+  if(!ready) return;
+  removeEventListener('shelf-draw',begin);
+  pT=tot(); pN=list.length; snap=JSON.stringify(list);
+  if(!localStorage.getItem(lk+'.since')) { try { localStorage.setItem(lk+'.since',Date.now()) } catch(_) { } }
+});
 const ud=document.createElement('div');ud.id='ud';ud.hidden=true;bk.after(ud);let udT=0;
 window.shelfUndo=showUndo;
 function showUndo(n,msg,s,cb) {

@@ -49,7 +49,7 @@ const SHELL=[
   './js/plugin-registry.js?v=195',
   './js/plugin-lab.js?v=220','./js/lab-history.js?v=205','./js/lab-covers.js?v=204','./js/lab-package.js?v=203','./js/lab-examples.js?v=206','./js/lab-library.js?v=219','./js/lab-chart.js?v=206',
   './js/07-settings-theme-data.js?v=223',
-  './js/08-anilist-backup-reminder.js?v=221',
+  './js/08-anilist-backup-reminder.js?v=223',
   './js/09-edit-form.js?v=166',
   './js/10-popup-behaviour.js?v=91',
   './js/11-announce-undo-titlepage.js?v=221',
