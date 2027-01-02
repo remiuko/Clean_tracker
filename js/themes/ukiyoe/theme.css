@@ -1,0 +1,301 @@
+/* Ukiyo-e. Its colours are in theme.js. Every rule here starts with this theme, so nothing else changes. */
+html[data-skin='ukiyoe'] {
+  --skin-display: 'Shippori Mincho', 'Cormorant Garamond', Georgia, serif;
+  --skin-body: 'Lora', 'Shippori Mincho', Georgia, serif;
+  --skin-mono: 'IBM Plex Mono', monospace;
+  --skin-radius: 2px;
+  --skin-btn-radius: 2px;
+  --skin-card-radius: 2px;
+  --pane-fill: rgb(16 23 36 / 0.92);
+  --pane-line: rgb(236 227 210 / 0.18);
+  --bar-fill: rgb(13 19 30 / 0.84);
+  --ukiyo-vermilion: #c83e2b;
+  --ukiyo-indigo: #4b76a8;
+}
+html[data-skin='ukiyoe'][data-mode='light'] {
+  --pane-fill: rgb(245 239 226 / 0.94);
+  --pane-line: rgb(31 27 24 / 0.2);
+  --bar-fill: rgb(239 231 216 / 0.88);
+  --pane-ink: #1f1b18;
+  --ukiyo-vermilion: #b83422;
+  --ukiyo-indigo: #26466d;
+}
+@layer window-material {
+  html[data-skin='ukiyoe']
+    :where(dialog[open]:not(#lb), dialog.wmx-on[open], .scsb.wmx-portal, #more:not([hidden]), #nx_customizer[open]) {
+    background: var(--pane-fill) !important;
+    border: 1px solid color-mix(in srgb, var(--t1) 24%, transparent) !important;
+    border-radius: 2px !important;
+  }
+  html[data-skin='ukiyoe'] :where(dialog[open]:not(#lb), #um_dlg) > header {
+    background: transparent !important;
+    border-bottom: 1px solid color-mix(in srgb, var(--ukiyo-vermilion) 52%, var(--pane-line)) !important;
+    padding-block: 12px;
+  }
+  html[data-skin='ukiyoe'] :where(dialog[open]:not(#lb), #um_dlg) > footer {
+    border-top: 1px solid var(--pane-line) !important;
+  }
+  html[data-skin='ukiyoe'] #nav {
+    border-bottom: 1px solid color-mix(in srgb, var(--ukiyo-vermilion) 40%, var(--pane-line)) !important;
+  }
+  html[data-skin='ukiyoe'] #nav .nl button.on,
+  html[data-skin='ukiyoe'] #nav .nl button[aria-current='page'] {
+    box-shadow: inset 0 -2px 0 var(--ukiyo-vermilion) !important;
+  }
+}
+html[data-skin='ukiyoe'] #lib .cv,
+html[data-skin='ukiyoe'] #lib .shelf-art {
+  transition:
+    transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.18s ease;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html[data-skin='ukiyoe'] #lib .shelf-item:hover .shelf-art,
+  html[data-skin='ukiyoe'] #lib #list:not(.rows) article:not(.pick):hover .cv {
+    transform: translate(-1.5px, -1.5px);
+  }
+}
+html[data-skin='ukiyoe'] #lib .shelf-heading {
+  border-bottom: 1px solid color-mix(in srgb, var(--ukiyo-indigo) 42%, var(--pane-line));
+  padding-bottom: 6px;
+}
+html[data-skin='ukiyoe'] #lib .shelf-art b {
+  background: var(--ukiyo-vermilion);
+  color: #f6efe2;
+  border-radius: 1px;
+  font-family: 'Shippori Mincho', serif;
+  border: 1px solid rgb(246 239 226 / 0.38);
+}
+html[data-skin='ukiyoe'] #lib #strip-resume .shelf-item[style*='--gauge']::after {
+  content: '';
+  display: block;
+  height: 2px;
+  margin: 6px 2px 0;
+  background: linear-gradient(
+    90deg,
+    var(--ukiyo-vermilion) var(--gauge),
+    color-mix(in srgb, var(--ukiyo-indigo) 24%, transparent) 0
+  );
+}
+html[data-skin='ukiyoe'] svg.ic {
+  stroke-width: 1.45;
+}
+@layer window-material {
+  .theme-picker .um-card[data-plate='ukiyoe'] i.sw {
+    background-position: center 32%;
+  }
+}
+/* Match each print's natural aspect ratio so the fade follows the paper edges. */
+html[data-skin='ukiyoe'] {
+  --art-ratio: calc(3859 / 2594);
+  --focus-x: 32%;
+}
+html[data-skin='ukiyoe'][data-painted] #theme_bg::after {
+  background: linear-gradient(
+    180deg,
+    transparent 16%,
+    color-mix(in srgb, var(--bg) 14%, transparent) 42%,
+    color-mix(in srgb, var(--bg) 46%, transparent)
+  );
+}
+html[data-skin='ukiyoe'][data-painted][data-mode='dark'] #theme_bg::before {
+  filter: saturate(1.15) brightness(0.81);
+}
+html[data-skin='ukiyoe'][data-painted] #lib .shelf-item {
+  background: var(--bar-fill);
+  padding-bottom: 6px;
+}
+html[data-skin='ukiyoe'][data-painted] #lib .shelf-meta {
+  padding-inline: 6px;
+}
+@layer window-material {
+  html[data-skin='ukiyoe'] #lib #tabrow #tabs {
+    display: flex;
+    align-items: center;
+    gap: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: var(--bar-fill) !important;
+    box-shadow: none !important;
+    border-radius: var(--skin-radius) !important;
+    max-width: 100%;
+    &::before,
+    &::after {
+      flex: none;
+      pointer-events: none;
+    }
+    & button {
+      position: relative;
+      flex: none;
+      padding: 0 clamp(9px, 1.1vw, 16px) !important;
+      margin: 0 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      color: var(--t2) !important;
+      font: 500 13px/1.15 var(--skin-body) !important;
+      box-shadow: none !important;
+      white-space: nowrap;
+      background: none !important;
+      transition: color 0.16s ease;
+    }
+    & button:is(:hover, [aria-pressed='true']) {
+      color: var(--t1) !important;
+    }
+    & button:focus-visible {
+      outline: 2px solid var(--acc) !important;
+      outline-offset: -3px;
+    }
+    & .segment-indicator {
+      display: none;
+    }
+    & button::before,
+    & button::after {
+      pointer-events: none;
+      position: absolute;
+    }
+  }
+  /* A lacquered rod, fine hanging line and a red and ivory float. */
+  html[data-skin='ukiyoe'] #lib #tabrow #tabs {
+    --line-ink: color-mix(in srgb, var(--t1) 55%, transparent);
+    &::before {
+      content: '';
+      width: clamp(114px, 13vw, 152px);
+      height: 64px;
+      background: url('ukiyoe-rod.webp') left top 5px/100% auto no-repeat;
+    }
+    & button {
+      height: 64px;
+      padding-top: 24px !important;
+      font:
+        600 13px 'Shippori Mincho',
+        Georgia,
+        serif !important;
+    }
+    & button::before {
+      content: '';
+      inset: 12px 0 auto;
+      height: 8px;
+      background:
+        linear-gradient(90deg, #462b1e 1px, #af4f36 1px 3px, #713a24 3px 4px, transparent 4px) center/100% 5px no-repeat,
+        linear-gradient(#56331c, #eebd6c 30%, #ffe0a6 42%, #c88a42 73%, #533120) center/100% 5px no-repeat;
+    }
+    & button.rt::before {
+      background: linear-gradient(#55341f, #ebc383 42%, #986134) center/100% 3px no-repeat;
+    }
+    & button::after {
+      content: '';
+      inset: 17px 0 auto;
+      height: 6px;
+      border-bottom: 1px solid var(--line-ink);
+      border-radius: 0 0 50% 50%;
+    }
+    & button[aria-pressed='true'] {
+      color: var(--t1) !important;
+    }
+    & button[aria-pressed='true']::after {
+      height: 14px;
+      background:
+        radial-gradient(ellipse at 50% 100%, #fff6dc 62%, transparent 66%) center 1px/9px 6px no-repeat,
+        radial-gradient(ellipse at 50% 0, #df4931 62%, transparent 66%) center 7px/9px 6px no-repeat,
+        linear-gradient(var(--line-ink), var(--line-ink)) center/1px 100% no-repeat;
+      border: 0;
+      filter: drop-shadow(0 1px 1px #26120666);
+    }
+    &::after {
+      content: '';
+      width: 23px;
+      height: 64px;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 23 64'%3E%3Cpath d='M0 16 Q16 14 14 32V43q0 12-8 2l-1-5 4 3' stroke='%23b48551' stroke-width='1.5' fill='none'/%3E%3C/svg%3E")
+        center/contain no-repeat;
+    }
+  }
+  @media (max-width: 960px) {
+    /* The five reading states share the first row on small screens. The
+   secondary controls and the illustration form the second row. */
+    html[data-skin='ukiyoe'] #lib #tabrow #tabs {
+      width: min(100%, 660px) !important;
+      flex-wrap: wrap !important;
+      & button {
+        height: 42px;
+        padding-inline: 0 !important;
+        font-size: clamp(11px, 3.1vw, 14px) !important;
+        min-width: 0;
+      }
+      & button[data-t] {
+        flex-basis: 20%;
+      }
+      & button[data-t=''] {
+        flex-basis: 12%;
+      }
+      & button[data-t='Completed'] {
+        flex-basis: 26%;
+      }
+      & button[data-t='Dropped'] {
+        flex-basis: 22%;
+      }
+      &::before {
+        order: 1;
+        height: 42px;
+        width: clamp(68px, 21vw, 116px);
+      }
+      & button.rt {
+        order: 2;
+        flex: 1 0 auto !important;
+      }
+      &::after {
+        order: 3;
+        height: 42px;
+      }
+    }
+    html[data-skin='ukiyoe'] #lib #tabrow #tabs {
+      & button {
+        height: 48px;
+        padding-top: 18px !important;
+      }
+      & button::before {
+        top: 6px;
+      }
+      & button::after {
+        top: 11px;
+      }
+      & button[data-t]::before {
+        background:
+          radial-gradient(circle at center, #a57138 2px, transparent 2.5px),
+          linear-gradient(#bd8f53, #bd8f53) center/100% 1px no-repeat;
+      }
+      &::before {
+        height: 48px;
+        background-position: left top calc(10px - clamp(5px, 1.6vw, 9px));
+      }
+      &::after {
+        height: 48px;
+        background-position: left top -6px;
+        background-size: 23px 64px;
+      }
+    }
+  }
+  @media (max-width: 580px) {
+    html[data-skin='ukiyoe'] #lib #tabrow #tabs {
+      & .filter-long {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        clip-path: inset(50%);
+        overflow: hidden;
+      }
+      & button.rt[data-p] {
+        text-transform: capitalize;
+      }
+      & .filter-icon {
+        width: 12px;
+        height: 12px;
+        margin-right: 2px;
+      }
+    }
+  }
+  @media (max-width: 440px) {
+    html[data-skin='ukiyoe'] #lib #tabrow #tabs .filter-icon {
+      display: none;
+    }
+  }
+}

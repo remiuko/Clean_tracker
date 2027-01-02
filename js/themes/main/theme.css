@@ -1,0 +1,119 @@
+/* Main. Its colours are in theme.js. Every rule here starts with this theme, so nothing else changes. */
+html[data-skin='main'] {
+  --skin-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  --skin-body: 'Inter', system-ui, sans-serif;
+  --skin-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --skin-radius: 14px;
+  --skin-btn-radius: 9px;
+  --skin-card-radius: 11px;
+}
+@layer window-material {
+  @media not all and (prefers-reduced-transparency: reduce) {
+    @media (prefers-contrast: no-preference) and (forced-colors: none) {
+      /* Keep the normal tint while allowing the shared motion and contrast overrides. */
+      html[data-skin='main']:not(.wmx-busy, .light-device) {
+        --pane-fill: color-mix(in srgb, var(--surf) 88%, transparent);
+        --pane-filter: blur(var(--glass-blur, 22px)) saturate(var(--glass-tone, 1.25));
+      }
+      html[data-skin='main'][data-mode='light']:not(.wmx-busy, .light-device) {
+        --pane-fill: rgb(255 255 255 / 0.92);
+      }
+    }
+  }
+  html[data-skin='main']
+    :where(dialog[open]:not(#lb), dialog.wmx-on[open], .scsb.wmx-portal, #more:not([hidden]), #nx_customizer[open]) {
+    background: var(--pane-fill) !important;
+    backdrop-filter: var(--pane-filter) !important;
+    -webkit-backdrop-filter: var(--pane-filter) !important;
+    border: 1px solid color-mix(in srgb, var(--t1) 13%, transparent) !important;
+  }
+  html[data-skin='main'][data-mode='light']
+    :where(dialog[open]:not(#lb), dialog.wmx-on[open], .scsb.wmx-portal, #more:not([hidden]), #nx_customizer[open]) {
+    border: 1px solid rgb(15 23 42 / 0.1) !important;
+  }
+  html[data-skin='main'] :where(dialog[open]:not(#lb), #um_dlg) > header {
+    border-bottom: 1px solid color-mix(in srgb, var(--t1) 9%, transparent) !important;
+    background: color-mix(in srgb, var(--t1) 2.5%, transparent) !important;
+  }
+  html[data-skin='main'] :where(dialog[open]:not(#lb), #um_dlg) > footer {
+    border-top: 1px solid color-mix(in srgb, var(--t1) 9%, transparent) !important;
+  }
+  html[data-skin='main'] #lib #tabs {
+    padding: 4px !important;
+    gap: 2px !important;
+    border-radius: 12px !important;
+    background: color-mix(in srgb, var(--surf) 78%, var(--bg)) !important;
+    border: 1px solid color-mix(in srgb, var(--t1) 10%, transparent) !important;
+    box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.16) !important;
+  }
+  html[data-skin='main'][data-mode='light'] #lib #tabs {
+    background: rgb(15 23 42 / 0.045) !important;
+    box-shadow: inset 0 1px 2px rgb(15 23 42 / 0.05) !important;
+  }
+  html[data-skin='main'] #lib #tabs button[data-t] {
+    color: var(--t2) !important;
+    border-radius: 8px !important;
+    transition:
+      color 0.16s ease,
+      background-color 0.16s ease !important;
+  }
+  html[data-skin='main'] #lib #tabs button[data-t]:hover {
+    color: var(--t1) !important;
+  }
+  html[data-skin='main'] #lib #tabs button[data-t][aria-pressed='true'] {
+    background: color-mix(in srgb, var(--acc) 22%, var(--surf)) !important;
+    color: var(--t1) !important;
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--acc) 45%, transparent),
+      0 2px 8px rgb(0 0 0 / 0.18) !important;
+  }
+  html[data-skin='main'][data-mode='light'] #lib #tabs button[data-t][aria-pressed='true'] {
+    background: #fff !important;
+    color: var(--acc) !important;
+    box-shadow:
+      0 1px 4px rgb(15 23 42 / 0.12),
+      inset 0 0 0 1px rgb(15 23 42 / 0.06) !important;
+  }
+  html[data-skin='main'] #lib #tabs button.rt {
+    margin-left: 4px;
+    border: 1px solid color-mix(in srgb, var(--t1) 9%, transparent) !important;
+    background: color-mix(in srgb, var(--surf) 60%, transparent) !important;
+    color: var(--t2) !important;
+  }
+  html[data-skin='main'] #lib #tabs button.rt[aria-pressed='true'] {
+    color: var(--acc) !important;
+    border-color: color-mix(in srgb, var(--acc) 55%, transparent) !important;
+    background: color-mix(in srgb, var(--acc) 14%, var(--surf)) !important;
+  }
+  html[data-skin='main'] #lib #tabs .segment-indicator {
+    background: color-mix(in srgb, var(--acc) 22%, var(--surf)) !important;
+    border: 1px solid color-mix(in srgb, var(--acc) 45%, transparent) !important;
+    border-radius: 8px !important;
+  }
+}
+/* Subtle cover hover lift & crisp rim glow */
+html[data-skin='main'] #lib :is(.shelf-item, #list:not(.rows) article:not(.pick)) .cv,
+html[data-skin='main'] #lib .shelf-art {
+  transition:
+    transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.18s ease;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html[data-skin='main'] #lib #list:not(.rows) article:not(.pick):hover .cv,
+  html[data-skin='main'] #lib .shelf-item:hover .shelf-art {
+    transform: translateY(-2px);
+  }
+}
+html[data-skin='main'] #lib #strip-resume .shelf-item[style*='--gauge']::after {
+  content: '';
+  display: block;
+  height: 2.5px;
+  margin: 6px 2px 0;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--acc) var(--gauge), color-mix(in srgb, var(--t1) 12%, transparent) 0);
+}
+@layer window-material {
+  html:where([data-skin='main'])[data-mode='light']:not(.pgm) #lib #tabs button {
+    color: var(--t1) !important;
+  }
+}

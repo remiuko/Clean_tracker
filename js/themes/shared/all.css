@@ -1,0 +1,462 @@
+/* Every theme: the backdrop, light mode, and the shapes all themes share. */
+/* Full-viewport theme atmosphere layer (hidden automatically when Match Showcase is active) */
+#theme_bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--bg);
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  transition: opacity 0.28s ease;
+}
+#theme_bg::before,
+#theme_bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+html.pgm #theme_bg,
+html[data-skin='main'] #theme_bg,
+html[data-skin='github'] #theme_bg,
+html[data-skin='comick'] #theme_bg,
+html[data-skin='custom'] #theme_bg {
+  display: none;
+}
+/* Default theme font & geometry tokens */
+:root {
+  --skin-display: 'Inter', system-ui, -apple-system, sans-serif;
+  --skin-body: 'Inter', system-ui, -apple-system, sans-serif;
+  --skin-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --skin-radius: 12px;
+  --skin-btn-radius: 8px;
+  --skin-card-radius: 10px;
+}
+/* Apply skin typography globally without breaking icon fonts or tabular layout */
+html[data-skin] body,
+html[data-skin] button,
+html[data-skin] input,
+html[data-skin] select,
+html[data-skin] textarea {
+  font-family: var(--skin-body);
+}
+html[data-skin]
+  :is(
+    #nav .wm,
+    .head h2,
+    #me_hd h2,
+    #reviews h2,
+    dialog > header h2,
+    dialog > header h3,
+    dialog > header strong,
+    #lib article h2,
+    #list article h2,
+    #page h1,
+    #page h2
+  ) {
+  font-family: var(--skin-display);
+}
+html[data-skin] :is(kbd, code, pre, .nums b, .fb-cnt, .studio-count, output, #shown) {
+  font-family: var(--skin-mono);
+  font-variant-numeric: tabular-nums;
+}
+html[data-skin] #lib #tabs button,
+html[data-skin] #lib #sorts button {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+@layer window-material {
+  /* Shared crisp light-mode surface tokens */
+  html[data-mode='light'] {
+    --pane-ink: #181a1f;
+    --pane-line: rgb(0 0 0 / 0.11);
+    --pane-fill: rgb(252 252 253 / 0.94);
+    --bar-fill: rgb(247 248 250 / 0.9);
+  }
+  html[data-mode='light'] #nav .nl button {
+    color: var(--t2);
+  }
+  html[data-mode='light'] #nav .nl button:hover,
+  html[data-mode='light'] #nav .nl button.on,
+  html[data-mode='light'] #nav .nl button[aria-current='page'] {
+    color: var(--t1);
+  }
+  html[data-mode='light'] :is(#nav .sch, #nav .trk, #nav .um button:not(#um_me)) {
+    background: rgb(0 0 0 / 0.04) !important;
+    color: var(--t1) !important;
+  }
+  html[data-mode='light'] .opt .um-row {
+    border-bottom-color: rgb(0 0 0 / 0.08) !important;
+  }
+  html[data-mode='light'] button.um-row:hover,
+  html[data-mode='light'] .opt button.um-row:hover,
+  html[data-mode='light'] .opt .um-diagnostics summary.um-row:hover {
+    background: rgb(0 0 0 / 0.045) !important;
+  }
+  html[data-mode='light'] .um-seg {
+    background: rgb(0 0 0 / 0.05) !important;
+    border-color: rgb(0 0 0 / 0.08) !important;
+  }
+  html[data-mode='light'] #me_body .um-seg button.on,
+  html[data-mode='light'] #um_dlg .um-seg button.on {
+    background: #fff !important;
+    color: var(--t1) !important;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.1) !important;
+  }
+  html[data-mode='light'] .um-sec,
+  html[data-mode='light'] #iobox button,
+  html[data-mode='light'] #nx_customizer .nx-c-content .nx-c-group,
+  html[data-mode='light'] #nx_customizer .nx-c-switches label,
+  html[data-mode='light'] #nx_customizer .nx-c-select {
+    border-bottom-color: rgb(0 0 0 / 0.09) !important;
+  }
+  html[data-mode='light'] #nx_customizer .nx-c-options button {
+    border-color: rgb(0 0 0 / 0.13) !important;
+    color: var(--t2) !important;
+  }
+  html[data-mode='light'] #nx_customizer .nx-c-options button[aria-pressed='true'] {
+    background: color-mix(in srgb, var(--acc) 14%, #fff) !important;
+    border-color: var(--acc) !important;
+    color: var(--t1) !important;
+  }
+  html[data-mode='light'] #nx_customizer .nx-c-head [data-nx-reset] {
+    border-color: rgb(0 0 0 / 0.15) !important;
+  }
+  html[data-mode='light'] #nx_customizer .nx-c-select select {
+    background: rgb(0 0 0 / 0.045) !important;
+    border-color: rgb(0 0 0 / 0.14) !important;
+    color: var(--t1) !important;
+  }
+  html[data-mode='light'] #nx_customizer > .nx-c-head .nx-c-actions button:hover,
+  html[data-mode='light'] :is(.scsb.wmx-portal, #more) > .wmx-bar button:hover,
+  html[data-mode='light'] dialog.wmx-on > header [data-window-size]:hover {
+    background: rgb(0 0 0 / 0.06) !important;
+    color: var(--t1) !important;
+  }
+  html[data-mode='light'] :is(#nx_customize, #btt) {
+    background: rgb(255 255 255 / 0.92) !important;
+    border-color: rgb(0 0 0 / 0.14) !important;
+    color: #181a1f !important;
+    box-shadow: 0 4px 14px rgb(0 0 0 / 0.1) !important;
+  }
+  html[data-mode='light'] #nx_customize svg {
+    color: #181a1f !important;
+  }
+  html[data-mode='light'] #me_body:is([data-tab='settings'], [data-tab='reviews']),
+  html[data-mode='light'] #um_dlg {
+    --t1: #181a1f;
+    --t2: #4b5563;
+    --t3: #64748b;
+    color: #181a1f;
+  }
+  html[data-mode='light'] .skip-link {
+    background: #181a1f;
+    color: #fff;
+  }
+  html[data-mode='light']
+    :is(
+      #list article[data-open],
+      #nav a,
+      #nav button,
+      #dp_nav button,
+      #me .snav button,
+      .crumb a,
+      .seg button
+    ):focus-visible {
+    outline-color: rgb(0 0 0 / 0.42) !important;
+  }
+  html[data-mode='light'] dialog.wmx-on[open],
+  html[data-mode='light'] .scsb.wmx-portal,
+  html[data-mode='light'] #more:not([hidden]) {
+    box-shadow: 0 18px 46px rgb(0 0 0 / 0.14) !important;
+  }
+  html[data-mode='light'] :where(dialog.wmx-on, .scsb.wmx-portal, #more) > :is(header, footer) {
+    background: rgb(0 0 0 / 0.022) !important;
+  }
+  html[data-mode='light'] #um_dlg .um-body {
+    color: #181a1f;
+  }
+  html[data-mode='light'] #um_dlg footer button.main {
+    background: var(--acc) !important;
+    color: #fff !important;
+  }
+  html[data-mode='light'] #nx_customizer#nx_customizer {
+    color: #181a1f !important;
+  }
+  html[data-mode='light'] #nx_customizer > .nx-c-head {
+    background: rgb(0 0 0 / 0.03) !important;
+  }
+  /* Allow each skin to reshape window, card, and button radii & surfaces cleanly */
+  html[data-skin]
+    :where(
+      #me_body[data-tab='settings'],
+      dialog[open]:not(#lb),
+      .scsb.wmx-portal,
+      #more:not([hidden]),
+      [data-window-panel]:not([hidden])
+    ) {
+    border-radius: var(--skin-radius) !important;
+  }
+  html[data-skin] :is(#list .cv, .shelf-art) {
+    border-radius: var(--skin-card-radius);
+  }
+  html[data-skin] #nav .um button:not(#um_me),
+  html[data-skin] #nx_customize,
+  html[data-skin] #btt,
+  html[data-skin] #fb,
+  html[data-skin] #lib .head button,
+  html[data-skin] #tabs button,
+  html[data-skin] #sorts button {
+    border-radius: var(--skin-btn-radius);
+  }
+  /* Keep main transparent on illustrated/procedural skins so backdrops read cleanly */
+  html[data-skin]:not([data-skin='main']):not([data-skin='github']):not([data-skin='comick']):not(
+      [data-skin='custom']
+    ):not(.pgm)
+    body {
+    background-color: var(--bg) !important;
+  }
+  html[data-skin]:not([data-skin='main']):not([data-skin='github']):not([data-skin='comick']):not(
+      [data-skin='custom']
+    ):not(.pgm)
+    main {
+    background: transparent !important;
+  }
+  html[data-skin]:not([data-skin='main']):not([data-skin='github']):not([data-skin='comick']):not(
+      [data-skin='custom']
+    ):not(.pgm)
+    .main:not(button) {
+    background: transparent !important;
+  }
+}
+@media (max-width: 700px) {
+  /* Respect reduced-motion */
+  html[data-skin] #lib #tabs {
+    overflow-x: auto;
+    flex-wrap: nowrap !important;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  html[data-skin] #lib #tabs::-webkit-scrollbar {
+    display: none;
+  }
+}
+@layer window-material {
+  /* Keep navigation readable with the narrower typefaces as well as system fallbacks. */
+  html[data-skin] #nav .nl {
+    gap: 3px;
+  }
+  html[data-skin] #nav .nl button {
+    padding-inline: 7px !important;
+    min-height: 32px;
+  }
+  html[data-skin] #lib #tabs {
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    max-width: 100%;
+    scrollbar-width: none;
+  }
+  html[data-skin] #lib #tabs button {
+    flex-shrink: 0;
+  }
+  html[data-skin] #lib #tabrow {
+    margin-bottom: 6px;
+  }
+  html[data-skin] #lib .bar {
+    margin-bottom: 8px;
+  }
+}
+html[data-skin] #lib .book-shelf {
+  margin-bottom: 16px;
+}
+html[data-skin] #lib .shelf-heading {
+  margin-bottom: 7px;
+}
+html[data-skin]:not(.scmode) #lib #sc:has(#sc_stage[hidden]) {
+  margin-bottom: 12px;
+}
+html[data-skin] #lib .shelf-heading > :is(button, h2) {
+  margin-block: 0;
+}
+html[data-skin] #lib .shelf-heading > button:not(.fold-shelf) {
+  border: 0;
+}
+@layer window-material {
+  /* Put progress beside each cover. Keep explicit column counts, custom
+   landscape covers and the spacious layout on their existing tracks. */
+  html[data-nx-columns='auto'][data-nx-cover-ratio='portrait']:not([data-nx-density='spacious']) #lib {
+    & #strip-ranking {
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--nx-card-min, 160px) * 0.82), 1fr)) !important;
+    }
+    & #strip-resume:not(:has([data-shape='landscape'])) {
+      grid-template-columns: repeat(
+        auto-fill,
+        minmax(min(100%, max(300px, var(--nx-card-min, 160px) * 2)), 1fr)
+      ) !important;
+      & .shelf-item {
+        display: grid !important;
+        grid-template-columns: clamp(92px, 30%, 124px) minmax(0, 1fr);
+        grid-template-rows: 1fr auto auto;
+        isolation: isolate;
+        overflow: hidden;
+        padding: 12px !important;
+        background: var(--bar-fill, var(--surf));
+        border-radius: var(--skin-card-radius, 8px);
+        gap: 5px 18px;
+        position: relative;
+        align-items: center;
+      }
+      & .shelf-art {
+        grid-row: 1 / -1;
+        grid-column: 1;
+        aspect-ratio: 257/362;
+      }
+      & .shelf-art span {
+        font-size: 22px;
+      }
+      /* The bar below the chapter already shows progress. Keep the art clear. */
+      & .shelf-item[style*='--gauge'] .shelf-art i {
+        display: none !important;
+      }
+      & .cover-glow {
+        --scrim: linear-gradient(color-mix(in srgb, var(--surf) 64%, transparent) 0 0);
+      }
+      & .shelf-item h3,
+      & .shelf-meta {
+        padding: 0;
+        margin: 0;
+        min-width: 0;
+        text-align: left;
+        grid-column: 2;
+        line-height: 1.25;
+        letter-spacing: 0;
+        overflow-wrap: anywhere;
+      }
+      & .shelf-item h3 {
+        grid-row: 1;
+        align-self: end;
+        text-align: left !important;
+        font-size: clamp(17px, 2cqw, 24px) !important;
+        font-weight: 700 !important;
+        line-height: 1.15 !important;
+        -webkit-line-clamp: 3 !important;
+      }
+      & .shelf-meta {
+        grid-row: 2;
+        justify-content: space-between;
+        margin: 0 !important;
+        font-size: 13px !important;
+        color: color-mix(in srgb, var(--t1) 82%, var(--t2)) !important;
+      }
+      & .shelf-item[style*='--gauge']::after {
+        grid-column: 2;
+        grid-row: 3;
+        display: block;
+        height: 4px;
+        margin: 4px 0;
+      }
+    }
+  }
+  /* Match the ink to the actual surface, including dynamically inserted controls. */
+  html[data-mode='light']:not(.pgm) :is(#nav .nl, #nav #trk, #sc .sct, #lib #views, #lib #sorts, #lib #tabs) button,
+  html[data-mode='light'] #um_dlg .um-seg button,
+  html[data-mode='light'] #um_dlg .um-card .um-cn,
+  html[data-mode='light'] #um_dlg footer button:not(.main) {
+    color: var(--t1) !important;
+  }
+  html[data-mode='light'] #nav #trk {
+    background: var(--surf) !important;
+  }
+  html[data-mode='light']:not(.pgm) :is(.nums > div, #lib .shelf-heading > button:not(.fold-shelf), #selbar) {
+    background: var(--surf) !important;
+    color: var(--t1) !important;
+    text-shadow: none !important;
+  }
+  html[data-mode='light']:not(.pgm) .nums > div {
+    box-shadow: 0 2px 8px rgb(20 24 31 / 0.08) !important;
+  }
+  html[data-mode='light']:not(.pgm) .nums b {
+    color: var(--t1) !important;
+  }
+  html[data-mode='light']:not(.pgm) :is(#lib #fb, .nums span) {
+    color: color-mix(in srgb, var(--t1) 80%, var(--t2)) !important;
+    text-shadow: none !important;
+  }
+  html[data-mode='light'] #nav #trk button.on,
+  html[data-mode='light'] #nav #trk button[aria-pressed='true'] {
+    background: var(--line) !important;
+  }
+  html[data-mode='light']:not(.pgm) #lib #shelf-ranking .shelf-item .shelf-meta strong,
+  html[data-mode='light']:not(.pgm) #lib #list article .tile {
+    color: color-mix(in srgb, var(--acc) 62%, var(--t1)) !important;
+  }
+  html[data-mode='light'] #um_dlg footer button.main {
+    background: var(--t1) !important;
+    color: var(--surf) !important;
+  }
+  html[data-mode='light']:not(.pgm) #sc .sct button svg {
+    color: inherit !important;
+  }
+  html[data-mode='light'] #nav .um #um_me {
+    color: white !important;
+  }
+  html[data-mode='light'] #nav .nl button:where(.on, [aria-current='page']) {
+    box-shadow: inset 0 -2px var(--acc) !important;
+  }
+  @media (max-width: 700px) {
+    html[data-skin] #nav {
+      row-gap: 5px !important;
+      column-gap: 7px !important;
+      padding: 7px 10px !important;
+    }
+    html[data-skin] #nav #trk {
+      flex: 1 1 0 !important;
+      min-width: 84px !important;
+      overflow-x: auto !important;
+      scrollbar-width: none;
+    }
+    html[data-skin] #nav .um {
+      gap: 4px !important;
+    }
+    html[data-skin] #nav .nl {
+      justify-content: safe space-around;
+      max-width: 100%;
+      padding: 0;
+    }
+    html[data-skin] #nav .sch {
+      height: 36px !important;
+    }
+  }
+  dialog.wmx-on > header [data-window-size] svg,
+  #um_dlg > header button svg,
+  #nav .um button svg,
+  #sc .sct button svg,
+  #lib .head button svg,
+  #lib #views button svg {
+    width: 18px !important;
+    height: 18px !important;
+    fill: none !important;
+    stroke: currentColor !important;
+    stroke-width: 1.75 !important;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vertical-align: middle;
+    pointer-events: none;
+  }
+  html[data-mode='light'] #um_dlg > header button {
+    color: var(--t1) !important;
+  }
+  @media (min-width: 701px) and (max-width: 960px) {
+    html[data-skin]:not(.g1, .g2, .g3) #nav {
+      flex-wrap: wrap !important;
+      row-gap: 3px !important;
+    }
+    html[data-skin]:not(.g1, .g2, .g3) #nav .nl {
+      order: 10 !important;
+      flex: 1 0 100% !important;
+      justify-content: center;
+    }
+  }
+}

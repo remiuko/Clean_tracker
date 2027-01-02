@@ -1,0 +1,436 @@
+/* Apex 07. Its colours are in theme.js. Every rule here starts with this theme, so nothing else changes. */
+@layer window-material {
+  .theme-picker .um-card[data-set='theme:Apex 07'] i.sw {
+    background: linear-gradient(
+      118deg,
+      var(--base) 45%,
+      var(--highlight) 45% 54%,
+      var(--base) 54% 58%,
+      var(--highlight) 58% 62%,
+      var(--panel) 62%
+    );
+  }
+  html[data-mode='light'][data-skin='apex'] #nav#nav .nl button:is(.on, [aria-current='page']) {
+    color: white !important;
+  }
+}
+:is([data-skin='apex'], [data-plate='apex']) {
+  --skin-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --skin-body: 'Chakra Petch', Arial, sans-serif;
+  --skin-mono: 'IBM Plex Mono', monospace;
+  --skin-radius: 4px;
+  --skin-btn-radius: 3px;
+  --skin-card-radius: 3px 12px 3px 3px;
+  --tracking: 0.04em;
+  --jacket:
+    linear-gradient(
+      128deg,
+      transparent 0 41%,
+      var(--hair) 41% 60%,
+      transparent 60% 63%,
+      var(--hair) 63% 67%,
+      transparent 67%
+    ),
+    var(--surf);
+}
+html[data-skin='apex'] :is(.head h2, #list h2, dialog header h2, dialog header h3, #nav .nl button),
+[data-plate='apex'] .um-cn > span {
+  font-style: italic;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+html[data-skin='apex'] #nav {
+  background: #0d1016 !important;
+  border-bottom: 1px solid rgb(255 255 255 / 0.12) !important;
+}
+html[data-skin='apex'] #nav .nl button.on,
+html[data-skin='apex'] #nav .nl button[aria-current='page'] {
+  background: #e10600 !important;
+  color: #ffffff !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding-inline: 16px !important;
+}
+@layer window-material {
+  /* Sleek Race-Control Telemetry Windows */
+  html[data-skin='apex']
+    :where(dialog[open]:not(#lb), dialog.wmx-on[open], .scsb.wmx-portal, #more:not([hidden]), #nx_customizer[open]) {
+    background: color-mix(in srgb, var(--surf) 97%, var(--bg)) !important;
+    border: 1px solid color-mix(in srgb, var(--t1) 18%, var(--surf)) !important;
+    border-radius: 4px 12px 4px 4px !important;
+    box-shadow: 0 20px 52px rgb(0 0 0 / 0.46) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+  }
+  html[data-skin='apex'][data-mode='light']
+    :where(dialog[open]:not(#lb), dialog.wmx-on[open], .scsb.wmx-portal, #more:not([hidden]), #nx_customizer[open]) {
+    box-shadow: 0 16px 38px rgb(15 23 42 / 0.15) !important;
+  }
+  html[data-skin='apex'] :where(dialog[open]:not(#lb), #um_dlg) > header {
+    background:
+      linear-gradient(110deg, var(--acc) 0 26%, var(--acc2) 26% 32%, transparent 32%) top / 100% 3px no-repeat,
+      color-mix(in srgb, var(--well) 85%, var(--surf)) !important;
+    border-bottom: 1px solid color-mix(in srgb, var(--t1) 14%, transparent) !important;
+  }
+  html[data-skin='apex'] :where(dialog[open]:not(#lb), #um_dlg) > footer {
+    background: color-mix(in srgb, var(--well) 70%, var(--surf)) !important;
+    border-top: 1px solid color-mix(in srgb, var(--t1) 12%, transparent) !important;
+  }
+}
+/* Apex live timing board & kerb progress track */
+html[data-skin='apex'] #lib .shelf-heading {
+  border-bottom: 1px solid var(--line);
+  padding-block: 6px;
+}
+html[data-skin='apex'] #lib .shelf-heading small {
+  font: 500 11px var(--skin-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+html[data-skin='apex'] #lib :is(.fold-shelf, .shelf-item h3) {
+  font-style: italic;
+  text-transform: uppercase;
+}
+html[data-skin='apex'] #lib .shelf-art b {
+  transform: skew(-9deg);
+  border-right: 4px double var(--well);
+}
+html[data-skin='apex'] #strip-ranking:not([hidden]) {
+  display: block;
+  scroll-snap-type: none;
+}
+html[data-skin='apex'] #strip-ranking .shelf-track {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3px 18px;
+  counter-reset: position;
+}
+@container (min-width:760px) {
+  html[data-skin='apex'] #strip-ranking .shelf-track:has(a:nth-child(5)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(var(--half), auto);
+    grid-auto-flow: column;
+  }
+}
+html[data-skin='apex'] #lib #strip-ranking .shelf-item {
+  display: grid;
+  grid-template-columns: 44px 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 12px 5px 0;
+  min-height: 50px;
+  counter-increment: position;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 10px;
+  box-shadow: none;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--surf) 88%, #0b0e14), #0f131b);
+  transition:
+    background-color 0.14s ease,
+    border-color 0.14s ease;
+}
+html[data-skin='apex'] #strip-ranking .shelf-item::before {
+  content: 'P' counter(position);
+  font: 800 italic 17px var(--skin-display);
+  text-align: center;
+  color: var(--t2);
+  border-right: 1px solid rgb(255 255 255 / 0.12);
+}
+html[data-skin='apex'] #lib #strip-ranking .shelf-item:first-child {
+  background: linear-gradient(135deg, rgb(168 85 247 / 0.18), #11151f 62%);
+  border-color: rgb(168 85 247 / 0.48);
+  box-shadow: inset 3px 0 #a855f7;
+}
+html[data-skin='apex'] #strip-ranking .shelf-item:nth-child(2)::before {
+  color: #06b6d4;
+  border-color: #06b6d4;
+}
+html[data-skin='apex'] #strip-ranking .shelf-item:nth-child(3)::before {
+  color: #10b981;
+  border-color: #10b981;
+}
+html[data-skin='apex'] #strip-ranking .shelf-item:first-child::before {
+  color: #c084fc;
+  border-color: #a855f7;
+}
+html[data-skin='apex'] #lib #strip-ranking .shelf-art {
+  aspect-ratio: 1;
+  order: 0;
+  border-radius: 6px !important;
+}
+html[data-skin='apex'] #strip-ranking .shelf-art > span {
+  font-size: 17px;
+}
+html[data-skin='apex'] #strip-ranking .shelf-art b {
+  clip-path: inset(50%);
+}
+html[data-skin='apex'] #strip-ranking .shelf-item h3 {
+  padding: 0;
+  text-align: left;
+  font-size: 14px;
+  font-style: normal;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+html[data-skin='apex'] #strip-ranking .shelf-meta {
+  order: 1;
+  margin: 0;
+  padding: 0;
+  gap: 16px;
+  font-family: var(--skin-mono);
+}
+html[data-skin='apex'] #strip-ranking .shelf-meta strong {
+  font-size: 13px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: rgb(168 85 247 / 0.18);
+  color: #e9d5ff;
+}
+html[data-skin='apex'] #strip-ranking .shelf-item[style*='--gauge'] strong::after {
+  display: block;
+  content: '';
+  height: 2px;
+  margin-top: 2px;
+  background: linear-gradient(to right, #10b981 var(--gauge), rgb(255 255 255 / 0.12) 0);
+}
+html[data-skin='apex'] #lib #strip-ranking .shelf-item:hover {
+  border-color: rgb(6 182 212 / 0.48);
+  background: linear-gradient(135deg, rgb(6 182 212 / 0.12), #111622);
+}
+/* Tyre-stint S/H/M progress bar inspired by vizney.com Fig 2 */
+html[data-skin='apex'] #strip-resume .shelf-item[style*='--gauge'] .shelf-art::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 5px;
+  z-index: 1;
+  background: linear-gradient(
+    90deg,
+    #e11d48 0% calc(var(--gauge) * 0.42),
+    #f8fafc calc(var(--gauge) * 0.42) calc(var(--gauge) * 0.78),
+    #eab308 calc(var(--gauge) * 0.78) var(--gauge),
+    rgb(15 19 27 / 0.78) var(--gauge) 100%
+  );
+}
+@container (max-width:510px) {
+  html[data-skin='apex'] #lib #strip-ranking .shelf-item {
+    grid-template-columns: 31px 32px minmax(0, 1fr) auto;
+    gap: 7px;
+  }
+  html[data-skin='apex'] #strip-ranking .shelf-meta {
+    flex-direction: column-reverse;
+    gap: 2px;
+    align-items: end;
+    font-size: 10px !important;
+  }
+}
+html[data-skin='apex'] #lib #strip-ranking .shelf-item {
+  min-height: 44px;
+  background: var(--surf);
+  border: 0;
+  border-radius: 4px;
+}
+html[data-skin='apex'] #lib #strip-ranking .shelf-item:first-child {
+  background: color-mix(in srgb, var(--acc) 10%, var(--surf));
+  box-shadow: inset 3px 0 var(--acc);
+}
+html[data-skin='apex'] #lib #strip-ranking .shelf-item:first-child::before {
+  color: var(--acc);
+}
+html[data-skin='apex'] #lib #strip-ranking .shelf-meta strong {
+  color: var(--t1);
+  background: var(--well);
+}
+html[data-skin='apex'] #lib #strip-ranking .shelf-item:hover {
+  background: color-mix(in srgb, var(--acc) 14%, var(--surf));
+}
+@layer window-material {
+  /* Jeddah Corniche, rotated from Tomislav Bacinger's f1-circuits (sa-2021).
+   Each marker sits on the route. Labels stay horizontal outside the bends.
+   https://github.com/bacinger/f1-circuits
+Copyright (c) 2019-2025 Tomislav Bacinger
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+*/
+  html[data-skin='apex'] body #lib {
+    --circuit-width: min(100% - 44px, 1100px);
+    --track-height: clamp(52px, 7vw, 82px);
+    --label-height: 39px;
+    & #fb .filter-menu-mark {
+      display: none;
+    }
+    & #fb {
+      text-transform: uppercase !important;
+    }
+    & #tabrow {
+      margin-block: 0 !important;
+    }
+    & #tabrow #tabs {
+      position: relative;
+      width: var(--circuit-width) !important;
+      height: calc(var(--track-height) + 2 * var(--label-height));
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow: visible !important;
+      border: none !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-6 -6 1012 112' preserveAspectRatio='none' fill='none' stroke-linejoin='round'><path d='M231 79 385 55 387 53 388 51 386 42 387 39 389 37 392 36 396 36 407 38 433 48 436 49 444 50 465 50 533 48 546 48 551 47 557 38 561 34 565 31 576 28 585 26 597 27 605 29 610 32 621 39 627 42 634 44 645 45 663 43 672 40 675 38 681 32 685 30 688 28 697 27 731 31 739 33 747 40 750 45 753 56 755 60 762 64 777 68 789 71 805 77 815 82 833 86 845 88 858 89 912 93 981 97 986 97 992 94 996 90 1000 84 1000 78 998 74 995 69 987 65 976 62 966 61 957 62 935 69 925 73 910 75 901 76 888 76 878 75 867 72 856 68 846 63 835 57 824 52 812 49 803 48 797 47 792 45 788 41 786 37 784 26 778 19 772 15 766 13 755 10 743 9 734 8 724 7 714 7 700 9 675 16 656 20 640 21 626 21 613 19 605 18 587 16 582 16 574 16 559 18 549 21 539 24 523 30 510 34 498 36 479 38 465 38 450 37 436 35 424 33 408 29 402 27 397 25 392 24 387 25 381 27 377 30 368 37 362 40 354 42 324 44 317 43 309 40 298 34 262 14 250 9 237 4 227 2 219 1 198 0 177 2 164 3 152 5 137 7 120 11 100 17 89 21 76 27 60 35 44 47 31 58 5 81 0 87 1 92 3 96 9 100 15 100 53 97 132 93 162 90 188 86 231 79Z' stroke='%236e7d90' stroke-width='4' vector-effect='non-scaling-stroke'/><path d='M965 61L976 62 987 65 995 69 1000 78 1000 84 996 90 986 97 950 95M356 41L377 30 392 24 402 27 424 33M60 35L31 58 5 81 0 87 3 96 9 100 53 97' stroke='%23f47635' stroke-width='4' vector-effect='non-scaling-stroke'/></svg>")
+        center / 100% var(--track-height) no-repeat !important;
+      & .segment-indicator,
+      & .filter-icon {
+        display: none;
+      }
+      & [data-t=''] {
+        --x: 6%;
+        --depth: 0.38;
+      }
+      & [data-t='Reading'] {
+        --x: 21%;
+        --depth: 0.055;
+      }
+      & [data-t='Backlog'] {
+        --x: 42%;
+        --depth: 0.34;
+      }
+      & [data-t='Completed'] {
+        --x: 64%;
+        --depth: 0.24;
+      }
+      & [data-t='Dropped'] {
+        --x: 89%;
+        --depth: 0.73;
+      }
+      & [data-r] {
+        --x: 87%;
+        --depth: 0.14;
+      }
+      & [data-n] {
+        --x: 64%;
+        --depth: 0.55;
+      }
+      & [data-p] {
+        --x: 36%;
+        --depth: 0.42;
+      }
+    }
+    /* Leave Advanced filters in its own section when the user separates
+       these sections or hides folders in either customisation menu. */
+    &:where(body:not(.nx-hide-folders) #lib) #tabrow:not(.um-hide) + .find {
+      position: relative;
+      width: var(--circuit-width);
+      margin-top: 0 !important;
+      overflow: visible;
+      & #fb {
+        --x: 14%;
+        --depth: 0.12;
+        bottom: 100% !important;
+      }
+    }
+    & #tabrow #tabs button,
+    &:where(body:not(.nx-hide-folders) #lib) #tabrow:not(.um-hide) + .find #fb {
+      position: absolute !important;
+      left: var(--x);
+      transform: translateX(-50%) !important;
+      margin: 0 !important;
+      height: var(--label-height) !important;
+      min-width: 32px;
+      padding: 0 8px !important;
+      white-space: nowrap;
+      border: none !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      color: var(--t2) !important;
+      font:
+        italic 700 clamp(12px, 1.2vw, 15px)/1 'Barlow Condensed',
+        system-ui,
+        sans-serif !important;
+      text-transform: uppercase;
+      overflow: visible !important;
+      --pin: calc(var(--track-height) * var(--depth));
+      --ink: #8191a6;
+      &::before,
+      &::after {
+        content: '';
+        pointer-events: none;
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--ink);
+      }
+      &::before {
+        width: 1px;
+        height: calc(var(--pin) + 3px);
+        opacity: 0.7;
+      }
+      &::after {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        box-shadow: 0 0 0 2px var(--bg);
+      }
+      &[data-t] {
+        top: 0;
+        &::before {
+          bottom: calc(-1 * var(--pin));
+        }
+        &::after {
+          top: calc(100% + var(--pin) - 3.5px);
+        }
+      }
+      &:not([data-t]) {
+        bottom: 0;
+        &::before {
+          top: calc(-1 * var(--pin));
+        }
+        &::after {
+          bottom: calc(100% + var(--pin) - 3.5px);
+        }
+      }
+      &:is([aria-pressed='true'], [aria-expanded='true'], [data-active='true'], :hover, :focus-visible) {
+        color: var(--acc) !important;
+        --ink: var(--acc);
+        &::after {
+          box-shadow:
+            0 0 0 2px var(--bg),
+            0 0 0 3px var(--ink);
+        }
+      }
+    }
+  }
+  @media (max-width: 680px) {
+    html[data-skin='apex'] body #lib #tabrow #tabs button,
+    html[data-skin='apex'] body #lib #tabrow:not(.um-hide) + .find #fb {
+      padding-inline: 1px !important;
+      font-size: clamp(10px, 2.9vw, 12px) !important;
+      text-transform: none;
+      & .filter-long {
+        position: absolute;
+        clip-path: inset(50%);
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+      }
+      &:is([data-p], #fb) {
+        text-transform: capitalize !important;
+      }
+    }
+  }
+}

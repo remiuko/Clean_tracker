@@ -2,10 +2,10 @@
    Bump VER on every release, including HTML-only changes. Update the ?v=
    suffix for every changed script or stylesheet in both index.html and SHELL. */
 
-const VER='clean-shelf-v226';
+const VER='clean-shelf-v227';
 
-// Names every effect and background, so they are only listed once.
-importScripts('js/visuals/list.js?v=223');
+// Names every effect, background and theme, so they are only listed once.
+importScripts('js/visuals/list.js?v=223','js/themes/list.js?v=227');
 
 const SHELL=[
   './js/atmosphere.js?v=166',
@@ -13,8 +13,7 @@ const SHELL=[
   './js/focal-worker.js?v=166',
   './index.html','./manifest.json','./IMG_0708.png','./IMG_0709.png','./IMG_0710.png',
   // styles (load order)
-  './css/desktop.css?v=193',
-  './css/core/base.css?v=226',
+  './css/core/base.css?v=227',
   './js/screens/showcase/showcase.css?v=226',
   './css/core/buttons.css?v=226',
   './js/screens/library/library.css?v=226',
@@ -30,8 +29,6 @@ const SHELL=[
   './js/screens/settings/settings.css?v=226',
   './css/core/shared.css?v=226',
   './css/core/windows.css?v=226',
-  './css/themes.css?v=220',
-  './css/editions.css?v=211',
   './js/screens/taste-genome/taste-genome.css?v=226',
   './js/screens/title-graph/title-graph.css?v=226',
   './js/screens/visual-search/visual-search.css?v=226',
@@ -49,10 +46,9 @@ const SHELL=[
   './js/05-reviews-insights.js?v=219',
   './js/06-showcase-color-engine.js?v=147',
   './js/06-showcase.js?v=223',
-  './js/shelf-editions.js?v=211',
   './js/plugin-registry.js?v=195',
   './js/plugin-lab.js?v=220','./js/lab-history.js?v=205','./js/lab-covers.js?v=204','./js/lab-package.js?v=203','./js/lab-examples.js?v=206','./js/lab-library.js?v=219','./js/lab-chart.js?v=206',
-  './js/07-settings-theme-data.js?v=223',
+  './js/07-settings-theme-data.js?v=227',
   './js/08-anilist-backup-reminder.js?v=223',
   './js/09-edit-form.js?v=166',
   './js/10-popup-behaviour.js?v=91',
@@ -64,7 +60,6 @@ const SHELL=[
   './js/16-number-boxes.js?v=86',
   './js/17-match-showcase.js?v=226',
   './js/19-glass-header.js?v=86',
-  './assets/desktop-icons.svg',
   './js/showcase-weather.js?v=223',
   './js/visuals/list.js?v=223',
   './js/visuals/engine/registry.js?v=223',
@@ -84,14 +79,17 @@ const SHELL=[
   './js/25-showcase-add-tap.js?v=86',
   './js/26-cloud-sync.js?v=159',
   './js/27-customizer.js?v=216',
-  './js/desktop.js?v=191',
   './js/30-full-backup.js?v=216',
   './js/vendor/raindrop-fx@1.0.8/bundle/index.js',
   './js/vendor/fuse.js@7.0.0/fuse.min.js?v=217',
   './js/vendor/sortablejs@1.15.2/Sortable.min.js?v=217',
   './js/vendor/read-excel-file@9.3.35/read-excel-file.min.js?v=217',
   // effects and backgrounds
-  ...visualScripts(true)
+  ...visualScripts(true),
+  // themes
+  './js/themes/registry.js?v=227',
+  './js/themes/list.js?v=227',
+  ...themeShell()
 ];
 
 const HOSTS=['cdnjs.cloudflare.com','cdn.jsdelivr.net','fonts.googleapis.com','fonts.gstatic.com'];
