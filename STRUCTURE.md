@@ -63,6 +63,7 @@ Each screen's styles are in its own folder, next to its code: `js/screens/<name>
   - status.js (`warn`, and the sync button's state through `syncState`)
   - pictures.js (title covers load on demand: add `<img data-cover="key">` for the full picture, or call `loadCover(key)`, `loadThumb(key)` and `hasCover(key)`. Don't read `covers[key]` for a title, it may not be in memory. Check with `python3 tests/covers.py`)
   - library-data.js (the only file that loads, replaces and saves the list of titles, see below)
+  - preferences.js (`PREFS.get(name)` and `PREFS.put(name, value)` for display choices)
   - icons.js, number-boxes.js, shown.js (which buttons and features are hidden; fires `shelf-shown`)
   - popups.js, windows.js (closing, moving and resizing every dialog), announce.js (screen readers, shortcuts, storage warning)
   - plugins.js (starts and stops the optional views)
@@ -76,15 +77,17 @@ Each screen's styles are in its own folder, next to its code: `js/screens/<name>
 
 | Folder | Files |
 |---|---|
-| `library/` | `library.js` (filters, sorting, pages, cards), `selection.js` (ticking titles and the bulk bar), `shelves.js` (rankings, continue reading, up next), `sorting.js` (My order), `saved-views.js`, `trackers.js`, `catalogue-sync.js` (sync button), `chapter-check.js`, `return-to-place.js` |
+| `library/` | `library.js` (filters, sorting, pages, cards), `selection.js` (ticking titles and the bulk bar), `shelves.js` (rankings, continue reading, up next), `sorting.js` (My order), `saved-views.js`, `trackers.js`, `catalogue-sync.js` (sync button), `chapter-check.js`, `return-to-place.js`, `home-order.js` (order of the library's sections) |
 | `title-page/` | `title-page.js`, `overview.js`, `lightbox.js`, `layout-editor.js`, `title-links.js` (related titles, on demand) |
 | `edit-form/` | `edit-form.js` (the form and cover frame), `title-hub.js` (its tabs), `anilist.js` (search in the title box), `find-title.js` (Find on AniList), `find-covers.js` (other cover and novel sources) |
 | `reviews/` | `reviews.js`, `studio.js` (the Reviews page and editor), `draft.js`, `ratings.js` |
 | `showcase/` | `images.js`, `slider.js`, `colours.js`, `panel.js`, `match-page.js`, `add-images.js`, `colour-math.js`, `weather.js`. On demand: `weather-particles.js`, `focal-worker.js` with `atmosphere.js` and `panel-lights.js` |
 | `data/` | `import.js`, `export.js`, `full-backup.js`, `backup-reminder.js`, `rating-saves.js`, `reading-log.js` (also the undo bar), `duplicates.js`, `anilist-update.js`, `cloud-sync.js` (paused) |
-| `settings/` | `settings.js`, `visibility.js` (Buttons & features) |
+| `settings/` | `settings.js` (account menu, settings pop-up, pages under My profile), `theme.js` (applies and picks the theme), `visibility.js` (Buttons & features), `rows.js` (shared row and choice buttons) |
+| `plugins/` | `plugins.js` (the Plug-ins and Reviews pages, and the list of views) |
 | `navigation/` | `navigation.js` (top bar links), `header.js`, `sync-button.js` |
-| `rankings/`, `trends/`, `profile/`, `insights/`, `customizer/` | one file each, and `insights/tracker-insights.js` for the optional view |
+| `profile/` | `profile.js`, `collections.js` |
+| `rankings/`, `trends/`, `insights/`, `customizer/` | one file each, and `insights/tracker-insights.js` for the optional view |
 | `taste-genome/`, `title-graph/`, `visual-search/`, `plugin-lab/` | optional views, loaded when opened |
 
 To change a screen from another part, call one of these:
@@ -98,6 +101,9 @@ To change a screen from another part, call one of these:
 | `dropDraft()` | forgets the review being written |
 | `SHOWN.toggle(id)`, `SHOWN.hidden(id)` | hides or shows a button |
 | `showcaseColours()` | the palette on show |
+| `APPEARANCE.name()`, `APPEARANCE.mode()` | the theme in use. `shelf-theme` fires when it changes |
+| `HOME.setHidden(keys)`, `HOME.setOrder(keys)` | library sections |
+| `dispatchEvent(new Event('shelf-open-plugins'))` | opens the Plug-ins page |
 | `effectLoop.busyWhile(check)` | slows effects while `check()` is true |
 
 Checks: `tests/screens.py`, `library.py`, `reviews.py`, `phase1.py`, `gestures.py`, `looks.py`, `imports.py`, `covers.py`, `catalogue_sync.py`.
@@ -183,7 +189,7 @@ Latest focused Chromium results: `tests/pages_upgrade.py`, `tests/launch.py`, an
 ### View plugins
 
 The tracker registers Reviews, Taste Genome, Title Graph and Tracker Insights
-in `js/screens/settings/settings.js`. Existing routes and panel hosts stay there.
+in `js/screens/plugins/plugins.js`. Existing routes and panel hosts stay there.
 The reusable `js/core/plugins.js` has no dependency on tracker globals or storage.
 Register a trusted loader with `CleanTrackerPlugins.register(id, load)`.
 The first `render(id, host)` resolves the loader to a function taking

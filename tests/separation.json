@@ -6,6 +6,7 @@
   "styles written inside scripts": {
     "js/core/shown.js adds a style sheet": "Built from the switches someone has turned off.",
     "js/screens/showcase/colours.js adds a style sheet": "Built from the list of effects, as the still picture for each.",
+    "js/screens/settings/theme.js adds a style sheet": "Built from the chosen theme and its colours.",
     "js/screens/showcase/match-page.js adds a style sheet": "Built from the colours of the image on show.",
     "js/visuals/engine/landscape.js adds a style sheet": "Arrives with the painted backgrounds, which load only when chosen."
   },

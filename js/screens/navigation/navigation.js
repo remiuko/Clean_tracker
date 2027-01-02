@@ -47,8 +47,7 @@
       return;
     }
     if(k==='plugins') {
-      if(window.openTrackerPlugins)window.openTrackerPlugins();
-      else location.hash='#data/genome';
+      dispatchEvent(new Event('shelf-open-plugins'));
       return;
     }
     if(k==='profile') {
@@ -66,3 +65,23 @@
     redraw()
   })
 })();
+
+/** The path at the top of a page: Library / this page. */
+function renderTrail(node,label){
+  if(!node)return;
+  node.innerHTML=`<a href="#lib" data-trail="lib">Library</a><span aria-hidden="true">/</span><span aria-current="page">${esc(label)}</span>`;
+}
+$('.skip-link')?.addEventListener('click',e=>{
+  e.preventDefault();
+  $('#main-content').focus();
+});
+function syncNavCurrent(){
+  const h=location.hash||'';
+  const cur=/^#data\/reviews/.test(h)?'reviews':/^#data\//.test(h)?'plugins':/^#(me\/|profile)/.test(h)?'profile':'lib';
+  document.querySelectorAll('#nav .nl [data-nav]').forEach(b=>{
+    const on=b.dataset.nav===cur;
+    b.classList.toggle('on',on);
+    if(on)b.setAttribute('aria-current','page');
+    else b.removeAttribute('aria-current');
+  });
+}

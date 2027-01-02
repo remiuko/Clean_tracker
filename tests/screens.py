@@ -81,6 +81,30 @@ def check(page, url):
     page.locator('#lib').wait_for()
     assert page.evaluate('[list.length,location.hash]') == [3, '']
 
+    # Every settings screen opens, and a theme, a collection and a new name are kept.
+    page.locator('#um_set').click()
+    for name in ('theme', 'main', 'vis', 'main', 'plugins', 'main'):
+        page.locator(f'#um_dlg [data-pg="{name}"]').first.click()
+    page.evaluate("document.querySelector('#um_dlg [data-pg=\"theme\"]').click()")
+    page.locator('#um_dlg [data-set="theme:GitHub"]').click()
+    assert page.evaluate("[document.documentElement.dataset.skin,localStorage.getItem('shelf.ui.theme')]") == ['github', 'GitHub']
+    page.locator('#um_dlg [data-reset="theme"]').click()
+    assert page.evaluate("localStorage.getItem('shelf.ui.theme')") == 'Main'
+    page.locator('#um_dlg footer [data-x]').click()
+    page.evaluate("location.hash='#me/collections'")
+    page.locator('#me [data-new]').click()
+    page.locator('#me [data-add]').select_option(index=1)
+    assert page.evaluate("COLLECTIONS.all()[0].t[0]===list[0].id")
+    page.locator('#me [data-rm]').click()
+    page.locator('#me [data-del]').click()
+    assert page.evaluate("COLLECTIONS.all()") == []
+    page.evaluate("location.hash='#me/edit'")
+    page.locator('#um_name').fill('Wren Ito')
+    page.locator('#um_name').blur()
+    assert page.locator('#um_me').inner_text() == 'WI'
+    page.locator('#nav [data-nav="plugins"]').first.click()
+    page.wait_for_function("location.hash==='#data/genome'")
+
     # Both AniList dialogs open.
     page.evaluate("$('#al_b').click()")
     page.locator('#al_dlg[open]').wait_for()
