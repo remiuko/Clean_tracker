@@ -1158,6 +1158,9 @@ html[data-skin] #lib .shelf-heading > button:not(.fold-shelf) {
   html[data-mode='light']:not(.pgm) #sc .sct button svg {
     color: inherit !important;
   }
+  html[data-mode='light']:is([data-skin='apex'], [data-skin='transit']) #nav#nav .nl button:is(.on, [aria-current='page']) {
+    color: white !important;
+  }
   html[data-mode='light'] #nav .um #um_me {
     color: white !important;
   }

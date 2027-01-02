@@ -6,16 +6,8 @@ const MIN_G=15,MIN_P=8,MIN_S=5,SK='manhwa.arena.v2',BASE=1500,S=400;
 let db={eloVersion:2,series:{},log:[],unlockedOnce:false},cur=null,st={};
 try{const r=JSON.parse(localStorage.getItem(SK)||'null');if(r&&r.eloVersion===2)db=r}catch(e){}
 const persist=()=>{try{localStorage.setItem(SK,JSON.stringify(db));return true}catch(e){warn('Couldn’t save Arena data. Export a backup.')}};
-// Older bulk imports may share a millisecond. Keep those titles separate.
-let identityList,identitySize,duplicates;
-function sid(m){
- if(identityList!==list||identitySize!==list.length){
-   identityList=list;identitySize=list.length;
-   duplicates=new Set();const seen=new Set();
-   for(const o of list){if(seen.has(o.added))duplicates.add(o.added);seen.add(o.added)}
- }
- return m.added?'a'+m.added+(duplicates.has(m.added)?':'+m.title:''):'t'+m.title
-}
+// Ranking history names titles by their permanent ID.
+function sid(m){if(!m.id)assignIds(list);return m.id}
 const P=m=>{const v=avg(m);return v};
 const isRated=m=>{const p=P(m);return Number.isFinite(p)&&p>0&&PIL.every(k=>m[k]!==''&&m[k]!=null&&Number.isFinite(+m[k]))};
 const blank=()=>({elo:BASE,matches:0,wins:0,losses:0,draws:0});

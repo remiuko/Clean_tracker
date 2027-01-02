@@ -38,7 +38,7 @@ def check(page):
     assert label.evaluate("e=>e.scrollHeight<=e.clientHeight+1"), 'filter labels overlap'
     page.click('#fb')
     readable(page, '#list article h2', '#fb', '#nav .nl button')
-    page.evaluate("location.hash='t-0'")
+    page.evaluate("location.hash=titleLink(list[0])")
     page.wait_for_function("document.querySelector('#page .cover-glow')?.style.getPropertyValue('--glow')")
     readable(page, '#page .title-hero h2', '#page .title-metrics')
     for width in (820, 1180, 1440):

@@ -2,7 +2,7 @@ import {archive,readHistory,historyDialog,limit} from './lab-history.js?v=205'
 import {mountCovers} from './lab-covers.js?v=204'
 import {encodePlugin,readPlugin,uniqueName} from './lab-package.js?v=203'
 import {prepareChart,mountChart} from './lab-chart.js?v=206'
-import {prepareRail,mountRail} from './lab-library.js?v=201'
+import {prepareRail,mountRail} from './lab-library.js?v=216'
 import {examples} from './lab-examples.js?v=206'
 
 // This code runs inside the opaque-origin frame. Only the worker runs draft code.

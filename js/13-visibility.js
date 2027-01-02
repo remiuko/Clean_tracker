@@ -42,7 +42,7 @@ const ALL=[
  ['sc_palette','Palette & backgrounds',0,'#sc_studio{display:none!important}'],
  ['saved','Saved views',0,'#sv{display:none!important}'],
  ['demos','Add and remove demos',0,'#dm,#dx{display:none!important}'],
- ['backup','Full backup and restore',0,'#fbx,#fbr{display:none!important}'],
+ ['backup','Full backup and restore',0,'#fbx,#fbr,#fbo{display:none!important}'],
  ['stats','Stats summary',0,'#stats{display:none!important}'],
 ];
 const byId=Object.fromEntries(ALL.map(it=>[it[0],it]));

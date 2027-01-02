@@ -147,12 +147,12 @@ function renderLibraryCards(rows){
         check.textContent=sel.has(i)?'✓':''
       }else check?.remove()
     }
-    if(entry.index!==i||entry.title!==m.title){
+    if(entry.index!==i||entry.title!==m.title||entry.id!==m.id){
       card.dataset.open=i;
       const link=card.querySelector('a');
-      link.href='#t-'+i;
+      link.href=titleLink(m);
       link.textContent=m.title;
-      entry.index=i;entry.title=m.title
+      entry.index=i;entry.title=m.title;entry.id=m.id
     }
     if(entry.shape!==m.coverShape){card.dataset.shape=m.coverShape||'';entry.shape=m.coverShape}
     if(entry.score!==a){
@@ -293,14 +293,14 @@ const titleNavigation=(()=>{
   },true);
 
   function begin(){
-    const route=/^#t-(\d+)$/.exec(location.hash);
-    if(!route||!list[+route[1]]||$('#lib').hidden)return;
-    const index=+route[1];
-    const shelf=source?.matches('[href="#t-'+index+'"]')?source.closest('.book-shelf'):null;
+    const index=routeIndex(),title=list[index];
+    if(!title||$('#lib').hidden)return;
+    const href='[href="'+titleLink(title)+'"]';
+    const shelf=source?.matches(href)?source.closest('.book-shelf'):null;
     source=null;
-    const art=shelf?shelf.querySelector('[href="#t-'+index+'"] .shelf-art'):
+    const art=shelf?shelf.querySelector(href+' .shelf-art'):
       $('#list [data-open="'+index+'"] .cv');
-    origin={index,shelf,y:scrollY,x:shelf?.querySelector('.shelf-strip').scrollLeft,
+    origin={title,shelf,y:scrollY,x:shelf?.querySelector('.shelf-strip').scrollLeft,
       rect:art?.getBoundingClientRect(),entering:true}
   }
 
@@ -326,12 +326,12 @@ const titleNavigation=(()=>{
       }
       return
     }
-    const {index,shelf,x,y,rect}=origin;
+    const {title,shelf,x,y,rect}=origin;
     origin=null;
     if(location.hash||document.activeElement===$('#q'))return;
     const strip=shelf?.querySelector('.shelf-strip');
     if(strip)strip.scrollLeft=x;
-    const item=shelf?shelf.querySelector('[href="#t-'+index+'"]'):$('#list [data-open="'+index+'"]');
+    const item=shelf?shelf.querySelector('[href="'+titleLink(title)+'"]'):$('#list [data-open="'+list.indexOf(title)+'"]');
     const art=item?.querySelector('.cv,.shelf-art');
     const target=art?.getBoundingClientRect();
     // Follow the cover if a chapter edit changed its rank or the device rotated.
@@ -349,7 +349,7 @@ const titleNavigation=(()=>{
   function returnPage(rows){
     if(!origin||origin.shelf||origin.entering||!origin.rect||location.hash||
        document.activeElement===$('#q'))return;
-    const position=rows.findIndex(row=>row.i===origin.index);
+    const position=rows.findIndex(row=>row.m===origin.title);
     if(position>=0)return Math.floor(position/libraryPageSize)+1
   }
   return {begin,finish,returnPage}
@@ -663,7 +663,8 @@ function page() {
     window.renderProfile?.();
     return
   }
-  const h=/^#t-(\d+)$/.exec(location.hash),i=h? +h[1]:-1,m=list[i];
+  const i=routeIndex(),m=list[i];
+  if(m&&location.hash!==titleLink(m)) history.replaceState(history.state,'',titleLink(m));
   $('#lib').hidden=!!m;
   $('#page').hidden=!m;
   if(!m) return;
@@ -709,7 +710,7 @@ function page() {
   related.ontoggle=()=>{
     if(!related.open||related.dataset.retry==='0')return;
     related.dataset.retry='0';
-    import('./title-links.js?v=158').then(mod=>mod.show(related,m,list)).catch(()=>{
+    import('./title-links.js?v=216').then(mod=>mod.show(related,m,list)).catch(()=>{
       related.dataset.retry='1';
       related.querySelector('div').textContent='Connections unavailable. Reopen to retry.';
     });
@@ -966,12 +967,12 @@ $('#list').onclick=e => {
         selbar()
       }
     } else {
-      location.hash='t-'+c.dataset.open
+      location.hash=titleLink(list[+c.dataset.open])
     }
   }
 };
 
-const cur=() => +location.hash.slice(3),leave=() => {
+const cur=routeIndex,leave=() => {
   draft=null;
   history.replaceState(null,'',location.pathname+location.search)
 };
@@ -1221,7 +1222,7 @@ addEventListener('keydown',e=>{
   const cards=[...grid.querySelectorAll('article[data-open]')];if(!cards.length)return;
   if(grid.style.readingFlow==='grid-rows')cards.sort((a,b)=>Number(a.style.order)-Number(b.style.order));
   const active=document.activeElement?.closest?.('#list article[data-open]');
-  if(key==='Enter'){if(active){e.preventDefault();location.hash='t-'+active.dataset.open}return}
+  if(key==='Enter'){if(active){e.preventDefault();location.hash=titleLink(list[+active.dataset.open])}return}
   if(key==='+'||key==='='){
     if(active){e.preventDefault();const i=+active.dataset.open;if(window.nxBumpChapter)window.nxBumpChapter(i,1)}
     return
@@ -1370,7 +1371,7 @@ function renderShelves(tracker,filtered,query){
         // Visual scales have a known denominator. Never convert Elo into a percentage.
         const gauge=id==='ranking'&&!elo?a*10:id==='resume'&&total?percent:null;
         const scale=gauge!==null&&Number.isFinite(gauge)?`style="--gauge:${Math.max(0,Math.min(100,gauge))}%"`:'';
-        return `<a href="#t-${i}" class="shelf-item" ${scale} data-shape="${esc(m.coverShape||'')}">${id==='resume'&&covers[m.cover]?'<div class="cover-glow" aria-hidden="true"></div>':''}
+        return `<a href="${titleLink(m)}" class="shelf-item" ${scale} data-shape="${esc(m.coverShape||'')}">${id==='resume'&&covers[m.cover]?'<div class="cover-glow" aria-hidden="true"></div>':''}
           <div class="shelf-art">${covers[m.cover]?`<img alt="" draggable="false" loading="lazy" decoding="async" data-th="${esc(m.cover)}" style="${look(m)}">`:`<span>${esc(m.title.slice(0,1))}</span>`}
             ${id==='ranking'?`<b>#${j+1}</b>`:''}
             ${id==='resume'&&total?`<i style="--progress:${percent}%">${percent}%</i>`:''}

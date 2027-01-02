@@ -188,9 +188,9 @@ function openTrk() { const d=$1('#trk_dlg'); d.innerHTML=trkHtml(); if(!d.open) 
 
 function openLayout() {
   document.querySelectorAll('dialog[open]').forEach(d => d.close());
-  if(!/^#t-\d+$/.test(location.hash)) {
+  if(!onTitlePage()) {
     if(!list.length) { warn('Add a title first, then you can edit its page layout.'); return }
-    location.hash='#t-0'
+    location.hash=titleLink(list[0])
   }
   editOn=true; setTimeout(() => { run(); decorate() },50)
 }
@@ -250,7 +250,7 @@ document.addEventListener('change',e => {
   t[x.dataset.tr]=x.value.trim()||t[x.dataset.tr]; saveTR(); trkBar(); draw()
 });
 /* a block that is always open: dropdown arrows stay out of the way */
-addEventListener('hashchange',() => { if(!/^#t-\d+$/.test(location.hash)) { editOn=false } });
+addEventListener('hashchange',() => { if(!onTitlePage()) { editOn=false } });
 
 /* ---------- layout: pages in the top bar, Select/Sync beside settings, Add beside the folder tabs ---------- */
 {

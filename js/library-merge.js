@@ -1,4 +1,31 @@
-/* Clean Tracker - three-way merge, so edits made in two open tabs are all kept */
+/* Clean Tracker - permanent title IDs, and a three-way merge that keeps the edits of every open tab */
+/**
+ * Gives every title without a permanent ID one. An ID never changes afterwards.
+ * It is built from the creation time the way rankings always named titles, so
+ * ranking history, rating saves and backups from before IDs still match. Tabs and
+ * devices that upgrade the same library also arrive at the same IDs.
+ *
+ * Args:
+ *   rows (Array): The whole library, changed in place.
+ *
+ * Returns:
+ *   boolean: True if any ID was added or replaced.
+ */
+function assignIds(rows) {
+  const used=new Set(),dates=new Map(),missing=[];
+  for(const m of rows) {
+    dates.set(m.added,(dates.get(m.added)||0)+1);
+    if(m.id&&!used.has(m.id)) used.add(m.id); else missing.push(m)
+  }
+  for(const m of missing) {
+    let id=m.added? 'a'+m.added+(dates.get(m.added)>1? ':'+m.title:''):'t'+m.title;
+    while(used.has(id)) id+='~';
+    used.add(id);
+    m.id=id
+  }
+  return missing.length>0
+}
+
 /**
  * Combines two edited copies of the library that started from the same one.
  * When in doubt it keeps data: an edit beats a deletion, and reviews changed
@@ -8,6 +35,8 @@
  *   base (Array): The library both copies started from.
  *   mine (Array): This tab's copy.
  *   theirs (Array): The saved copy.
+ *
+ * The arrays passed in may have missing IDs filled.
  *
  * Returns:
  *   Array: {value, mine} per title, where `mine` is its index in this tab's copy or -1.
@@ -37,7 +66,7 @@ function mergeLibrary(base,mine,theirs) {
     return found
   }
   const exact={ key: text },identity={ key: m => m.added+'|'+m.title },
-    strong=[exact,identity,{ key: m => m.added? String(m.added):'',unique: true },{ key: m => m.title,unique: true }];
+    strong=[{ key: m => m.id,unique: true },exact,identity,{ key: m => m.added? String(m.added):'',unique: true },{ key: m => m.title,unique: true }];
 
   /** Merges lists of reviews or notes. Returns the rows kept from both sides. */
   function mergeRows(b,m,t,key) {
@@ -78,8 +107,13 @@ function mergeLibrary(base,mine,theirs) {
 
   const toMine=pair(base,mine,strong),toTheirs=pair(base,theirs,strong),entries=[];
   const seenMine=new Set(toMine.values()),seenTheirs=new Set(toTheirs.values());
+  // A tab still on a version without IDs saves titles without them. Put the known ID back.
+  const known=(row,id) => id&&row.id!==id? { ...row,id }:row;
   base.forEach((b,i) => {
-    const m=toMine.get(i)??-1,t=toTheirs.get(i)??-1;
+    const m=toMine.get(i)??-1,t=toTheirs.get(i)??-1,id=b.id||mine[m]?.id||theirs[t]?.id;
+    b=known(b,id);
+    if(m>=0) mine[m]=known(mine[m],id);
+    if(t>=0) theirs[t]=known(theirs[t],id);
     if(m>=0&&t>=0) entries.push({ mine: m,theirs: t,value: mergeTitle(b,mine[m],theirs[t]) });
     else if(m>=0&&!same(mine[m],b)) entries.push({ mine: m,theirs: -1,value: mine[m] });
     else if(t>=0&&!same(theirs[t],b)) entries.push({ mine: -1,theirs: t,value: theirs[t] })

@@ -1,10 +1,25 @@
 /* Manhwa shelf - Seed data, helpers, fuzzy search, sorting, drag-to-reorder, sparklines */
-const SEED=[],KEY='manhwaShelf.v1',FIELDS=['zoom','fit','pos','gallery','added','updated','readAt','cover','title','genre','mediaType','typeOverride','status','rel','read','total','latest','al','characters','art','story','world','notes','reviews','reviewDraft','doneAt','desc','unfollow','bm','kind','mal','link','goalChapter','goalDate','startedOn','finishedOn','journal','coverShape'],
+const SEED=[],KEY='manhwaShelf.v1',FIELDS=['zoom','fit','pos','gallery','added','updated','readAt','cover','title','genre','mediaType','typeOverride','status','rel','read','total','latest','al','characters','art','story','world','notes','reviews','reviewDraft','doneAt','desc','unfollow','bm','kind','mal','link','goalChapter','goalDate','startedOn','finishedOn','journal','coverShape','id'],
   ST=['Reading','Backlog','Completed','Dropped'],CATS=['characters','art','story','world'],RELS=['Ongoing','Hiatus','Completed','Cancelled'],RC={ Ongoing: '#22C55E',Hiatus: '#64748B',Completed: '#94A3B8',Cancelled: '#EF4444' },TABS=['Reading','Backlog','Completed','Dropped'],L=s => s,GS=m => String(m.genre||'').split(',').map(t => t.trim()).filter(Boolean),$=s => document.querySelector(s);
 
 let covers={},covRef=null,pic=null,list=SEED,canSave=true,editing=null;
 
 const esc=v => String(v??'').replace(/[&<>"']/g,c => '&#'+c.charCodeAt(0)+';');
+
+/** Address of a title's page. It uses the permanent ID, so edits elsewhere never point it at another title. */
+function titleLink(m) {
+  if(!m.id) assignIds(list);
+  return '#t-'+encodeURIComponent(m.id)
+}
+/** True when the address is a title page's. */
+const onTitlePage=() => location.hash.startsWith('#t-');
+/** Position of the title in the address, or -1. Links from before IDs hold the position itself. */
+function routeIndex() {
+  if(!onTitlePage()) return -1;
+  const key=location.hash.slice(3);
+  if(/^\d+$/.test(key)) return +key<list.length? +key:-1;
+  try { const id=decodeURIComponent(key); return list.findIndex(m => m.id===id) } catch(_) { return -1 }
+}
 
 /**
  * Smoothly scrolls an element to just under the sticky top bar.

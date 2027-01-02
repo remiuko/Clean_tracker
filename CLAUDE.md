@@ -30,7 +30,7 @@ Run the smallest relevant check while working, and `npm test` once before releas
 - Any JS: `node --check <file>`
 - Startup or offline: `python3 tests/launch.py`, `python3 tests/pages_upgrade.py`
 - Library: `python3 tests/library.py`
-- Storage or backup: `python3 tests/protection.py`, `python3 tests/backup_roundtrip.py`, `python3 tests/two_tabs.py`
+- Storage or backup: `python3 tests/protection.py`, `python3 tests/backup_roundtrip.py`, `python3 tests/two_tabs.py`, `python3 tests/title_ids.py`
 - Themes: `python3 tests/editions.py`
 - Plugin Lab: `python3 tests/plugin_lab.py`
 - Other features: the matching file in `tests/`

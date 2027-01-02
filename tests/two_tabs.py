@@ -74,14 +74,14 @@ def check(context, url):
     b.wait_for_function('!!covers.newpic')
 
     # Simultaneous saves, and a title page whose position moves.
-    b.evaluate("location.hash='#t-'+list.findIndex(m=>m.title==='Three')")
+    b.evaluate("location.hash=titleLink(list.find(m=>m.title==='Three'))")
     b.wait_for_selector('#page h2')
     a.evaluate("()=>{list.unshift(clean({title:'First',kind:TRK.def(),added:100}));save()}")
     b.evaluate("()=>{list.find(m=>m.title==='Three').rel='Hiatus';save();list.find(m=>m.title==='Two').read=20;save()}")
     for page in (a, b):
         page.wait_for_function("list.length===5 && list.some(m=>m.rel==='Hiatus') && list.some(m=>m.read===20)")
         page.wait_for_function(IDLE)
-    assert b.evaluate("list[+location.hash.slice(3)].title") == 'Three'
+    assert b.evaluate("list[routeIndex()].title") == 'Three'
     assert b.locator('#page h2').first.inner_text() == 'Three'
 
     # Undo takes back this tab's deletion only.

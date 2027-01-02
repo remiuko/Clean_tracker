@@ -334,7 +334,7 @@ def gestures(page):
     hero = page.locator('#page .title-hero').bounding_box()
     x, y = hero['x']+6, hero['y']+34
     drag(x, y, 60, 0)
-    assert ev("location.hash==='#t-1'")
+    assert ev("location.hash===titleLink(list[1])")
     # The composer now lives in Reviews. A swipe must not lose an active draft.
     page.locator('#page [data-studio=write]').tap()
     editor = page.locator('#review-editor')

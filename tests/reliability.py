@@ -20,6 +20,6 @@ if __name__ == '__main__':
     check('npm', '--prefix', '_api', 'test')
     check(sys.executable, '-B', '.github/test_gemini.py')
     check(sys.executable, '-B', '.github/test_pages.py')
-    for suite in ('protection', 'migration', 'backup_roundtrip', 'two_tabs', 'launch', 'pages_upgrade', 'library', 'plugin_views', 'performance'):
+    for suite in ('protection', 'migration', 'backup_roundtrip', 'two_tabs', 'title_ids', 'launch', 'pages_upgrade', 'library', 'plugin_views', 'performance'):
         check(sys.executable, f'tests/{suite}.py')
     check(sys.executable, 'tests/plugin_lab.py')

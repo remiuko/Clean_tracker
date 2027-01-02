@@ -236,7 +236,7 @@
   });
 
   /* ---------------- 2. Title page: click the name to rename, steppers on numbers ---------------- */
-  const cur = () => +location.hash.slice(3);
+  const cur = routeIndex;
   const touch = (m, k) => { m.updated = Date.now(); if (k === 'read') m.readAt = m.updated };
   function enhancePage() {
     if (!page || page.hidden) return;
@@ -266,7 +266,7 @@
   addEventListener('keydown', e => {
     if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return;
     if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
-    if ((e.key === 'e' || e.key === 'E') && location.hash.startsWith('#t-') && list[cur()]) { e.preventDefault(); open_(cur()) }
+    if ((e.key === 'e' || e.key === 'E') && onTitlePage() && list[cur()]) { e.preventDefault(); open_(cur()) }
   });
 
   /* ---------------- 3. Main page: quick buttons and a right-click menu on every card ---------------- */
@@ -316,11 +316,11 @@
     el.onclick = ev => {
       const b = ev.target.closest('[data-a]'); if (!b) return;
       const a = b.dataset.a; menu.close();
-      if (a === 'open') { location.hash = 't-' + i; return }
-      if (a === 'visual') { import('./visual-search.js?v=151').then(v=>v.findSimilar(m)).catch(()=>toast('Visual search unavailable')); return }
+      if (a === 'open') { location.hash = titleLink(m); return }
+      if (a === 'visual') { import('./visual-search.js?v=216').then(v=>v.findSimilar(m)).catch(()=>toast('Visual search unavailable')); return }
       if (a === 'edit') { open_(i); return }
       if (a === 'link') { const url=readingUrl(m.link); if(url)window.open(url.href, '_blank', 'noopener,noreferrer'); return }
-      if (a === 'dup') { const c = clean({ ...JSON.parse(JSON.stringify(m)), title: m.title + ' (copy)', added: Date.now(), updated: Date.now() }); list.splice(i + 1, 0, c); save(); toast('Duplicated'); return }
+      if (a === 'dup') { const c = clean({ ...JSON.parse(JSON.stringify(m)), id: '', title: m.title + ' (copy)', added: Date.now(), updated: Date.now() }); list.splice(i + 1, 0, c); save(); toast('Duplicated'); return }
       const prev = snap(m);
       let label = 'Updated';
       if (a === 'p1') { act.plus(m, 1); label = 'Ch. ' + m.read }
@@ -417,7 +417,7 @@
   }
   function runK(j) {
     const it = items[j]; if (!it) return; closeK();
-    if (it.t === 'title') { location.hash = 't-' + it.i } else { const el = $(it.a[2]); el && el.click() }
+    if (it.t === 'title') { location.hash = titleLink(it.m) } else { const el = $(it.a[2]); el && el.click() }
   }
   function openK() {
     if (document.querySelector('dialog[open]')) return;
