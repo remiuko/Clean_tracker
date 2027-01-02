@@ -1,12 +1,14 @@
 /* Messages about saving, and the state of the sync button. */
 /* p = saving, pe = a save or load failed, al = checking AniList, ae = AniList failed,
-   loaded = the library is ready, stored = it is in the browser's database. Change these with syncState(). */
-const SYNC={ p: 0,pe: false,al: 0,ae: false,loaded: false,stored: false };
+   loaded = the library is ready, stored = it is in the browser's database,
+   devices = sync with other devices: 'waiting' (changes not sent yet), 'ask' (the person has to choose) or ''.
+   Change these with syncState(). */
+const SYNC={ p: 0,pe: false,al: 0,ae: false,loaded: false,stored: false,devices: '' };
 function syncUI() {
   const b=document.getElementById('sync_b');
   if(!b) return;
-  const on=navigator.onLine!==false,st=(SYNC.pe||SYNC.ae)? 'error':(SYNC.p||SYNC.al||!SYNC.loaded)? 'syncing':(!on||!SYNC.stored)? 'offline':'synced',
-    msg={ synced: 'Synced. Tap to check AniList for new chapters',syncing: 'Syncing…',offline: on? 'Saved on this device only. Tap to check AniList':'Offline. Changes are saved on this device',error: SYNC.pe? 'Couldn’t save. Tap to check again':'Couldn’t reach AniList. Tap to retry' }[st],
+  const on=navigator.onLine!==false,st=(SYNC.pe||SYNC.ae||SYNC.devices==='ask')? 'error':(SYNC.p||SYNC.al||!SYNC.loaded)? 'syncing':(!on||!SYNC.stored||SYNC.devices==='waiting')? 'offline':'synced',
+    msg={ synced: 'Synced. Tap to check AniList for new chapters',syncing: 'Syncing…',offline: SYNC.devices==='waiting'? 'Changes are waiting to reach your other device':on? 'Saved on this device only. Tap to check AniList':'Offline. Changes are saved on this device',error: SYNC.pe? 'Couldn’t save. Tap to check again':SYNC.devices==='ask'? 'Sync needs you. Tap to open it':'Couldn’t reach AniList. Tap to retry' }[st],
     was=b.dataset.state;
   b.title=msg;
   b.setAttribute('aria-label',msg);

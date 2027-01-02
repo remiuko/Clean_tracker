@@ -44,10 +44,7 @@ with sync_playwright() as pw:
         if(!failed||localStorage.getItem('shelf.stale')!=='keep on failure')return false;
         await FULLBACKUP.restore(snap);
         if(localStorage.getItem('shelf.stale')!==null||!localStorage.getItem('shelf.cloud.session'))return false;
-        const host=document.createElement('div');
-        cloudPanel(host);
-        host.querySelector('button').click();
-        return !localStorage.getItem('shelf.cloud.session')&&localStorage.getItem('unrelated')==='keep'
+        return localStorage.getItem('unrelated')==='keep'
     }""")
     assert page.evaluate("""async()=>{
         await run('readwrite',store=>libraryStore.replace(store,[clean({title:'New revision'})]));

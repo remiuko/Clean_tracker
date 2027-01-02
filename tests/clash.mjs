@@ -16,6 +16,8 @@ const ctx = {
   localStorage: { getItem() {}, setItem() {} },
   $: () => null,
   avg: () => 7,
+  addEventListener() {},
+  shareData() {},
 };
 vm.runInNewContext(
   readFileSync(new URL("../js/core/library-merge.js", import.meta.url), "utf8") + src,
