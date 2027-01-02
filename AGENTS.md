@@ -59,7 +59,7 @@ Run the smallest relevant check while working, and `npm test` once before releas
 - Startup or offline: `python3 tests/launch.py`, `python3 tests/pages_upgrade.py`
 - Library: `python3 tests/library.py`
 - Anything in `js/screens/`: `python3 tests/screens.py`
-- Storage or backup: `python3 tests/protection.py`, `python3 tests/backup_roundtrip.py`, `python3 tests/two_tabs.py`, `python3 tests/title_ids.py`, `python3 tests/covers.py`
+- Storage or backup: `python3 tests/protection.py`, `python3 tests/backup_roundtrip.py`, `python3 tests/dropbox_backup.py`, `python3 tests/two_tabs.py`, `python3 tests/title_ids.py`, `python3 tests/covers.py`
 - Themes: `python3 tests/editions.py`
 - Effects and backgrounds: `node --test tests/visuals.mjs`, `python3 tests/performance.py`, `python3 tests/visual_check.py`, `python3 tests/effects.py`, `python3 tests/weather.py`
 - Plugin Lab: `python3 tests/plugin_lab.py`

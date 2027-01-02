@@ -143,3 +143,43 @@
   margin: 0 0 16px;
   display: none !important;
 }
+/* Dropbox backup */
+#dbx_dlg {
+  width: min(520px, 94vw);
+}
+#dbx_dlg header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+}
+#dbx_dlg h3 {
+  flex: 1;
+  margin: 0;
+}
+.dbx {
+  padding: 4px 18px 18px;
+  overflow-y: auto;
+}
+.dbx-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+}
+.dbx-row input {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+#dbx_copies {
+  display: grid;
+  gap: 6px;
+  max-height: 34vh;
+  overflow-y: auto;
+}
+#dbx_copies button {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+}
