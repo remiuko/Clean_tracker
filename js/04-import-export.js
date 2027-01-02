@@ -5,11 +5,15 @@
  * Args:
  *   name (string): File name.
  *   text (string): File contents.
+ *
+ * Returns:
+ *   boolean: True once the browser has accepted the download.
  */
 async function dl(name,text) {
   if(!dl_) return;
   try {
-    await dl_.save({ filename: name,data: text })
+    await dl_.save({ filename: name,data: text });
+    return true
   } catch(e) {
     warn('The download didn’t go through.')
   }

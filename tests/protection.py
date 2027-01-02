@@ -56,9 +56,11 @@ with sync_playwright() as pw:
         pending=true;
         const recovery=await FULLBACKUP.build();
         pending=false;
-        await push(list.map(m=>JSON.stringify(m)));
+        const write=ref.write;
+        ref.write=async()=>{throw Error('Storage full')};
+        try{await push(list.map(m=>JSON.stringify(m)))}finally{ref.write=write}
         const failedSave=await FULLBACKUP.build();
-        if(!SYNC.pe||failedSave.library.at(-1)?.title!=='Unsaved')return false;
+        if(!SYNC.pe||!failedSave.library.some(m=>m.title==='Unsaved'))return false;
         return disk.library[0]?.title==='New revision' && recovery.library.at(-1)?.title==='Unsaved'
     }""")
     # A lost localStorage marker must never replay an older library on top

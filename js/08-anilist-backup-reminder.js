@@ -67,27 +67,24 @@ res.onclick=async e => {
   dlg.close()
 };
 
-/* ---- backup reminder: after 7 days or 25 changes since the last JSON export ---- */
+/* ---- backup reminder: after 7 days or 25 changes since the last full backup ---- */
 const K='shelf.bk.',g=(k,d) => { try { return localStorage.getItem(K+k)??d } catch(_) { return d } },p=(k,v) => { try { localStorage.setItem(K+k,v) } catch(_) { } };
 if(!g('last','')) p('last',Date.now());
 const bk=$('#bk');
-let bkTimer=0;
 const show=() => {
-  clearTimeout(bkTimer);
   const days=(Date.now()-(+g('last',Date.now())))/864e5,ch=+g('chg',0),snooze=+g('snz',0);
   bk.hidden=!(list.length&&Date.now()>snooze&&(days>=7||ch>=25));
   if(bk.hidden) return;
-  bk.innerHTML=`<span>${ch? ch+' change'+(ch>1? 's':'')+' since':'Last backup:'} ${days<1? 'today':Math.floor(days)+' day'+(Math.floor(days)===1? '':'s')+' ago'}. Titles and covers live only on this device, so keep a copy somewhere safe.</span><button class="main" data-bk="now">Back up now</button><button data-bk="later">Later</button>`;
-  bkTimer=setTimeout(() => { bk.hidden=true },3000)
+  bk.innerHTML=`<span>${days>=7? 'Your last full backup was '+Math.floor(days)+' days ago.':ch+' changes since your last full backup.'} Your library lives only on this device.</span><button class="main" data-bk="now">Back up now</button><button data-bk="later">Later</button>`;
 };
 const sv=save;
 save=function() { sv.apply(this,arguments); p('chg',+g('chg',0)+1); show() };
 bk.onclick=e => {
   const a=e.target.closest('[data-bk]')?.dataset.bk;
-  if(a==='now') $('#xj').click();
+  if(a==='now') $('#fbx').click();
   if(a==='later') { p('snz',Date.now()+864e5); bk.hidden=true }
 };
-$('#xj').addEventListener('click',() => { p('last',Date.now()); p('chg',0); p('snz',0); bk.hidden=true });
+addEventListener('shelf-full-backup',() => { p('last',Date.now()); p('chg',0); p('snz',0); bk.hidden=true });
 setTimeout(show,1500);
 /* ---- smart collections: saved filter combinations shown as chips ---- */
 const sk='shelf.ui.smart',sl=() => { try { return JSON.parse(localStorage.getItem(sk)||'[]') } catch(_) { return [] } },ss=a => { try { localStorage.setItem(sk,JSON.stringify(a)) } catch(_) { } };
@@ -442,6 +439,13 @@ save=function() {
   }
   return sv2.call(this,rows)
 };
+// Titles and chapters that arrive from another tab are not this tab's reading or deletions.
+addEventListener('shelf-library-merged',({ detail: { before,after } }) => {
+  const now=JSON.parse(after);
+  if(pT!==null) { pT=tot(); pN=list.length; snap=now.map(m => JSON.stringify(m)) }
+  // Undo must take back only what was done here.
+  if(undoSnap) undoSnap=JSON.stringify(mergeLibrary(JSON.parse(before),JSON.parse(undoSnap),now).map(entry => entry.value))
+});
 const ins0=insights;
 insights=function() {
   ins0.apply(this,arguments);
