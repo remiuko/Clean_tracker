@@ -2,7 +2,7 @@
    Bump VER on every release, including HTML-only changes. Update the ?v=
    suffix for every changed script or stylesheet in both index.html and SHELL. */
 
-const VER='clean-shelf-v221';
+const VER='clean-shelf-v222';
 
 const SHELL=[
   './js/atmosphere.js?v=166',
@@ -11,7 +11,7 @@ const SHELL=[
   './index.html','./manifest.json','./IMG_0708.png','./IMG_0709.png','./IMG_0710.png',
   // styles (load order)
   './css/desktop.css?v=193',
-  './css/01-base.css?v=166',
+  './css/01-base.css?v=222',
   './css/02-design-system.css?v=166',
   './css/03-arena-visibility-titlepage.css?v=218',
   './css/04-settings-nav.css?v=218',
@@ -23,7 +23,7 @@ const SHELL=[
   './css/10-notion-editor.css?v=218',
   './css/11-ui-fixes.css?v=218',
   './css/12-customizer.css?v=218',
-  './css/13-reading.css?v=218',
+  './css/13-reading.css?v=222',
   './css/14-shelves.css?v=166',
   './css/15-verdict.css?v=218',
   './css/16-materials.css?v=220',
@@ -33,7 +33,7 @@ const SHELL=[
   './css/constellation.css?v=158','./js/constellation.js?v=216',
   // scripts (load order)
   './js/00-isolate.js?v=189',
-  './js/01-core.js?v=216',
+  './js/01-core.js?v=222',
   './js/library-merge.js?v=216',
   './js/02-storage-sync.js?v=221',
   './js/03-library-render.js?v=221',
@@ -59,9 +59,9 @@ const SHELL=[
   './js/18-webgl-sky.js?v=86',
   './js/19-glass-header.js?v=86',
   './js/wallpaper-light.js?v=143',
-  './js/island-light.js?v=213',
+  './js/island-light.js?v=222',
   './assets/desktop-icons.svg',
-  './js/31-landscapes.js?v=214',
+  './js/31-landscapes.js?v=222',
   './js/showcase-weather.js?v=220',
   './js/sky-cycle.js?v=180',
   './js/20-fx-controls.js?v=220',
@@ -175,7 +175,7 @@ self.addEventListener('fetch',e => {
   const req=e.request,url=new URL(req.url);
   // Sibling dashboards manage their own navigation and assets.
   if(url.origin===location.origin && !url.href.startsWith(self.registration.scope))return;
-  if(req.method!=='GET'||url.pathname.startsWith('/.netlify/')) return;
+  if(req.method!=='GET') return;
   // Cache edition paintings on demand so switching to a plain theme
   // never requires downloading the whole set for offline installation.
   if(url.origin===location.origin && /\/assets\/themes\/[^/]+\.webp$/.test(url.pathname)){

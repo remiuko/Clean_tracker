@@ -236,79 +236,6 @@ async function bitmap(file) {
 }
 // Keep luminance detail through the pastel highlights and dark sky.
 // Build the colour table once per settled cover, outside the UI thread.
-// The Rose sunrise painting already includes the exact ridge, trees and snow.
-// Read its warm brushwork once, before applying any Showcase colours. A loose
-// horizon bound excludes reflected pink in the snow. The actual silhouette
-// comes from the blue-to-rose transition in the source pixels.
-function snowWeights({data,width:w,height:h}) {
-  const rows=Math.ceil(.67*h);
-  const cloud=new Uint8Array(rows*w),glow=new Uint8Array(rows*w);
-  for(let y=0;y<rows;y++) {
-    const v=y/h,dy=(v-.537)*h/w;
-    for(let x=0;x<w;x++) {
-      const u=x/w,dx=u-.567,p=y*w+x,i=p*4;
-      const r=data[i],g=data[i+1],b=data[i+2];
-      const radius=dx*dx+dy*dy;
-      const halo=1-smooth(.003,.0095,radius);
-      // The distant blue sky and lavender shadows show through the clouds.
-      // Fade out on the blue side of the ridge even under the solar flare.
-      const warmth=smooth(-44,8,r-b);
-      const edge=smooth(-13,10,r-b);
-      const mask=warmth+(edge-warmth)*smooth(.46,.515,v);
-      const pigment=smooth(-2,20,r-g);
-      const opacity=mask*Math.max(pigment,halo);
-      // Feather the glow into the cool ridge below the sun. Keep the
-      // rising snowbank at the far right outside the colour pass.
-      const snowLine=.67-.11*smooth(.60,1,u);
-      const fade=1-smooth(snowLine-.014,snowLine,v);
-      cloud[p]=255*opacity*fade*(1-.63*halo*smooth(.56,.645,v));
-      glow[p]=255*halo;
-    }
-  }
-  // Smooth small mask fluctuations from compressed watercolour pigments.
-  // Do this once, without softening the underlying brushwork or leaking
-  // colour across a ridge or into pixels outside the painted clouds.
-  const raw=cloud.slice();
-  for(let p=w;p<raw.length-w;p++){
-    const v=raw[p];
-    if(!v||v===255||p%w===0||p%w===w-1)continue;
-    const delta=raw[p-1]+raw[p+1]+raw[p-w]+raw[p+w]-4*v;
-    if(Math.abs(delta)<96)cloud[p]=Math.round(v+delta*.125);
-  }
-  return {cloud,glow};
-}
-
-// Give each swatch a lighting role. Match luminance to the watercolour
-// independently of hue so dark accents cannot draw outlines or invert light.
-function snowSky(image,palette,weights=snowWeights(image)) {
-  const {data}=image,{cloud,glow}=weights;
-  const [primary,secondary,accent,highlight]=palette.map(c=>c.map(v=>255*v));
-  const white=[255,255,255];
-  const shade=mix(secondary,primary,.18);
-  const light=mix(primary,highlight,.45);
-  const clouds=ramp([[0,secondary],[105,shade],[166,primary],[202,light],
-    [232,mix(highlight,white,.45)],[255,white]]);
-  const sunlight=ramp([[0,primary],[156,accent],[211,mix(accent,highlight,.38)],
-    [240,highlight],[255,white]]);
-  for(const table of [clouds,sunlight]) {
-    for(let l=0;l<256;l++) {
-      const k=l*3,tint=table.subarray(k,k+3),value=luma(tint);
-      const target=l+(1-smooth(65,200,l))*19;
-      const saturation=Math.min(1,target/Math.max(1,value-Math.min(...tint)),
-        (255-target)/Math.max(1,Math.max(...tint)-value));
-      for(let j=0;j<3;j++) tint[j]=target+(tint[j]-value)*saturation;
-    }
-  }
-  for(let p=0;p<cloud.length;p++) {
-    if(!cloud[p])continue;
-    const i=p*4,k=3*Math.round(.299*data[i]+.587*data[i+1]+.114*data[i+2]);
-    const amount=cloud[p]/255,solar=glow[p]/255;
-    for(let j=0;j<3;j++){
-      const colour=clouds[k+j]+solar*(sunlight[k+j]-clouds[k+j]);
-      data[i+j]+=amount*(colour-data[i+j]);
-    }
-  }
-}
 // Smooth low-amplitude compression speckles once, before colour mapping
 // can amplify them. Preserve painted edges, stars and bright snow.
 function cleanSky(image){
@@ -385,7 +312,7 @@ async function bitmapFile(file) {
   return createImageBitmap(await response.blob());
 }
 let cached;
-self.onmessage=async ({data:{id,snow,kind,file,preset,palette,frame,mask,sky,encoding}})=>{
+self.onmessage=async ({data:{id,kind,file,preset,palette,frame,mask,sky,encoding}})=>{
   if(kind){
     if(frame){
       if(palette) gradeCustom(frame,palette,kind);
@@ -416,15 +343,14 @@ self.onmessage=async ({data:{id,snow,kind,file,preset,palette,frame,mask,sky,enc
     }catch(_){ self.postMessage({id,needsCanvas:true,study:file}); }
     return;
   }
-  const study=snow?'snow-sunrise':palette?paintedSky(palette):preset;
+  const study=palette?paintedSky(palette):preset;
   if(frame) {
     cleanSky(frame);
-    if(snow)snowSky(frame,palette);
-    else grade(frame.data,frame.width,frame.height,palette,alphaChannel(mask),sky);
+    grade(frame.data,frame.width,frame.height,palette,alphaChannel(mask),sky);
     self.postMessage({id,frame},[frame.data.buffer]); return;
   }
   try {
-    const base=snow?study:palette?'island':'kame-'+preset;
+    const base=palette?'island':'kame-'+preset;
     if(typeof OffscreenCanvas==='undefined'||typeof createImageBitmap==='undefined') {
       self.postMessage({id,needsCanvas:true,study}); return;
     }
@@ -440,7 +366,7 @@ self.onmessage=async ({data:{id,snow,kind,file,preset,palette,frame,mask,sky,enc
       const original=ctx.getImageData(0,0,canvas.width,canvas.height);
       cleanSky(original);
       let matte;
-      if(!snow&&palette) {
+      if(palette) {
         const mask=await bitmap('island-matte');
         ctx.clearRect(0,0,canvas.width,canvas.height);
         ctx.drawImage(mask,0,0,canvas.width,canvas.height);
@@ -450,7 +376,7 @@ self.onmessage=async ({data:{id,snow,kind,file,preset,palette,frame,mask,sky,enc
       cached={base,canvas,ctx,original,matte};
     }
     const {canvas,ctx,original}=cached;
-    if(!snow&&palette&&cached.study!==study) {
+    if(palette&&cached.study!==study) {
       const background=await bitmap('kame-'+study);
       ctx.drawImage(background,0,0,canvas.width,canvas.height);
       cached.painting?.close();
@@ -463,11 +389,8 @@ self.onmessage=async ({data:{id,snow,kind,file,preset,palette,frame,mask,sky,enc
     // for every settled Showcase selection.
     const img=cached.frame??=new ImageData(canvas.width,canvas.height);
     img.data.set(original.data);
-    if(snow)snowSky(img,palette,cached.weights??=snowWeights(original));
-    else {
-      if(palette) cached.masks??=islandMasks(original.data,img.width,img.height);
-      grade(img.data,img.width,img.height,palette,cached.matte,cached.sky,cached.masks);
-    }
+    if(palette) cached.masks??=islandMasks(original.data,img.width,img.height);
+    grade(img.data,img.width,img.height,palette,cached.matte,cached.sky,cached.masks);
     ctx.putImageData(img,0,0);
     // Only grade the original foreground at its own resolution. Composite
     // it over the native sky so swipes avoid a 2.4x larger pixel loop.
@@ -478,7 +401,7 @@ self.onmessage=async ({data:{id,snow,kind,file,preset,palette,frame,mask,sky,enc
       out.imageSmoothingQuality='high';
       out.drawImage(canvas,0,0,output.width,output.height);
     }
-    if(!snow)islandLight(output.getContext('2d'));
+    islandLight(output.getContext('2d'));
     const blob=await output.convertToBlob({type:encoding,quality:.99});
     self.postMessage({id,blob});
   } catch(_) { self.postMessage({id,needsCanvas:true,study}); }

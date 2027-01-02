@@ -174,14 +174,9 @@ const barT=v => {
   v=+v;
   return v>0? `transform:scaleX(${Math.min(10,v)/10});background:${v<6? '#EF4444':v<7.5? '#F59E0B':'#22C55E'}`:'transform:scaleX(0)'
 };
-/* ---- AI overview ----
-   AI_URL is your proxy. On Netlify it is the function in netlify/functions/overview.mjs.
-   If the app is hosted elsewhere (e.g. GitHub Pages), use the full Netlify address,
-   e.g. 'https://YOUR-SITE.netlify.app/.netlify/functions/overview'. */
+/* ---- saved AI overviews. Nothing requests new ones. A saved one shows while its reviews are unchanged. ---- */
 
-const AI_URL='/.netlify/functions/overview',AI_KEY=KEY+'.ai',AI_FIELDS=['trajectory_archetype','score_summary','headline','journey_analysis','looking_ahead'];
-
-let aiS={ t: '',busy: false,err: '' };
+const AI_KEY=KEY+'.ai';
 
 const aiLoad=() => {
   try {
@@ -189,12 +184,6 @@ const aiLoad=() => {
   } catch(e) {
     return {}
   }
-};
-
-const aiSave=o => {
-  try {
-    localStorage.setItem(AI_KEY,JSON.stringify(o))
-  } catch(e) { }
 };
 
 const aiHash=s => {
@@ -245,20 +234,14 @@ function aiBlock(m) {
   const p=aiPayload(m);
   if(!p) return '';
 
-  const key=m.title,sig=aiHash(JSON.stringify(p)),c=aiLoad()[key],has=!!(c&&c.data),fresh=has&&c.sig===sig,busy=aiS.busy&&aiS.t===key,d=has? c.data:null;
-
-  const err=aiS.t===key&&aiS.err? `<p class="ai-e">${esc(aiS.err)}</p>`:'';
-
-  // Static GitHub Pages has no server-side AI endpoint. Keep the analysis local there.
-  const local=location.hostname.endsWith('.github.io')&&AI_URL.startsWith('/');
-  const btn=local?'':`<button type="button" data-ai="go" ${busy?'disabled':''}>${busy?'Analysing…':has?'Refresh AI analysis':'Analyse reviews with AI'}</button>`;
-  const narrative=fresh?`<strong>${esc(d.headline)}</strong><p>${esc(d.journey_analysis)}</p><p>${esc(d.looking_ahead)}</p>`:
+  const saved=aiLoad()[m.title],d=saved?.sig===aiHash(JSON.stringify(p))&&saved.data;
+  const narrative=d?`<strong>${esc(d.headline)}</strong><p>${esc(d.journey_analysis)}</p><p>${esc(d.looking_ahead)}</p>`:
     overview(m);
-  return `<div class="ins-analysis">${narrative}${err}${btn}</div>`
+  return `<div class="ins-analysis">${narrative}</div>`
 
 }
 
-document.addEventListener('click',async e => {
+document.addEventListener('click',e => {
 
   const b=e.target.closest('[data-ai]');
   if(!b) return;
@@ -278,53 +261,9 @@ document.addEventListener('click',async e => {
       cmpOpen=false;
       if(draft&&draft.id) draft={ ...blank(cur()),i: cur() }
     } else cmpOpen=true;
-    page();
-    return
+    page()
   }
-
-  if(act!=='go'||aiS.busy) return;
-
-  const m=list[editing];
-  if(!m||!b.closest('#dlg')) return;
-  const refresh=()=>{
-    const pane=document.querySelector('#dlg[open] .ins-analysis');
-    if(pane&&list[editing]?.title===m.title)pane.outerHTML=aiBlock(list[editing])
-  };
-  const p=aiPayload(m);
-  if(!p) return;
-
-  const key=m.title,sig=aiHash(JSON.stringify(p));
-  aiS={ t: key,busy: true,err: '' };
-  refresh();
-
-  try {
-
-    const r=await fetch(AI_URL,{ method: 'POST',headers: { 'Content-Type': 'application/json' },body: JSON.stringify(p) });
-
-    if(!r.ok) {
-      let t='';
-      try {
-        t=(await r.json()).error||''
-      } catch(_) { }
-      throw new Error(t||'server replied '+r.status)
-    }
-
-    const d=await r.json();
-
-    if(!AI_FIELDS.every(k => typeof d[k]==='string'&&d[k].trim())) throw new Error('the reply was missing fields');
-
-    const all=aiLoad();
-    all[key]={ sig,t: Date.now(),data: Object.fromEntries(AI_FIELDS.map(k => [k,d[k].trim()])) };
-    aiSave(all);
-    aiS={ t: key,busy: false,err: '' };
-
-  } catch(x) {
-    aiS={ t: key,busy: false,err: 'Couldn’t get an AI overview ('+((x&&x.message)||'network error')+').' }
-  }
-
-  refresh()
 });
-
 
 
 const publicationTypes=['Manga','Manhwa','Manhua','Webnovel','Light novel','Novel','Comic','Webcomic'];

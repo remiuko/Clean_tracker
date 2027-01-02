@@ -202,7 +202,6 @@ progress::-webkit-progress-value{background:var(--acc);border-radius:9px}
 #dlg .ins-shift{color:var(--acc);margin:6px 0 10px}
 #dlg .ins-shift blockquote{color:var(--t1);margin:8px 0;border-left:2px solid var(--acc);padding:4px 12px;white-space:pre-wrap}
 #dlg .ins-analysis p{color:var(--t2);margin:4px 0}
-#dlg #f [data-ai=go]{background:var(--tint);color:var(--acc);padding:7px 11px;margin-top:8px}
 #dlg .pcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,104px),1fr));gap:6px;margin-top:12px}
 #dlg .pc{min-width:0;padding:8px}
 #dlg .tl{padding:0}
