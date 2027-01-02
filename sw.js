@@ -2,7 +2,7 @@
    Bump VER on every release, including HTML-only changes. Update the ?v=
    suffix for every changed script or stylesheet in both index.html and SHELL. */
 
-const VER='clean-shelf-v214';
+const VER='clean-shelf-v215';
 
 const SHELL=[
   './js/atmosphere.js?v=166',
@@ -34,9 +34,10 @@ const SHELL=[
   // scripts (load order)
   './js/00-isolate.js?v=189',
   './js/01-core.js?v=106',
-  './js/02-storage-sync.js?v=159',
+  './js/library-merge.js?v=215',
+  './js/02-storage-sync.js?v=215',
   './js/03-library-render.js?v=202',
-  './js/04-import-export.js?v=164',
+  './js/04-import-export.js?v=215',
   './js/review-studio.js?v=174',
   './js/05-reviews-insights.js?v=165',
   './js/06-showcase-color-engine.js?v=147',
@@ -45,7 +46,7 @@ const SHELL=[
   './js/plugin-registry.js?v=195',
   './js/plugin-lab.js?v=210','./js/lab-history.js?v=205','./js/lab-covers.js?v=204','./js/lab-package.js?v=203','./js/lab-examples.js?v=206','./js/lab-library.js?v=201','./js/lab-chart.js?v=206',
   './js/07-settings-theme-data.js?v=210',
-  './js/08-anilist-backup-reminder.js?v=166',
+  './js/08-anilist-backup-reminder.js?v=215',
   './js/09-edit-form.js?v=166',
   './js/10-popup-behaviour.js?v=91',
   './js/11-announce-undo-titlepage.js?v=92',
@@ -76,7 +77,7 @@ const SHELL=[
   './js/desktop.js?v=191',
   './js/28-codrops-rain.js?v=159',
   './js/29-canvas-fx.js?v=145',
-  './js/30-full-backup.js?v=195',
+  './js/30-full-backup.js?v=215',
   './js/vendor/raindrop-fx@1.0.8/bundle/index.js'
 ];
 

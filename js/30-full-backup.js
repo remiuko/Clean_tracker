@@ -62,7 +62,7 @@
   file.type='file'; file.id='fbf'; file.hidden=true; file.accept='.json';
   make('fbx','Full backup').onclick=async () => {
     if(!ready) return warn('Still loading. Try again in a moment.');
-    try { await dl('clean-tracker-full-backup.json',JSON.stringify(await build())) }
+    try { if(await dl('clean-tracker-full-backup.json',JSON.stringify(await build()))) dispatchEvent(new Event('shelf-full-backup')) }
     catch(e) { console.warn(e); warn('Couldn’t make the backup.') }
   };
   make('fbr','Restore full backup').onclick=() => file.click();
